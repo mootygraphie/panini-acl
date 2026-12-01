@@ -1,11 +1,46 @@
 {
-  "hosting": {
-    "public": "public",
-    "ignore": ["**/.*"],
-    "headers": [
-      { "source": "**/*.@(js|css|html|json|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
-    ]
+  "hosting": [
+    {
+      "site": "acl-sticker-album",
+      "public": "public",
+      "ignore": [
+        "**/.*"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(js|css|html|json|webmanifest)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "site": "panini-acl",
+      "public": "public",
+      "ignore": [
+        "**/.*"
+      ],
+      "redirects": [
+        {
+          "source": "**",
+          "destination": "https://acl-sticker-album.web.app",
+          "type": 301
+        }
+      ]
+    }
+  ],
+  "database": {
+    "rules": "database.rules.json"
   },
-  "database": { "rules": "database.rules.json" },
-  "functions": [{ "source": "functions", "codebase": "default", "runtime": "nodejs22" }]
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs22"
+    }
+  ]
 }

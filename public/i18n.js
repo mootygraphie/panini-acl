@@ -102,6 +102,7 @@ fr: {
   dark_mode: "Mode sombre",
   open: "Ouvrir", todo_now: "À faire maintenant", home_trades_sub: "Doubles et dons entre collègues", home_ach_sub: "Des paquets Nouveauté à gagner", home_rank_sub: "Collection et quiz", see_album: "Voir mon album",
   ad_invited: "invité", ad_registered: "Inscrit : s'est déjà connecté", ad_invited_n: n => `invité${n > 1 ? "s" : ""}`, ad_registered_n: n => `inscrit${n > 1 ? "s" : ""}`,
+  gift_kicker: "Bienvenue ! Voici ta carte", gift_title: "Ta carte offerte",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -204,6 +205,7 @@ en: {
   dark_mode: "Dark mode",
   open: "Open", todo_now: "To do now", home_trades_sub: "Doubles and gifts between colleagues", home_ach_sub: "Bonus packs to win", home_rank_sub: "Collection and quiz", see_album: "See my album",
   ad_invited: "invited", ad_registered: "Registered: has already logged in", ad_invited_n: () => "invited", ad_registered_n: () => "registered",
+  gift_kicker: "Welcome! Here is your card", gift_title: "Your gift card",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -306,5 +308,6 @@ de: {
   dark_mode: "Dunkelmodus",
   open: "Öffnen", todo_now: "Jetzt zu tun", home_trades_sub: "Doppelte und Geschenke unter Kollegen", home_ach_sub: "Bonus-Päckchen zu gewinnen", home_rank_sub: "Sammlung und Quiz", see_album: "Mein Album ansehen",
   ad_invited: "eingeladen", ad_registered: "Registriert: hat sich schon angemeldet", ad_invited_n: () => "eingeladen", ad_registered_n: () => "registriert",
+  gift_kicker: "Willkommen! Hier ist deine Karte", gift_title: "Deine Geschenkkarte",
 },
 };

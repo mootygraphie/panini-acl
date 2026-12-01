@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.5 · 01/12/2026";
+const VERSION = "V2.6 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -258,12 +258,18 @@ function renderAll() {
   v.dataset.tab = TAB;
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
 }
+let GIFT_DONE = false;
+function maybeGift() {
+  if (GIFT_DONE || !ACC || !ACC.card || ACC.giftSeen || !BYK[ACC.card] || !LOADED.has("cards")) return;
+  GIFT_DONE = true;
+  setTimeout(() => legendary(BYK[ACC.card], t("gift_kicker"), t("gift_title")).then(() => db.ref(`accounts/${UID}/giftSeen`).set(true).catch(() => {})), 500);
+}
 let _rr = 0;
 function refresh() { // données reçues
   if (!UID || !$("#view")) return;
   cancelAnimationFrame(_rr);
   _rr = requestAnimationFrame(() => {
-    build(); renderChrome();
+    build(); renderChrome(); maybeGift();
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
     if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-q"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-q"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
@@ -320,13 +326,13 @@ function sparks(x, y, cols, n = 28, dist = 120) {
   }
 }
 const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
-function legendary(c) {
+function legendary(c, kicker, title) {
   return new Promise(resolve => {
     const w = document.createElement("div");
     w.className = "wo"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", RL(c.r));
     w.innerHTML = `<div class="wo-rays"></div><div class="wo-flash"></div><div class="wo-ring"></div>
-      <div class="wo-kicker">${esc(loc((SECS[c.sec] || {}).name))}</div><div class="wo-card">${cardHTML(c)}</div>
-      <div class="wo-title">★ ${RL(c.r)} ★</div><div class="wo-sub">${t("tap_continue")}</div>`;
+      <div class="wo-kicker">${kicker || esc(loc((SECS[c.sec] || {}).name))}</div><div class="wo-card">${cardHTML(c)}</div>
+      <div class="wo-title">★ ${title || RL(c.r)} ★</div><div class="wo-sub">${t("tap_continue")}</div>`;
     fxRoot().appendChild(w);
     let rain;
     setTimeout(() => {

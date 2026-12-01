@@ -41,6 +41,10 @@
         "lastSeen": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "giftSeen": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
         }
       }
     },

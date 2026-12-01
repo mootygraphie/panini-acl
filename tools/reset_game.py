@@ -8,5 +8,6 @@ upd = {"col": None, "qs": None, "ach": None, "trades": None, "tradePairs": None,
        "players": {u: {"p": a.get("pseudo") or "?"} for u, a in acc.items()}}
 db.reference().update(upd)
 for u, a in acc.items():
+    db.reference(f"accounts/{u}/giftSeen").delete()
     if a.get("card"): db.reference(f"col/{u}/c/{a['card']}").set(1)
 print(f"partie remise à zéro pour {len(acc)} compte(s)")
