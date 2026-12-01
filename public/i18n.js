@@ -104,6 +104,7 @@ fr: {
   ad_invited: "invité", ad_registered: "Inscrit : s'est déjà connecté", ad_invited_n: n => `invité${n > 1 ? "s" : ""}`, ad_registered_n: n => `inscrit${n > 1 ? "s" : ""}`,
   gift_kicker: "Bienvenue ! Voici ta carte", gift_title: "Ta carte offerte",
   ach_intro: "Chaque palier atteint t'offre des paquets en plus à ouvrir.", home_ach_sub: "Des paquets en plus à gagner", bonus_won: n => `+${n} paquet${s(n, "", "s")} en plus !`,
+  home_cards_of: (a, b) => `${a} carte${a > 1 ? "s" : ""} sur ${b}`, home_left: n => `Encore ${n} carte${n > 1 ? "s" : ""} à trouver`, home_complete: "Album complet !",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -208,6 +209,7 @@ en: {
   ad_invited: "invited", ad_registered: "Registered: has already logged in", ad_invited_n: () => "invited", ad_registered_n: () => "registered",
   gift_kicker: "Welcome! Here is your card", gift_title: "Your gift card",
   ach_intro: "Each milestone gives you extra packs to open.", home_ach_sub: "Extra packs to win", bonus_won: n => `+${n} extra pack${s(n, "", "s")}!`,
+  home_cards_of: (a, b) => `${a} card${a > 1 ? "s" : ""} out of ${b}`, home_left: n => `${n} card${n > 1 ? "s" : ""} left to find`, home_complete: "Album complete!",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -312,5 +314,6 @@ de: {
   ad_invited: "eingeladen", ad_registered: "Registriert: hat sich schon angemeldet", ad_invited_n: () => "eingeladen", ad_registered_n: () => "registriert",
   gift_kicker: "Willkommen! Hier ist deine Karte", gift_title: "Deine Geschenkkarte",
   ach_intro: "Jede erreichte Stufe schenkt dir zusätzliche Päckchen.", home_ach_sub: "Zusätzliche Päckchen zu gewinnen", bonus_won: n => `+${n} zusätzliche Päckchen!`,
+  home_cards_of: (a, b) => `${a} von ${b} Karten`, home_left: n => `Noch ${n} Karte${n > 1 ? "n" : ""} zu finden`, home_complete: "Album komplett!",
 },
 };

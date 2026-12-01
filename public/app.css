@@ -727,3 +727,24 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 @keyframes dealOut { to { transform: translateY(-70px) scale(.82) rotate(-6deg); opacity: 0; } }
 .hprog .big { max-width: none !important; white-space: nowrap; }
 @media (max-width: 700px) { .hprog.has-me { padding-right: 88px; } .hme { width: 60px; right: 14px; } .hprog .big b { font-size: 38px; } }
+
+/* ── V2.9 : la case « Mon album » se remplit, puis une liste simple ── */
+.hfill { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 156px; border: none; text-align: left; border-radius: 22px; padding: 16px 18px 18px; background: var(--soft-card); color: #000; cursor: pointer; font: inherit; }
+.hfill > *:not(.hlvl) { position: relative; z-index: 1; }
+.hfill .hlvl { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #FCD900, #FFE45C); transition: width .8s cubic-bezier(.16,1,.3,1); }
+.hfill .hlvl::after { content: ""; position: absolute; right: -12px; top: 0; bottom: 0; width: 24px; background: #FFE45C; transform: skewX(-12deg); }
+.hfill .hlvl[style*="width:0%"]::after { display: none; }
+.hfill .lbl { color: #000; }
+.hfill .hbig { font-size: 52px; font-weight: 800; letter-spacing: -.05em; line-height: .95; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.hfill .hof { font-size: 13.5px; font-weight: 600; }
+.hfill .hnx { margin-top: 10px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.75); border-radius: 20px; padding: 5px 11px; }
+.hfill.has-me { padding-right: 130px; }
+.hfill .hme { position: absolute; right: 18px; top: 50%; width: 92px; transform: translateY(-50%) rotate(6deg); z-index: 2; cursor: zoom-in; }
+.hfill .hme .card { width: 100%; }
+:root[data-theme="dark"] .hfill { background: #1B1B1B; color: #fff; }
+:root[data-theme="dark"] .hfill .lbl { color: #B3B3B3; }
+:root[data-theme="dark"] .hfill .hnx { background: rgba(0,0,0,.35); }
+@media (max-width: 700px) { .hfill.has-me { padding-right: 96px; } .hfill .hme { width: 66px; right: 14px; } .hfill .hbig { font-size: 44px; } }
+:root[data-theme="dark"] .hfill { background: #E9EBF3; color: #000; }
+:root[data-theme="dark"] .hfill .lbl { color: #000; }
+:root[data-theme="dark"] .hfill .hnx { background: rgba(255,255,255,.75); }

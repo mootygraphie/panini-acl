@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.8 · 01/12/2026";
+const VERSION = "V2.9 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -302,21 +302,22 @@ function renderHome() {
   const nextTxt = nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
   const dots = ["M", "L", "E"].map(r => `<span><i class="rd r${r}"></i>${ALL.filter(c => c.r === r && myC()[c.k]).length} ${RL(r)}</span>`).join("");
   const mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
+  const hrow = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
   const tile = (go, icn, tag, title, sub, badge) => `<button class="htile" data-go="${go}"><span class="hart">${ic(icn, "hbig")}${badge ? `<em class="hn">${badge}</em>` : ""}</span><span class="htag">${tag}</span><b>${title}</b><small>${sub}</small><span class="hgo">${t("open")}${ic("chev")}</span></button>`;
   $("#view").innerHTML = `<div class="home">
     <div class="hello"><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>
     ${n ? `<button class="hpack" data-go="packs"><span class="hp-t"><b>${t("home_packs", n)}</b><small>${nextTxt}</small><span class="hp-btn">${t("open_pack")}${ic("chev")}</span></span></button>`
       : `<div class="hcard hnone"><span class="hic">${ic("clock")}</span><span class="ht"><b>${t("no_pack_today")}</b><small>${nextTxt}</small></span></div>`}
-    <div class="hcard hprog${mine ? " has-me" : ""}"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div>
-      ${mine ? `<button class="hme" data-mycard aria-label="${esc(mine.n)}">${cardHTML(mine)}</button>` : ""}</div>
-    <h2 class="hsec">${t("todo_now")}</h2>
-    <div class="hscroll">
-      ${tile("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), t("quiz_2t1l"), qn)}
-      ${tile("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), t("home_trades_sub"), tn)}
-      ${tile("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length), t("home_ach_sub"))}
-      ${tile("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"), t("home_rank_sub"))}
+    <button class="hfill${mine ? " has-me" : ""}" data-go="album"><span class="hlvl" style="width:${pct}%"></span>
+      <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
+      <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
+      ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
+    <div class="hcard hlist">
+      ${hrow("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), qn)}
+      ${hrow("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), tn)}
+      ${hrow("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length))}
+      ${hrow("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"))}
     </div>
-    <button class="soft-btn" data-go="album">${t("see_album")}${ic("chev")}</button>
   </div>`;
 }
 
