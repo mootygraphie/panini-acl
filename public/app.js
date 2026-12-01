@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.9 · 01/12/2026";
+const VERSION = "V2.10 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -83,12 +83,14 @@ function rarOf(yr) {
   const s = { ...DEF.seniority, ...(CFG.seniority || {}) }, y = new Date().getFullYear() - (+yr || new Date().getFullYear());
   return y >= s.M ? "M" : y >= s.L ? "L" : y >= s.E ? "E" : y >= s.R ? "R" : "C";
 }
+// personnes : ordre alphabétique du nom de famille (tout ce qui suit le prénom)
+const surname = n => String(n || "").trim().split(/\s+/).slice(1).join(" ") || String(n || "");
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec])
     .map(([id, c]) => ({ ...c, k: id, n: c.name || "?", role: loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
-    .sort((a, b) => order[a.sec] - order[b.sec] || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
+    .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
   SECLIST.forEach(s => { s.items = ALL.filter(c => c.sec === s.id); });
 }
@@ -165,23 +167,27 @@ const twinkles = r => r === "L" || r === "M" ? `<div class="twinkle">${[[12, 18,
 const gem = c => `<div class="gem">${c.r === "L" || c.r === "M" ? "★ " : c.r === "E" ? "◆ " : ""}${RL(c.r)}</div>`;
 const photo = c => c.ph ? `<img class="pf-img" data-ph="${esc(c.k)}" alt="" decoding="async">` : "";
 const seal = `<img class="seal" src="logo.png" alt="">`;
+// « Prénom » puis « NOM » sur deux lignes
+const pname = n => { const w = String(n || "").trim().split(/\s+/); if (w.length < 2) return esc(n);
+  const fn = w[0].split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join("-");
+  return `<span class="fn">${esc(fn)}</span><span class="ln">${esc(w.slice(1).join(" ").toUpperCase())}</span>`; };
 function years(c) { const y = new Date().getFullYear() - (+c.yr || 0); return c.yr ? Math.max(0, y) : ""; }
 function frontHTML(c) {
   const sec = SECS[c.sec] || {};
   if (c.fam === "x") {
     return `<div class="face-in"><div class="art logo">${c.ph ? photo(c) : `<div class="emb"><b>ACL</b><small>${esc(c.yr || "")}</small></div>`}</div>${c.look === "y" ? "" : `<div class="ovr"><b>★</b><span>ACL</span></div>`}
-      <div class="strip" data-sub="${esc(c.role)}"><div class="nm"><i></i>${esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
+      <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
       <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
   }
   if (c.fam === "v") {
     return `<div class="face-in"><div class="art pf"><div class="gen">${ic("car", "gen-ic")}<small>${t("photo_soon")}</small></div>${photo(c)}${seal}</div>${c.yr ? `<div class="ovr yr"><b>’${esc(String(c.yr).slice(-2))}</b><span>${t("model_year")}</span></div>` : ""}
-      <div class="strip" data-sub="${esc(c.role)}"><div class="nm"><i></i>${esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
+      <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
       <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
   }
   const y = years(c);
   return `<div class="face-in"><div class="art pf"><div class="gen"><span>${esc(ini(c.n))}</span><small>${esc(loc(sec.name))}</small></div>${photo(c)}${seal}</div>
     ${y === "" ? "" : `<div class="ovr${y === 0 ? " nw" : ""}"><b>${y === 0 ? t("new_short") : y}</b><span>${y === 0 ? t("arrived") : t("years_short")}</span></div>`}
-    <div class="strip" data-sub="${esc(c.role)}"><div class="nm"><i></i>${esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
+    <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
     <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
 }
 const FACT_KEYS = ["color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
@@ -190,7 +196,7 @@ function backHTML(c) {
   const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const yl = c.fam === "e" ? t("since") : c.fam === "v" ? t("model_year") : t("year");
-  return `<div class="face-in bk"><div class="bk-h"><b>${esc(c.n)}</b><span>${esc(loc(sec.name))}</span></div>
+  return `<div class="face-in bk"><div class="bk-h"><b>${c.fam === "e" ? pname(c.n) : esc(c.n)}</b><span>${esc(loc(sec.name))}</span></div>
     ${c.role ? `<div class="bk-row"><span>${c.fam === "e" ? t("role") : t("about")}</span><b class="wrap">${esc(c.role)}</b></div>` : ""}
     ${c.yr ? `<div class="bk-row"><span>${yl}</span><b>${esc(c.yr)}</b></div>` : ""}
     ${factRows(c)}

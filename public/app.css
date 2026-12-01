@@ -201,7 +201,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #app .bk-row b.soon { color: #808080; font-weight: 500; font-style: italic; }
 #app .bk-row.fact span { color: #B3B3B3; }
 /* carte entièrement jaune (nouveau logo) */
-#app .card.lk-y .face-in { background: var(--acl); }
+#app .card.lk-y .face.front .face-in { background: var(--acl); }
 #app .card.lk-y .art.logo { background: var(--acl); }
 #app .card.lk-y .strip { background: var(--acl); border-top: .1em solid #000; }
 #app .card.lk-y .nm, #app .card.lk-y .gsub { color: #000; }
@@ -748,3 +748,11 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 :root[data-theme="dark"] .hfill { background: #E9EBF3; color: #000; }
 :root[data-theme="dark"] .hfill .lbl { color: #000; }
 :root[data-theme="dark"] .hfill .hnx { background: rgba(255,255,255,.75); }
+
+/* nom sur deux lignes : Prénom / NOM, sans pastille */
+#app .nm i { display: none; }
+#app .card.fam-e .nm { display: block; text-transform: none; white-space: normal; }
+#app .card.fam-e .bk-h b { white-space: normal; text-transform: none; }
+#app .nm .fn, #app .nm .ln, #app .bk-h .fn, #app .bk-h .ln { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .nm .fn, #app .bk-h .fn { font-weight: 500; }
+#app .nm .fn, #app .nm .ln, #app .bk-h .fn, #app .bk-h .ln { text-transform: none; }
