@@ -15,9 +15,7 @@ jobs:
           gh api -H "Accept: application/octet-stream" repos/${{ github.repository }}/releases/assets/$aid > "$RUNNER_TEMP/bundle.zip"
           echo "RID=$rid" >> $GITHUB_ENV
       - run: python tools/import_demo.py "$RUNNER_TEMP/bundle.zip"
-        env: { SA: "${{ secrets.FIREBASE_SA }}" }
-      - run: python tools/reset_game.py
-        env: { SA: "${{ secrets.FIREBASE_SA }}" }
+        env: { SA: "${{ secrets.FIREBASE_SA }}", ADMIN_EMAIL: "${{ secrets.ADMIN_EMAIL }}" }
       - name: Supprimer le paquet privé
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }

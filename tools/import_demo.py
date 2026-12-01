@@ -17,3 +17,14 @@ for n in z.namelist():
         upd[f"cardPhotos/{k}"] = f"data:{mime};base64," + base64.b64encode(z.read(n)).decode()
 db.reference().update(upd)
 print("cartes importées :", len(d["cards"]), "· quiz :", len(d["quiz"]))
+# carte du super admin (secret ADMIN_EMAIL) : relie le compte et offre la carte
+link = d.get("link_admin")
+if link:
+    from firebase_admin import auth
+    email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    uid = auth.get_user_by_email(email).uid
+    db.reference(f"accounts/{uid}/card").set(link)
+    db.reference(f"col/{uid}/c/{link}").transaction(lambda n: max(1, n or 0))
+    print("carte reliée au compte admin")
+if d.get("reset"):
+    import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "reset_game.py")], check=True)
