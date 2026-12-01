@@ -756,3 +756,23 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 #app .nm .fn, #app .nm .ln, #app .bk-h .fn, #app .bk-h .ln { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #app .nm .fn, #app .bk-h .fn { font-weight: 500; }
 #app .nm .fn, #app .nm .ln, #app .bk-h .fn, #app .bk-h .ln { text-transform: none; }
+
+/* Mon compte : ma fiche */
+.me-panel { grid-column: 1 / -1; margin-bottom: 0; }
+.me-panel h3 { font-size: 18px; }
+.me-h { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 15px; }
+.me-n { white-space: nowrap; flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--soft-card, #EEF0F6); color: var(--text2); }
+.me-n.ok { background: #FCD900; color: #000; }
+.me-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+@media (max-width: 700px) { .me-grid { grid-template-columns: 1fr; } }
+.me-q { display: flex; flex-direction: column; gap: 6px; }
+.me-q .chk { font-size: 13px; }
+.me-q input[type=radio] { accent-color: #000; width: 18px; height: 18px; }
+.me-lock { background: var(--soft-card, #EEF0F6); border-radius: 10px; padding: 10px 12px; color: var(--text); }
+.me-panel .cta { align-self: flex-start; }
+.me-panel.todo { order: -1; }
+#app .me-panel .hint { text-align: left; margin: 0; }
+.acc-grid > * { min-width: 0; }
+.me-grid > label { min-width: 0; }
+.me-panel h3 { margin: 0; }
+.me-q { padding: 12px; border-radius: 14px; border: 1.5px dashed var(--border); }

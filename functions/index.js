@@ -173,6 +173,35 @@ exports.answerQuiz = onCall(async req => {
   return { ok, lie: key, ach };
 });
 
+/* ───────── MA FICHE : chacun remplit ses infos et son quiz ───────── */
+const ME_KEYS = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"];
+const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+async function quizPlayed(card) {
+  const all = (await db.ref("qs").once("value")).val() || {};
+  return Object.values(all).filter(q => q && q[card]).length;
+}
+exports.myCard = onCall(async req => {
+  const uid = need(req), d = req.data || {};
+  const card = (await db.ref(`accounts/${uid}/card`).once("value")).val();
+  if (!card || !(await db.ref(`cards/${card}/name`).once("value")).exists()) throw new HttpsError("failed-precondition", "no-card");
+  const [lie, cur, played] = await Promise.all([db.ref(`quizKey/${card}`).once("value").then(s => s.val()), db.ref(`quiz/${card}/s/fr`).once("value").then(s => s.val()), quizPlayed(card)]);
+  if (d.action !== "save") return { card, lie: lie == null ? null : lie, played };
+  const ans = d.facts || {};
+  const facts = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: { fr: f.v, en: f.v, de: f.v } }));
+  if (facts.length < 3) throw new HttpsError("invalid-argument", "min3");
+  const upd = { [`cards/${card}/facts`]: facts, [`cards/${card}/factsAt`]: Date.now() };
+  const q = d.quiz || {}, lines = [0, 1, 2].map(i => clean((q.s || [])[i], 120)), qlie = Number(q.lie);
+  const same = cur && lie != null && lines.every((l, i) => l === cur[i]) && qlie === lie;
+  if (lines.some(Boolean) && !same) {
+    if (!lines.every(Boolean) || ![0, 1, 2].includes(qlie)) throw new HttpsError("invalid-argument", "quiz");
+    if (played) throw new HttpsError("failed-precondition", "quiz-locked");
+    upd[`quiz/${card}`] = { s: { fr: lines, en: lines, de: lines } };
+    upd[`quizKey/${card}`] = qlie;
+  }
+  await db.ref().update(upd);
+  return { ok: true, card, played };
+});
+
 /* ───────── ÉCHANGES (même modèle que Happy Monday : doubles, 3 max par côté, dons, expiration) ───────── */
 const tradeList = async () => Object.entries((await db.ref("trades").once("value")).val() || {}).map(([id, t]) => ({ id, ...t, give: t.give || [], get: t.get || [] }));
 exports.proposeTrade = onCall(async req => {
