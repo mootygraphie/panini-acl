@@ -207,7 +207,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 600px) { .q-sheet { grid-template-columns: 1fr; } .q-big { width: 140px; margin: 0 auto; } .q-body { text-align: center; } }
 .q-ask { font-size: 16px; margin: 8px 0 12px; }
 .q-opts { display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.q-opt { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--border2); background: var(--bg3); cursor: pointer; font-size: 15px; font-weight: 600; transition: border-color .15s, transform .15s; }
+.q-opt { position: relative; text-align: left; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--border2); background: var(--bg3); cursor: pointer; font-size: 15px; font-weight: 600; transition: border-color .15s, transform .15s; }
 button.q-opt:hover:not(:disabled) { border-color: var(--acl); transform: translateX(3px); }
 .q-opt.picked { border-color: var(--acl); }
 .q-l { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg2); border: 1px solid var(--border2); font-weight: 800; font-size: 13px; }
