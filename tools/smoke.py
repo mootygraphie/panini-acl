@@ -11,7 +11,7 @@ try:
     callf = lambda n, d={}: requests.post(f"https://europe-west1-panini-acl.cloudfunctions.net/{n}", json={"data": d}, headers={"Authorization": f"Bearer {tok}"}, timeout=60).json()
     r = callf("openPack"); print("openPack :", r.get("result") or r)
     cards = [c["id"] for c in r["result"]["cards"]]
-    q = next((c for c in cards if c.startswith("demo-")), None)
+    qk = set((db.reference("quizKey").get() or {}).keys()); q = next((c for c in cards if c in qk), None); print("carte avec quiz tirée :", q)
     if q: print("answerQuiz :", callf("answerQuiz", {"id": q, "a": 0}).get("result")); print("answerQuiz (2e fois) :", callf("answerQuiz", {"id": q, "a": 0}).get("error", {}).get("message"))
     print("admin refusé :", callf("adminSetPassword", {"uid": u.uid, "password": "xxxxxx"}).get("error", {}).get("message"))
     print("stats publiques :", db.reference(f"players/{u.uid}").get())
