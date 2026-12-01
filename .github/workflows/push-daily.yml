@@ -1,0 +1,13 @@
+name: Notification des paquets du jour
+on:
+  schedule:
+    - cron: "45 6 * * 1-5"   # 7 h 45 (hiver) / 8 h 45 (été), heure du Luxembourg
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/push_daily.py
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }

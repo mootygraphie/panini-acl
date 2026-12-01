@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.15 · 01/12/2026";
+const VERSION = "V2.16 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -14,6 +14,7 @@ firebase.initializeApp({
   appId: "1:812661188927:web:7624d5ae18d3752bfc4b8a",
 });
 const auth = firebase.auth(), db = firebase.database(), fns = firebase.app().functions("europe-west1");
+let MSG = null; try { if (firebase.messaging && firebase.messaging.isSupported()) MSG = firebase.messaging(); } catch (e) {}
 const call = (name, data) => fns.httpsCallable(name)(data || {}).then(r => r.data);
 
 /* ═════════ langue ═════════ */
@@ -43,6 +44,8 @@ const FLAGS = {
   de: '<svg class="flag" viewBox="0 0 5 3" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#DD0000" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>',
 };
 const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch" };
+const pushOn = () => { try { return localStorage.getItem("acl_push") === "1" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
+const pushSwitch = () => `<button class="tgl" data-push-tgl role="switch" aria-checked="${pushOn()}"><span>${t("notif_push")}</span><i><b></b></i></button>`;
 const themeSwitch = () => `<button class="tgl" data-theme-tgl role="switch" aria-checked="${THEME === "dark"}"><span>${t("dark_mode")}</span><i><b></b></i></button>`;
 
 /* ═════════ outils ═════════ */
@@ -135,6 +138,7 @@ new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhot
 
 /* ═════════ icônes au trait (design system ACL : trait 2px arrondi, pas d'emoji) ═════════ */
 const ICONS = {
+  bell: '<path class="a" d="M10 19.5h5a2.5 2.5 0 0 1-5 0z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   home: '<path class="a" d="M10.6 21.5v-5.2h4.6v5.2z"/><path d="M3.5 10.6L12 4l8.5 6.6V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.8 21v-5.6h4.4V21"/>',
   album: '<rect class="a" x="11.6" y="8" width="5" height="6.4" rx=".8"/><rect x="4" y="3" width="15.5" height="18" rx="2"/><path d="M8 3v18"/><rect x="10.8" y="7.2" width="5" height="6.4" rx=".8"/>',
   pack: '<path class="a" d="M10.9 9h3.6v12.5h-3.6z"/><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8c-1.5-3.5-6-4-6-1.2C6 8 9 8 12 8zm0 0c1.5-3.5 6-4 6-1.2C18 8 15 8 12 8z"/>',
@@ -230,9 +234,9 @@ function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
     <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><img class="acl-logo hd" src="logo.png" alt="ACL"><span>Sticker Album</span></button>
-      <div class="top-r"><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
+      <div class="top-r"><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
-      <div class="menu" id="me-menu" hidden role="menu"></div></header>
+      <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
     <main class="vg-app" id="view"></main>
     <nav class="fbar" id="fbar"></nav>
     <div class="modal" id="vg-modal" hidden role="dialog" aria-modal="true"><button class="modal-close" id="vg-modal-close" aria-label="×">${ic("x")}</button><div class="m-row"><button class="m-nav" id="vg-mprev" aria-label="‹">${ic("back")}</button><div id="vg-modal-card"></div><button class="m-nav" id="vg-mnext" aria-label="›">${ic("chev")}</button></div><div class="modal-tip" id="vg-modal-tip"></div></div>
@@ -246,12 +250,17 @@ function shell() {
   mc.addEventListener("pointerup", e => { if (mx === null) return; const dx = e.clientX - mx; mx = null; if (Math.abs(dx) > 60) stepModal(dx < 0 ? 1 : -1); });
   $("#vg-modal").addEventListener("click", e => { if (e.target.id === "vg-modal") closeModal(); });
   $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet" || e.target.closest("[data-sheet-close]")) closeSheet(); });
-  $("#me-btn").addEventListener("click", e => { e.stopPropagation(); const m = $("#me-menu"); m.hidden = !m.hidden; });
-  document.addEventListener("click", e => { const m = $("#me-menu"); if (m && !m.hidden && !e.target.closest("#me-menu")) m.hidden = true; });
+  $("#me-btn").addEventListener("click", e => { e.stopPropagation(); $("#bell-menu").hidden = true; const m = $("#me-menu"); m.hidden = !m.hidden; });
+  $("#bell-btn").addEventListener("click", e => { e.stopPropagation(); $("#me-menu").hidden = true; const m = $("#bell-menu"); m.hidden = !m.hidden; if (!m.hidden) openBell(); });
+  document.addEventListener("click", e => { ["#me-menu", "#bell-menu"].forEach(id => { const m = $(id); if (m && !m.hidden && !e.target.closest(id)) m.hidden = true; }); });
 }
 function renderChrome() {
   const qn = quizPending().length, tn = trPending().length, pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
-  const bd = { packs: pn, quiz: qn, trades: tn };
+  const NT = notifs(), un = NT.filter(n => n.ts > seenAt()).length;
+  const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && n.ts > seenAt()).length };
+  const bn = $("#bell-n"); if (bn) { bn.hidden = !un; bn.textContent = un > 9 ? "9+" : un; }
+  { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
+  try { if (navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   $("#fbar").innerHTML = BAR.map(([id, icn, k]) => `<button class="${id === "packs" ? "fab" : ""}" data-go="${id}" aria-current="${TAB === id}" aria-label="${k ? t(k) : t("open_pack")}">${ic(icn)}${k ? `<span>${t(k)}</span>` : ""}${bd[id] ? `<em class="dot">${bd[id] > 99 ? "99+" : bd[id]}</em>` : ""}</button>`).join("");
   $("#btn-help").setAttribute("aria-label", t("tab_help")); $("#btn-help").setAttribute("aria-current", TAB === "help");
   const ps = (ACC && ACC.pseudo) || "?";
@@ -263,6 +272,7 @@ function renderChrome() {
     <button role="menuitem" data-go="help">${ic("help")}${t("tab_help")}</button>
     ${isAdmin() ? `<button role="menuitem" data-go="admin">${ic("tools")}${t("tab_admin")}</button>` : ""}
     ${themeSwitch()}
+    ${pushSwitch()}
     <div class="menu-langs">${LANGS.map(l => `<button data-lang="${l}" aria-pressed="${LANG === l}" aria-label="${LANG_NAMES[l]}">${FLAGS[l]}${l.toUpperCase()}</button>`).join("")}</div>
     <button role="menuitem" data-act="logout">${ic("logout")}${t("logout")}</button>`;
 }
@@ -985,6 +995,64 @@ function trClick(el) {
   else if (a === "gotok") { document.querySelectorAll(".vt-got").forEach(x => x.remove()); return; }
   renderTrades();
 }
+/* ═════════ notifications (cloche) ═════════ */
+const seenAt = () => (ACC && ACC.notifSeen) || 0;
+function notifs() {
+  if (!UID) return [];
+  const L = [], pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
+  if (pn) { const d = new Date(); d.setHours(0, 0, 0, 0); L.push({ kind: "pack", go: "packs", ts: Math.max(d.getTime(), (ACC && ACC.lastPackAt) || 0), txt: t("nt_pack", pn) }); }
+  trPending().forEach(x => L.push({ kind: "offer", go: "trades", ts: x.at || 0, txt: x.get.length ? t("nt_offer", pseudo(x.from)) : t("nt_gift", pseudo(x.from), x.give.length) }));
+  const lim = now() - 14 * 864e5;
+  trList().filter(x => x.from === UID && (x.status === "ok" || x.status === "ko") && (x.doneAt || 0) > lim)
+    .forEach(x => L.push({ kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
+  return L.sort((a, b) => b.ts - a.ts).slice(0, 20);
+}
+function bellHTML(L) {
+  const seen = BELL_SEEN;
+  return `<div class="menu-h"><b>${t("notif_title")}</b></div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${n.ts > seen ? " new" : ""}" data-go="${n.go}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
+    + (pushOn() ? "" : `<div class="nt-push">${pushSwitch()}</div>`);
+}
+let BELL_SEEN = 0;
+function openBell() {
+  BELL_SEEN = seenAt();
+  $("#bell-menu").innerHTML = bellHTML(notifs());
+  if (UID) db.ref(`accounts/${UID}/notifSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {});
+}
+function ago(ts) {
+  const m = Math.max(1, Math.round((now() - ts) / 6e4));
+  return m < 60 ? t("ago_m", m) : m < 1440 ? t("ago_h", Math.round(m / 60)) : t("ago_d", Math.round(m / 1440));
+}
+
+/* ═════════ notifications push (FCM) ═════════ */
+const pushHelp = () => !MSG || !("Notification" in window) ? (/iPhone|iPad/.test(navigator.userAgent) ? "notif_ios" : "notif_unsupported") : "notif_hint";
+const tokKey = tk => { let h = 2166136261; for (let i = 0; i < tk.length; i++) { h ^= tk.charCodeAt(i); h = Math.imul(h, 16777619); } return "t" + (h >>> 0).toString(36); };
+async function pushToken() {
+  const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+  return MSG.getToken({ serviceWorkerRegistration: reg });
+}
+async function setPush(on) {
+  try {
+    if (on) {
+      if (!MSG || !("Notification" in window)) { toast(t(pushHelp())); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast(t("notif_denied")); return; }
+      const tk = await pushToken(); if (!tk) throw new Error("token");
+      await db.ref(`push/${UID}/${tokKey(tk)}`).set({ t: tk, at: firebase.database.ServerValue.TIMESTAMP, ua: navigator.userAgent.slice(0, 120) });
+      localStorage.setItem("acl_push", "1"); toast(t("notif_on"));
+    } else {
+      localStorage.setItem("acl_push", "0");
+      if (MSG) { try { const tk = await pushToken(); if (tk) { await db.ref(`push/${UID}/${tokKey(tk)}`).remove(); await MSG.deleteToken(); } } catch (e) {} }
+      toast(t("notif_off"));
+    }
+  } catch (e) { console.warn(e); toast(t("err_generic")); }
+  renderChrome(); if (TAB === "account") renderAll();
+}
+async function refreshPush() { // garde le jeton à jour à chaque ouverture
+  if (!pushOn() || !MSG) return;
+  try { const tk = await pushToken(); if (tk) await db.ref(`push/${UID}/${tokKey(tk)}`).update({ t: tk, at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
+}
+if (MSG) MSG.onMessage(p => { const n = (p && p.notification) || {}; if (n.title) toast(n.body ? `${n.title} · ${n.body}` : n.title); });
+
 function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
   trList().forEach(x => {
     if (x.from === UID && x.status === "ok" && (x.doneAt || 0) > SINCE && !TR.told.has(x.id)) { TR.told.add(x.id); toast(t("tr_accepted_by", pseudo(x.to), !x.get.length)); }
@@ -1048,7 +1116,7 @@ function renderAccount() {
       <div class="panel">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div><p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
       <div class="panel">
         <form id="f-pseudo" class="form"><label>${t("pseudo")}<input name="pseudo" maxlength="24" minlength="2" required value="${esc(ACC.pseudo || "")}"></label><p class="hint left">${t("pseudo_hint")}</p><button class="cta">${t("save")}</button></form>
-        <div class="form">${themeSwitch()}</div>
+        <div class="form">${themeSwitch()}${pushSwitch()}<p class="hint left">${t(pushHelp())}</p></div>
         <div class="form"><label>${t("language")}</label><div class="lang-pick">${LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${LANG === l}">${FLAGS[l]}${LANG_NAMES[l]}</button>`).join("")}</div></div>
         <form id="f-pw" class="form"><label>${t("current_pw")}<input type="password" name="cur" autocomplete="current-password" required></label><label>${t("new_pw")}<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><button class="cta ghost">${t("change_pw")}</button></form>
         <p class="hint left">${t("email")} : <b>${esc(USER.email)}</b></p>
@@ -1326,6 +1394,7 @@ document.addEventListener("click", e => {
   const vt = e.target.closest("[data-vt]"); if (vt && TAB === "trades" || vt && vt.dataset.vt === "gotok") { trClick(vt); return; }
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
+  if (e.target.closest("[data-push-tgl]")) { setPush(!pushOn()); return; }
   const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
@@ -1434,7 +1503,8 @@ auth.onAuthStateChanged(async u => {
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
   watch("ach", `ach/${UID}`, v => { ACHS = v || {}; });
-  shell(); renderAll();
+  shell(); renderAll(); refreshPush();
+  { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
 });
 })();

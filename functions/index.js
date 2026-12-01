@@ -202,6 +202,29 @@ exports.myCard = onCall(async req => {
   return { ok: true, card, played };
 });
 
+/* ───────── NOTIFICATIONS PUSH ───────── */
+const APP_URL = "https://acl-sticker-album.web.app/";
+const PUSH_TXT = {
+  fr: { offer: p => [`${p} te propose un échange`, "Ouvre l'appli pour répondre."], gift: p => [`${p} veut t'offrir une carte`, "Ouvre l'appli pour l'accepter."],
+        accepted: (p, g) => [`${p} a accepté ${g ? "ton cadeau" : "ton échange"}`, g ? "Merci pour ce geste !" : "Les cartes sont dans ton album."], refused: (p, g) => [`${p} a refusé ${g ? "ton cadeau" : "ton échange"}`, "Tente ta chance avec quelqu'un d'autre."] },
+  en: { offer: p => [`${p} offers you a trade`, "Open the app to reply."], gift: p => [`${p} wants to give you a card`, "Open the app to accept it."],
+        accepted: (p, g) => [`${p} accepted your ${g ? "gift" : "trade"}`, g ? "Thanks for the kind gesture!" : "The cards are in your album."], refused: (p, g) => [`${p} declined your ${g ? "gift" : "trade"}`, "Try your luck with someone else."] },
+  de: { offer: p => [`${p} schlägt dir einen Tausch vor`, "Öffne die App, um zu antworten."], gift: p => [`${p} möchte dir eine Karte schenken`, "Öffne die App, um sie anzunehmen."],
+        accepted: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} angenommen`, g ? "Danke für die nette Geste!" : "Die Karten sind in deinem Album."], refused: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} abgelehnt`, "Versuch es bei jemand anderem."] },
+};
+async function notify(uid, kind, from, gift) {
+  try {
+    const [toks, lang, p] = await Promise.all([db.ref(`push/${uid}`).once("value").then(s => s.val() || {}), db.ref(`accounts/${uid}/lang`).once("value").then(s => s.val()),
+      db.ref(`players/${from}/p`).once("value").then(s => s.val() || "?")]);
+    const keys = Object.keys(toks).filter(k => toks[k] && toks[k].t); if (!keys.length) return;
+    const [title, body] = (PUSH_TXT[lang] || PUSH_TXT.fr)[kind](p, gift);
+    const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
+      webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag: kind }, fcmOptions: { link: APP_URL + "?go=trades" } } });
+    const dead = {}; res.responses.forEach((r, i) => { if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; });
+    if (Object.keys(dead).length) await db.ref().update(dead);
+  } catch (e) { console.warn("push", e.message); }
+}
+
 /* ───────── ÉCHANGES (même modèle que Happy Monday : doubles, 3 max par côté, dons, expiration) ───────── */
 const tradeList = async () => Object.entries((await db.ref("trades").once("value")).val() || {}).map(([id, t]) => ({ id, ...t, give: t.give || [], get: t.get || [] }));
 exports.proposeTrade = onCall(async req => {
@@ -224,6 +247,7 @@ exports.proposeTrade = onCall(async req => {
   if (!get.every(k => (B[k] || 0) - 1 - resv(to, k) >= 1)) throw new HttpsError("failed-precondition", "get-stale");
   const ref = db.ref("trades").push();
   await ref.set({ from: uid, to, give, get, at: now, status: "wait" });
+  await notify(to, get.length ? "offer" : "gift", uid, !get.length);
   return { id: ref.key };
 });
 
@@ -255,6 +279,7 @@ exports.respondTrade = onCall(async req => {
     return { ...t, status: action === "accept" ? "busy" : action === "refuse" ? "ko" : "cancel", doneAt: Date.now() };
   });
   if (!T) throw new HttpsError("failed-precondition", why);
+  if (action === "refuse") await notify(T.from, "refused", uid, !T.get.length);
   if (action !== "accept") return { ok: true };
 
   const before = (await db.ref(`col/${uid}/c`).once("value")).val() || {};
@@ -269,6 +294,7 @@ exports.respondTrade = onCall(async req => {
     throw new HttpsError("failed-precondition", "stale");
   }
   await db.ref(`trades/${id}`).update({ status: "ok", doneAt: Date.now() });
+  await notify(T.from, "accepted", uid, !T.get.length);
 
   // Classement des échangeurs : 2 échanges comptés au maximum par paire et par semaine (anti-arrangement)
   const pair = [T.from, uid].sort().join("_");

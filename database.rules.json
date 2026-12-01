@@ -45,6 +45,10 @@
         "giftSeen": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isBoolean()"
+        },
+        "notifSeen": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
         }
       }
     },
@@ -78,6 +82,15 @@
     },
     "trades": {
       ".read": "auth != null"
+    },
+    "push": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$k": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['t']) && newData.child('t').isString() && newData.child('t').val().length < 400"
+        }
+      }
     }
   }
 }
