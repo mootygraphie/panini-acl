@@ -6,7 +6,7 @@ on:
         description: "Tape RESET pour confirmer"
         required: true
       email:
-        description: "Email du compte à remettre à zéro (vide = tout le monde)"
+        description: "Compte à remettre à zéro : admin, ou un email (vide = tout le monde)"
         required: false
 jobs:
   reset:
@@ -16,4 +16,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q firebase-admin
       - run: python tools/reset_game.py
-        env: { SA: "${{ secrets.FIREBASE_SA }}", EMAIL: "${{ inputs.email }}" }
+        env: { SA: "${{ secrets.FIREBASE_SA }}", EMAIL: "${{ inputs.email == 'admin' && secrets.ADMIN_EMAIL || inputs.email }}" }

@@ -19,7 +19,7 @@ if not email:
     print(f"partie remise à zéro pour {len(acc)} compte(s)")
 else:
     hits = [(u, a) for u, a in acc.items() if (a.get("email") or "").lower() == email]
-    if not hits: raise SystemExit(f"aucun compte pour {email}")
+    if not hits: raise SystemExit("aucun compte pour cet email")
     u, a = hits[0]
     upd = {f"col/{u}": None, f"qs/{u}": None, f"ach/{u}": None, f"tradePartners/{u}": None,
            f"players/{u}": {"p": a.get("pseudo") or "?"}}
