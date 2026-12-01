@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2 · 01/12/2026";
+const VERSION = "V2.1 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -117,29 +117,31 @@ new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhot
 
 /* ═════════ icônes au trait (design system ACL : trait 2px arrondi, pas d'emoji) ═════════ */
 const ICONS = {
-  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
-  pack: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>',
-  album: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5zM4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3"/><rect x="8" y="7" width="4" height="5" rx=".5"/><path d="M14 8h3M14 11h3"/>',
-  quiz: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M10 9.5a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.5M12 16h.01"/>',
-  trade: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
-  rank: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
-  ach: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/><path d="M12 6.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  home: '<path class="a" d="M10.6 21.5v-5.2h4.6v5.2z"/><path d="M3.5 10.6L12 4l8.5 6.6V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.8 21v-5.6h4.4V21"/>',
+  album: '<rect class="a" x="11.6" y="8" width="5" height="6.4" rx=".8"/><rect x="4" y="3" width="15.5" height="18" rx="2"/><path d="M8 3v18"/><rect x="10.8" y="7.2" width="5" height="6.4" rx=".8"/>',
+  pack: '<path class="a" d="M10.9 9h3.6v12.5h-3.6z"/><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8c-1.5-3.5-6-4-6-1.2C6 8 9 8 12 8zm0 0c1.5-3.5 6-4 6-1.2C18 8 15 8 12 8z"/>',
+  quiz: '<circle class="a" cx="13.6" cy="12.8" r="5.4"/><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.2-4A8 8 0 1 1 20 11.5z"/><path d="M9.8 9.2a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.4M12 15.6h.01"/>',
+  trade: '<circle class="a" cx="12.8" cy="12.8" r="3.6"/><path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19"/>',
+  rank: '<path class="a" d="M8.2 5h8.6v4.4a4.3 4.3 0 0 1-8.6 0z"/><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1A3 3 0 0 0 7.5 10M17 6h2.5v1a3 3 0 0 1-3 3M12 14v4M8.5 21h7"/>',
+  ach: '<circle class="a" cx="12.9" cy="9.9" r="4.7"/><circle cx="12" cy="9" r="5.6"/><path d="M8.6 13.4L7 21.5l5-2.6 5 2.6-1.6-8.1"/>',
+  help: '<circle class="a" cx="13.2" cy="13.2" r="5"/><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1.1.8-1.1 1.5v.3M12 16.8h.01"/>',
+  user: '<circle class="a" cx="12.9" cy="8.9" r="3.7"/><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/>',
   tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>',
   mask: '<path d="M3 7c3-1 6-1.5 9-1.5S18 6 21 7c0 6-2.5 10-6 10-1.4 0-2.2-1.5-3-1.5S10.4 17 9 17c-3.5 0-6-4-6-10z"/><path d="M7 10.5c.8-.6 2-.6 2.8 0M14.2 10.5c.8-.6 2-.6 2.8 0"/>',
-  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  gift: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>',
-  car: '<path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M3 12h18M7.5 17v2M16.5 17v2"/><circle cx="7.5" cy="14.5" r=".8"/><circle cx="16.5" cy="14.5" r=".8"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
-  flame: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.5 0 4.5 1.5 5.5 4.5"/>',
+  star: '<path class="a" d="M12.8 4.6l2.3 4.8 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z"/><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  gift: '<path class="a" d="M10.9 9h3.6v12.5h-3.6z"/><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8c-1.5-3.5-6-4-6-1.2C6 8 9 8 12 8zm0 0c1.5-3.5 6-4 6-1.2C18 8 15 8 12 8z"/>',
+  car: '<path class="a" d="M8 8.2h8.6l1.5 4H6.5z"/><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M3 12h18M7.5 17v2M16.5 17v2"/><circle cx="7.5" cy="14.5" r=".8"/><circle cx="16.5" cy="14.5" r=".8"/>',
+  clock: '<circle class="a" cx="13" cy="13" r="5"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  flame: '<path class="a" d="M12.8 12c.8 1.5 2.5 2.4 2.5 4.4a2.6 2.6 0 0 1-5.2 0c0-1.3.9-2 1.6-2.6 0 .8.4 1.3 1.1 1.3 0-1.2-.6-2-.0-3.1z"/><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
+  people: '<circle class="a" cx="9.8" cy="8.8" r="3.2"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.5 0 4.5 1.5 5.5 4.5"/>',
   puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>', brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
+const mascot = (n, cls = "") => `<span class="mascot ${cls}" aria-hidden="true">${(window.MASCOTS || {})[n] || ""}</span>`;
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 
 /* ═════════ cartes (gabarit Happy Monday) ═════════ */
@@ -277,10 +279,10 @@ function renderHome() {
   const dots = ["M", "L", "E"].map(r => `<span><i class="rd r${r}"></i>${ALL.filter(c => c.r === r && myC()[c.k]).length} ${RL(r)}</span>`).join("");
   const row = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
   $("#view").innerHTML = `<div class="home">
-    <div class="hello"><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>
+    <div class="hello"><div><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>${mascot("wave", "m-hello")}</div>
     <div class="hcard hprog"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div></div>
     ${n ? `<button class="hcta" data-go="packs"><span class="hic">${ic("pack")}</span><span class="ht"><b>${t("home_packs", n)}</b><small>${pk.bonus ? t("bonus_packs", pk.bonus) : nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : ""}</small></span>${ic("chev", "hch")}</button>`
-      : `<div class="hcard hnone"><span class="hic">${ic("clock")}</span><span class="ht"><b>${t("no_pack_today")}</b><small>${nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over")}</small></span></div>`}
+      : `<div class="hcard hnone">${mascot("wait", "m-side")}<span class="ht"><b>${t("no_pack_today")}</b><small>${nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over")}</small></span></div>`}
     <div class="hcard hlist">
       ${row("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), qn)}
       ${row("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), tn)}
@@ -428,7 +430,7 @@ function renderPacks() {
       <div class="pack-body"></div><div class="pack-top"></div>
       <div class="pack-label"><img class="acl-logo pk" src="logo.png" alt="ACL"><b>Sticker <span>Album</span></b><div class="kinds">${useBonus ? t("bonus_pack") : ""}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
     <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}</button>
-    <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
+    <p class="odds">${t("odds_line", CFG.packSize)}</p>${n < 1 ? mascot("wait", "m-packs") : ""}</section>`;
   if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
 }
 let opening = false;
@@ -615,6 +617,7 @@ function renderBook(opts = {}) {
   b.classList.toggle("single", single());
   pg = spreadStart(Math.max(0, Math.min(pg, PAGES.length - 1)));
   b.innerHTML = single() ? pageHTML(PAGES[pg], pg, "S") : pageHTML(PAGES[pg], pg, "L") + pageHTML(PAGES[pg + 1], pg + 1, "R");
+  if (opts.slide && b.firstElementChild) b.firstElementChild.classList.add(opts.slide > 0 ? "slide-r" : "slide-l");
   fixBookHeight(b); hideNew = false;
   if (!opts.hideNew) {
     const fresh = [...b.querySelectorAll(".stk.new")].map(x => x.dataset.k);
@@ -635,6 +638,7 @@ function turn(dir) {
   const step = single() ? 1 : 2, target = pg + dir * step;
   if (target < 0 || target >= PAGES.length) return;
   if (reduced()) { pg = target; renderBook(); return; }
+  if (single()) { turning = true; pg = target; renderBook({ slide: dir }); setTimeout(() => { turning = false; }, 480); return; }
   turning = true;
   const b = $("#vg-book"), leaf = document.createElement("div");
   hideNew = true;
@@ -651,7 +655,9 @@ function turn(dir) {
   }
   hideNew = false;
   b.appendChild(leaf);
-  leaf.addEventListener("animationend", e => { if (e.target !== leaf) return; pg = target; turning = false; renderBook(); });
+  const done = () => { if (!turning || !leaf.isConnected) return; pg = target; turning = false; renderBook(); };
+  leaf.addEventListener("animationend", e => { if (e.target === leaf) done(); });
+  setTimeout(done, 1100); // si le navigateur ne signale pas la fin de l'animation
 }
 function goPage(i) {
   if (turning) return;
@@ -687,7 +693,7 @@ function openModal(k, list) {
   if (!MLIST.includes(k)) MLIST = [k];
   MI = MLIST.indexOf(k);
   showModalCard(0);
-  $("#vg-modal").hidden = false; $("#vg-modal-close").focus();
+  $("#vg-modal").hidden = false; lockScroll(true); $("#vg-modal-close").focus();
 }
 function showModalCard(dir) {
   const c = BYK[MLIST[MI]]; if (!c) return;
@@ -703,9 +709,15 @@ function showModalCard(dir) {
   tilt(card);
 }
 function stepModal(d) { const n = MI + d; if (n < 0 || n >= MLIST.length) return; MI = n; showModalCard(d); }
-function closeModal() { const m = $("#vg-modal"); if (m) m.hidden = true; }
-function openSheet(html) { $("#sheet-in").innerHTML = html; $("#sheet").hidden = false; }
-function closeSheet() { const s = $("#sheet"); if (s) { s.hidden = true; $("#sheet-in").innerHTML = ""; } if (TAB === "quiz") renderQuiz(); }
+function closeModal() { const m = $("#vg-modal"); if (m && !m.hidden) { m.hidden = true; lockScroll(false); } }
+let _lockY = 0;
+function lockScroll(on) {
+  const b = document.body;
+  if (on) { if (b.dataset.locked) return; _lockY = scrollY; b.dataset.locked = "1"; Object.assign(b.style, { position: "fixed", top: -_lockY + "px", left: "0", right: "0" }); }
+  else if (b.dataset.locked && $("#sheet").hidden && $("#vg-modal").hidden) { delete b.dataset.locked; Object.assign(b.style, { position: "", top: "", left: "", right: "" }); scrollTo(0, _lockY); }
+}
+function openSheet(html) { $("#sheet-in").innerHTML = html; $("#sheet").hidden = false; lockScroll(true); }
+function closeSheet() { const s = $("#sheet"); if (s && !s.hidden) { s.hidden = true; $("#sheet-in").innerHTML = ""; lockScroll(false); } if (TAB === "quiz") renderQuiz(); }
 
 /* ═════════ QUIZ « 2 vérités, 1 mensonge » ═════════ */
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -720,7 +732,7 @@ function renderQuiz() {
     <div class="q-score"><div><b>${P.qp || 0}</b><small>${t("points")}</small></div><div><b>${done.length ? Math.round(ok / done.length * 100) : 0} %</b><small>${t("success_rate")}</small></div><div><b>${P.qs || 0}</b><small>${t("streak")}</small></div><div><b>${pend.length}</b><small>${t("to_answer")}</small></div></div>
     <div class="seg" role="tablist"><button role="tab" data-qf="todo" aria-selected="${QF === "todo"}">${t("to_answer")} <span class="cnt">${pend.length}</span></button><button role="tab" data-qf="done" aria-selected="${QF === "done"}">${t("answered")} <span class="cnt">${done.length}</span></button></div>
     ${QF === "todo"
-      ? (pend.length ? `<div class="q-list">${pend.map(item).join("")}</div>` : `<div class="empty">${t("quiz_none")}</div>`) + (soon.length ? `<p class="hint left">${t("quiz_soon_n", soon.length)}</p>` : "")
+      ? (pend.length ? `<div class="q-list">${pend.map(item).join("")}</div>` : `<div class="empty with-m">${mascot("detective", "m-empty")}<span>${t("quiz_none")}</span></div>`) + (soon.length ? `<p class="hint left">${t("quiz_soon_n", soon.length)}</p>` : "")
       : (done.length ? `<div class="q-list">${done.slice().sort((a, b) => QS[b.k].at - QS[a.k].at).map(item).join("")}</div>` : `<div class="empty">${t("quiz_none_done")}</div>`)}`;
 }
 const qResult = ok => `<div class="q-res ${ok ? "win" : "lose"}"><span class="qr-ic">${ic(ok ? "check" : "x")}</span><span class="qr-t"><b>${ok ? t("res_win") : t("res_lose")}</b><small>${ok ? t("res_win_s") : t("res_lose_s")}</small></span><span class="qr-p">${ok ? "+1" : "0"}</span></div>`;
@@ -798,7 +810,7 @@ function trSwapHTML() {
   const search = `<input class="vt-search" id="vt-q" value="${esc(TR.q)}" placeholder="${t("tr_search")}" autocomplete="off">`;
   const all = trPartners();
   if (!TR.partner) {
-    if (!all.length) return `<p class="vt-intro">${t("tr_nobody")}</p>`;
+    if (!all.length) return `<div class="empty with-m">${mascot("swap", "m-empty")}<span>${t("tr_nobody")}</span></div>`;
     const q = trNorm(TR.q.trim());
     if (q) { const res = all.filter(u => trNorm(pseudo(u)).includes(q)); return search + (res.map(trPlRow).join("") || `<div class="vt-none">${t("tr_notfound")}</div>`); }
     const best = all.map(u => ({ u, sc: Math.min(trGive(u).length, trGet(u).length), r: trGet(u).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 5);
@@ -992,7 +1004,7 @@ function renderAccount() {
 function renderHelp() {
   const W = CFG.weights || DEF.weights, tw = RARS.reduce((s, r) => s + (W[r] || 0) * ALL.filter(c => c.r === r).length, 0) || 1;
   const odds = RARS.map(r => { const n = ALL.filter(c => c.r === r).length; return `<div class="odd r-${r}"><span class="dot"></span><b>${RL(r)}</b><small>${t("rar_desc_" + r)}</small><em>${n ? (n * (W[r] || 0) / tw * 100).toFixed(1).replace(".", LANG === "en" ? "." : ",") + " %" : "—"}</em></div>`; }).join("");
-  $("#view").innerHTML = `${pageHead(t("tab_help"), t("help_intro"))}
+  $("#view").innerHTML = `<div class="help-h">${pageHead(t("tab_help"), t("help_intro"))}${mascot("detective", "m-help")}</div>
     <div class="help">${t("help_html", CFG)}
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
@@ -1237,8 +1249,11 @@ document.addEventListener("input", e => {
   const el = $("#vt-q"); if (el) { el.focus(); try { el.setSelectionRange(c, c); } catch (er) {} }
 });
 let sx = null, swiped = false;
-document.addEventListener("pointerdown", e => { if (e.target.closest("#vg-book")) { sx = e.clientX; swiped = false; } });
-document.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { swiped = true; turn(dx < 0 ? 1 : -1); } });
+document.addEventListener("pointerdown", e => { if (e.pointerType !== "touch" && e.target.closest("#vg-book")) { sx = e.clientX; swiped = false; } });
+document.addEventListener("pointerup", e => { if (sx === null || e.pointerType === "touch") return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { swiped = true; turn(dx < 0 ? 1 : -1); } });
+let tx0 = null, ty0 = 0;
+document.addEventListener("touchstart", e => { if (e.target.closest("#vg-book")) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; swiped = false; } }, { passive: true });
+document.addEventListener("touchend", e => { if (tx0 === null) return; const t0 = e.changedTouches[0], dx = t0.clientX - tx0, dy = t0.clientY - ty0; tx0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = true; turn(dx < 0 ? 1 : -1); } }, { passive: true });
 document.addEventListener("keydown", e => {
   const m = $("#vg-modal");
   if (m && !m.hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { stepModal(e.key === "ArrowRight" ? 1 : -1); return; }
@@ -1255,7 +1270,7 @@ function renderLogin(msg) {
   $("#app").innerHTML = `<div class="login">
     <div class="login-fan">${["C", "L", "R"].map((r, i) => `<div class="lf lf${i}"><div class="card r-${r}"><div class="card-in"><div class="face front cover-face">${coverHTML()}</div></div></div></div>`).join("")}</div>
     <div class="brand big"><img class="acl-logo lg" src="logo.png" alt="ACL"><span>Sticker Album</span></div>
-    <p class="login-sub">${t("login_sub")}</p>
+    <p class="login-sub">${t("login_sub")}</p>${mascot("wave", "m-login")}
     <form id="f-login" class="form login-form"><label>${t("email")}<input name="email" type="email" autocomplete="username" required></label>
       <label>${t("password")}<input name="pw" type="password" autocomplete="current-password" required></label>
       ${msg ? `<p class="err">${msg}</p>` : ""}<button class="cta">${t("login")}</button>
@@ -1305,6 +1320,6 @@ auth.onAuthStateChanged(async u => {
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
   watch("ach", `ach/${UID}`, v => { ACHS = v || {}; });
   shell(); renderAll();
-  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => openSheet(`<div class="welcome">${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
+  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
 });
 })();

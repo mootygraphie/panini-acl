@@ -460,3 +460,72 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #app .card { color: #fff; }
 #app .card.lk-y .face.front { color: #000; }
 .fc .b b::first-letter { text-transform: uppercase; }
+
+/* ── personnages animés ── */
+.mascot { display: inline-block; flex: none; }
+.mascot .m-svg { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: #000; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.mascot .m-body, .mascot .m-skin, .mascot .m-hair, .mascot .m-face, .mascot .m-glass { fill: #fff; }
+.mascot .m-cheek { fill: #FCD900; stroke: none; }
+.mascot .m-card { fill: #FCD900; }
+.mascot .m-card-ph { fill: #000; stroke: none; }
+.mascot .m-pack { fill: #1a1a1a; }
+.mascot .m-pack-band { fill: #FCD900; stroke: none; }
+.mascot .m-glass { fill: rgba(255,255,255,.85); }
+.mascot .m-shine { stroke-width: 2.4; }
+.mascot .m-arc { stroke-dasharray: 3 7; stroke-width: 2.4; }
+.mascot .m-svg { animation: mBob 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes mBob { 50% { transform: translateY(-4px) rotate(-1deg); } }
+.mascot .m-arm-wave { transform-origin: 120px 116px; animation: mWave 1.8s ease-in-out infinite; }
+@keyframes mWave { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(-10deg); } }
+.mascot .m-eye { transform-box: fill-box; transform-origin: center; animation: mBlink 5s infinite; }
+@keyframes mBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.mascot .m-loupe { animation: mSearch 3.4s ease-in-out infinite; }
+@keyframes mSearch { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(10px, 4px); } 66% { transform: translate(-4px, 8px); } }
+.mascot .m-q { transform-box: fill-box; transform-origin: center; animation: mPop 3.4s ease-in-out infinite; }
+@keyframes mPop { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(8deg); } }
+.mascot .m-fly { animation: mFly 2.8s cubic-bezier(.45,.05,.3,1) infinite; }
+@keyframes mFly { 0% { transform: translate(44px, 148px) rotate(-10deg); } 45%, 55% { transform: translate(124px, 148px) rotate(10deg); } 100% { transform: translate(44px, 148px) rotate(-10deg); } }
+.mascot .m-hand-m { animation: mSpin 3s linear infinite; }
+.mascot .m-hand-h { animation: mSpin 36s linear infinite; }
+@keyframes mSpin { to { transform: rotate(360deg); } }
+.mascot .m-z path { opacity: 0; animation: mZ 3s ease-in-out infinite; stroke-width: 2.6; }
+.mascot .m-z path:nth-child(2) { animation-delay: .8s; }
+@keyframes mZ { 20%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+@media (prefers-reduced-motion: reduce) { .mascot * { animation: none !important; } }
+
+/* ── V2.1 : retours du 01/12 ── */
+/* icônes : touche jaune décalée */
+.ico .a { fill: var(--acl); stroke: none; }
+.hcta .hic .ico .a, .ach.done .ach-ic .ico .a, .q-res.win .qr-ic .ico .a { fill: #fff; opacity: .35; }
+#app .fbar .fab .ico .a { fill: #fff; opacity: .28; }
+/* bouton central inversé : jaune sur rond noir, pastille noire sur jaune */
+#app .fbar .fab { background: #000; color: var(--acl); box-shadow: 0 8px 18px rgba(0,0,0,.28), 0 0 0 6px var(--bg); }
+#app .fbar .fab .dot { background: var(--acl); color: #000; font-weight: 700; }
+/* inspiration appli ACL : dégradé froid en haut, bouton retour jaune arrondi, boutons secondaires gris doux */
+body { background: linear-gradient(180deg, #E9EBF3 0, #F2F2F4 380px) no-repeat, #F2F2F4; }
+.top { background: rgba(233,235,243,.86); }
+.back-link { gap: 10px; padding: 0 0 12px; color: #000; }
+.back-link .ico { width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: var(--acl); stroke-width: 2.2; }
+#app .cta.ghost { background: #E9EBF3; border-color: transparent; }
+#app .cta.ghost:hover:not(:disabled) { background: #DFE2EC; }
+.hcard, .panel, .gsec, .rk-list, .q-item, .hq, .ach, .q-score > div { border-radius: 20px; }
+/* personnages placés dans l'appli */
+.hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.mascot.m-hello { width: 92px; margin: -14px 0 -10px; }
+.hnone .mascot.m-side { width: 74px; margin: -8px 0 -12px; }
+.empty.with-m { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 18px 20px; }
+.mascot.m-empty { width: 140px; }
+.help-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; max-width: 720px; margin: 0 auto; }
+.help-h .page-h { margin-left: 0; margin-right: 0; }
+.mascot.m-help { width: 110px; margin-bottom: 8px; }
+.mascot.m-welcome { width: 130px; display: block; margin: -6px auto 4px; }
+.mascot.m-login { width: 120px; margin: -4px 0 -10px; }
+.login-fan { display: none; }
+.mascot.m-packs { width: 120px; margin-top: 4px; }
+/* album sur téléphone : la page glisse par-dessus la précédente, avec l'ombre de pliure */
+#app .book.single .page.slide-r { animation: pgInR .48s cubic-bezier(.16,1,.3,1); }
+#app .book.single .page.slide-l { animation: pgInL .48s cubic-bezier(.16,1,.3,1); }
+@keyframes pgInR { from { transform: translateX(70%) rotateY(-18deg); transform-origin: left center; box-shadow: -30px 0 40px rgba(0,0,0,.28); } }
+@keyframes pgInL { from { transform: translateX(-70%) rotateY(18deg); transform-origin: right center; box-shadow: 30px 0 40px rgba(0,0,0,.28); } }
+/* pas de défilement derrière les feuilles */
+.sheet, #app .modal { overscroll-behavior: contain; }
