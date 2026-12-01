@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.2 · 01/12/2026";
+const VERSION = "V2.3 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -151,7 +151,7 @@ const ICONS = {
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
-const mascot = (n, cls = "") => `<span class="mascot ${cls}" aria-hidden="true">${(window.MASCOTS || {})[n] || ""}</span>`;
+const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 
 /* ═════════ cartes (gabarit Happy Monday) ═════════ */
@@ -193,7 +193,7 @@ function backHTML(c) {
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
-const coverHTML = () => `<div class="face-in"><img class="acl-letters cv" src="acl-letters.png" alt="ACL"><small>Sticker Album</small></div>`;
+const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Sticker Album</small></div>`;
 
 /* ═════════ coquille de l'appli ═════════ */
 let TAB = "home";
@@ -241,7 +241,7 @@ function renderChrome() {
     <button role="menuitem" data-act="logout">${ic("logout")}${t("logout")}</button>`;
 }
 const backHome = () => `<button class="back-link" data-go="home">${ic("back")}${t("tab_home")}</button>`;
-const pageHead = (title, sub) => `<div class="page-h">${SUBPAGES.includes(TAB) ? backHome() : ""}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
+const pageHead = (title, sub) => `<div class="scr-h">${SUBPAGES.includes(TAB) ? `<button class="sq-back" data-go="home" aria-label="${t("tab_home")}">${ic("back")}</button>` : "<span></span>"}<h1>${title}</h1><span></span></div>${sub ? `<p class="scr-sub">${sub}</p>` : ""}`;
 let HOLD = false; // une animation ou un formulaire est en cours : pas de re-rendu automatique
 function go(tab) {
   if (tab === "admin" && !isAdmin()) tab = "home";
@@ -287,20 +287,25 @@ function renderHome() {
   const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0), owned = ownedN(), tot = ALL.length || 1, pct = Math.round(owned / tot * 100);
   const qn = quizPending().length, tn = trPending().length, nd = nextCreditDay(), rk = myRank();
   const achN = ACH_DEFS.filter(a => ACHS[a.id]).length;
+  const nextTxt = nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
   const dots = ["M", "L", "E"].map(r => `<span><i class="rd r${r}"></i>${ALL.filter(c => c.r === r && myC()[c.k]).length} ${RL(r)}</span>`).join("");
-  const row = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
+  const peek = ALL.filter(c => myC()[c.k]).sort((a, b) => RO[a.r] - RO[b.r]).slice(0, 3);
+  const tile = (go, icn, tag, title, sub, badge) => `<button class="htile" data-go="${go}"><span class="hart">${ic(icn, "hbig")}${badge ? `<em class="hn">${badge}</em>` : ""}</span><span class="htag">${tag}</span><b>${title}</b><small>${sub}</small><span class="hgo">${t("open")}${ic("chev")}</span></button>`;
   $("#view").innerHTML = `<div class="home">
-    <div class="hello"><div><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>${mascot("wave", "m-hello")}</div>
-    <div class="hcard hprog"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div></div>
-    ${n ? `<button class="hcta" data-go="packs"><span class="hic">${ic("pack")}</span><span class="ht"><b>${t("home_packs", n)}</b><small>${pk.bonus ? t("bonus_packs", pk.bonus) : nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : ""}</small></span>${ic("chev", "hch")}</button>`
-      : `<div class="hcard hnone">${mascot("wait", "m-side")}<span class="ht"><b>${t("no_pack_today")}</b><small>${nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over")}</small></span></div>`}
-    <div class="hcard hlist">
-      ${row("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), qn)}
-      ${row("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), tn)}
-      ${row("album", "album", t("tab_album"), t("home_album", owned, ALL.length))}
-      ${row("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"))}
-      ${row("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length))}
-    </div></div>`;
+    <div class="hello"><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>
+    ${n ? `<button class="hpack" data-go="packs"><span class="hp-t"><b>${t("home_packs", n)}</b><small>${pk.bonus ? t("bonus_packs", pk.bonus) : nextTxt}</small><span class="hp-btn">${t("open_pack")}${ic("chev")}</span></span><span class="hp-pk"><img src="acl-letters.png" alt=""></span></button>`
+      : `<div class="hcard hnone"><span class="hic">${ic("clock")}</span><span class="ht"><b>${t("no_pack_today")}</b><small>${nextTxt}</small></span></div>`}
+    <div class="hcard hprog"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div>
+      ${peek.length ? `<div class="hpeek">${peek.map(c => `<span>${cardHTML(c)}</span>`).join("")}</div>` : ""}</div>
+    <h2 class="hsec">${t("todo_now")}</h2>
+    <div class="hscroll">
+      ${tile("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), t("quiz_2t1l"), qn)}
+      ${tile("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), t("home_trades_sub"), tn)}
+      ${tile("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length), t("home_ach_sub"))}
+      ${tile("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"), t("home_rank_sub"))}
+    </div>
+    <button class="soft-btn" data-go="album">${t("see_album")}${ic("chev")}</button>
+  </div>`;
 }
 
 /* ═════════ effets (repris de Happy Monday) ═════════ */
@@ -435,13 +440,14 @@ function renderPacks() {
   }
   if (!ALL.length) { v.innerHTML = `<div class="vg-pause"><span>${ic("box")}</span><b>${t("no_cards_title")}</b><p>${t("no_cards_text")}</p></div>`; return; }
   const useBonus = !(pk.stock > 0) && pk.bonus > 0;
-  v.innerHTML = `<div class="vg-bar">${progHTML()}</div>
-    <section class="stage" id="vg-stage">${stockLine(pk)}<div class="pack-msg" id="vg-packmsg"></div>
+  v.innerHTML = `${pageHead(t("tab_packs"))}
+    <section class="stage" id="vg-stage"><div class="pack-msg" id="vg-packmsg"></div>
     <button class="pack${useBonus ? " bonus" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
       <div class="pack-body"></div><div class="pack-top"></div>
       <div class="pack-label"><img class="acl-letters pk" src="acl-letters.png" alt="ACL"><b>Sticker Album</b><div class="kinds">${useBonus ? t("bonus_pack") : ""}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
-    <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}</button>
-    <p class="odds">${t("odds_line", CFG.packSize)}</p>${n < 1 ? mascot("wait", "m-packs") : ""}</section>`;
+    <div class="pk-txt"><h2>${n ? t("home_packs", n) : t("no_pack_today")}</h2><p>${pk.bonus ? t("bonus_packs", pk.bonus) + " · " : ""}${pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nextCreditDay() != null ? t("next_packs", CFG.packsPerDay, nextCreditDay() === dayNum() + 1 ? t("tomorrow") : fmtDay(nextCreditDay())) : t("game_over"))}</p></div>
+    <div class="big-btns"><button class="big-btn" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}${ic("chev")}</button><button class="big-btn soft" data-go="album">${t("see_album")}</button></div>
+    <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
   if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
 }
 let opening = false;

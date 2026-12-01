@@ -100,6 +100,7 @@ fr: {
   fact_soon: "à découvrir", fact_color: "Couleur préférée", fact_dreamcar: "Voiture de rêve", fact_pet: "Animal de compagnie", fact_firstcar: "Première voiture", fact_holiday: "Destination préférée", fact_dish: "Plat préféré", fact_sport: "Sport", fact_song: "Chanson pour la route", fact_talent: "Talent caché", fact_movie: "Film culte", fact_season: "Saison préférée", fact_nickname: "Surnom", fact_brand: "Marque", fact_plate: "Plaque", fact_type: "Type", fact_since: "Dans la flotte depuis",
   ad_look_y: "Carte entièrement jaune", ad_facts: "Au verso : 3 infos", ad_facts_hint: "Choisis 3 questions différentes et écris les réponses (en français, traductions plus bas).", ad_fact_a: "Réponse",
   dark_mode: "Mode sombre",
+  open: "Ouvrir", todo_now: "À faire maintenant", home_trades_sub: "Doubles et dons entre collègues", home_ach_sub: "Des paquets Nouveauté à gagner", home_rank_sub: "Collection et quiz", see_album: "Voir mon album",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -200,6 +201,7 @@ en: {
   fact_soon: "to be revealed", fact_color: "Favourite colour", fact_dreamcar: "Dream car", fact_pet: "Pet", fact_firstcar: "First car", fact_holiday: "Favourite destination", fact_dish: "Favourite dish", fact_sport: "Sport", fact_song: "Road-trip song", fact_talent: "Hidden talent", fact_movie: "Cult film", fact_season: "Favourite season", fact_nickname: "Nickname", fact_brand: "Make", fact_plate: "Plate", fact_type: "Type", fact_since: "In the fleet since",
   ad_look_y: "Fully yellow card", ad_facts: "On the back: 3 facts", ad_facts_hint: "Pick 3 different questions and write the answers (in French, translations below).", ad_fact_a: "Answer",
   dark_mode: "Dark mode",
+  open: "Open", todo_now: "To do now", home_trades_sub: "Doubles and gifts between colleagues", home_ach_sub: "Bonus packs to win", home_rank_sub: "Collection and quiz", see_album: "See my album",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -300,5 +302,6 @@ de: {
   fact_soon: "bald verraten", fact_color: "Lieblingsfarbe", fact_dreamcar: "Traumauto", fact_pet: "Haustier", fact_firstcar: "Erstes Auto", fact_holiday: "Lieblingsziel", fact_dish: "Lieblingsessen", fact_sport: "Sport", fact_song: "Song für die Fahrt", fact_talent: "Verborgenes Talent", fact_movie: "Kultfilm", fact_season: "Lieblingsjahreszeit", fact_nickname: "Spitzname", fact_brand: "Marke", fact_plate: "Kennzeichen", fact_type: "Typ", fact_since: "In der Flotte seit",
   ad_look_y: "Komplett gelbe Karte", ad_facts: "Rückseite: 3 Infos", ad_facts_hint: "Wähle 3 verschiedene Fragen und schreib die Antworten (auf Französisch, Übersetzungen unten).", ad_fact_a: "Antwort",
   dark_mode: "Dunkelmodus",
+  open: "Öffnen", todo_now: "Jetzt zu tun", home_trades_sub: "Doppelte und Geschenke unter Kollegen", home_ach_sub: "Bonus-Päckchen zu gewinnen", home_rank_sub: "Sammlung und Quiz", see_album: "Mein Album ansehen",
 },
 };

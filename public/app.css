@@ -602,3 +602,69 @@ body { background: linear-gradient(180deg, #E9EBF3 0, #F2F2F4 380px) no-repeat, 
 :root[data-theme="dark"] .mascot .m-svg { stroke: #000; }
 :root[data-theme="dark"] .login-form { background: #1B1B1B; }
 :root[data-theme="dark"] .vt-opt[aria-pressed="true"]::after { border-color: #fff; }
+
+/* ── V2.3 : interface inspirée de l'appli ACL ── */
+:root { --soft-card: #EEF0F6; }
+:root[data-theme="dark"] { --soft-card: #1B1B1B; }
+body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, #F6F6F9; }
+:root[data-theme="dark"] body { background: #111; }
+.top { background: rgba(230,232,242,.86); }
+/* cartes douces et plates */
+.hcard, .panel, .gsec, .rk-list, .q-item, .hq, .ach, .q-score > div, .empty { background: var(--soft-card); box-shadow: none; border-radius: 22px; }
+.q-item:hover { transform: none; background: color-mix(in srgb, var(--soft-card) 85%, #000 4%); }
+/* en-tête d'écran : titre centré + bouton retour carré jaune */
+.scr-h { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; max-width: 720px; margin: 4px auto 6px; }
+.scr-h h1 { margin: 0; text-align: center; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.sq-back { width: 44px; height: 44px; border-radius: 14px; border: none; background: var(--acl); color: #000; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.sq-back .ico { width: 20px; height: 20px; stroke-width: 2; }
+.scr-sub { max-width: 560px; margin: 0 auto 20px; text-align: center; color: var(--text2); font-size: 14.5px; }
+/* grands boutons (rectangles arrondis, comme l'appli ACL) */
+.big-btns { display: flex; flex-direction: column; gap: 10px; width: min(420px, 100%); }
+.big-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border: none; border-radius: 18px; background: var(--acl); color: #000; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
+.big-btn .ico { width: 20px; height: 20px; }
+.big-btn.soft { background: var(--soft); color: var(--text); }
+.big-btn:disabled { opacity: .45; cursor: default; }
+.soft-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 54px; border: none; border-radius: 18px; background: var(--soft-card); color: var(--text); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.soft-btn .ico { width: 18px; height: 18px; }
+/* paquets : composition centrée */
+#app .stage { gap: 16px; }
+.pk-txt { text-align: center; max-width: 420px; }
+.pk-txt h2 { margin: 6px 0 4px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.pk-txt p { margin: 0; color: var(--text2); }
+/* accueil */
+.hello h1 { font-size: 28px; }
+.hpack { display: flex; align-items: center; gap: 12px; width: 100%; border: none; text-align: left; border-radius: 22px; padding: 18px; background: #000; color: #fff; cursor: pointer; overflow: hidden; position: relative; }
+.hp-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.hp-t b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.hp-t small { color: #B3B3B3; font-size: 13px; }
+.hp-btn { align-self: flex-start; margin-top: 12px; display: inline-flex; align-items: center; gap: 4px; background: var(--acl); color: #000; border-radius: 14px; padding: 9px 14px; font-weight: 600; font-size: 14px; }
+.hp-btn .ico { width: 16px; height: 16px; }
+.hp-pk { width: 76px; aspect-ratio: 5 / 7.4; border-radius: 10px; background: var(--acl); display: grid; place-items: center; transform: rotate(8deg); box-shadow: 0 10px 24px rgba(252,217,0,.25); flex: none; position: relative; overflow: hidden; }
+.hp-pk::before { content: ""; position: absolute; inset: 0 0 auto; height: 12%; background: #111; }
+.hp-pk img { width: 82%; }
+.hpeek { display: flex; justify-content: flex-end; margin-top: -60px; pointer-events: none; }
+.hpeek span { width: 52px; margin-left: -18px; }
+.hpeek span:nth-child(1) { transform: rotate(-10deg) translateY(6px); } .hpeek span:nth-child(3) { transform: rotate(10deg) translateY(6px); }
+.hpeek .card { width: 100%; }
+.hprog .hbar, .hprog .hdots { max-width: calc(100% - 130px); }
+@media (max-width: 420px) { .hpeek { display: none; } .hprog .hbar, .hprog .hdots { max-width: none; } }
+.hsec { margin: 10px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.hscroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.htile { flex: 0 0 min(64%, 240px); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; border: none; border-radius: 22px; padding: 12px 12px 16px; background: var(--soft-card); color: var(--text); cursor: pointer; }
+.hart { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; background: var(--surface); display: grid; place-items: center; margin-bottom: 6px; }
+.hart .hbig { width: 56px; height: 56px; stroke-width: 1.4; }
+.hart .hn { position: absolute; top: 10px; right: 10px; background: #000; color: var(--acl); border-radius: 40px; font-size: 12px; font-weight: 700; font-style: normal; padding: 2px 9px; }
+.htag { background: var(--acl); color: #000; border-radius: 8px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+.htile b { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.htile small { color: var(--text3); font-size: 12.5px; }
+.hgo { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; font-weight: 600; font-size: 13px; }
+.hgo .ico { width: 16px; height: 16px; }
+@media (min-width: 760px) { .hscroll { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; } .htile { flex: none; } }
+.home { max-width: 760px; }
+/* verso : logo officiel sur noir */
+#app .cover-face .acl-logo.cv { width: 62%; filter: none; }
+:root[data-theme="dark"] .hpack { border: 1px solid #333; }
+:root[data-theme="dark"] .hart .hn { background: var(--acl); color: #000; }
+
+.hello { display: block; }
