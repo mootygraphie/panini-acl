@@ -1,0 +1,10 @@
+name: Test de bout en bout
+on: workflow_dispatch
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin requests
+      - run: python tools/smoke.py
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
