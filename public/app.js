@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.1 · 01/12/2026";
+const VERSION = "V2.2 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -28,6 +28,16 @@ function setLang(l) {
   if (UID) db.ref(`accounts/${UID}/lang`).set(l).catch(() => {});
   build(); COVER = null; renderAll();
 }
+
+/* ═════════ mode sombre ═════════ */
+let THEME = (() => { try { return localStorage.getItem("acl_theme") === "dark" ? "dark" : "light"; } catch (e) { return "light"; } })();
+function applyTheme() {
+  document.documentElement.dataset.theme = THEME;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME === "dark" ? "#111111" : "#E9EBF3";
+}
+function setTheme(th) { THEME = th === "dark" ? "dark" : "light"; try { localStorage.setItem("acl_theme", THEME); } catch (e) {} applyTheme(); if (UID) renderChrome(); if (TAB === "account") renderAll(); }
+applyTheme();
+const themeSwitch = () => `<button class="tgl" data-theme-tgl role="switch" aria-checked="${THEME === "dark"}"><span>${t("dark_mode")}</span><i><b></b></i></button>`;
 
 /* ═════════ outils ═════════ */
 const $ = s => document.querySelector(s);
@@ -183,7 +193,7 @@ function backHTML(c) {
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
-const coverHTML = () => `<div class="face-in"><span class="ball"><img class="acl-logo cv" src="logo.png" alt="ACL"></span><b>Sticker <span>Album</span></b><small>${t("pack")}</small></div>`;
+const coverHTML = () => `<div class="face-in"><img class="acl-letters cv" src="acl-letters.png" alt="ACL"><small>Sticker Album</small></div>`;
 
 /* ═════════ coquille de l'appli ═════════ */
 let TAB = "home";
@@ -226,6 +236,7 @@ function renderChrome() {
     <button role="menuitem" data-go="ach">${ic("ach")}${t("tab_ach")}</button>
     <button role="menuitem" data-go="help">${ic("help")}${t("tab_help")}</button>
     ${isAdmin() ? `<button role="menuitem" data-go="admin">${ic("tools")}${t("tab_admin")}</button>` : ""}
+    ${themeSwitch()}
     <div class="menu-langs">${LANGS.map(l => `<button data-lang="${l}" aria-pressed="${LANG === l}">${l.toUpperCase()}</button>`).join("")}</div>
     <button role="menuitem" data-act="logout">${ic("logout")}${t("logout")}</button>`;
 }
@@ -428,7 +439,7 @@ function renderPacks() {
     <section class="stage" id="vg-stage">${stockLine(pk)}<div class="pack-msg" id="vg-packmsg"></div>
     <button class="pack${useBonus ? " bonus" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
       <div class="pack-body"></div><div class="pack-top"></div>
-      <div class="pack-label"><img class="acl-logo pk" src="logo.png" alt="ACL"><b>Sticker <span>Album</span></b><div class="kinds">${useBonus ? t("bonus_pack") : ""}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
+      <div class="pack-label"><img class="acl-letters pk" src="acl-letters.png" alt="ACL"><b>Sticker Album</b><div class="kinds">${useBonus ? t("bonus_pack") : ""}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
     <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}</button>
     <p class="odds">${t("odds_line", CFG.packSize)}</p>${n < 1 ? mascot("wait", "m-packs") : ""}</section>`;
   if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
@@ -927,6 +938,7 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 
 /* ═════════ CLASSEMENTS ═════════ */
 let RK = "col";
+const THEMES = ["light", "dark"];
 function renderRank() {
   const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p).map(([u, p]) => ({ u, ...p }));
   const tot = ALL.length || 1;
@@ -938,8 +950,7 @@ function renderRank() {
   const list = L.filter(conf.on).sort(conf.sort), meI = list.findIndex(p => p.u === UID);
   const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span><span class="vt-av">${esc(ini(p.p))}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
-    <div class="seg three" role="tablist">${[["col", t("rk_col")], ["tr", t("rk_tr")], ["quiz", t("rk_quiz")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>
-    ${RK === "tr" ? `<p class="hint left">${t("rk_tr_rule")}</p>` : ""}
+    <div class="seg" role="tablist">${[["col", t("rk_col")], ["quiz", t("rk_quiz")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>
     ${list.length ? `<div class="rk-list">${list.slice(0, 50).map(row).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : `<div class="empty">${t("rk_empty")}</div>`}`;
 }
 
@@ -982,6 +993,7 @@ function renderAccount() {
       <div class="panel">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div><p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
       <div class="panel">
         <form id="f-pseudo" class="form"><label>${t("pseudo")}<input name="pseudo" maxlength="24" minlength="2" required value="${esc(ACC.pseudo || "")}"></label><p class="hint left">${t("pseudo_hint")}</p><button class="cta">${t("save")}</button></form>
+        <div class="form">${themeSwitch()}</div>
         <div class="form"><label>${t("language")}</label><div class="lang-pick">${LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${LANG === l}">${{ fr: "Français", en: "English", de: "Deutsch" }[l]}</button>`).join("")}</div></div>
         <form id="f-pw" class="form"><label>${t("current_pw")}<input type="password" name="cur" autocomplete="current-password" required></label><label>${t("new_pw")}<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><button class="cta ghost">${t("change_pw")}</button></form>
         <p class="hint left">${t("email")} : <b>${esc(USER.email)}</b></p>
@@ -1217,6 +1229,7 @@ async function recalcRarities() {
 document.addEventListener("click", e => {
   const vt = e.target.closest("[data-vt]"); if (vt && TAB === "trades" || vt && vt.dataset.vt === "gotok") { trClick(vt); return; }
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
+  if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
   const a = e.target.closest("[data-act]");

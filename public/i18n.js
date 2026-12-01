@@ -54,7 +54,7 @@ fr: {
   tr_sent_ok: p => `Proposition envoyée à ${p}`, tr_gift_ok: p => `Cadeau envoyé à ${p}`, gift_received: "Cadeau reçu !", trade_done: "Échange réussi !",
   tr_got_sub: (p, n, gift) => `${p} ${gift ? "t'a offert" : "t'a donné"} ${n > 1 ? `ces ${n} cartes` : "cette carte"}. Les nouvelles t'attendent dans l'album.`, great: "Super !",
   tr_accepted_by: (p, gift) => `${p} a accepté ${gift ? "ton cadeau" : "ton échange"} !`,
-  rk_intro: "Les meilleurs collectionneurs, échangeurs et détectives de mensonges de l'ACL.", rk_col: "Collection", rk_tr: "Échanges", rk_quiz: "Quiz",
+  rk_intro: "Les meilleurs collectionneurs et détectives de mensonges de l'ACL.", rk_col: "Collection", rk_tr: "Échanges", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} cartes · ${l} Oldtimer ou Mythic`, rk_tr_sub: n => `${n} partenaire${s(n, "", "s")} différent${s(n, "", "s")}`, rk_q_sub: (n, p) => `${n} quiz · ${p} % de réussite`,
   rk_tr_rule: "Pour rester fair-play : au maximum 2 échanges par semaine comptent avec la même personne.", rk_empty: "Personne dans ce classement pour l'instant.",
   ach_intro: "Chaque palier atteint t'offre des paquets Nouveauté : ils contiennent toujours au moins une carte que tu n'as pas encore.",
@@ -72,7 +72,7 @@ fr: {
     <details class="hq"><summary>L'album</summary><p>L'album est rangé par service. Tes nouvelles cartes se collent toutes seules à leur place. Touche une carte pour l'agrandir, touche-la encore pour voir son verso. Ta propre carte t'est offerte.</p></details>
     <details class="hq"><summary>❓ Les quiz</summary><p>Chaque carte d'un collègue débloque son quiz <b>« 2 vérités, 1 mensonge »</b>. Trouve le mensonge : <b>1 point</b> si c'est juste, 0 sinon. Une seule tentative, mais aucun délai : réponds quand tu veux, depuis l'onglet Quiz.</p></details>
     <details class="hq"><summary>Les échanges</summary><p>Tu ne peux échanger que tes <b>doubles</b>, ${c.tradeMax} cartes maximum de chaque côté. Tu peux aussi faire un <b>don</b> sans rien demander en retour. Une proposition expire au bout de ${Math.round(c.tradeTtlH / 24)} jours. L'échange se fait en entier ou pas du tout : personne ne peut se faire avoir.</p></details>
-    <details class="hq"><summary>Les classements</summary><p>Trois classements : les meilleurs <b>collectionneurs</b> (pourcentage de l'album), les meilleurs <b>échangeurs</b> (échanges acceptés, 2 par semaine au maximum avec la même personne) et les meilleurs au <b>quiz</b> (points). C'est ton pseudo qui s'affiche.</p></details>
+    <details class="hq"><summary>Les classements</summary><p>Deux classements : les meilleurs <b>collectionneurs</b> (pourcentage de l'album) et les meilleurs au <b>quiz</b> (points). C'est ton pseudo qui s'affiche.</p></details>
     <details class="hq"><summary>Les hauts faits</summary><p>Ouvre des paquets, complète l'album, trouve des raretés, réponds aux quiz, échange : chaque palier débloque des paquets Nouveauté .</p></details>
     <details class="hq"><summary>Mon compte</summary><p>Change ton pseudo, ta langue et ton mot de passe dans <b>Mon compte</b> (menu en haut à droite). Mot de passe oublié ? Utilise le lien sur l'écran de connexion.</p></details>`,
   help_rar_t: "Les raretés", help_rar_p: "La rareté d'une carte dépend de l'ancienneté à l'ACL. Quelques exceptions (la direction, certains véhicules, les logos) ont une rareté spéciale. Chance de tirer une carte de chaque rareté :",
@@ -99,6 +99,7 @@ fr: {
   mode_book: "Livre", mode_grid: "Grille", f_all: "Toutes", f_own: "Collées", f_miss: "Manquantes", f_dup: "Doubles", album_search: "Chercher un nom", album_none: "Aucune carte ne correspond.",
   fact_soon: "à découvrir", fact_color: "Couleur préférée", fact_dreamcar: "Voiture de rêve", fact_pet: "Animal de compagnie", fact_firstcar: "Première voiture", fact_holiday: "Destination préférée", fact_dish: "Plat préféré", fact_sport: "Sport", fact_song: "Chanson pour la route", fact_talent: "Talent caché", fact_movie: "Film culte", fact_season: "Saison préférée", fact_nickname: "Surnom", fact_brand: "Marque", fact_plate: "Plaque", fact_type: "Type", fact_since: "Dans la flotte depuis",
   ad_look_y: "Carte entièrement jaune", ad_facts: "Au verso : 3 infos", ad_facts_hint: "Choisis 3 questions différentes et écris les réponses (en français, traductions plus bas).", ad_fact_a: "Réponse",
+  dark_mode: "Mode sombre",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -153,7 +154,7 @@ en: {
   tr_sent_ok: p => `Offer sent to ${p}`, tr_gift_ok: p => `Gift sent to ${p}`, gift_received: "Gift received!", trade_done: "Trade complete!",
   tr_got_sub: (p, n, gift) => `${p} ${gift ? "gave you" : "traded you"} ${n > 1 ? `these ${n} cards` : "this card"}. The new ones are waiting in your album.`, great: "Great!",
   tr_accepted_by: (p, gift) => `${p} accepted your ${gift ? "gift" : "trade"}!`,
-  rk_intro: "ACL's best collectors, traders and lie detectors.", rk_col: "Collection", rk_tr: "Trades", rk_quiz: "Quiz",
+  rk_intro: "ACL's best collectors and lie detectors.", rk_col: "Collection", rk_tr: "Trades", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} cards · ${l} Oldtimer or Mythic`, rk_tr_sub: n => `${n} different partner${s(n, "", "s")}`, rk_q_sub: (n, p) => `${n} quiz${n > 1 ? "zes" : ""} · ${p}% success`,
   rk_tr_rule: "To keep it fair: at most 2 trades per week with the same person count.", rk_empty: "Nobody in this ranking yet.",
   ach_intro: "Each milestone gives you Bonus packs : they always contain at least one card you don't have yet.",
@@ -171,7 +172,7 @@ en: {
     <details class="hq"><summary>The album</summary><p>The album is organised by department. New cards stick themselves in place. Tap a card to enlarge it, tap again to see the back. Your own card is a gift.</p></details>
     <details class="hq"><summary>❓ Quizzes</summary><p>Each colleague card unlocks their <b>“2 truths, 1 lie”</b> quiz. Find the lie: <b>1 point</b> if you're right, 0 otherwise. One try only, but no time limit: answer whenever you like from the Quiz tab.</p></details>
     <details class="hq"><summary>Trades</summary><p>You can only trade your <b>doubles</b>, up to ${c.tradeMax} cards on each side. You can also make a <b>gift</b> without asking anything back. An offer expires after ${Math.round(c.tradeTtlH / 24)} days. A trade happens completely or not at all: nobody can be cheated.</p></details>
-    <details class="hq"><summary>Rankings</summary><p>Three rankings: best <b>collectors</b> (album percentage), best <b>traders</b> (accepted trades, at most 2 per week with the same person) and best at the <b>quiz</b> (points). Your nickname is shown.</p></details>
+    <details class="hq"><summary>Rankings</summary><p>Two rankings: best <b>collectors</b> (album percentage) and best at the <b>quiz</b> (points). Your nickname is shown.</p></details>
     <details class="hq"><summary>Achievements</summary><p>Open packs, complete the album, find rare cards, answer quizzes, trade: each milestone unlocks Bonus packs .</p></details>
     <details class="hq"><summary>My account</summary><p>Change your nickname, language and password in <b>My account</b> (menu at the top right). Forgot your password? Use the link on the login screen.</p></details>`,
   help_rar_t: "Rarities", help_rar_p: "A card's rarity depends on seniority at ACL. A few exceptions (management, some vehicles, the logos) have a special rarity. Chance of drawing a card of each rarity:",
@@ -198,6 +199,7 @@ en: {
   mode_book: "Book", mode_grid: "Grid", f_all: "All", f_own: "Stuck", f_miss: "Missing", f_dup: "Doubles", album_search: "Search a name", album_none: "No card matches.",
   fact_soon: "to be revealed", fact_color: "Favourite colour", fact_dreamcar: "Dream car", fact_pet: "Pet", fact_firstcar: "First car", fact_holiday: "Favourite destination", fact_dish: "Favourite dish", fact_sport: "Sport", fact_song: "Road-trip song", fact_talent: "Hidden talent", fact_movie: "Cult film", fact_season: "Favourite season", fact_nickname: "Nickname", fact_brand: "Make", fact_plate: "Plate", fact_type: "Type", fact_since: "In the fleet since",
   ad_look_y: "Fully yellow card", ad_facts: "On the back: 3 facts", ad_facts_hint: "Pick 3 different questions and write the answers (in French, translations below).", ad_fact_a: "Answer",
+  dark_mode: "Dark mode",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -252,7 +254,7 @@ de: {
   tr_sent_ok: p => `Angebot an ${p} gesendet`, tr_gift_ok: p => `Geschenk an ${p} gesendet`, gift_received: "Geschenk erhalten!", trade_done: "Tausch erfolgreich!",
   tr_got_sub: (p, n, gift) => `${p} hat dir ${n > 1 ? `diese ${n} Karten` : "diese Karte"} ${gift ? "geschenkt" : "gegeben"}. Die neuen warten in deinem Album.`, great: "Super!",
   tr_accepted_by: (p, gift) => `${p} hat ${gift ? "dein Geschenk" : "deinen Tausch"} angenommen!`,
-  rk_intro: "Die besten Sammler, Tauscher und Lügendetektive des ACL.", rk_col: "Sammlung", rk_tr: "Tausch", rk_quiz: "Quiz",
+  rk_intro: "Die besten Sammler und Lügendetektive des ACL.", rk_col: "Sammlung", rk_tr: "Tausch", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} Karten · ${l} Oldtimer oder Mythic`, rk_tr_sub: n => `${n} verschiedene Partner`, rk_q_sub: (n, p) => `${n} Quiz · ${p} % richtig`,
   rk_tr_rule: "Fair Play: Pro Woche zählen höchstens 2 Tauschgeschäfte mit derselben Person.", rk_empty: "Noch niemand in dieser Rangliste.",
   ach_intro: "Jede erreichte Stufe schenkt dir Bonus-Päckchen : Sie enthalten immer mindestens eine Karte, die du noch nicht hast.",
@@ -270,7 +272,7 @@ de: {
     <details class="hq"><summary>Das Album</summary><p>Das Album ist nach Abteilungen geordnet. Neue Karten kleben sich von selbst an ihren Platz. Tippe auf eine Karte, um sie zu vergrößern, und noch einmal, um die Rückseite zu sehen. Deine eigene Karte bekommst du geschenkt.</p></details>
     <details class="hq"><summary>❓ Die Quiz</summary><p>Jede Karte einer Kollegin oder eines Kollegen schaltet ein Quiz <b>„2 Wahrheiten, 1 Lüge“</b> frei. Finde die Lüge: <b>1 Punkt</b>, wenn du richtig liegst, sonst 0. Nur ein Versuch, aber ohne Zeitlimit: antworte im Quiz-Tab, wann du willst.</p></details>
     <details class="hq"><summary>Tauschen</summary><p>Du kannst nur deine <b>Doppelten</b> tauschen, höchstens ${c.tradeMax} Karten pro Seite. Du kannst auch etwas <b>schenken</b>, ohne etwas zurückzuverlangen. Ein Angebot läuft nach ${Math.round(c.tradeTtlH / 24)} Tagen ab. Ein Tausch findet ganz oder gar nicht statt: Niemand kann übers Ohr gehauen werden.</p></details>
-    <details class="hq"><summary>Ranglisten</summary><p>Drei Ranglisten: die besten <b>Sammler</b> (Prozent des Albums), die besten <b>Tauscher</b> (angenommene Tauschgeschäfte, höchstens 2 pro Woche mit derselben Person) und die Besten im <b>Quiz</b> (Punkte). Angezeigt wird dein Spitzname.</p></details>
+    <details class="hq"><summary>Ranglisten</summary><p>Zwei Ranglisten: die besten <b>Sammler</b> (Prozent des Albums) und die Besten im <b>Quiz</b> (Punkte). Angezeigt wird dein Spitzname.</p></details>
     <details class="hq"><summary>Erfolge</summary><p>Päckchen öffnen, das Album füllen, Seltenheiten finden, Quiz beantworten, tauschen: Jede Stufe schaltet Bonus-Päckchen frei.</p></details>
     <details class="hq"><summary>Mein Konto</summary><p>Spitzname, Sprache und Passwort änderst du unter <b>Mein Konto</b> (Menü oben rechts). Passwort vergessen? Nutze den Link auf dem Anmeldebildschirm.</p></details>`,
   help_rar_t: "Die Seltenheiten", help_rar_p: "Die Seltenheit einer Karte hängt von der Betriebszugehörigkeit beim ACL ab. Einige Ausnahmen (Geschäftsleitung, manche Fahrzeuge, die Logos) haben eine besondere Seltenheit. Chance, eine Karte jeder Seltenheit zu ziehen:",
@@ -297,5 +299,6 @@ de: {
   mode_book: "Buch", mode_grid: "Raster", f_all: "Alle", f_own: "Eingeklebt", f_miss: "Fehlend", f_dup: "Doppelte", album_search: "Namen suchen", album_none: "Keine Karte passt.",
   fact_soon: "bald verraten", fact_color: "Lieblingsfarbe", fact_dreamcar: "Traumauto", fact_pet: "Haustier", fact_firstcar: "Erstes Auto", fact_holiday: "Lieblingsziel", fact_dish: "Lieblingsessen", fact_sport: "Sport", fact_song: "Song für die Fahrt", fact_talent: "Verborgenes Talent", fact_movie: "Kultfilm", fact_season: "Lieblingsjahreszeit", fact_nickname: "Spitzname", fact_brand: "Marke", fact_plate: "Kennzeichen", fact_type: "Typ", fact_since: "In der Flotte seit",
   ad_look_y: "Komplett gelbe Karte", ad_facts: "Rückseite: 3 Infos", ad_facts_hint: "Wähle 3 verschiedene Fragen und schreib die Antworten (auf Französisch, Übersetzungen unten).", ad_fact_a: "Antwort",
+  dark_mode: "Dunkelmodus",
 },
 };
