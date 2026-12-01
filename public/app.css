@@ -779,3 +779,12 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 #app .bk-facts { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; }
 #app .bk-facts::-webkit-scrollbar { display: none; }
 .me-h.gift b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: #FCD900; transform: skewX(-12deg); }
+
+/* verso Secret Santa */
+#app .bk-more { display: flex; align-items: center; gap: .4em; font-size: .5em; font-weight: 700; color: #FCD900; padding: .4em 0 0; }
+#app .bk-more .ico, #app .bk-gt .ico { width: 1.3em; height: 1.3em; flex: none; }
+#app .bk-gift { background: repeating-linear-gradient(-12deg, transparent 0 1.1em, rgba(252,217,0,.05) 1.1em 1.25em), radial-gradient(circle at 50% 0%, #2a2508, #0f0f12 70%); }
+#app .bk-gift .bk-h span { color: #FCD900; }
+#app .bk-gt { display: flex; align-items: center; gap: .45em; font-size: .62em; color: #000; background: #FCD900; padding: .45em .6em; border-radius: .5em; margin: .1em 0 .2em; }
+#app .bk-gift .bk-row.fact span { color: #CFCFCF; }
+.vt-sub .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }

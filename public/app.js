@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.12 · 01/12/2026";
+const VERSION = "V2.13 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -193,9 +193,14 @@ function frontHTML(c) {
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
 const FACT_KEYS = ["hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
-const factList = c => { const f = (c.facts || []).filter(x => x && x.k), done = f.filter(x => loc(x.a)); return done.length ? done : f.slice(0, 3); };
-const factRows = c => factList(c).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
-function backHTML(c) {
+const isGiftK = k => ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"].includes(k);
+const giftFacts = c => (c.facts || []).filter(x => x && x.k && isGiftK(x.k) && loc(x.a));
+const factList = (c, part) => { const f = (c.facts || []).filter(x => x && x.k), done = f.filter(x => loc(x.a));
+  if (part === "gift") return giftFacts(c);
+  const know = done.filter(x => !isGiftK(x.k)); return know.length ? know : done.length ? [] : f.slice(0, 3); };
+const factRows = (c, part) => factList(c, part).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
+function backHTML(c, part) {
+  if (part === "gift") return giftBackHTML(c);
   const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const yl = c.fam === "e" ? t("since") : c.fam === "v" ? t("model_year") : t("year");
@@ -203,7 +208,13 @@ function backHTML(c) {
     ${c.role ? `<div class="bk-row"><span>${c.fam === "e" ? t("role") : t("about")}</span><b class="wrap">${esc(c.role)}</b></div>` : ""}
     ${c.yr ? `<div class="bk-row"><span>${yl}</span><b>${esc(c.yr)}</b></div>` : ""}
     ${hasQuiz(c.k) || c.fam === "e" ? `<div class="bk-row"><span>${t("quiz")}</span><b>${q}</b></div>` : ""}
-    <div class="bk-facts">${factRows(c)}</div>
+    <div class="bk-facts">${factRows(c)}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
+    <div class="bk-f">${RL(c.r)} · N° ${String(c.no || 0).padStart(3, "0")}</div></div>`;
+}
+function giftBackHTML(c) {
+  return `<div class="face-in bk bk-gift"><div class="bk-h"><b>${c.fam === "e" ? pname(c.n) : esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
+    <div class="bk-gt">${ic("gift")}<b>${t("me_gift_t")}</b></div>
+    <div class="bk-facts">${factRows(c, "gift")}</div>
     <div class="bk-f">${RL(c.r)} · N° ${String(c.no || 0).padStart(3, "0")}</div></div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
@@ -747,11 +758,18 @@ function showModalCard(dir) {
   box.innerHTML = cardHTML(c);
   box.classList.remove("from-l", "from-r"); void box.offsetWidth; if (dir) box.classList.add(dir > 0 ? "from-r" : "from-l");
   const sec = SECS[c.sec] || {};
-  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${t("modal_tip")}</small>`;
+  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}</small>`;
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
-  card.addEventListener("click", () => { card.classList.toggle("flipped"); card.querySelector(".card-in").style.transform = ""; });
+  const faces = giftFacts(c).length ? [frontHTML(c), backHTML(c), backHTML(c, "gift")] : null;
+  let step = 0;
+  card.addEventListener("click", () => {
+    step++;
+    if (faces) card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = faces[step % 3];
+    card.classList.toggle("flipped", step % 2 === 1); card.querySelector(".card-in").style.transform = "";
+    if (faces) hydratePhotos(card);
+  });
   tilt(card);
 }
 function stepModal(d) { const n = MI + d; if (n < 0 || n >= MLIST.length) return; MI = n; showModalCard(d); }
@@ -860,7 +878,9 @@ function trSwapHTML() {
     const q = trNorm(TR.q.trim());
     if (q) { const res = all.filter(u => trNorm(pseudo(u)).includes(q)); return search + (res.map(trPlRow).join("") || `<div class="vt-none">${t("tr_notfound")}</div>`); }
     const best = all.map(u => ({ u, sc: Math.min(trGive(u).length, trGet(u).length), r: trGet(u).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 5);
-    return search + (best.length ? `<div class="vt-sub">${t("tr_suggest")}</div>${best.map(x => trPlRow(x.u)).join("")}` : `<p class="vt-intro">${t("tr_search_hint")}</p>`);
+    const giv = all.filter(u => !trGet(u).length && trGive(u).length).sort((a, b) => trGive(b).length - trGive(a).length).slice(0, 5);
+    return search + (best.length ? `<div class="vt-sub">${t("tr_suggest")}</div>${best.map(x => trPlRow(x.u)).join("")}` : `<p class="vt-intro">${t("tr_search_hint")}</p>`)
+      + (giv.length ? `<div class="vt-sub">${ic("gift")}${t("tr_gift_sugg")}</div><p class="vt-intro">${t("tr_gift_sugg_p")}</p>${giv.map(trPlRow).join("")}` : "");
   }
   const u = TR.partner, g = trGive(u), r = trGet(u), MAX = CFG.tradeMax || 3;
   TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
