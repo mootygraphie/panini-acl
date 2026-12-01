@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.7 · 01/12/2026";
+const VERSION = "V2.8 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -301,14 +301,14 @@ function renderHome() {
   const achN = ACH_DEFS.filter(a => ACHS[a.id]).length;
   const nextTxt = nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
   const dots = ["M", "L", "E"].map(r => `<span><i class="rd r${r}"></i>${ALL.filter(c => c.r === r && myC()[c.k]).length} ${RL(r)}</span>`).join("");
-  const peek = ALL.filter(c => myC()[c.k]).sort((a, b) => RO[a.r] - RO[b.r]).slice(0, 3);
+  const mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
   const tile = (go, icn, tag, title, sub, badge) => `<button class="htile" data-go="${go}"><span class="hart">${ic(icn, "hbig")}${badge ? `<em class="hn">${badge}</em>` : ""}</span><span class="htag">${tag}</span><b>${title}</b><small>${sub}</small><span class="hgo">${t("open")}${ic("chev")}</span></button>`;
   $("#view").innerHTML = `<div class="home">
     <div class="hello"><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>
-    ${n ? `<button class="hpack" data-go="packs"><span class="hp-t"><b>${t("home_packs", n)}</b><small>${pk.bonus ? t("bonus_packs", pk.bonus) : nextTxt}</small><span class="hp-btn">${t("open_pack")}${ic("chev")}</span></span><span class="hp-pk"><img src="acl-letters.png" alt=""></span></button>`
+    ${n ? `<button class="hpack" data-go="packs"><span class="hp-t"><b>${t("home_packs", n)}</b><small>${nextTxt}</small><span class="hp-btn">${t("open_pack")}${ic("chev")}</span></span></button>`
       : `<div class="hcard hnone"><span class="hic">${ic("clock")}</span><span class="ht"><b>${t("no_pack_today")}</b><small>${nextTxt}</small></span></div>`}
-    <div class="hcard hprog"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div>
-      ${peek.length ? `<div class="hpeek">${peek.map(c => `<span>${cardHTML(c)}</span>`).join("")}</div>` : ""}</div>
+    <div class="hcard hprog${mine ? " has-me" : ""}"><div class="lbl">${t("my_album")}</div><div class="big"><b>${pct} %</b><span>${owned} / ${ALL.length}</span></div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hdots">${dots}</div>
+      ${mine ? `<button class="hme" data-mycard aria-label="${esc(mine.n)}">${cardHTML(mine)}</button>` : ""}</div>
     <h2 class="hsec">${t("todo_now")}</h2>
     <div class="hscroll">
       ${tile("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), t("quiz_2t1l"), qn)}
@@ -451,14 +451,13 @@ function renderPacks() {
     v.innerHTML = `<div class="vg-bar">${progHTML()}</div><div class="vg-pause"><span>${ic("clock")}</span><b>${t("soon_title")}</b><p>${t("soon_text", fmtDay(start))}</p></div>`; return;
   }
   if (!ALL.length) { v.innerHTML = `<div class="vg-pause"><span>${ic("box")}</span><b>${t("no_cards_title")}</b><p>${t("no_cards_text")}</p></div>`; return; }
-  const useBonus = !(pk.stock > 0) && pk.bonus > 0;
   v.innerHTML = `${pageHead(t("tab_packs"))}
     <section class="stage" id="vg-stage"><div class="pack-msg" id="vg-packmsg"></div>
-    <button class="pack${useBonus ? " bonus" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
+    <button class="pack" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
       <div class="pack-body"></div><div class="pack-top"></div>
-      <div class="pack-label"><img class="acl-letters pk" src="acl-letters.png" alt="ACL"><b>Sticker Album</b><div class="kinds">${useBonus ? t("bonus_pack") : ""}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
-    <div class="pk-txt"><h2>${n ? t("home_packs", n) : t("no_pack_today")}</h2><p>${pk.bonus ? t("bonus_packs", pk.bonus) + " · " : ""}${pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nextCreditDay() != null ? t("next_packs", CFG.packsPerDay, nextCreditDay() === dayNum() + 1 ? t("tomorrow") : fmtDay(nextCreditDay())) : t("game_over"))}</p></div>
-    <div class="big-btns"><button class="big-btn" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}${ic("chev")}</button><button class="big-btn soft" data-go="album">${t("see_album")}</button></div>
+      <div class="pack-label"><img class="acl-letters pk" src="acl-letters.png" alt="ACL"><b>Sticker Album</b><small>${t("pack_n", CFG.packSize)}</small></div></button>
+    <div class="pk-txt"><h2>${n ? t("home_packs", n) : t("no_pack_today")}</h2><p>${pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nextCreditDay() != null ? t("next_packs", CFG.packsPerDay, nextCreditDay() === dayNum() + 1 ? t("tomorrow") : fmtDay(nextCreditDay())) : t("game_over"))}</p></div>
+    <div class="big-btns"><button class="big-btn" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : t("open_pack")}${ic("chev")}</button><button class="big-btn soft" data-go="album">${t("see_album")}</button></div>
     <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
   if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
 }
@@ -480,6 +479,21 @@ async function openPack() {
   setTimeout(() => pack.classList.add("open"), tm);
   setTimeout(() => { opening = false; (single() ? showCarousel : showReveal)(cards, isNew); renderChrome(); refreshProg(); }, tm + 650);
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), tm + 1200);
+}
+async function quickOpen() {
+  const pk = packInfo();
+  if (opening || (pk.stock || 0) + (pk.bonus || 0) < 1) { if (!opening) renderPacks(); return; }
+  const st = $("#vg-stage"); if (!st) { renderPacks(); return; }
+  opening = true; HOLD = true;
+  st.classList.add("deal-out");
+  let res;
+  try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 420))]); }
+  catch (e) { opening = false; HOLD = false; st.classList.remove("deal-out"); toast(errMsg(e)); renderPacks(); return; }
+  const cards = [], isNew = [];
+  res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
+  st.classList.remove("deal-out"); opening = false;
+  (single() ? showCarousel : showReveal)(cards, isNew); renderChrome(); refreshProg();
+  if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
 }
 function achToast(ids) {
   const defs = ids.map(id => ACH_DEFS.find(a => a.id === id)).filter(Boolean);
@@ -542,7 +556,7 @@ function showCarousel(cards, isNew) {
   $("#vg-carPrev").addEventListener("click", () => goI(idx - 1));
   $("#vg-carL").addEventListener("click", e => { e.stopPropagation(); goI(idx - 1); });
   $("#vg-carR").addEventListener("click", e => { e.stopPropagation(); goI(idx + 1); });
-  $("#vg-carNext").addEventListener("click", () => { if (idx === last && !busy) renderPacks(); else goI(idx + 1); });
+  $("#vg-carNext").addEventListener("click", () => { if (idx === last && !busy) quickOpen(); else goI(idx + 1); });
   const car = $("#vg-car");
   let x0 = null, dx = 0, moved = false;
   car.addEventListener("pointerdown", e => { if (busy || e.target.closest(".car-arrow")) return; x0 = e.clientX; dx = 0; moved = false; track.style.transition = "none"; });
@@ -987,7 +1001,7 @@ function renderAch() {
   const got = ACH_DEFS.filter(a => ACHS[a.id]).length, earned = ACH_DEFS.filter(a => ACHS[a.id]).reduce((s, a) => s + a.b, 0);
   const groupOf = k => k === "qbest" ? "qp" : k === "pa" ? "tr" : k;
   $("#view").innerHTML = `${pageHead(t("tab_ach"), t("ach_intro"))}
-    <div class="q-score"><div><b>${got} / ${ACH_DEFS.length}</b><small>${t("ach_unlocked")}</small></div><div><b>${earned}</b><small>${t("ach_bonus_earned")}</small></div><div><b>${(packInfo().bonus || 0)}</b><small>${t("ach_bonus_left")}</small></div></div>
+    <div class="q-score"><div><b>${got} / ${ACH_DEFS.length}</b><small>${t("ach_unlocked")}</small></div><div><b>${earned}</b><small>${t("ach_bonus_earned")}</small></div></div>
     ${ACH_GROUPS.map(([g, lk]) => `<h3 class="grp">${t(lk)}</h3><div class="ach-grid">${ACH_DEFS.filter(a => groupOf(a.k) === g).map(a => {
       const v = achVal(a.k), done = !!ACHS[a.id], pct = Math.min(100, v / a.n * 100);
       return `<div class="ach${done ? " done" : ""}"><span class="ach-ic">${ic(a.ic)}</span><span class="ach-t"><b>${achLabel(a)}</b><small>${done ? t("ach_done_on", fmtDate(ACHS[a.id])) : `${Math.min(v, a.n)} / ${a.n}`}</small><i><u style="width:${done ? 100 : pct}%"></u></i></span><span class="ach-b">${ic("gift")}+${a.b}</span></div>`;
@@ -1240,10 +1254,11 @@ document.addEventListener("click", e => {
   const vt = e.target.closest("[data-vt]"); if (vt && TAB === "trades" || vt && vt.dataset.vt === "gotok") { trClick(vt); return; }
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
+  const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
   const a = e.target.closest("[data-act]");
-  if (a) { if (a.dataset.act === "logout") auth.signOut(); else if (a.dataset.act === "again") renderPacks(); return; }
+  if (a) { if (a.dataset.act === "logout") auth.signOut(); else if (a.dataset.act === "again") quickOpen(); return; }
   if (e.target.closest("#vg-prev")) { turn(-1); return; }
   if (e.target.closest("#vg-next")) { turn(1); return; }
   const p = e.target.closest("[data-pg]"); if (p) { goPage(+p.dataset.pg); return; }

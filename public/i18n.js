@@ -68,12 +68,12 @@ fr: {
   help_intro: "Tout ce qu'il faut savoir pour remplir ton album.",
   help_html: c => `
     <details class="hq" open><summary>Le principe</summary><p>Collectionne les cartes de tes collègues, des véhicules et des emblèmes de l'ACL. Ouvre des paquets, colle tes cartes dans l'album, réponds aux quiz et échange tes doubles pour tout compléter.</p></details>
-    <details class="hq"><summary>Les paquets</summary><p>Chaque jour ouvré, tu reçois <b>${c.packsPerDay} paquet${c.packsPerDay > 1 ? "s" : ""} de ${c.packSize} cartes</b>. Pas le temps un jour ? Pas grave : ils s'accumulent jusqu'à <b>${c.cap}</b>. ${c.welcome} paquets sont offerts pour démarrer.</p><p>Les paquets <b>Nouveauté</b>, gagnés grâce aux hauts faits, contiennent toujours au moins une carte que tu n'as pas encore.</p></details>
+    <details class="hq"><summary>Les paquets</summary><p>Chaque jour ouvré, tu reçois <b>${c.packsPerDay} paquet${c.packsPerDay > 1 ? "s" : ""} de ${c.packSize} cartes</b>. Pas le temps un jour ? Pas grave : ils s'accumulent jusqu'à <b>${c.cap}</b>. ${c.welcome} paquets sont offerts pour démarrer.</p></details>
     <details class="hq"><summary>L'album</summary><p>L'album est rangé par service. Tes nouvelles cartes se collent toutes seules à leur place. Touche une carte pour l'agrandir, touche-la encore pour voir son verso. Ta propre carte t'est offerte.</p></details>
     <details class="hq"><summary>❓ Les quiz</summary><p>Chaque carte d'un collègue débloque son quiz <b>« 2 vérités, 1 mensonge »</b>. Trouve le mensonge : <b>1 point</b> si c'est juste, 0 sinon. Une seule tentative, mais aucun délai : réponds quand tu veux, depuis l'onglet Quiz.</p></details>
     <details class="hq"><summary>Les échanges</summary><p>Tu ne peux échanger que tes <b>doubles</b>, ${c.tradeMax} cartes maximum de chaque côté. Tu peux aussi faire un <b>don</b> sans rien demander en retour. Une proposition expire au bout de ${Math.round(c.tradeTtlH / 24)} jours. L'échange se fait en entier ou pas du tout : personne ne peut se faire avoir.</p></details>
     <details class="hq"><summary>Les classements</summary><p>Deux classements : les meilleurs <b>collectionneurs</b> (pourcentage de l'album) et les meilleurs au <b>quiz</b> (points). C'est ton pseudo qui s'affiche.</p></details>
-    <details class="hq"><summary>Les hauts faits</summary><p>Ouvre des paquets, complète l'album, trouve des raretés, réponds aux quiz, échange : chaque palier débloque des paquets Nouveauté .</p></details>
+    <details class="hq"><summary>Les hauts faits</summary><p>Ouvre des paquets, complète l'album, trouve des raretés, réponds aux quiz, échange : chaque palier débloque des paquets en plus.</p></details>
     <details class="hq"><summary>Mon compte</summary><p>Change ton pseudo, ta langue et ton mot de passe dans <b>Mon compte</b> (menu en haut à droite). Mot de passe oublié ? Utilise le lien sur l'écran de connexion.</p></details>`,
   help_rar_t: "Les raretés", help_rar_p: "La rareté d'une carte dépend de l'ancienneté à l'ACL. Quelques exceptions (la direction, certains véhicules, les logos) ont une rareté spéciale. Chance de tirer une carte de chaque rareté :",
   help_install_t: "Installer l'appli sur mon téléphone", help_install_p: "<p><b>iPhone</b> : dans Safari, touche Partager puis « Sur l'écran d'accueil ».<br><b>Android</b> : dans Chrome, touche ⋮ puis « Ajouter à l'écran d'accueil ».<br><b>Ordinateur</b> : ajoute simplement la page à tes favoris.</p>",
@@ -103,6 +103,7 @@ fr: {
   open: "Ouvrir", todo_now: "À faire maintenant", home_trades_sub: "Doubles et dons entre collègues", home_ach_sub: "Des paquets Nouveauté à gagner", home_rank_sub: "Collection et quiz", see_album: "Voir mon album",
   ad_invited: "invité", ad_registered: "Inscrit : s'est déjà connecté", ad_invited_n: n => `invité${n > 1 ? "s" : ""}`, ad_registered_n: n => `inscrit${n > 1 ? "s" : ""}`,
   gift_kicker: "Bienvenue ! Voici ta carte", gift_title: "Ta carte offerte",
+  ach_intro: "Chaque palier atteint t'offre des paquets en plus à ouvrir.", home_ach_sub: "Des paquets en plus à gagner", bonus_won: n => `+${n} paquet${s(n, "", "s")} en plus !`,
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -171,12 +172,12 @@ en: {
   help_intro: "Everything you need to know to fill your album.",
   help_html: c => `
     <details class="hq" open><summary>How it works</summary><p>Collect the cards of your colleagues, ACL's vehicles and emblems. Open packs, stick your cards in the album, answer quizzes and trade your doubles to complete it all.</p></details>
-    <details class="hq"><summary>Packs</summary><p>Every working day you get <b>${c.packsPerDay} pack${c.packsPerDay > 1 ? "s" : ""} of ${c.packSize} cards</b>. No time one day? No problem: they pile up to <b>${c.cap}</b>. ${c.welcome} packs are given to get you started.</p><p><b>Bonus packs</b>, earned through achievements, always contain at least one card you don't have yet.</p></details>
+    <details class="hq"><summary>Packs</summary><p>Every working day you get <b>${c.packsPerDay} pack${c.packsPerDay > 1 ? "s" : ""} of ${c.packSize} cards</b>. No time one day? No problem: they pile up to <b>${c.cap}</b>. ${c.welcome} packs are given to get you started.</p></details>
     <details class="hq"><summary>The album</summary><p>The album is organised by department. New cards stick themselves in place. Tap a card to enlarge it, tap again to see the back. Your own card is a gift.</p></details>
     <details class="hq"><summary>❓ Quizzes</summary><p>Each colleague card unlocks their <b>“2 truths, 1 lie”</b> quiz. Find the lie: <b>1 point</b> if you're right, 0 otherwise. One try only, but no time limit: answer whenever you like from the Quiz tab.</p></details>
     <details class="hq"><summary>Trades</summary><p>You can only trade your <b>doubles</b>, up to ${c.tradeMax} cards on each side. You can also make a <b>gift</b> without asking anything back. An offer expires after ${Math.round(c.tradeTtlH / 24)} days. A trade happens completely or not at all: nobody can be cheated.</p></details>
     <details class="hq"><summary>Rankings</summary><p>Two rankings: best <b>collectors</b> (album percentage) and best at the <b>quiz</b> (points). Your nickname is shown.</p></details>
-    <details class="hq"><summary>Achievements</summary><p>Open packs, complete the album, find rare cards, answer quizzes, trade: each milestone unlocks Bonus packs .</p></details>
+    <details class="hq"><summary>Achievements</summary><p>Open packs, complete the album, find rare cards, answer quizzes, trade: each milestone unlocks extra packs.</p></details>
     <details class="hq"><summary>My account</summary><p>Change your nickname, language and password in <b>My account</b> (menu at the top right). Forgot your password? Use the link on the login screen.</p></details>`,
   help_rar_t: "Rarities", help_rar_p: "A card's rarity depends on seniority at ACL. A few exceptions (management, some vehicles, the logos) have a special rarity. Chance of drawing a card of each rarity:",
   help_install_t: "Install the app on my phone", help_install_p: "<p><b>iPhone</b>: in Safari, tap Share then “Add to Home Screen”.<br><b>Android</b>: in Chrome, tap ⋮ then “Add to Home screen”.<br><b>Computer</b>: simply bookmark the page.</p>",
@@ -206,6 +207,7 @@ en: {
   open: "Open", todo_now: "To do now", home_trades_sub: "Doubles and gifts between colleagues", home_ach_sub: "Bonus packs to win", home_rank_sub: "Collection and quiz", see_album: "See my album",
   ad_invited: "invited", ad_registered: "Registered: has already logged in", ad_invited_n: () => "invited", ad_registered_n: () => "registered",
   gift_kicker: "Welcome! Here is your card", gift_title: "Your gift card",
+  ach_intro: "Each milestone gives you extra packs to open.", home_ach_sub: "Extra packs to win", bonus_won: n => `+${n} extra pack${s(n, "", "s")}!`,
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -274,12 +276,12 @@ de: {
   help_intro: "Alles, was du wissen musst, um dein Album zu füllen.",
   help_html: c => `
     <details class="hq" open><summary>Das Prinzip</summary><p>Sammle die Karten deiner Kolleginnen und Kollegen, der Fahrzeuge und Embleme des ACL. Öffne Päckchen, klebe deine Karten ins Album, beantworte Quiz und tausche deine Doppelten, um alles zu vervollständigen.</p></details>
-    <details class="hq"><summary>Die Päckchen</summary><p>An jedem Arbeitstag bekommst du <b>${c.packsPerDay} Päckchen mit ${c.packSize} Karten</b>. Mal keine Zeit? Kein Problem: Sie sammeln sich bis zu <b>${c.cap}</b> an. Zum Start gibt es ${c.welcome} Päckchen geschenkt.</p><p><b>Bonus-Päckchen</b>, die du mit Erfolgen gewinnst, enthalten immer mindestens eine Karte, die du noch nicht hast.</p></details>
+    <details class="hq"><summary>Die Päckchen</summary><p>An jedem Arbeitstag bekommst du <b>${c.packsPerDay} Päckchen mit ${c.packSize} Karten</b>. Mal keine Zeit? Kein Problem: Sie sammeln sich bis zu <b>${c.cap}</b> an. Zum Start gibt es ${c.welcome} Päckchen geschenkt.</p></details>
     <details class="hq"><summary>Das Album</summary><p>Das Album ist nach Abteilungen geordnet. Neue Karten kleben sich von selbst an ihren Platz. Tippe auf eine Karte, um sie zu vergrößern, und noch einmal, um die Rückseite zu sehen. Deine eigene Karte bekommst du geschenkt.</p></details>
     <details class="hq"><summary>❓ Die Quiz</summary><p>Jede Karte einer Kollegin oder eines Kollegen schaltet ein Quiz <b>„2 Wahrheiten, 1 Lüge“</b> frei. Finde die Lüge: <b>1 Punkt</b>, wenn du richtig liegst, sonst 0. Nur ein Versuch, aber ohne Zeitlimit: antworte im Quiz-Tab, wann du willst.</p></details>
     <details class="hq"><summary>Tauschen</summary><p>Du kannst nur deine <b>Doppelten</b> tauschen, höchstens ${c.tradeMax} Karten pro Seite. Du kannst auch etwas <b>schenken</b>, ohne etwas zurückzuverlangen. Ein Angebot läuft nach ${Math.round(c.tradeTtlH / 24)} Tagen ab. Ein Tausch findet ganz oder gar nicht statt: Niemand kann übers Ohr gehauen werden.</p></details>
     <details class="hq"><summary>Ranglisten</summary><p>Zwei Ranglisten: die besten <b>Sammler</b> (Prozent des Albums) und die Besten im <b>Quiz</b> (Punkte). Angezeigt wird dein Spitzname.</p></details>
-    <details class="hq"><summary>Erfolge</summary><p>Päckchen öffnen, das Album füllen, Seltenheiten finden, Quiz beantworten, tauschen: Jede Stufe schaltet Bonus-Päckchen frei.</p></details>
+    <details class="hq"><summary>Erfolge</summary><p>Päckchen öffnen, das Album füllen, Seltenheiten finden, Quiz beantworten, tauschen: Jede Stufe schaltet zusätzliche Päckchen frei.</p></details>
     <details class="hq"><summary>Mein Konto</summary><p>Spitzname, Sprache und Passwort änderst du unter <b>Mein Konto</b> (Menü oben rechts). Passwort vergessen? Nutze den Link auf dem Anmeldebildschirm.</p></details>`,
   help_rar_t: "Die Seltenheiten", help_rar_p: "Die Seltenheit einer Karte hängt von der Betriebszugehörigkeit beim ACL ab. Einige Ausnahmen (Geschäftsleitung, manche Fahrzeuge, die Logos) haben eine besondere Seltenheit. Chance, eine Karte jeder Seltenheit zu ziehen:",
   help_install_t: "Die App auf meinem Handy installieren", help_install_p: "<p><b>iPhone</b>: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.<br><b>Android</b>: in Chrome auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“.<br><b>Computer</b>: die Seite einfach als Lesezeichen speichern.</p>",
@@ -309,5 +311,6 @@ de: {
   open: "Öffnen", todo_now: "Jetzt zu tun", home_trades_sub: "Doppelte und Geschenke unter Kollegen", home_ach_sub: "Bonus-Päckchen zu gewinnen", home_rank_sub: "Sammlung und Quiz", see_album: "Mein Album ansehen",
   ad_invited: "eingeladen", ad_registered: "Registriert: hat sich schon angemeldet", ad_invited_n: () => "eingeladen", ad_registered_n: () => "registriert",
   gift_kicker: "Willkommen! Hier ist deine Karte", gift_title: "Deine Geschenkkarte",
+  ach_intro: "Jede erreichte Stufe schenkt dir zusätzliche Päckchen.", home_ach_sub: "Zusätzliche Päckchen zu gewinnen", bonus_won: n => `+${n} zusätzliche Päckchen!`,
 },
 };

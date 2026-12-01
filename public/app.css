@@ -712,3 +712,18 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 .login .menu-langs button { padding: 8px 14px; font-size: 13px; color: var(--text2); }
 .login .menu-langs button[aria-pressed="true"], .menu-langs button[aria-pressed="true"] { background: #000; color: #fff; border-color: #000; }
 :root[data-theme="dark"] .login .menu-langs button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+
+/* ── V2.8 : accueil, seule la carte du joueur ; la barre reste entièrement visible ── */
+.hpeek { display: none !important; }
+.hprog .hbar, .hprog .hdots { max-width: none; }
+.hprog.has-me { padding-right: 132px; min-height: 164px; }
+.hme { position: absolute; right: 18px; top: 50%; width: 96px; transform: translateY(-50%) rotate(6deg); border: none; background: none; padding: 0; cursor: zoom-in; transition: transform .2s; }
+.hme:hover { transform: translateY(-50%) rotate(2deg) scale(1.04); }
+.hme .card { width: 100%; }
+@media (max-width: 700px) { .hprog.has-me { padding-right: 96px; min-height: 0; } .hme { width: 66px; right: 14px; } }
+/* « Ouvrir un autre paquet » : les cartes s'envolent avant l'arrivée des suivantes */
+#app .stage.deal-out .slot, #app .stage.deal-out .car-slot, #app .stage.deal-out .reveal-actions, #app .stage.deal-out .hint, #app .stage.deal-out .car-dots { animation: dealOut .4s cubic-bezier(.5,0,.75,0) forwards; pointer-events: none; }
+#app .stage.deal-out .slot:nth-child(2) { animation-delay: .04s; } #app .stage.deal-out .slot:nth-child(3) { animation-delay: .08s; } #app .stage.deal-out .slot:nth-child(4) { animation-delay: .12s; } #app .stage.deal-out .slot:nth-child(5) { animation-delay: .16s; }
+@keyframes dealOut { to { transform: translateY(-70px) scale(.82) rotate(-6deg); opacity: 0; } }
+.hprog .big { max-width: none !important; white-space: nowrap; }
+@media (max-width: 700px) { .hprog.has-me { padding-right: 88px; } .hme { width: 60px; right: 14px; } .hprog .big b { font-size: 38px; } }

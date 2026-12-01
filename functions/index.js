@@ -123,9 +123,9 @@ exports.openPack = onCall(async req => {
     out = null;
     col = col || {};
     const pk = credit(col.pk, cfg, today);
-    let bonus = false;
+    const bonus = false; // les paquets gagnés avec les hauts faits sont des paquets ordinaires
     if (pk.stock >= 1) pk.stock -= 1;
-    else if ((pk.bonus || 0) >= 1) { pk.bonus -= 1; bonus = true; }
+    else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;
     else { out = { err: "empty" }; return; }
     const c = Object.assign({}, col.c || {}), drawn = [];
     for (let i = 0; i < cfg.packSize; i++) {
