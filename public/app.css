@@ -796,3 +796,7 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 .hfill .hme .face { backface-visibility: visible; -webkit-backface-visibility: visible; animation: none !important; box-shadow: 0 6px 16px rgba(0,0,0,.22); }
 .hfill .hme .holo, .hfill .hme .twinkle { display: none; }
 @media (max-width: 700px) { .hfill.has-me { padding-right: 112px; } .hfill .hme { width: 84px; right: 14px; } }
+/* netteté sur ordinateur : pas de demi-pixel (translateY -50 %) ni de contexte 3D */
+.hfill .hme { top: 0; bottom: 0; margin: auto 0; height: max-content; transform: rotate(6deg); backface-visibility: hidden; }
+.hfill .hme:hover { transform: rotate(3deg); }
+.hfill .hme .card { perspective: none; }
