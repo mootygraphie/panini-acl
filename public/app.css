@@ -817,3 +817,7 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 .menu.notif .nt.new::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #FCD900; margin: 6px 0 0 auto; flex: none; box-shadow: 0 0 0 1.5px #000; }
 .menu.notif .nt-none { margin: 8px 12px 12px; font-size: 14px; color: var(--text2); }
 .menu.notif .nt-push { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+.menu.notif .nt-h { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.menu.notif .nt-all { display: inline-flex; align-items: center; gap: 5px; border: none; background: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #FCD900; text-decoration-thickness: 2px; }
+.menu.notif .nt-all:hover { background: var(--bg3); }
+.menu.notif .nt-all .ico { width: 14px; height: 14px; }

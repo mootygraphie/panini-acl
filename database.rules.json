@@ -49,6 +49,12 @@
         "notifSeen": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "notifRead": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$id": {
+            ".validate": "newData.isBoolean() && $id.length < 80"
+          }
         }
       }
     },

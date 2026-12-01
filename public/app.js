@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.16 · 01/12/2026";
+const VERSION = "V2.17 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -252,12 +252,12 @@ function shell() {
   $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet" || e.target.closest("[data-sheet-close]")) closeSheet(); });
   $("#me-btn").addEventListener("click", e => { e.stopPropagation(); $("#bell-menu").hidden = true; const m = $("#me-menu"); m.hidden = !m.hidden; });
   $("#bell-btn").addEventListener("click", e => { e.stopPropagation(); $("#me-menu").hidden = true; const m = $("#bell-menu"); m.hidden = !m.hidden; if (!m.hidden) openBell(); });
-  document.addEventListener("click", e => { ["#me-menu", "#bell-menu"].forEach(id => { const m = $(id); if (m && !m.hidden && !e.target.closest(id)) m.hidden = true; }); });
+  document.addEventListener("click", e => { ["#me-menu", "#bell-menu"].forEach(id => { const m = $(id); if (m && !m.hidden && e.target.isConnected && !e.target.closest(id)) m.hidden = true; }); });
 }
 function renderChrome() {
   const qn = quizPending().length, tn = trPending().length, pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
-  const NT = notifs(), un = NT.filter(n => n.ts > seenAt()).length;
-  const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && n.ts > seenAt()).length };
+  const NT = notifs(), un = NT.filter(isNew).length;
+  const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && isNew(n)).length };
   const bn = $("#bell-n"); if (bn) { bn.hidden = !un; bn.textContent = un > 9 ? "9+" : un; }
   { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
   try { if (navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
@@ -997,26 +997,28 @@ function trClick(el) {
 }
 /* ═════════ notifications (cloche) ═════════ */
 const seenAt = () => (ACC && ACC.notifSeen) || 0;
+const isNew = n => n.ts > seenAt() && !((ACC && ACC.notifRead) || {})[n.id];
 function notifs() {
   if (!UID) return [];
   const L = [], pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
-  if (pn) { const d = new Date(); d.setHours(0, 0, 0, 0); L.push({ kind: "pack", go: "packs", ts: Math.max(d.getTime(), (ACC && ACC.lastPackAt) || 0), txt: t("nt_pack", pn) }); }
-  trPending().forEach(x => L.push({ kind: "offer", go: "trades", ts: x.at || 0, txt: x.get.length ? t("nt_offer", pseudo(x.from)) : t("nt_gift", pseudo(x.from), x.give.length) }));
+  if (pn) { const d = new Date(); d.setHours(0, 0, 0, 0); L.push({ id: "pk" + dayNum(), kind: "pack", go: "packs", ts: Math.max(d.getTime(), (ACC && ACC.lastPackAt) || 0), txt: t("nt_pack", pn) }); }
+  trPending().forEach(x => L.push({ id: "o" + x.id, kind: "offer", go: "trades", ts: x.at || 0, txt: x.get.length ? t("nt_offer", pseudo(x.from)) : t("nt_gift", pseudo(x.from), x.give.length) }));
   const lim = now() - 14 * 864e5;
   trList().filter(x => x.from === UID && (x.status === "ok" || x.status === "ko") && (x.doneAt || 0) > lim)
-    .forEach(x => L.push({ kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
+    .forEach(x => L.push({ id: "d" + x.id, kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
   return L.sort((a, b) => b.ts - a.ts).slice(0, 20);
 }
 function bellHTML(L) {
-  const seen = BELL_SEEN;
-  return `<div class="menu-h"><b>${t("notif_title")}</b></div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${n.ts > seen ? " new" : ""}" data-go="${n.go}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
+  const un = L.filter(isNew).length;
+  return `<div class="menu-h nt-h"><b>${t("notif_title")}</b>${un ? `<button class="nt-all" data-nt-all>${ic("check")}${t("notif_read_all")}</button>` : ""}</div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${isNew(n) ? " new" : ""}" data-go="${n.go}" data-nt="${esc(n.id)}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
     + (pushOn() ? "" : `<div class="nt-push">${pushSwitch()}</div>`);
 }
-let BELL_SEEN = 0;
-function openBell() {
-  BELL_SEEN = seenAt();
-  $("#bell-menu").innerHTML = bellHTML(notifs());
-  if (UID) db.ref(`accounts/${UID}/notifSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {});
+function openBell() { $("#bell-menu").innerHTML = bellHTML(notifs()); }
+function markRead(id) { // une notification (id) ou toutes (sans id)
+  if (!UID) return;
+  if (id) { ACC.notifRead = { ...(ACC.notifRead || {}), [id]: true }; db.ref(`accounts/${UID}/notifRead/${id}`).set(true).catch(() => {}); }
+  else { ACC.notifSeen = now(); ACC.notifRead = null; db.ref(`accounts/${UID}`).update({ notifSeen: firebase.database.ServerValue.TIMESTAMP, notifRead: null }).catch(() => {}); }
+  renderChrome(); const m = $("#bell-menu"); if (m && !m.hidden) m.innerHTML = bellHTML(notifs());
 }
 function ago(ts) {
   const m = Math.max(1, Math.round((now() - ts) / 6e4));
@@ -1395,6 +1397,8 @@ document.addEventListener("click", e => {
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
   if (e.target.closest("[data-push-tgl]")) { setPush(!pushOn()); return; }
+  if (e.target.closest("[data-nt-all]")) { e.stopPropagation(); markRead(); return; }
+  { const n = e.target.closest("[data-nt]"); if (n) markRead(n.dataset.nt); }
   const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
