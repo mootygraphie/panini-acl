@@ -788,3 +788,11 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 #app .bk-gt { display: flex; align-items: center; gap: .45em; font-size: .62em; color: #000; background: #FCD900; padding: .45em .6em; border-radius: .5em; margin: .1em 0 .2em; }
 #app .bk-gift .bk-row.fact span { color: #CFCFCF; }
 .vt-sub .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+
+/* carte du joueur sur l'accueil : rendu à plat (pas de 3D ni d'effets animés) pour rester nette */
+.hfill .hme { will-change: auto; }
+.hfill .hme .card-in { transform: none !important; transform-style: flat; -webkit-transform-style: flat; transition: none; }
+.hfill .hme .face.back { display: none; }
+.hfill .hme .face { backface-visibility: visible; -webkit-backface-visibility: visible; animation: none !important; box-shadow: 0 6px 16px rgba(0,0,0,.22); }
+.hfill .hme .holo, .hfill .hme .twinkle { display: none; }
+@media (max-width: 700px) { .hfill.has-me { padding-right: 112px; } .hfill .hme { width: 84px; right: 14px; } }
