@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.11 · 01/12/2026";
+const VERSION = "V2.12 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -190,10 +190,10 @@ function frontHTML(c) {
     <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
     <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
 }
-const ME_KEYS = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"];
+const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
-const FACT_KEYS = ["hobby", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
-const factList = c => { const f = (c.facts || []).filter(x => x && x.k), done = f.filter(x => loc(x.a)); return done.length ? done.slice(0, 7) : f.slice(0, 3); };
+const FACT_KEYS = ["hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
+const factList = c => { const f = (c.facts || []).filter(x => x && x.k), done = f.filter(x => loc(x.a)); return done.length ? done : f.slice(0, 3); };
 const factRows = c => factList(c).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
 function backHTML(c) {
   const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
@@ -202,8 +202,8 @@ function backHTML(c) {
   return `<div class="face-in bk"><div class="bk-h"><b>${c.fam === "e" ? pname(c.n) : esc(c.n)}</b><span>${esc(loc(sec.name))}</span></div>
     ${c.role ? `<div class="bk-row"><span>${c.fam === "e" ? t("role") : t("about")}</span><b class="wrap">${esc(c.role)}</b></div>` : ""}
     ${c.yr ? `<div class="bk-row"><span>${yl}</span><b>${esc(c.yr)}</b></div>` : ""}
-    ${factRows(c)}
     ${hasQuiz(c.k) || c.fam === "e" ? `<div class="bk-row"><span>${t("quiz")}</span><b>${q}</b></div>` : ""}
+    <div class="bk-facts">${factRows(c)}</div>
     <div class="bk-f">${RL(c.r)} · N° ${String(c.no || 0).padStart(3, "0")}</div></div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
@@ -1057,7 +1057,9 @@ function meForm(c) {
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
     <div class="me-h"><b>${t("me_facts_t")}</b><span class="me-n" id="me-n"></span></div>
-    <div class="me-grid">${ME_KEYS.map(k => `<label>${t("fact_" + k)}<input name="f_${k}" maxlength="60" value="${esc(F[k] || "")}" placeholder="${esc(t("me_ph_" + k))}"></label>`).join("")}</div>
+    <div class="me-grid">${ME_KNOW.map(k => `<label>${t("fact_" + k)}<input name="f_${k}" maxlength="60" value="${esc(F[k] || "")}" placeholder="${esc(t("me_ph_" + k))}"></label>`).join("")}</div>
+    <div class="me-h gift"><b>${t("me_gift_t")}</b></div><p class="hint left">${t("me_gift_p")}</p>
+    <div class="me-grid">${ME_GIFT.map(k => `<label>${t("fact_" + k)}<input name="f_${k}" maxlength="60" value="${esc(F[k] || "")}" placeholder="${esc(t("me_ph_" + k))}"></label>`).join("")}</div>
     <div class="me-h"><b>${t("me_quiz_t")}</b></div><p class="hint left">${t("me_quiz_p")}</p>
     <div id="me-lock"></div>
     ${[0, 1, 2].map(i => `<div class="me-q"><label>${t("me_q", i + 1)}<input name="q_${i}" maxlength="120" value="${esc(Q[i] || "")}"></label><label class="chk"><input type="radio" name="lie" value="${i}"> ${t("me_lie")}</label></div>`).join("")}

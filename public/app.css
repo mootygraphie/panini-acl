@@ -776,3 +776,6 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 .me-grid > label { min-width: 0; }
 .me-panel h3 { margin: 0; }
 .me-q { padding: 12px; border-radius: 14px; border: 1.5px dashed var(--border); }
+#app .bk-facts { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; }
+#app .bk-facts::-webkit-scrollbar { display: none; }
+.me-h.gift b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: #FCD900; transform: skewX(-12deg); }
