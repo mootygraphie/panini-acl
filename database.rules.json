@@ -1,0 +1,75 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "sections": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "cards": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "cardPhotos": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "quiz": {
+      ".read": "auth != null",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "quizKey": {
+      ".read": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')",
+      ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+    },
+    "accounts": {
+      ".read": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "pseudo": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+        },
+        "lang": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().matches(/^(fr|en|de)$/)"
+        }
+      }
+    },
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        "p": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+        }
+      }
+    },
+    "col": {
+      ".read": "auth != null",
+      "$uid": {
+        "pasted": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+    "qs": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super'))"
+      }
+    },
+    "ach": {
+      ".read": "auth != null"
+    },
+    "trades": {
+      ".read": "auth != null"
+    }
+  }
+}

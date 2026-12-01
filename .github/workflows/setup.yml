@@ -1,0 +1,17 @@
+name: Initialisation (admin + données de démo)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "admin, seed ou all"
+        default: all
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin requests
+      - run: python tools/setup.py "${{ inputs.mode }}"
+        env:
+          SA: ${{ secrets.FIREBASE_SA }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}

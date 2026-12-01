@@ -1,0 +1,36 @@
+name: Déploiement
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", "database.rules.json", "firebase.json", "functions/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  site:
+    name: Site + règles de la base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Clé de service
+        run: echo "$SA" > "$RUNNER_TEMP/sa.json"
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
+      - name: Déployer
+        run: npx -y firebase-tools@14 deploy --only hosting,database --project panini-acl --non-interactive
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }
+  functions:
+    name: Fonctions serveur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+        working-directory: functions
+      - name: Clé de service
+        run: echo "$SA" > "$RUNNER_TEMP/sa.json"
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
+      - name: Déployer
+        run: npx -y firebase-tools@14 deploy --only functions --project panini-acl --non-interactive --force
+        env: { GOOGLE_APPLICATION_CREDENTIALS: "${{ runner.temp }}/sa.json" }

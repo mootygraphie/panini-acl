@@ -1,0 +1,330 @@
+/* ACL Sticker Album — fonctions serveur (Firebase Functions v2, europe-west1)
+   Tout ce qui ne doit pas pouvoir être triché passe ici :
+   tirage des paquets, correction des quiz, échanges, gestion des comptes par les admins. */
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+const admin = require("firebase-admin");
+
+admin.initializeApp();
+setGlobalOptions({ region: "europe-west1", maxInstances: 10, memory: "256MiB" });
+const db = admin.database();
+
+const TZ = "Europe/Luxembourg";
+const DEF = {
+  packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false,
+  weights: { C: 1, R: 0.84, E: 0.45, L: 0.17, M: 0.063 },
+  start: "", end: "", tradeMax: 3, tradeTtlH: 72,
+};
+// Hauts faits : seuil -> paquets « Nouveauté » offerts (1 carte nouvelle garantie)
+const ACH = [
+  { id: "pk10", k: "pk", n: 10, b: 1 }, { id: "pk25", k: "pk", n: 25, b: 1 }, { id: "pk50", k: "pk", n: 50, b: 2 }, { id: "pk100", k: "pk", n: 100, b: 3 },
+  { id: "al25", k: "pct", n: 25, b: 1 }, { id: "al50", k: "pct", n: 50, b: 2 }, { id: "al75", k: "pct", n: 75, b: 2 }, { id: "al90", k: "pct", n: 90, b: 3 }, { id: "al100", k: "pct", n: 100, b: 3 },
+  { id: "lg1", k: "lg", n: 1, b: 1 }, { id: "lg5", k: "lg", n: 5, b: 2 }, { id: "lg10", k: "lg", n: 10, b: 3 },
+  { id: "q10", k: "qp", n: 10, b: 1 }, { id: "q50", k: "qp", n: 50, b: 1 }, { id: "q100", k: "qp", n: 100, b: 2 }, { id: "qs10", k: "qbest", n: 10, b: 1 },
+  { id: "tr1", k: "tr", n: 1, b: 1 }, { id: "tr10", k: "tr", n: 10, b: 1 }, { id: "pa10", k: "pa", n: 10, b: 1 },
+  { id: "svc1", k: "svc", n: 1, b: 1 },
+];
+
+/* ───────── outils ───────── */
+const dayNum = (ms = Date.now()) => {
+  const s = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+  return Math.round(Date.parse(s + "T00:00:00Z") / 864e5);
+};
+const dateDay = s => (s ? Math.round(Date.parse(s + "T00:00:00Z") / 864e5) : null);
+const isWork = d => { const w = new Date(d * 864e5).getUTCDay(); return w !== 0 && w !== 6; };
+const weekKey = () => Math.floor((dayNum() + 3) / 7); // semaine (lundi -> dimanche)
+
+function need(req) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "login");
+  return req.auth.uid;
+}
+async function role(uid) { return (await db.ref(`accounts/${uid}/role`).once("value")).val() || "player"; }
+async function needAdmin(req) {
+  const uid = need(req), r = await role(uid);
+  if (r !== "admin" && r !== "super") throw new HttpsError("permission-denied", "admin");
+  return { uid, r };
+}
+async function getCfg() {
+  const v = (await db.ref("config/game").once("value")).val() || {};
+  return { ...DEF, ...v, weights: { ...DEF.weights, ...(v.weights || {}) } };
+}
+async function getCards() {
+  const v = (await db.ref("cards").once("value")).val() || {};
+  return Object.entries(v).filter(([, c]) => c && c.active !== false && c.r).map(([id, c]) => ({ id, ...c }));
+}
+function pick(pool, W) {
+  let tot = 0; for (const c of pool) tot += W[c.r] || 0;
+  let x = Math.random() * tot;
+  for (const c of pool) { x -= W[c.r] || 0; if (x < 0) return c; }
+  return pool[pool.length - 1];
+}
+/* Crédit des paquets : packsPerDay par jour ouvré (ou tous les jours), plafonné à cap.
+   Le même calcul tourne dans le navigateur pour l'affichage (app.js, credit()). */
+function credit(pk, cfg, today) {
+  const start = dateDay(cfg.start), end = dateDay(cfg.end);
+  const open = start == null || today >= start;
+  const p = Object.assign({ stock: 0, day: today, bonus: 0, opened: 0, welcome: false }, pk || {});
+  if (!pk) p.day = today;
+  if (open && !p.welcome) { p.stock += cfg.welcome; p.welcome = true; }
+  const last = end != null ? Math.min(today, end) : today;
+  let add = 0;
+  for (let d = Math.max(p.day + 1, last - 40); d <= last; d++) {
+    if (start != null && d < start) continue;
+    if (cfg.weekends || isWork(d)) add += cfg.packsPerDay;
+  }
+  if (add) p.stock = Math.max(p.stock, Math.min(cfg.cap, p.stock + add));
+  p.day = Math.max(p.day, today);
+  return p;
+}
+
+/* ───────── statistiques publiques et hauts faits ───────── */
+async function refreshStats(uid, cards) {
+  cards = cards || await getCards();
+  const [c, acc, pk] = await Promise.all([
+    db.ref(`col/${uid}/c`).once("value").then(s => s.val() || {}),
+    db.ref(`accounts/${uid}/pseudo`).once("value").then(s => s.val()),
+    db.ref(`col/${uid}/pk/opened`).once("value").then(s => s.val() || 0),
+  ]);
+  const own = cards.filter(x => c[x.id] > 0);
+  const upd = { own: own.length, tot: cards.length, lg: own.filter(x => x.r === "L" || x.r === "M").length, pk, at: Date.now() };
+  if (acc) upd.p = acc;
+  await db.ref(`players/${uid}`).update(upd);
+  return { c, cards };
+}
+async function checkAch(uid, ctx) {
+  const { c, cards } = ctx || await refreshStats(uid);
+  const [P, got, secs] = await Promise.all([
+    db.ref(`players/${uid}`).once("value").then(s => s.val() || {}),
+    db.ref(`ach/${uid}`).once("value").then(s => s.val() || {}),
+    db.ref("sections").once("value").then(s => s.val() || {}),
+  ]);
+  const bySec = {};
+  cards.forEach(x => { (bySec[x.sec] = bySec[x.sec] || []).push(x); });
+  const svc = Object.keys(secs).filter(s => bySec[s] && bySec[s].length && bySec[s].every(x => c[x.id] > 0)).length;
+  const val = { pk: P.pk || 0, pct: cards.length ? Math.floor((P.own || 0) / cards.length * 100) : 0, lg: P.lg || 0, qp: P.qp || 0, qbest: P.qbest || 0, tr: P.tr || 0, pa: P.pa || 0, svc };
+  const fresh = ACH.filter(a => !got[a.id] && val[a.k] >= a.n);
+  if (!fresh.length) return [];
+  const now = Date.now(), upd = {};
+  fresh.forEach(a => { upd[a.id] = now; });
+  await db.ref(`ach/${uid}`).update(upd);
+  const bonus = fresh.reduce((s, a) => s + a.b, 0);
+  await db.ref(`col/${uid}/pk/bonus`).transaction(b => (b || 0) + bonus);
+  return fresh.map(a => a.id);
+}
+
+/* ───────── PAQUETS ───────── */
+exports.openPack = onCall(async req => {
+  const uid = need(req);
+  const [cfg, pool] = await Promise.all([getCfg(), getCards()]);
+  if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
+  const today = dayNum();
+  let out = null;
+  const res = await db.ref(`col/${uid}`).transaction(col => {
+    out = null;
+    col = col || {};
+    const pk = credit(col.pk, cfg, today);
+    let bonus = false;
+    if (pk.stock >= 1) pk.stock -= 1;
+    else if ((pk.bonus || 0) >= 1) { pk.bonus -= 1; bonus = true; }
+    else { out = { err: "empty" }; return; }
+    const c = Object.assign({}, col.c || {}), drawn = [];
+    for (let i = 0; i < cfg.packSize; i++) {
+      let card = null;
+      if (bonus && i === cfg.packSize - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
+      if (!card) card = pick(pool, cfg.weights);
+      drawn.push({ id: card.id, isNew: !c[card.id] });
+      c[card.id] = (c[card.id] || 0) + 1;
+    }
+    pk.opened = (pk.opened || 0) + 1;
+    out = { drawn, bonus };
+    return { ...col, c, pk };
+  });
+  if (!res.committed || !out || out.err) throw new HttpsError("failed-precondition", (out && out.err) || "retry");
+  const ctx = await refreshStats(uid, pool);
+  const ach = await checkAch(uid, ctx);
+  return { cards: out.drawn, bonus: out.bonus, ach };
+});
+
+/* ───────── QUIZ ───────── */
+exports.answerQuiz = onCall(async req => {
+  const uid = need(req);
+  const id = String((req.data && req.data.id) || ""), a = Number(req.data && req.data.a);
+  if (!/^[\w-]{1,64}$/.test(id) || ![0, 1, 2].includes(a)) throw new HttpsError("invalid-argument", "bad");
+  const [n, mine, key] = await Promise.all([
+    db.ref(`col/${uid}/c/${id}`).once("value").then(s => s.val() || 0),
+    db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()),
+    db.ref(`quizKey/${id}`).once("value").then(s => s.val()),
+  ]);
+  if (!n) throw new HttpsError("failed-precondition", "not-owned");
+  if (mine === id) throw new HttpsError("failed-precondition", "own-card");
+  if (key == null) throw new HttpsError("failed-precondition", "no-quiz");
+  const ok = a === key;
+  const tx = await db.ref(`qs/${uid}/${id}`).transaction(cur => (cur ? undefined : { a, ok, at: Date.now() }));
+  if (!tx.committed) throw new HttpsError("already-exists", "answered");
+  await db.ref(`players/${uid}`).transaction(p => {
+    p = p || {};
+    p.qn = (p.qn || 0) + 1;
+    if (ok) p.qp = (p.qp || 0) + 1;
+    p.qs = ok ? (p.qs || 0) + 1 : 0;
+    p.qbest = Math.max(p.qbest || 0, p.qs);
+    return p;
+  });
+  const ach = await checkAch(uid);
+  return { ok, lie: key, ach };
+});
+
+/* ───────── ÉCHANGES (même modèle que Happy Monday : doubles, 3 max par côté, dons, expiration) ───────── */
+const tradeList = async () => Object.entries((await db.ref("trades").once("value")).val() || {}).map(([id, t]) => ({ id, ...t, give: t.give || [], get: t.get || [] }));
+exports.proposeTrade = onCall(async req => {
+  const uid = need(req), d = req.data || {};
+  const cfg = await getCfg();
+  if (cfg.end && dayNum() > dateDay(cfg.end) + 14) throw new HttpsError("failed-precondition", "closed");
+  const to = String(d.to || ""), give = [...new Set(d.give || [])].map(String), get = [...new Set(d.get || [])].map(String);
+  if (!to || to === uid || !give.length || give.length > cfg.tradeMax || get.length > cfg.tradeMax) throw new HttpsError("invalid-argument", "bad");
+  const [A, B, exists, list] = await Promise.all([
+    db.ref(`col/${uid}/c`).once("value").then(s => s.val() || {}),
+    db.ref(`col/${to}/c`).once("value").then(s => s.val() || {}),
+    db.ref(`accounts/${to}/pseudo`).once("value").then(s => s.exists()),
+    tradeList(),
+  ]);
+  if (!exists) throw new HttpsError("not-found", "player");
+  const ttl = cfg.tradeTtlH * 36e5, now = Date.now();
+  const resv = (who, k) => list.filter(t => t.status === "wait" && now < (t.at || 0) + ttl)
+    .reduce((s, t) => s + (t.from === who && t.give.includes(k) ? 1 : 0) + (t.to === who && t.get.includes(k) ? 1 : 0), 0);
+  if (!give.every(k => (A[k] || 0) - 1 - resv(uid, k) >= 1)) throw new HttpsError("failed-precondition", "give-stale");
+  if (!get.every(k => (B[k] || 0) - 1 - resv(to, k) >= 1)) throw new HttpsError("failed-precondition", "get-stale");
+  const ref = db.ref("trades").push();
+  await ref.set({ from: uid, to, give, get, at: now, status: "wait" });
+  return { id: ref.key };
+});
+
+async function moveCards(uid, minus, plus) {
+  let ok = false;
+  await db.ref(`col/${uid}/c`).transaction(c => {
+    ok = false;
+    c = c || {};
+    if (!minus.every(k => (c[k] || 0) >= 2)) return; // abandon : plus en double
+    minus.forEach(k => { c[k] -= 1; });
+    plus.forEach(k => { c[k] = (c[k] || 0) + 1; });
+    ok = true;
+    return c;
+  });
+  return ok;
+}
+exports.respondTrade = onCall(async req => {
+  const uid = need(req), id = String((req.data && req.data.id) || ""), action = req.data && req.data.action;
+  if (!/^[\w-]{1,64}$/.test(id) || !["accept", "refuse", "cancel"].includes(action)) throw new HttpsError("invalid-argument", "bad");
+  const cfg = await getCfg(), ttl = cfg.tradeTtlH * 36e5;
+  const who = action === "cancel" ? "from" : "to";
+  let T = null, why = "gone";
+  await db.ref(`trades/${id}`).transaction(t => {
+    T = null;
+    if (!t) return t;
+    if (t.status !== "wait" || t[who] !== uid) { why = "gone"; return; }
+    if (action === "accept" && Date.now() > (t.at || 0) + ttl) { why = "expired"; return; }
+    T = { ...t, give: t.give || [], get: t.get || [] };
+    return { ...t, status: action === "accept" ? "busy" : action === "refuse" ? "ko" : "cancel", doneAt: Date.now() };
+  });
+  if (!T) throw new HttpsError("failed-precondition", why);
+  if (action !== "accept") return { ok: true };
+
+  const before = (await db.ref(`col/${uid}/c`).once("value")).val() || {};
+  const okA = await moveCards(T.from, T.give, T.get);
+  let okB = false;
+  if (okA) {
+    okB = await moveCards(uid, T.get, T.give);
+    if (!okB) await db.ref(`col/${T.from}/c`).transaction(c => { c = c || {}; T.get.forEach(k => { c[k] -= 1; }); T.give.forEach(k => { c[k] = (c[k] || 0) + 1; }); return c; });
+  }
+  if (!okA || !okB) {
+    await db.ref(`trades/${id}`).update({ status: "void", doneAt: Date.now() });
+    throw new HttpsError("failed-precondition", "stale");
+  }
+  await db.ref(`trades/${id}`).update({ status: "ok", doneAt: Date.now() });
+
+  // Classement des échangeurs : 2 échanges comptés au maximum par paire et par semaine (anti-arrangement)
+  const pair = [T.from, uid].sort().join("_");
+  const pr = await db.ref(`tradePairs/${weekKey()}/${pair}`).transaction(n => (n || 0) + 1);
+  const counts = (pr.snapshot.val() || 0) <= 2;
+  await db.ref().update({ [`tradePartners/${T.from}/${uid}`]: true, [`tradePartners/${uid}/${T.from}`]: true });
+  for (const u of [T.from, uid]) {
+    const pa = Object.keys((await db.ref(`tradePartners/${u}`).once("value")).val() || {}).length;
+    await db.ref(`players/${u}`).transaction(p => { p = p || {}; if (counts) p.tr = (p.tr || 0) + 1; p.pa = pa; return p; });
+  }
+  const cards = await getCards();
+  const ctxA = await refreshStats(T.from, cards), ctxB = await refreshStats(uid, cards);
+  await checkAch(T.from, ctxA);
+  const ach = await checkAch(uid, ctxB);
+  return { ok: true, got: T.give.map(k => [k, !before[k]]), from: T.from, ach };
+});
+
+/* ───────── ADMINISTRATION DES COMPTES ───────── */
+const cleanPseudo = p => String(p || "").trim().slice(0, 24);
+async function grantOwnCard(uid, card) {
+  if (!card) return;
+  await db.ref(`col/${uid}/c/${card}`).transaction(n => Math.max(1, n || 0));
+}
+exports.adminCreateUser = onCall(async req => {
+  const me = await needAdmin(req), d = req.data || {};
+  const email = String(d.email || "").trim().toLowerCase(), pseudo = cleanPseudo(d.pseudo) || email.split("@")[0];
+  const r = ["player", "admin", "super"].includes(d.role) ? d.role : "player";
+  if (r !== "player" && me.r !== "super") throw new HttpsError("permission-denied", "super");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpsError("invalid-argument", "email");
+  const pw = d.password ? String(d.password) : null;
+  if (pw && pw.length < 6) throw new HttpsError("invalid-argument", "password");
+  let user;
+  try {
+    user = await admin.auth().createUser({ email, password: pw || (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + "A1!"), displayName: pseudo });
+  } catch (e) {
+    if (e.code === "auth/email-already-exists") throw new HttpsError("already-exists", "email");
+    throw new HttpsError("internal", e.code || "create");
+  }
+  const card = d.card ? String(d.card) : null;
+  await db.ref().update({
+    [`accounts/${user.uid}`]: { email, pseudo, lang: ["fr", "en", "de"].includes(d.lang) ? d.lang : "fr", role: r, card, created: Date.now() },
+    [`players/${user.uid}/p`]: pseudo,
+  });
+  await grantOwnCard(user.uid, card);
+  return { uid: user.uid };
+});
+exports.adminUpdateUser = onCall(async req => {
+  const me = await needAdmin(req), d = req.data || {}, uid = String(d.uid || "");
+  const acc = (await db.ref(`accounts/${uid}`).once("value")).val();
+  if (!acc) throw new HttpsError("not-found", "user");
+  if (acc.role === "super" && me.r !== "super") throw new HttpsError("permission-denied", "super");
+  const upd = {};
+  if (d.pseudo != null) { const p = cleanPseudo(d.pseudo); if (p.length < 2) throw new HttpsError("invalid-argument", "pseudo"); upd[`accounts/${uid}/pseudo`] = p; upd[`players/${uid}/p`] = p; await admin.auth().updateUser(uid, { displayName: p }); }
+  if (d.role != null) {
+    if (me.r !== "super") throw new HttpsError("permission-denied", "super");
+    if (!["player", "admin", "super"].includes(d.role)) throw new HttpsError("invalid-argument", "role");
+    if (uid === me.uid && d.role !== "super") throw new HttpsError("failed-precondition", "self");
+    upd[`accounts/${uid}/role`] = d.role;
+  }
+  if (d.card !== undefined) upd[`accounts/${uid}/card`] = d.card ? String(d.card) : null;
+  if (d.disabled != null) { await admin.auth().updateUser(uid, { disabled: !!d.disabled }); upd[`accounts/${uid}/disabled`] = !!d.disabled; }
+  await db.ref().update(upd);
+  if (d.card) { await grantOwnCard(uid, String(d.card)); await refreshStats(uid); }
+  return { ok: true };
+});
+exports.adminSetPassword = onCall(async req => {
+  const me = await needAdmin(req), d = req.data || {}, uid = String(d.uid || ""), pw = String(d.password || "");
+  if (pw.length < 6) throw new HttpsError("invalid-argument", "password");
+  const r = await role(uid);
+  if (r === "super" && me.r !== "super") throw new HttpsError("permission-denied", "super");
+  await admin.auth().updateUser(uid, { password: pw });
+  return { ok: true };
+});
+exports.adminDeleteUser = onCall(async req => {
+  const me = await needAdmin(req), uid = String((req.data && req.data.uid) || "");
+  if (me.r !== "super") throw new HttpsError("permission-denied", "super");
+  if (uid === me.uid) throw new HttpsError("failed-precondition", "self");
+  try { await admin.auth().deleteUser(uid); } catch (e) { if (e.code !== "auth/user-not-found") throw new HttpsError("internal", e.code || "delete"); }
+  await db.ref().update({ [`accounts/${uid}`]: null, [`players/${uid}`]: null, [`col/${uid}`]: null, [`qs/${uid}`]: null, [`ach/${uid}`]: null, [`tradePartners/${uid}`]: null });
+  return { ok: true };
+});
+/* Recalcule les stats publiques de tout le monde (après une modification des cartes) */
+exports.adminRefreshAll = onCall(async req => {
+  await needAdmin(req);
+  const cards = await getCards(), uids = Object.keys((await db.ref("accounts").once("value")).val() || {});
+  for (const u of uids) await refreshStats(u, cards);
+  return { n: uids.length };
+});
