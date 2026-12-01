@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.3 · 01/12/2026";
+const VERSION = "V2.4 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -554,20 +554,12 @@ function buildPages() {
 const shufArr = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function coverInner() {
   if (COVER) return COVER;
+  // Couverture « 8 bis » : mur de cartes incliné, la carte du joueur au centre, logo ACL + Sticker Album
   const meC = ACC && ACC.card && BYK[ACC.card];
-  const leg = shufArr(ALL.filter(c => (c.r === "L" || c.r === "M") && c !== meC)).slice(0, 6);
-  let pool = shufArr(ALL.filter(c => myC()[c.k]));
-  if (pool.length < 30) pool = pool.concat(shufArr(ALL.filter(c => !pool.includes(c))));
-  const bg = []; for (let i = 0; pool.length && bg.length < 30; i++) bg.push(pool[i % pool.length]);
-  const k = leg.length, W = 20, RX = 30, RY = 25;
-  const fan = leg.map((c, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / k, cx = RX * Math.cos(a), bottom = k % 2 === 0 && i === k / 2, cy = RY * Math.sin(a) + (bottom ? 12 : 0);
-    return `<div class="${bottom ? "fade" : ""}" style="width:${W}cqw;left:${(cx - W / 2).toFixed(1)}cqw;top:${(cy - W * .7).toFixed(1)}cqw;transform:rotate(${(cx / RX * 12).toFixed(1)}deg);z-index:${cy < 0 ? 2 : 3}">${cardHTML(c)}</div>`; }).join("");
-  const center = meC ? cardHTML({ ...meC, r: "M" }) : `<div class="cv-emb"><img class="acl-logo ce" src="logo.png" alt="ACL"></div>`;
-  COVER = `<div class="cv-bg">${bg.map(cardHTML).join("")}</div><div class="cv-shade"></div><div class="cv-in"><div class="cv-glow"></div>
-    <div class="cv-kick">Automobile Club du Luxembourg</div>
-    <div class="cv-fan">${fan}<div class="me">${center}</div></div>
-    <div class="cv-tt"><small>${t("the_album")}</small><b>Sticker Album</b></div>
-    <div class="cv-cnt"><b>${ownedN()}</b> / ${ALL.length} ${t("stuck")}</div></div>`;
+  const hero = meC || ALL.filter(c => myC()[c.k]).sort((a, b) => RO[a.r] - RO[b.r])[0] || ALL[0];
+  const wall = ALL.length ? Array.from({ length: 63 }, (_, i) => ALL[(i * 7) % ALL.length]) : [];
+  COVER = `<div class="cv8"><div class="cv-bg cv8-wall">${wall.map(c => `<div class="cv8-k">${cardHTML(c)}</div>`).join("")}</div><div class="cv8-vig"></div>
+    ${hero ? `<div class="cv8-me">${cardHTML(hero)}</div>` : ""}<div class="cv8-t"><img class="acl-logo" src="logo.png" alt="ACL"><small>Sticker Album</small></div></div>`;
   return COVER;
 }
 const spreadStart = i => single() ? i : i - (i % 2);

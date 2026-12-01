@@ -668,3 +668,15 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 :root[data-theme="dark"] .hart .hn { background: var(--acl); color: #000; }
 
 .hello { display: block; }
+
+/* ── couverture de l'album (piste 8 bis) ── */
+#app .cover-pg { background: #0b0b0b; justify-content: center; }
+#app .cv8 { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; container-type: inline-size; }
+#app .cover-pg .cv8-wall { position: absolute; inset: auto; left: -30%; top: -14%; width: 160%; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3cqw 2.4cqw; padding: 0; transform: rotate(-12deg); filter: brightness(.55) saturate(.85); align-content: start; }
+#app .cv8-k .card { width: 100%; }
+#app .cv8-vig { position: absolute; inset: 0; background: radial-gradient(60% 42% at 50% 44%, rgba(0,0,0,0), rgba(0,0,0,.55) 70%), linear-gradient(180deg, transparent 62%, rgba(0,0,0,.92) 80%); }
+#app .cv8-me { position: absolute; width: 42cqw; left: 29cqw; top: 24cqw; z-index: 5; }
+#app .cv8-me .card { width: 100%; filter: drop-shadow(0 3cqw 6cqw rgba(0,0,0,.6)) drop-shadow(0 0 7cqw rgba(252,217,0,.45)); }
+#app .cv8-t { position: absolute; left: 0; right: 0; bottom: 9cqw; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 3.4cqw; }
+#app .cv8-t .acl-logo { width: 36cqw; }
+#app .cv8-t small { font-size: 3.8cqw; letter-spacing: .38em; text-transform: uppercase; color: #d0d0d0; font-weight: 600; }
