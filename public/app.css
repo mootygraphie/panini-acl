@@ -283,3 +283,13 @@ button.q-opt:hover:not(:disabled) { border-color: var(--acl); transform: transla
 .ad-card .card { width: 100%; pointer-events: none; }
 .ad-card.off { opacity: .45; }
 .ad-card small { display: block; margin-top: 6px; font-size: 11px; }
+
+/* ── logo ACL (image officielle) ── */
+.acl-logo { display: block; height: auto; max-width: 100%; }
+.acl-logo.hd { height: 26px; width: auto; }
+.acl-logo.lg { height: 72px; width: auto; }
+.acl-logo.pk { width: 128px; margin-bottom: 4px; }
+#app .cover-face .acl-logo.cv { width: 4.6em; margin: 0 auto; }
+#app .pz-back .acl-logo.pz { width: calc(var(--pzw) * .6); filter: drop-shadow(0 0 14px rgba(252,217,0,.6)); }
+#app .cv-emb .acl-logo.ce { width: 90%; filter: drop-shadow(0 0 3cqw rgba(252,217,0,.5)); }
+@media (max-width: 759px) { .acl-logo.hd { height: 22px; } }

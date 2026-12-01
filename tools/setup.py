@@ -1,6 +1,6 @@
 """Initialisation : premier super admin (email dans le secret ADMIN_EMAIL) et données de démo.
 Ne remplace jamais une donnée existante. N'affiche aucune adresse email (logs publics)."""
-import json, os, sys, secrets, time, datetime, requests
+import json, os, sys, secrets, time, datetime, base64, requests
 import firebase_admin
 from firebase_admin import credentials, auth, db
 
@@ -43,3 +43,9 @@ if mode in ("seed", "all"):
             if ref.get() is None:
                 ref.set(v); n += 1
     print("données de démo ajoutées :", n)
+
+if mode in ("logo", "all"):
+    png = base64.b64encode(open(os.path.join(os.path.dirname(__file__), "logo-card.png"), "rb").read()).decode()
+    db.reference("cardPhotos/logo-nouveau").set("data:image/png;base64," + png)
+    db.reference("cards/logo-nouveau/ph").set(True)
+    print("logo posé sur la carte « Nouveau logo »")

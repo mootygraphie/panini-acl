@@ -151,7 +151,7 @@ function backHTML(c) {
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
-const coverHTML = () => `<div class="face-in"><span class="ball"><span class="acl-badge">ACL</span></span><b>Sticker <span>Album</span></b><small>${t("pack")}</small></div>`;
+const coverHTML = () => `<div class="face-in"><span class="ball"><img class="acl-logo cv" src="logo.png" alt="ACL"></span><b>Sticker <span>Album</span></b><small>${t("pack")}</small></div>`;
 
 /* ═════════ coquille de l'appli ═════════ */
 let TAB = "packs";
@@ -160,7 +160,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="packs" aria-label="ACL Sticker Album"><span class="acl">ACL</span><span>Sticker Album</span></button>
+    <header class="top"><button class="brand" data-go="packs" aria-label="ACL Sticker Album"><img class="acl-logo hd" src="logo.png" alt="ACL"><span>Sticker Album</span></button>
       <div class="top-r"><button class="ic-btn" data-go="ach" id="btn-ach" aria-label=""><span>🏅</span></button><button class="ic-btn" data-go="help" id="btn-help" aria-label=""><span>?</span></button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div></header>
@@ -267,7 +267,7 @@ function mythicReveal(c) {
     w.className = "pz"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", `${RL("M")} : ${c.n}`);
     w.innerHTML = `<div class="pz-bg"></div><div class="pz-rays"></div><div class="pz-glow"></div><canvas class="smk-b"></canvas>
       <div class="pz-stage"><div class="pz-card"><div class="pz-jit"><div class="pz-tilt">
-        <div class="pz-back"><div class="in"><span class="em"><span class="acl-badge xl">ACL</span></span><span class="bt">MYTHIC</span><span class="crk"></span></div></div>
+        <div class="pz-back"><div class="in"><span class="em"><img class="acl-logo pz" src="logo.png" alt="ACL"></span><span class="bt">MYTHIC</span><span class="crk"></span></div></div>
         <div class="pz-front">${cardHTML(c)}<div class="pz-holo"></div><div class="pz-spec"></div></div></div></div></div></div>
       <canvas class="smk-f"></canvas><div class="pz-ring"></div><canvas class="cfx"></canvas>
       <div class="pz-txt"><div class="pz-kick">★ ${esc(loc((SECS[c.sec] || {}).name)).toUpperCase()}</div><div class="pz-name">${esc(c.n)}</div><div class="pz-sub">${esc(c.role)}</div><div class="pz-rar">★ ${RL("M")} ★</div></div>
@@ -363,7 +363,7 @@ function renderPacks() {
     <section class="stage" id="vg-stage">${stockLine(pk)}<div class="pack-msg" id="vg-packmsg"></div>
     <button class="pack${useBonus ? " bonus" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
       <div class="pack-body"></div><div class="pack-top"></div>
-      <div class="pack-label"><span class="acl-badge lg">ACL</span><b>Sticker <span>Album</span></b><div class="kinds">${useBonus ? "✨ " + t("bonus_pack") : "👤 🚗 ★"}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
+      <div class="pack-label"><img class="acl-logo pk" src="logo.png" alt="ACL"><b>Sticker <span>Album</span></b><div class="kinds">${useBonus ? "✨ " + t("bonus_pack") : "👤 🚗 ★"}</div><small>${t("pack_n", CFG.packSize)}</small></div></button>
     <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : useBonus ? t("open_bonus") : t("open_pack")}</button>
     <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
   if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
@@ -480,7 +480,7 @@ function coverInner() {
   const k = leg.length, W = 20, RX = 30, RY = 25;
   const fan = leg.map((c, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / k, cx = RX * Math.cos(a), bottom = k % 2 === 0 && i === k / 2, cy = RY * Math.sin(a) + (bottom ? 12 : 0);
     return `<div class="${bottom ? "fade" : ""}" style="width:${W}cqw;left:${(cx - W / 2).toFixed(1)}cqw;top:${(cy - W * .7).toFixed(1)}cqw;transform:rotate(${(cx / RX * 12).toFixed(1)}deg);z-index:${cy < 0 ? 2 : 3}">${cardHTML(c)}</div>`; }).join("");
-  const center = meC ? cardHTML({ ...meC, r: "M" }) : `<div class="cv-emb"><span class="acl-badge xl">ACL</span></div>`;
+  const center = meC ? cardHTML({ ...meC, r: "M" }) : `<div class="cv-emb"><img class="acl-logo ce" src="logo.png" alt="ACL"></div>`;
   COVER = `<div class="cv-bg">${bg.map(cardHTML).join("")}</div><div class="cv-shade"></div><div class="cv-in"><div class="cv-glow"></div>
     <div class="cv-kick">Automobile Club du Luxembourg</div>
     <div class="cv-fan">${fan}<div class="me">${center}</div></div>
@@ -1128,7 +1128,7 @@ function renderLogin(msg) {
   document.documentElement.lang = LANG;
   $("#app").innerHTML = `<div class="login">
     <div class="login-fan">${["C", "L", "R"].map((r, i) => `<div class="lf lf${i}"><div class="card r-${r}"><div class="card-in"><div class="face front cover-face">${coverHTML()}</div></div></div></div>`).join("")}</div>
-    <div class="brand big"><span class="acl">ACL</span><span>Sticker Album</span></div>
+    <div class="brand big"><img class="acl-logo lg" src="logo.png" alt="ACL"><span>Sticker Album</span></div>
     <p class="login-sub">${t("login_sub")}</p>
     <form id="f-login" class="form login-form"><label>${t("email")}<input name="email" type="email" autocomplete="username" required></label>
       <label>${t("password")}<input name="pw" type="password" autocomplete="current-password" required></label>
