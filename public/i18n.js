@@ -17,19 +17,19 @@ fr: {
   err_gone: "Cette proposition n'est plus valable.", err_expired: "Cette proposition a expiré.", err_stale: "Une des cartes n'est plus disponible : échange impossible.", "err_give-stale": "Une de tes cartes n'est plus disponible en double.", "err_get-stale": "Une des cartes demandées n'est plus disponible.", err_closed: "Les échanges sont terminés.", err_player: "Joueur introuvable.", err_bad: "Demande invalide.",
   err_email: "Adresse email invalide ou déjà utilisée.", err_password: "Le mot de passe doit faire au moins 6 caractères.", err_super: "Réservé aux super admins.", err_admin: "Réservé aux admins.", err_self: "Impossible sur ton propre compte.", err_pseudo: "Pseudo trop court.", err_user: "Compte introuvable.", "err_already-exists": "Cette adresse email a déjà un compte.",
   my_album: "Mon album", pack: "Paquet", pack_n: n => `Paquet · ${n} cartes`, open_pack: "Ouvrir un paquet", open_bonus: "Ouvrir un paquet Nouveauté", bonus_pack: "Nouveauté", no_pack_today: "Plus de paquet pour aujourd'hui",
-  packs_available: n => `${n} paquet${s(n, "", "s")} disponible${s(n, "", "s")}`, bonus_packs: n => `${n} Nouveauté${s(n, "", "s")} ✨`,
+  packs_available: n => `${n} paquet${s(n, "", "s")} disponible${s(n, "", "s")}`, bonus_packs: n => `${n} Nouveauté${s(n, "", "s")}`,
   reserve_full: n => `Réserve pleine (${n} maximum)`, next_packs: (n, d) => `+${n} paquet${s(n, "", "s")} ${d}`, tomorrow: "demain", game_over: "Le jeu est terminé : plus de nouveaux paquets.",
   soon_title: "Bientôt !", soon_text: d => `Le jeu commence le <b>${d}</b>. Tes premiers paquets t'attendront ce jour-là.`,
   no_cards_title: "Album en préparation", no_cards_text: "Les cartes arrivent bientôt. Reviens un peu plus tard !",
   odds_line: n => `${n} cartes par paquet. Plus une carte est rare, plus elle est difficile à trouver : Oldtimer et Mythic se méritent (et s'échangent !).`,
-  something_shines: "✨ Quelque chose brille dans ce paquet…", flip_hint: "Touche les cartes pour les retourner. Les dos qui brillent cachent une carte rare.", swipe_hint: "Glisse vers la gauche pour découvrir la carte suivante.",
+  something_shines: "Quelque chose brille dans ce paquet…", flip_hint: "Touche les cartes pour les retourner. Les dos qui brillent cachent une carte rare.", swipe_hint: "Glisse vers la gauche pour découvrir la carte suivante.",
   flip_card: n => `Retourner la carte ${n}`, flip_all: "Tout retourner", new: "NOUVELLE", double: "DOUBLE", next_card: "Carte suivante ›", finish: "Terminer", back: "Retour",
   open_another: n => `Ouvrir un autre paquet (${n})`, quiz_unlocked: n => `${n} quiz à faire`, bonus_won: n => `+${n} paquet${s(n, "", "s")} Nouveauté !`, tap_continue: "Touche pour continuer",
   photo_soon: "Photo à venir", model_year: "Modèle", years_short: "ans", new_short: "NEW", arrived: "arrivée", since: "À l'ACL depuis", year: "Année", role: "Poste", about: "À propos", quiz: "Quiz", in_album: "Dans mon album",
   quiz_own: "C'est toi !", quiz_soon: "Bientôt", quiz_right: "Trouvé", quiz_wrong: "Raté", quiz_todo: "À faire",
   the_album: "L'album", stuck: "collées", toc: "Sommaire", toc_hint: "Touche une section pour y aller.", section: "Section", section_more: "Section · suite", sticker: "Vignette",
   go_section: "Aller à une section", cover_toc: "Couverture et sommaire", page_of: (a, b) => `Page ${a} / ${b}`, pages_of: (a, b, c) => `Pages ${a}-${b} / ${c}`, turn_hint: "Glisse ou utilise les flèches pour tourner les pages",
-  modal_tip: "Touche la carte pour la retourner · bouge dessus pour l'effet brillant",
+  modal_tip: "Touche la carte pour la retourner · glisse pour passer à la suivante",
   quiz_intro: "Chaque nouvelle carte d'un collègue débloque son quiz : 2 vérités, 1 mensonge. Trouve le mensonge ! Pas de délai : réponds quand tu veux.",
   points: "points", success_rate: "réussite", streak: "série en cours", to_answer: "À faire", answered: "Répondus", answer: "Répondre",
   quiz_none: "Aucun quiz en attente. Ouvre des paquets pour en débloquer !", quiz_none_done: "Tu n'as encore répondu à aucun quiz.", quiz_soon_n: n => `${n} carte${s(n, "", "s")} de ton album ${s(n, "attend", "attendent")} encore son quiz.`,
@@ -46,18 +46,18 @@ fr: {
   tr_pick_one: "Choisis au moins un de tes doubles", tr_gift_btn: (n, p) => `Offrir ${n > 1 ? `ces ${n} cartes` : "cette carte"} à ${p}`, tr_send: "Envoyer la proposition",
   tr_sum: (g, r, gift, d) => `Tu donnes ${g} carte${s(g, "", "s")}${r ? ` · tu reçois ${r} carte${s(r, "", "s")}` : gift ? " · rien en retour (don)" : ""} · expire dans ${d} j`, tr_tap: "Touche les cartes pour les sélectionner",
   tr_no_recv: "Aucune proposition reçue pour l'instant.", tr_recv_intro: d => `Tu as ${d} jours pour répondre. Passé ce délai, la proposition disparaît toute seule.`,
-  tr_offers: "t'offre un cadeau 🎁", tr_proposes: "te propose un échange", tr_void: "Caduque", you_get: "Tu reçois", you_give: "Tu donnes", nothing: "Rien du tout !", nothing_gift: "Rien (don)", nothing_l: "rien",
+  tr_offers: "t'offre un cadeau", tr_proposes: "te propose un échange", tr_void: "Caduque", you_get: "Tu reçois", you_give: "Tu donnes", nothing: "Rien du tout !", nothing_gift: "Rien (don)", nothing_l: "rien",
   refuse: "Refuser", accept: "Accepter", accept_gift: "Merci, j'accepte", remove: "Retirer", tr_stale: "Une des cartes n'est plus disponible en double. La proposition n'est plus valable.",
   tr_no_sent: "Aucune proposition en attente. Les échanges acceptés, refusés ou expirés sont dans « Terminés ».", for_x: p => `Pour ${p}`, gift: "Don", trade: "Échange", waiting: "En attente", cancel_offer: "Annuler la proposition",
   tr_no_done: "Aucun échange terminé pour l'instant.", st_ok: "Accepté", st_ko: "Refusé", st_ko_by: p => `Refusé par ${p}`, st_cancel: "Annulé", st_exp: "Expiré",
   expires_d: n => `expire dans ${n} j`, expires_h: n => `expire dans ${n} h`, tr_max: n => `${n} cartes maximum de chaque côté`,
-  tr_sent_ok: p => `Proposition envoyée à ${p}`, tr_gift_ok: p => `🎁 Cadeau envoyé à ${p}`, gift_received: "Cadeau reçu !", trade_done: "Échange réussi !",
+  tr_sent_ok: p => `Proposition envoyée à ${p}`, tr_gift_ok: p => `Cadeau envoyé à ${p}`, gift_received: "Cadeau reçu !", trade_done: "Échange réussi !",
   tr_got_sub: (p, n, gift) => `${p} ${gift ? "t'a offert" : "t'a donné"} ${n > 1 ? `ces ${n} cartes` : "cette carte"}. Les nouvelles t'attendent dans l'album.`, great: "Super !",
   tr_accepted_by: (p, gift) => `${p} a accepté ${gift ? "ton cadeau" : "ton échange"} !`,
   rk_intro: "Les meilleurs collectionneurs, échangeurs et détectives de mensonges de l'ACL.", rk_col: "Collection", rk_tr: "Échanges", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} cartes · ${l} Oldtimer ou Mythic`, rk_tr_sub: n => `${n} partenaire${s(n, "", "s")} différent${s(n, "", "s")}`, rk_q_sub: (n, p) => `${n} quiz · ${p} % de réussite`,
   rk_tr_rule: "Pour rester fair-play : au maximum 2 échanges par semaine comptent avec la même personne.", rk_empty: "Personne dans ce classement pour l'instant.",
-  ach_intro: "Chaque palier atteint t'offre des paquets Nouveauté ✨ : ils contiennent toujours au moins une carte que tu n'as pas encore.",
+  ach_intro: "Chaque palier atteint t'offre des paquets Nouveauté : ils contiennent toujours au moins une carte que tu n'as pas encore.",
   ach_unlocked: "débloqués", ach_bonus_earned: "paquets gagnés", ach_bonus_left: "Nouveauté à ouvrir", ach_done_on: d => `Débloqué le ${d}`,
   ach_g_pk: "Paquets", ach_g_al: "Album", ach_g_lg: "Raretés", ach_g_q: "Quiz", ach_g_tr: "Échanges", ach_g_svc: "Services",
   ach_pk: n => `${n} paquets ouverts`, ach_pct: n => n === 100 ? "Album complet !" : `Album à ${n} %`, ach_lg: n => n === 1 ? "Première Oldtimer ou Mythic" : `${n} Oldtimer ou Mythic`,
@@ -67,17 +67,17 @@ fr: {
   my_card_hint: "Ta propre carte t'est offerte. Tes collègues, eux, devront la trouver !", no_my_card: "Ta carte n'est pas encore reliée à ton compte. Un admin peut le faire.",
   help_intro: "Tout ce qu'il faut savoir pour remplir ton album.",
   help_html: c => `
-    <details class="hq" open><summary>🎯 Le principe</summary><p>Collectionne les cartes de tes collègues, des véhicules et des emblèmes de l'ACL. Ouvre des paquets, colle tes cartes dans l'album, réponds aux quiz et échange tes doubles pour tout compléter.</p></details>
-    <details class="hq"><summary>🎁 Les paquets</summary><p>Chaque jour ouvré, tu reçois <b>${c.packsPerDay} paquet${c.packsPerDay > 1 ? "s" : ""} de ${c.packSize} cartes</b>. Pas le temps un jour ? Pas grave : ils s'accumulent jusqu'à <b>${c.cap}</b>. ${c.welcome} paquets sont offerts pour démarrer.</p><p>Les paquets <b>Nouveauté ✨</b>, gagnés grâce aux hauts faits, contiennent toujours au moins une carte que tu n'as pas encore.</p></details>
-    <details class="hq"><summary>📒 L'album</summary><p>L'album est rangé par service. Tes nouvelles cartes se collent toutes seules à leur place. Touche une carte pour l'agrandir, touche-la encore pour voir son verso. Ta propre carte t'est offerte.</p></details>
+    <details class="hq" open><summary>Le principe</summary><p>Collectionne les cartes de tes collègues, des véhicules et des emblèmes de l'ACL. Ouvre des paquets, colle tes cartes dans l'album, réponds aux quiz et échange tes doubles pour tout compléter.</p></details>
+    <details class="hq"><summary>Les paquets</summary><p>Chaque jour ouvré, tu reçois <b>${c.packsPerDay} paquet${c.packsPerDay > 1 ? "s" : ""} de ${c.packSize} cartes</b>. Pas le temps un jour ? Pas grave : ils s'accumulent jusqu'à <b>${c.cap}</b>. ${c.welcome} paquets sont offerts pour démarrer.</p><p>Les paquets <b>Nouveauté</b>, gagnés grâce aux hauts faits, contiennent toujours au moins une carte que tu n'as pas encore.</p></details>
+    <details class="hq"><summary>L'album</summary><p>L'album est rangé par service. Tes nouvelles cartes se collent toutes seules à leur place. Touche une carte pour l'agrandir, touche-la encore pour voir son verso. Ta propre carte t'est offerte.</p></details>
     <details class="hq"><summary>❓ Les quiz</summary><p>Chaque carte d'un collègue débloque son quiz <b>« 2 vérités, 1 mensonge »</b>. Trouve le mensonge : <b>1 point</b> si c'est juste, 0 sinon. Une seule tentative, mais aucun délai : réponds quand tu veux, depuis l'onglet Quiz.</p></details>
-    <details class="hq"><summary>🔄 Les échanges</summary><p>Tu ne peux échanger que tes <b>doubles</b>, ${c.tradeMax} cartes maximum de chaque côté. Tu peux aussi faire un <b>don</b> sans rien demander en retour. Une proposition expire au bout de ${Math.round(c.tradeTtlH / 24)} jours. L'échange se fait en entier ou pas du tout : personne ne peut se faire avoir.</p></details>
-    <details class="hq"><summary>🏆 Les classements</summary><p>Trois classements : les meilleurs <b>collectionneurs</b> (pourcentage de l'album), les meilleurs <b>échangeurs</b> (échanges acceptés, 2 par semaine au maximum avec la même personne) et les meilleurs au <b>quiz</b> (points). C'est ton pseudo qui s'affiche.</p></details>
-    <details class="hq"><summary>🏅 Les hauts faits</summary><p>Ouvre des paquets, complète l'album, trouve des raretés, réponds aux quiz, échange : chaque palier débloque des paquets Nouveauté ✨.</p></details>
-    <details class="hq"><summary>🔐 Mon compte</summary><p>Change ton pseudo, ta langue et ton mot de passe dans <b>Mon compte</b> (menu en haut à droite). Mot de passe oublié ? Utilise le lien sur l'écran de connexion.</p></details>`,
+    <details class="hq"><summary>Les échanges</summary><p>Tu ne peux échanger que tes <b>doubles</b>, ${c.tradeMax} cartes maximum de chaque côté. Tu peux aussi faire un <b>don</b> sans rien demander en retour. Une proposition expire au bout de ${Math.round(c.tradeTtlH / 24)} jours. L'échange se fait en entier ou pas du tout : personne ne peut se faire avoir.</p></details>
+    <details class="hq"><summary>Les classements</summary><p>Trois classements : les meilleurs <b>collectionneurs</b> (pourcentage de l'album), les meilleurs <b>échangeurs</b> (échanges acceptés, 2 par semaine au maximum avec la même personne) et les meilleurs au <b>quiz</b> (points). C'est ton pseudo qui s'affiche.</p></details>
+    <details class="hq"><summary>Les hauts faits</summary><p>Ouvre des paquets, complète l'album, trouve des raretés, réponds aux quiz, échange : chaque palier débloque des paquets Nouveauté .</p></details>
+    <details class="hq"><summary>Mon compte</summary><p>Change ton pseudo, ta langue et ton mot de passe dans <b>Mon compte</b> (menu en haut à droite). Mot de passe oublié ? Utilise le lien sur l'écran de connexion.</p></details>`,
   help_rar_t: "Les raretés", help_rar_p: "La rareté d'une carte dépend de l'ancienneté à l'ACL. Quelques exceptions (la direction, certains véhicules, les logos) ont une rareté spéciale. Chance de tirer une carte de chaque rareté :",
   help_install_t: "Installer l'appli sur mon téléphone", help_install_p: "<p><b>iPhone</b> : dans Safari, touche Partager puis « Sur l'écran d'accueil ».<br><b>Android</b> : dans Chrome, touche ⋮ puis « Ajouter à l'écran d'accueil ».<br><b>Ordinateur</b> : ajoute simplement la page à tes favoris.</p>",
-  welcome_html: `<h3>Bienvenue dans l'ACL Sticker Album ! 🎉</h3><p>Des paquets t'attendent déjà. Ouvre-les, colle tes cartes, réponds aux quiz de tes collègues et échange tes doubles.</p><p>Un doute ? L'aide est toujours là, derrière le <b>?</b> en haut de l'écran.</p>`, lets_go: "C'est parti !",
+  welcome_html: `<h3>Bienvenue dans l'ACL Sticker Album !</h3><p>Des paquets t'attendent déjà. Ouvre-les, colle tes cartes, réponds aux quiz de tes collègues et échange tes doubles.</p><p>Un doute ? L'aide est toujours là, derrière le <b>?</b> en haut de l'écran.</p>`, lets_go: "C'est parti !",
   ad_users: "Joueurs", ad_cards: "Cartes", ad_secs: "Sections", ad_cfg: "Réglages", ad_new_user: "Nouveau joueur", ad_role: "Rôle", ad_linked_card: "Sa carte", ad_pw_opt: "Mot de passe (facultatif)", ad_pw_ph: "vide = email d'invitation",
   ad_create: "Créer le compte", ad_create_hint: "Sans mot de passe, la personne reçoit un email pour choisir le sien. Sa carte lui est offerte d'office.", ad_created: "Compte créé ✓", ad_created_mail: "Compte créé ✓ Email d'invitation envoyé.",
   search: "Rechercher", edit: "Modifier", disabled: "désactivé", ad_set_pw: "Nouveau mot de passe", ad_set_pw_btn: "Définir ce mot de passe", ad_send_reset: "Envoyer un lien de réinitialisation", ad_reset_sent: "Lien envoyé ✓",
@@ -92,7 +92,13 @@ fr: {
   ad_sec_not_empty: "Déplace ou supprime d'abord les cartes de cette section.", cards_n: "cartes",
   cfg_ppd: "Paquets par jour", cfg_size: "Cartes par paquet", cfg_cap: "Réserve max", cfg_welcome: "Paquets de bienvenue", cfg_weekends: "Aussi le week-end", cfg_start: "Début du jeu", cfg_end: "Fin des paquets",
   cfg_tmax: "Cartes max par côté", cfg_ttl: "Expiration (heures)", cfg_weights: "Poids de tirage", cfg_weights_hint: "Chance relative de tirer UNE carte précise de chaque rareté (1 = la plus courante).",
-  cfg_sen: "Ancienneté (années)", cfg_sen_hint: "Seuils de la rareté automatique des employés. Pense à « ↻ Raretés » après un changement.",
+  cfg_sen: "Ancienneté (années)", cfg_sen_hint: "Seuils de la rareté automatique des employés. Pense à « Raretés » après un changement.",
+  tab_home: "Accueil", hello: n => `Bonjour ${n}`, home_packs: n => `${n} paquet${s(n, "", "s")} à ouvrir`, home_quiz: n => `${n} collègue${s(n, "", "s")} à démasquer`, home_quiz_none: "Tout est répondu",
+  home_trades: n => `${n} proposition${s(n, "", "s")} reçue${s(n, "", "s")}`, home_trades_none: "Rien en attente", home_album: (a, b) => `${a} / ${b} cartes collées`, home_rank: n => `${n === 1 ? "1er" : n + "e"} collectionneur`, home_ach: (a, b) => `${a} / ${b} débloqués`,
+  res_win: "Démasqué !", res_win_s: "Tu as trouvé le mensonge.", res_lose: "Pas cette fois", res_lose_s: "Le mensonge est marqué d'un masque.", quiz_2t1l: "2 vérités, 1 mensonge", quiz_flip: "Retourne la phrase qui ment.", quiz_done_ask: "Ta réponse :", quiz_next: "Quiz suivant", truth: "Vrai",
+  mode_book: "Livre", mode_grid: "Grille", f_all: "Toutes", f_own: "Collées", f_miss: "Manquantes", f_dup: "Doubles", album_search: "Chercher un nom", album_none: "Aucune carte ne correspond.",
+  fact_soon: "à découvrir", fact_color: "Couleur préférée", fact_dreamcar: "Voiture de rêve", fact_pet: "Animal de compagnie", fact_firstcar: "Première voiture", fact_holiday: "Destination préférée", fact_dish: "Plat préféré", fact_sport: "Sport", fact_song: "Chanson pour la route", fact_talent: "Talent caché", fact_movie: "Film culte", fact_season: "Saison préférée", fact_nickname: "Surnom", fact_brand: "Marque", fact_plate: "Plaque", fact_type: "Type", fact_since: "Dans la flotte depuis",
+  ad_look_y: "Carte entièrement jaune", ad_facts: "Au verso : 3 infos", ad_facts_hint: "Choisis 3 questions différentes et écris les réponses (en français, traductions plus bas).", ad_fact_a: "Réponse",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -110,19 +116,19 @@ en: {
   err_gone: "This offer is no longer valid.", err_expired: "This offer has expired.", err_stale: "One of the cards is no longer available: trade impossible.", "err_give-stale": "One of your cards is no longer a double.", "err_get-stale": "One of the requested cards is no longer available.", err_closed: "Trading is over.", err_player: "Player not found.", err_bad: "Invalid request.",
   err_email: "Invalid or already used email address.", err_password: "The password must be at least 6 characters.", err_super: "Super admins only.", err_admin: "Admins only.", err_self: "Not possible on your own account.", err_pseudo: "Nickname too short.", err_user: "Account not found.", "err_already-exists": "This email already has an account.",
   my_album: "My album", pack: "Pack", pack_n: n => `Pack · ${n} cards`, open_pack: "Open a pack", open_bonus: "Open a Bonus pack", bonus_pack: "Bonus", no_pack_today: "No more packs today",
-  packs_available: n => `${n} pack${s(n, "", "s")} available`, bonus_packs: n => `${n} Bonus pack${s(n, "", "s")} ✨`,
+  packs_available: n => `${n} pack${s(n, "", "s")} available`, bonus_packs: n => `${n} Bonus pack${s(n, "", "s")}`,
   reserve_full: n => `Reserve full (${n} max)`, next_packs: (n, d) => `+${n} pack${s(n, "", "s")} ${d}`, tomorrow: "tomorrow", game_over: "The game is over: no more new packs.",
   soon_title: "Coming soon!", soon_text: d => `The game starts on <b>${d}</b>. Your first packs will be waiting for you.`,
   no_cards_title: "Album in the making", no_cards_text: "Cards are on their way. Come back a little later!",
   odds_line: n => `${n} cards per pack. The rarer a card, the harder it is to find: Oldtimer and Mythic cards must be earned (and traded!).`,
-  something_shines: "✨ Something is shining in this pack…", flip_hint: "Tap the cards to flip them. Glowing backs hide a rare card.", swipe_hint: "Swipe left to discover the next card.",
+  something_shines: "Something is shining in this pack…", flip_hint: "Tap the cards to flip them. Glowing backs hide a rare card.", swipe_hint: "Swipe left to discover the next card.",
   flip_card: n => `Flip card ${n}`, flip_all: "Flip all", new: "NEW", double: "DOUBLE", next_card: "Next card ›", finish: "Done", back: "Back",
   open_another: n => `Open another pack (${n})`, quiz_unlocked: n => `${n} quiz${n > 1 ? "zes" : ""} to do`, bonus_won: n => `+${n} Bonus pack${s(n, "", "s")}!`, tap_continue: "Tap to continue",
   photo_soon: "Photo coming soon", model_year: "Model", years_short: "yrs", new_short: "NEW", arrived: "joined", since: "At ACL since", year: "Year", role: "Job", about: "About", quiz: "Quiz", in_album: "In my album",
   quiz_own: "That's you!", quiz_soon: "Soon", quiz_right: "Got it", quiz_wrong: "Missed", quiz_todo: "To do",
   the_album: "The album", stuck: "stuck", toc: "Contents", toc_hint: "Tap a section to go there.", section: "Section", section_more: "Section · continued", sticker: "Sticker",
   go_section: "Go to a section", cover_toc: "Cover and contents", page_of: (a, b) => `Page ${a} / ${b}`, pages_of: (a, b, c) => `Pages ${a}-${b} / ${c}`, turn_hint: "Swipe or use the arrows to turn the pages",
-  modal_tip: "Tap the card to flip it · move over it for the shiny effect",
+  modal_tip: "Tap the card to flip it · swipe for the next one",
   quiz_intro: "Each new colleague card unlocks their quiz: 2 truths, 1 lie. Find the lie! No time limit: answer whenever you like.",
   points: "points", success_rate: "success", streak: "current streak", to_answer: "To do", answered: "Answered", answer: "Answer",
   quiz_none: "No quiz waiting. Open packs to unlock some!", quiz_none_done: "You haven't answered any quiz yet.", quiz_soon_n: n => `${n} card${s(n, "", "s")} in your album ${s(n, "is", "are")} still waiting for a quiz.`,
@@ -139,18 +145,18 @@ en: {
   tr_pick_one: "Pick at least one of your doubles", tr_gift_btn: (n, p) => `Give ${n > 1 ? `these ${n} cards` : "this card"} to ${p}`, tr_send: "Send the offer",
   tr_sum: (g, r, gift, d) => `You give ${g} card${s(g, "", "s")}${r ? ` · you get ${r} card${s(r, "", "s")}` : gift ? " · nothing in return (gift)" : ""} · expires in ${d} d`, tr_tap: "Tap the cards to select them",
   tr_no_recv: "No offer received yet.", tr_recv_intro: d => `You have ${d} days to answer. After that, the offer disappears on its own.`,
-  tr_offers: "is giving you a gift 🎁", tr_proposes: "offers you a trade", tr_void: "Void", you_get: "You get", you_give: "You give", nothing: "Nothing at all!", nothing_gift: "Nothing (gift)", nothing_l: "nothing",
+  tr_offers: "is giving you a gift", tr_proposes: "offers you a trade", tr_void: "Void", you_get: "You get", you_give: "You give", nothing: "Nothing at all!", nothing_gift: "Nothing (gift)", nothing_l: "nothing",
   refuse: "Decline", accept: "Accept", accept_gift: "Thanks, I accept", remove: "Remove", tr_stale: "One of the cards is no longer a double. The offer is no longer valid.",
   tr_no_sent: "No pending offer. Accepted, declined or expired trades are under “Finished”.", for_x: p => `For ${p}`, gift: "Gift", trade: "Trade", waiting: "Pending", cancel_offer: "Cancel the offer",
   tr_no_done: "No finished trade yet.", st_ok: "Accepted", st_ko: "Declined", st_ko_by: p => `Declined by ${p}`, st_cancel: "Cancelled", st_exp: "Expired",
   expires_d: n => `expires in ${n} d`, expires_h: n => `expires in ${n} h`, tr_max: n => `${n} cards max on each side`,
-  tr_sent_ok: p => `Offer sent to ${p}`, tr_gift_ok: p => `🎁 Gift sent to ${p}`, gift_received: "Gift received!", trade_done: "Trade complete!",
+  tr_sent_ok: p => `Offer sent to ${p}`, tr_gift_ok: p => `Gift sent to ${p}`, gift_received: "Gift received!", trade_done: "Trade complete!",
   tr_got_sub: (p, n, gift) => `${p} ${gift ? "gave you" : "traded you"} ${n > 1 ? `these ${n} cards` : "this card"}. The new ones are waiting in your album.`, great: "Great!",
   tr_accepted_by: (p, gift) => `${p} accepted your ${gift ? "gift" : "trade"}!`,
   rk_intro: "ACL's best collectors, traders and lie detectors.", rk_col: "Collection", rk_tr: "Trades", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} cards · ${l} Oldtimer or Mythic`, rk_tr_sub: n => `${n} different partner${s(n, "", "s")}`, rk_q_sub: (n, p) => `${n} quiz${n > 1 ? "zes" : ""} · ${p}% success`,
   rk_tr_rule: "To keep it fair: at most 2 trades per week with the same person count.", rk_empty: "Nobody in this ranking yet.",
-  ach_intro: "Each milestone gives you Bonus packs ✨: they always contain at least one card you don't have yet.",
+  ach_intro: "Each milestone gives you Bonus packs : they always contain at least one card you don't have yet.",
   ach_unlocked: "unlocked", ach_bonus_earned: "packs earned", ach_bonus_left: "Bonus to open", ach_done_on: d => `Unlocked on ${d}`,
   ach_g_pk: "Packs", ach_g_al: "Album", ach_g_lg: "Rarities", ach_g_q: "Quiz", ach_g_tr: "Trades", ach_g_svc: "Departments",
   ach_pk: n => `${n} packs opened`, ach_pct: n => n === 100 ? "Album complete!" : `Album at ${n}%`, ach_lg: n => n === 1 ? "First Oldtimer or Mythic" : `${n} Oldtimer or Mythic`,
@@ -160,17 +166,17 @@ en: {
   my_card_hint: "Your own card is a gift. Your colleagues will have to find it!", no_my_card: "Your card isn't linked to your account yet. An admin can do it.",
   help_intro: "Everything you need to know to fill your album.",
   help_html: c => `
-    <details class="hq" open><summary>🎯 How it works</summary><p>Collect the cards of your colleagues, ACL's vehicles and emblems. Open packs, stick your cards in the album, answer quizzes and trade your doubles to complete it all.</p></details>
-    <details class="hq"><summary>🎁 Packs</summary><p>Every working day you get <b>${c.packsPerDay} pack${c.packsPerDay > 1 ? "s" : ""} of ${c.packSize} cards</b>. No time one day? No problem: they pile up to <b>${c.cap}</b>. ${c.welcome} packs are given to get you started.</p><p><b>Bonus packs ✨</b>, earned through achievements, always contain at least one card you don't have yet.</p></details>
-    <details class="hq"><summary>📒 The album</summary><p>The album is organised by department. New cards stick themselves in place. Tap a card to enlarge it, tap again to see the back. Your own card is a gift.</p></details>
+    <details class="hq" open><summary>How it works</summary><p>Collect the cards of your colleagues, ACL's vehicles and emblems. Open packs, stick your cards in the album, answer quizzes and trade your doubles to complete it all.</p></details>
+    <details class="hq"><summary>Packs</summary><p>Every working day you get <b>${c.packsPerDay} pack${c.packsPerDay > 1 ? "s" : ""} of ${c.packSize} cards</b>. No time one day? No problem: they pile up to <b>${c.cap}</b>. ${c.welcome} packs are given to get you started.</p><p><b>Bonus packs</b>, earned through achievements, always contain at least one card you don't have yet.</p></details>
+    <details class="hq"><summary>The album</summary><p>The album is organised by department. New cards stick themselves in place. Tap a card to enlarge it, tap again to see the back. Your own card is a gift.</p></details>
     <details class="hq"><summary>❓ Quizzes</summary><p>Each colleague card unlocks their <b>“2 truths, 1 lie”</b> quiz. Find the lie: <b>1 point</b> if you're right, 0 otherwise. One try only, but no time limit: answer whenever you like from the Quiz tab.</p></details>
-    <details class="hq"><summary>🔄 Trades</summary><p>You can only trade your <b>doubles</b>, up to ${c.tradeMax} cards on each side. You can also make a <b>gift</b> without asking anything back. An offer expires after ${Math.round(c.tradeTtlH / 24)} days. A trade happens completely or not at all: nobody can be cheated.</p></details>
-    <details class="hq"><summary>🏆 Rankings</summary><p>Three rankings: best <b>collectors</b> (album percentage), best <b>traders</b> (accepted trades, at most 2 per week with the same person) and best at the <b>quiz</b> (points). Your nickname is shown.</p></details>
-    <details class="hq"><summary>🏅 Achievements</summary><p>Open packs, complete the album, find rare cards, answer quizzes, trade: each milestone unlocks Bonus packs ✨.</p></details>
-    <details class="hq"><summary>🔐 My account</summary><p>Change your nickname, language and password in <b>My account</b> (menu at the top right). Forgot your password? Use the link on the login screen.</p></details>`,
+    <details class="hq"><summary>Trades</summary><p>You can only trade your <b>doubles</b>, up to ${c.tradeMax} cards on each side. You can also make a <b>gift</b> without asking anything back. An offer expires after ${Math.round(c.tradeTtlH / 24)} days. A trade happens completely or not at all: nobody can be cheated.</p></details>
+    <details class="hq"><summary>Rankings</summary><p>Three rankings: best <b>collectors</b> (album percentage), best <b>traders</b> (accepted trades, at most 2 per week with the same person) and best at the <b>quiz</b> (points). Your nickname is shown.</p></details>
+    <details class="hq"><summary>Achievements</summary><p>Open packs, complete the album, find rare cards, answer quizzes, trade: each milestone unlocks Bonus packs .</p></details>
+    <details class="hq"><summary>My account</summary><p>Change your nickname, language and password in <b>My account</b> (menu at the top right). Forgot your password? Use the link on the login screen.</p></details>`,
   help_rar_t: "Rarities", help_rar_p: "A card's rarity depends on seniority at ACL. A few exceptions (management, some vehicles, the logos) have a special rarity. Chance of drawing a card of each rarity:",
   help_install_t: "Install the app on my phone", help_install_p: "<p><b>iPhone</b>: in Safari, tap Share then “Add to Home Screen”.<br><b>Android</b>: in Chrome, tap ⋮ then “Add to Home screen”.<br><b>Computer</b>: simply bookmark the page.</p>",
-  welcome_html: `<h3>Welcome to the ACL Sticker Album! 🎉</h3><p>Packs are already waiting for you. Open them, stick your cards, answer your colleagues' quizzes and trade your doubles.</p><p>Not sure? Help is always there, behind the <b>?</b> at the top of the screen.</p>`, lets_go: "Let's go!",
+  welcome_html: `<h3>Welcome to the ACL Sticker Album!</h3><p>Packs are already waiting for you. Open them, stick your cards, answer your colleagues' quizzes and trade your doubles.</p><p>Not sure? Help is always there, behind the <b>?</b> at the top of the screen.</p>`, lets_go: "Let's go!",
   ad_users: "Players", ad_cards: "Cards", ad_secs: "Sections", ad_cfg: "Settings", ad_new_user: "New player", ad_role: "Role", ad_linked_card: "Their card", ad_pw_opt: "Password (optional)", ad_pw_ph: "empty = invitation email",
   ad_create: "Create account", ad_create_hint: "Without a password, the person receives an email to choose their own. Their card is given to them automatically.", ad_created: "Account created ✓", ad_created_mail: "Account created ✓ Invitation email sent.",
   search: "Search", edit: "Edit", disabled: "disabled", ad_set_pw: "New password", ad_set_pw_btn: "Set this password", ad_send_reset: "Send a reset link", ad_reset_sent: "Link sent ✓",
@@ -185,7 +191,13 @@ en: {
   ad_sec_not_empty: "Move or delete this section's cards first.", cards_n: "cards",
   cfg_ppd: "Packs per day", cfg_size: "Cards per pack", cfg_cap: "Max reserve", cfg_welcome: "Welcome packs", cfg_weekends: "Weekends too", cfg_start: "Game start", cfg_end: "End of packs",
   cfg_tmax: "Max cards per side", cfg_ttl: "Expiry (hours)", cfg_weights: "Draw weights", cfg_weights_hint: "Relative chance of drawing ONE specific card of each rarity (1 = most common).",
-  cfg_sen: "Seniority (years)", cfg_sen_hint: "Thresholds for employees' automatic rarity. Use “↻ Rarities” after a change.",
+  cfg_sen: "Seniority (years)", cfg_sen_hint: "Thresholds for employees' automatic rarity. Use “Rarities” after a change.",
+  tab_home: "Home", hello: n => `Hello ${n}`, home_packs: n => `${n} pack${s(n, "", "s")} to open`, home_quiz: n => `${n} colleague${s(n, "", "s")} to unmask`, home_quiz_none: "All answered",
+  home_trades: n => `${n} offer${s(n, "", "s")} received`, home_trades_none: "Nothing pending", home_album: (a, b) => `${a} / ${b} cards stuck`, home_rank: n => `${n}${n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"} collector`, home_ach: (a, b) => `${a} / ${b} unlocked`,
+  res_win: "Unmasked!", res_win_s: "You found the lie.", res_lose: "Not this time", res_lose_s: "The lie is marked with a mask.", quiz_2t1l: "2 truths, 1 lie", quiz_flip: "Flip the statement that lies.", quiz_done_ask: "Your answer:", quiz_next: "Next quiz", truth: "True",
+  mode_book: "Book", mode_grid: "Grid", f_all: "All", f_own: "Stuck", f_miss: "Missing", f_dup: "Doubles", album_search: "Search a name", album_none: "No card matches.",
+  fact_soon: "to be revealed", fact_color: "Favourite colour", fact_dreamcar: "Dream car", fact_pet: "Pet", fact_firstcar: "First car", fact_holiday: "Favourite destination", fact_dish: "Favourite dish", fact_sport: "Sport", fact_song: "Road-trip song", fact_talent: "Hidden talent", fact_movie: "Cult film", fact_season: "Favourite season", fact_nickname: "Nickname", fact_brand: "Make", fact_plate: "Plate", fact_type: "Type", fact_since: "In the fleet since",
+  ad_look_y: "Fully yellow card", ad_facts: "On the back: 3 facts", ad_facts_hint: "Pick 3 different questions and write the answers (in French, translations below).", ad_fact_a: "Answer",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -203,19 +215,19 @@ de: {
   err_gone: "Dieses Angebot ist nicht mehr gültig.", err_expired: "Dieses Angebot ist abgelaufen.", err_stale: "Eine der Karten ist nicht mehr verfügbar: Tausch nicht möglich.", "err_give-stale": "Eine deiner Karten ist kein Doppel mehr.", "err_get-stale": "Eine der gewünschten Karten ist nicht mehr verfügbar.", err_closed: "Das Tauschen ist beendet.", err_player: "Spieler nicht gefunden.", err_bad: "Ungültige Anfrage.",
   err_email: "Ungültige oder bereits verwendete E-Mail-Adresse.", err_password: "Das Passwort muss mindestens 6 Zeichen haben.", err_super: "Nur für Super-Admins.", err_admin: "Nur für Admins.", err_self: "Bei deinem eigenen Konto nicht möglich.", err_pseudo: "Spitzname zu kurz.", err_user: "Konto nicht gefunden.", "err_already-exists": "Für diese E-Mail gibt es schon ein Konto.",
   my_album: "Mein Album", pack: "Päckchen", pack_n: n => `Päckchen · ${n} Karten`, open_pack: "Päckchen öffnen", open_bonus: "Bonus-Päckchen öffnen", bonus_pack: "Bonus", no_pack_today: "Heute keine Päckchen mehr",
-  packs_available: n => `${n} Päckchen verfügbar`, bonus_packs: n => `${n} Bonus ✨`,
+  packs_available: n => `${n} Päckchen verfügbar`, bonus_packs: n => `${n} Bonus`,
   reserve_full: n => `Vorrat voll (max. ${n})`, next_packs: (n, d) => `+${n} Päckchen ${d}`, tomorrow: "morgen", game_over: "Das Spiel ist vorbei: keine neuen Päckchen mehr.",
   soon_title: "Bald geht's los!", soon_text: d => `Das Spiel beginnt am <b>${d}</b>. Deine ersten Päckchen warten dann auf dich.`,
   no_cards_title: "Album in Vorbereitung", no_cards_text: "Die Karten kommen bald. Schau etwas später wieder vorbei!",
   odds_line: n => `${n} Karten pro Päckchen. Je seltener eine Karte, desto schwerer ist sie zu finden: Oldtimer und Mythic muss man sich verdienen (und ertauschen!).`,
-  something_shines: "✨ In diesem Päckchen glänzt etwas…", flip_hint: "Tippe auf die Karten, um sie umzudrehen. Leuchtende Rückseiten verbergen eine seltene Karte.", swipe_hint: "Wische nach links, um die nächste Karte zu entdecken.",
+  something_shines: "In diesem Päckchen glänzt etwas…", flip_hint: "Tippe auf die Karten, um sie umzudrehen. Leuchtende Rückseiten verbergen eine seltene Karte.", swipe_hint: "Wische nach links, um die nächste Karte zu entdecken.",
   flip_card: n => `Karte ${n} umdrehen`, flip_all: "Alle umdrehen", new: "NEU", double: "DOPPELT", next_card: "Nächste Karte ›", finish: "Fertig", back: "Zurück",
   open_another: n => `Noch ein Päckchen öffnen (${n})`, quiz_unlocked: n => `${n} Quiz offen`, bonus_won: n => `+${n} Bonus-Päckchen!`, tap_continue: "Tippen zum Fortfahren",
   photo_soon: "Foto folgt", model_year: "Baujahr", years_short: "Jahre", new_short: "NEU", arrived: "neu dabei", since: "Beim ACL seit", year: "Jahr", role: "Funktion", about: "Info", quiz: "Quiz", in_album: "In meinem Album",
   quiz_own: "Das bist du!", quiz_soon: "Bald", quiz_right: "Richtig", quiz_wrong: "Daneben", quiz_todo: "Offen",
   the_album: "Das Album", stuck: "eingeklebt", toc: "Inhalt", toc_hint: "Tippe auf einen Abschnitt, um dorthin zu springen.", section: "Abschnitt", section_more: "Abschnitt · Fortsetzung", sticker: "Sticker",
   go_section: "Zu einem Abschnitt", cover_toc: "Titelseite und Inhalt", page_of: (a, b) => `Seite ${a} / ${b}`, pages_of: (a, b, c) => `Seiten ${a}-${b} / ${c}`, turn_hint: "Wische oder nutze die Pfeile zum Umblättern",
-  modal_tip: "Tippe auf die Karte, um sie umzudrehen · bewege dich darüber für den Glanzeffekt",
+  modal_tip: "Tippe auf die Karte, um sie umzudrehen · wische zur nächsten",
   quiz_intro: "Jede neue Karte einer Kollegin oder eines Kollegen schaltet ein Quiz frei: 2 Wahrheiten, 1 Lüge. Finde die Lüge! Ohne Zeitlimit: antworte, wann du willst.",
   points: "Punkte", success_rate: "Trefferquote", streak: "aktuelle Serie", to_answer: "Offen", answered: "Beantwortet", answer: "Antworten",
   quiz_none: "Kein offenes Quiz. Öffne Päckchen, um welche freizuschalten!", quiz_none_done: "Du hast noch kein Quiz beantwortet.", quiz_soon_n: n => `${n} Karte${s(n, "", "n")} in deinem Album ${s(n, "wartet", "warten")} noch auf ein Quiz.`,
@@ -232,18 +244,18 @@ de: {
   tr_pick_one: "Wähle mindestens eine deiner Doppelten", tr_gift_btn: (n, p) => `${n > 1 ? `Diese ${n} Karten` : "Diese Karte"} ${p} schenken`, tr_send: "Angebot senden",
   tr_sum: (g, r, gift, d) => `Du gibst ${g} Karte${s(g, "", "n")}${r ? ` · du bekommst ${r} Karte${s(r, "", "n")}` : gift ? " · nichts zurück (Geschenk)" : ""} · läuft in ${d} T. ab`, tr_tap: "Tippe auf die Karten, um sie auszuwählen",
   tr_no_recv: "Noch kein Angebot erhalten.", tr_recv_intro: d => `Du hast ${d} Tage Zeit zu antworten. Danach verschwindet das Angebot von selbst.`,
-  tr_offers: "schenkt dir etwas 🎁", tr_proposes: "schlägt dir einen Tausch vor", tr_void: "Ungültig", you_get: "Du bekommst", you_give: "Du gibst", nothing: "Gar nichts!", nothing_gift: "Nichts (Geschenk)", nothing_l: "nichts",
+  tr_offers: "schenkt dir etwas", tr_proposes: "schlägt dir einen Tausch vor", tr_void: "Ungültig", you_get: "Du bekommst", you_give: "Du gibst", nothing: "Gar nichts!", nothing_gift: "Nichts (Geschenk)", nothing_l: "nichts",
   refuse: "Ablehnen", accept: "Annehmen", accept_gift: "Danke, ich nehme an", remove: "Entfernen", tr_stale: "Eine der Karten ist kein Doppel mehr. Das Angebot ist nicht mehr gültig.",
   tr_no_sent: "Kein offenes Angebot. Angenommene, abgelehnte oder abgelaufene Tauschgeschäfte findest du unter „Beendet“.", for_x: p => `Für ${p}`, gift: "Geschenk", trade: "Tausch", waiting: "Offen", cancel_offer: "Angebot zurückziehen",
   tr_no_done: "Noch kein beendeter Tausch.", st_ok: "Angenommen", st_ko: "Abgelehnt", st_ko_by: p => `Von ${p} abgelehnt`, st_cancel: "Zurückgezogen", st_exp: "Abgelaufen",
   expires_d: n => `läuft in ${n} T. ab`, expires_h: n => `läuft in ${n} Std. ab`, tr_max: n => `Höchstens ${n} Karten pro Seite`,
-  tr_sent_ok: p => `Angebot an ${p} gesendet`, tr_gift_ok: p => `🎁 Geschenk an ${p} gesendet`, gift_received: "Geschenk erhalten!", trade_done: "Tausch erfolgreich!",
+  tr_sent_ok: p => `Angebot an ${p} gesendet`, tr_gift_ok: p => `Geschenk an ${p} gesendet`, gift_received: "Geschenk erhalten!", trade_done: "Tausch erfolgreich!",
   tr_got_sub: (p, n, gift) => `${p} hat dir ${n > 1 ? `diese ${n} Karten` : "diese Karte"} ${gift ? "geschenkt" : "gegeben"}. Die neuen warten in deinem Album.`, great: "Super!",
   tr_accepted_by: (p, gift) => `${p} hat ${gift ? "dein Geschenk" : "deinen Tausch"} angenommen!`,
   rk_intro: "Die besten Sammler, Tauscher und Lügendetektive des ACL.", rk_col: "Sammlung", rk_tr: "Tausch", rk_quiz: "Quiz",
   rk_col_sub: (a, b, l) => `${a} / ${b} Karten · ${l} Oldtimer oder Mythic`, rk_tr_sub: n => `${n} verschiedene Partner`, rk_q_sub: (n, p) => `${n} Quiz · ${p} % richtig`,
   rk_tr_rule: "Fair Play: Pro Woche zählen höchstens 2 Tauschgeschäfte mit derselben Person.", rk_empty: "Noch niemand in dieser Rangliste.",
-  ach_intro: "Jede erreichte Stufe schenkt dir Bonus-Päckchen ✨: Sie enthalten immer mindestens eine Karte, die du noch nicht hast.",
+  ach_intro: "Jede erreichte Stufe schenkt dir Bonus-Päckchen : Sie enthalten immer mindestens eine Karte, die du noch nicht hast.",
   ach_unlocked: "freigeschaltet", ach_bonus_earned: "Päckchen gewonnen", ach_bonus_left: "Bonus zu öffnen", ach_done_on: d => `Freigeschaltet am ${d}`,
   ach_g_pk: "Päckchen", ach_g_al: "Album", ach_g_lg: "Seltenheiten", ach_g_q: "Quiz", ach_g_tr: "Tausch", ach_g_svc: "Abteilungen",
   ach_pk: n => `${n} Päckchen geöffnet`, ach_pct: n => n === 100 ? "Album komplett!" : `Album zu ${n} %`, ach_lg: n => n === 1 ? "Erster Oldtimer oder Mythic" : `${n} Oldtimer oder Mythic`,
@@ -253,17 +265,17 @@ de: {
   my_card_hint: "Deine eigene Karte bekommst du geschenkt. Deine Kollegen müssen sie erst finden!", no_my_card: "Deine Karte ist noch nicht mit deinem Konto verknüpft. Ein Admin kann das erledigen.",
   help_intro: "Alles, was du wissen musst, um dein Album zu füllen.",
   help_html: c => `
-    <details class="hq" open><summary>🎯 Das Prinzip</summary><p>Sammle die Karten deiner Kolleginnen und Kollegen, der Fahrzeuge und Embleme des ACL. Öffne Päckchen, klebe deine Karten ins Album, beantworte Quiz und tausche deine Doppelten, um alles zu vervollständigen.</p></details>
-    <details class="hq"><summary>🎁 Die Päckchen</summary><p>An jedem Arbeitstag bekommst du <b>${c.packsPerDay} Päckchen mit ${c.packSize} Karten</b>. Mal keine Zeit? Kein Problem: Sie sammeln sich bis zu <b>${c.cap}</b> an. Zum Start gibt es ${c.welcome} Päckchen geschenkt.</p><p><b>Bonus-Päckchen ✨</b>, die du mit Erfolgen gewinnst, enthalten immer mindestens eine Karte, die du noch nicht hast.</p></details>
-    <details class="hq"><summary>📒 Das Album</summary><p>Das Album ist nach Abteilungen geordnet. Neue Karten kleben sich von selbst an ihren Platz. Tippe auf eine Karte, um sie zu vergrößern, und noch einmal, um die Rückseite zu sehen. Deine eigene Karte bekommst du geschenkt.</p></details>
+    <details class="hq" open><summary>Das Prinzip</summary><p>Sammle die Karten deiner Kolleginnen und Kollegen, der Fahrzeuge und Embleme des ACL. Öffne Päckchen, klebe deine Karten ins Album, beantworte Quiz und tausche deine Doppelten, um alles zu vervollständigen.</p></details>
+    <details class="hq"><summary>Die Päckchen</summary><p>An jedem Arbeitstag bekommst du <b>${c.packsPerDay} Päckchen mit ${c.packSize} Karten</b>. Mal keine Zeit? Kein Problem: Sie sammeln sich bis zu <b>${c.cap}</b> an. Zum Start gibt es ${c.welcome} Päckchen geschenkt.</p><p><b>Bonus-Päckchen</b>, die du mit Erfolgen gewinnst, enthalten immer mindestens eine Karte, die du noch nicht hast.</p></details>
+    <details class="hq"><summary>Das Album</summary><p>Das Album ist nach Abteilungen geordnet. Neue Karten kleben sich von selbst an ihren Platz. Tippe auf eine Karte, um sie zu vergrößern, und noch einmal, um die Rückseite zu sehen. Deine eigene Karte bekommst du geschenkt.</p></details>
     <details class="hq"><summary>❓ Die Quiz</summary><p>Jede Karte einer Kollegin oder eines Kollegen schaltet ein Quiz <b>„2 Wahrheiten, 1 Lüge“</b> frei. Finde die Lüge: <b>1 Punkt</b>, wenn du richtig liegst, sonst 0. Nur ein Versuch, aber ohne Zeitlimit: antworte im Quiz-Tab, wann du willst.</p></details>
-    <details class="hq"><summary>🔄 Tauschen</summary><p>Du kannst nur deine <b>Doppelten</b> tauschen, höchstens ${c.tradeMax} Karten pro Seite. Du kannst auch etwas <b>schenken</b>, ohne etwas zurückzuverlangen. Ein Angebot läuft nach ${Math.round(c.tradeTtlH / 24)} Tagen ab. Ein Tausch findet ganz oder gar nicht statt: Niemand kann übers Ohr gehauen werden.</p></details>
-    <details class="hq"><summary>🏆 Ranglisten</summary><p>Drei Ranglisten: die besten <b>Sammler</b> (Prozent des Albums), die besten <b>Tauscher</b> (angenommene Tauschgeschäfte, höchstens 2 pro Woche mit derselben Person) und die Besten im <b>Quiz</b> (Punkte). Angezeigt wird dein Spitzname.</p></details>
-    <details class="hq"><summary>🏅 Erfolge</summary><p>Päckchen öffnen, das Album füllen, Seltenheiten finden, Quiz beantworten, tauschen: Jede Stufe schaltet Bonus-Päckchen ✨ frei.</p></details>
-    <details class="hq"><summary>🔐 Mein Konto</summary><p>Spitzname, Sprache und Passwort änderst du unter <b>Mein Konto</b> (Menü oben rechts). Passwort vergessen? Nutze den Link auf dem Anmeldebildschirm.</p></details>`,
+    <details class="hq"><summary>Tauschen</summary><p>Du kannst nur deine <b>Doppelten</b> tauschen, höchstens ${c.tradeMax} Karten pro Seite. Du kannst auch etwas <b>schenken</b>, ohne etwas zurückzuverlangen. Ein Angebot läuft nach ${Math.round(c.tradeTtlH / 24)} Tagen ab. Ein Tausch findet ganz oder gar nicht statt: Niemand kann übers Ohr gehauen werden.</p></details>
+    <details class="hq"><summary>Ranglisten</summary><p>Drei Ranglisten: die besten <b>Sammler</b> (Prozent des Albums), die besten <b>Tauscher</b> (angenommene Tauschgeschäfte, höchstens 2 pro Woche mit derselben Person) und die Besten im <b>Quiz</b> (Punkte). Angezeigt wird dein Spitzname.</p></details>
+    <details class="hq"><summary>Erfolge</summary><p>Päckchen öffnen, das Album füllen, Seltenheiten finden, Quiz beantworten, tauschen: Jede Stufe schaltet Bonus-Päckchen frei.</p></details>
+    <details class="hq"><summary>Mein Konto</summary><p>Spitzname, Sprache und Passwort änderst du unter <b>Mein Konto</b> (Menü oben rechts). Passwort vergessen? Nutze den Link auf dem Anmeldebildschirm.</p></details>`,
   help_rar_t: "Die Seltenheiten", help_rar_p: "Die Seltenheit einer Karte hängt von der Betriebszugehörigkeit beim ACL ab. Einige Ausnahmen (Geschäftsleitung, manche Fahrzeuge, die Logos) haben eine besondere Seltenheit. Chance, eine Karte jeder Seltenheit zu ziehen:",
   help_install_t: "Die App auf meinem Handy installieren", help_install_p: "<p><b>iPhone</b>: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.<br><b>Android</b>: in Chrome auf ⋮ tippen, dann „Zum Startbildschirm hinzufügen“.<br><b>Computer</b>: die Seite einfach als Lesezeichen speichern.</p>",
-  welcome_html: `<h3>Willkommen im ACL Sticker Album! 🎉</h3><p>Es warten schon Päckchen auf dich. Öffne sie, klebe deine Karten ein, beantworte die Quiz deiner Kollegen und tausche deine Doppelten.</p><p>Unsicher? Die Hilfe ist immer da, hinter dem <b>?</b> oben auf dem Bildschirm.</p>`, lets_go: "Los geht's!",
+  welcome_html: `<h3>Willkommen im ACL Sticker Album!</h3><p>Es warten schon Päckchen auf dich. Öffne sie, klebe deine Karten ein, beantworte die Quiz deiner Kollegen und tausche deine Doppelten.</p><p>Unsicher? Die Hilfe ist immer da, hinter dem <b>?</b> oben auf dem Bildschirm.</p>`, lets_go: "Los geht's!",
   ad_users: "Spieler", ad_cards: "Karten", ad_secs: "Abschnitte", ad_cfg: "Einstellungen", ad_new_user: "Neuer Spieler", ad_role: "Rolle", ad_linked_card: "Eigene Karte", ad_pw_opt: "Passwort (optional)", ad_pw_ph: "leer = Einladungs-E-Mail",
   ad_create: "Konto anlegen", ad_create_hint: "Ohne Passwort bekommt die Person eine E-Mail, um selbst eines zu wählen. Ihre Karte bekommt sie automatisch geschenkt.", ad_created: "Konto angelegt ✓", ad_created_mail: "Konto angelegt ✓ Einladungs-E-Mail gesendet.",
   search: "Suchen", edit: "Bearbeiten", disabled: "deaktiviert", ad_set_pw: "Neues Passwort", ad_set_pw_btn: "Dieses Passwort setzen", ad_send_reset: "Link zum Zurücksetzen senden", ad_reset_sent: "Link gesendet ✓",
@@ -278,6 +290,12 @@ de: {
   ad_sec_not_empty: "Verschiebe oder lösche zuerst die Karten dieses Abschnitts.", cards_n: "Karten",
   cfg_ppd: "Päckchen pro Tag", cfg_size: "Karten pro Päckchen", cfg_cap: "Max. Vorrat", cfg_welcome: "Willkommenspäckchen", cfg_weekends: "Auch am Wochenende", cfg_start: "Spielbeginn", cfg_end: "Ende der Päckchen",
   cfg_tmax: "Max. Karten pro Seite", cfg_ttl: "Ablauf (Stunden)", cfg_weights: "Ziehungsgewichte", cfg_weights_hint: "Relative Chance, EINE bestimmte Karte jeder Seltenheit zu ziehen (1 = am häufigsten).",
-  cfg_sen: "Zugehörigkeit (Jahre)", cfg_sen_hint: "Schwellen für die automatische Seltenheit der Mitarbeitenden. Danach „↻ Seltenheiten“ nutzen.",
+  cfg_sen: "Zugehörigkeit (Jahre)", cfg_sen_hint: "Schwellen für die automatische Seltenheit der Mitarbeitenden. Danach „Seltenheiten“ nutzen.",
+  tab_home: "Start", hello: n => `Hallo ${n}`, home_packs: n => `${n} Päckchen zu öffnen`, home_quiz: n => `${n} Kolleg${n > 1 ? "en" : "e"} zu entlarven`, home_quiz_none: "Alles beantwortet",
+  home_trades: n => `${n} Angebot${s(n, "", "e")} erhalten`, home_trades_none: "Nichts offen", home_album: (a, b) => `${a} / ${b} Karten eingeklebt`, home_rank: n => `${n}. Sammler`, home_ach: (a, b) => `${a} / ${b} freigeschaltet`,
+  res_win: "Entlarvt!", res_win_s: "Du hast die Lüge gefunden.", res_lose: "Diesmal nicht", res_lose_s: "Die Lüge ist mit einer Maske markiert.", quiz_2t1l: "2 Wahrheiten, 1 Lüge", quiz_flip: "Dreh den Satz um, der lügt.", quiz_done_ask: "Deine Antwort:", quiz_next: "Nächstes Quiz", truth: "Wahr",
+  mode_book: "Buch", mode_grid: "Raster", f_all: "Alle", f_own: "Eingeklebt", f_miss: "Fehlend", f_dup: "Doppelte", album_search: "Namen suchen", album_none: "Keine Karte passt.",
+  fact_soon: "bald verraten", fact_color: "Lieblingsfarbe", fact_dreamcar: "Traumauto", fact_pet: "Haustier", fact_firstcar: "Erstes Auto", fact_holiday: "Lieblingsziel", fact_dish: "Lieblingsessen", fact_sport: "Sport", fact_song: "Song für die Fahrt", fact_talent: "Verborgenes Talent", fact_movie: "Kultfilm", fact_season: "Lieblingsjahreszeit", fact_nickname: "Spitzname", fact_brand: "Marke", fact_plate: "Kennzeichen", fact_type: "Typ", fact_since: "In der Flotte seit",
+  ad_look_y: "Komplett gelbe Karte", ad_facts: "Rückseite: 3 Infos", ad_facts_hint: "Wähle 3 verschiedene Fragen und schreib die Antworten (auf Französisch, Übersetzungen unten).", ad_fact_a: "Antwort",
 },
 };

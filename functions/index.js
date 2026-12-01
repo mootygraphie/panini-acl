@@ -159,7 +159,7 @@ exports.answerQuiz = onCall(async req => {
   if (mine === id) throw new HttpsError("failed-precondition", "own-card");
   if (key == null) throw new HttpsError("failed-precondition", "no-quiz");
   const ok = a === key;
-  const tx = await db.ref(`qs/${uid}/${id}`).transaction(cur => (cur ? undefined : { a, ok, at: Date.now() }));
+  const tx = await db.ref(`qs/${uid}/${id}`).transaction(cur => (cur ? undefined : { a, ok, lie: key, at: Date.now() }));
   if (!tx.committed) throw new HttpsError("already-exists", "answered");
   await db.ref(`players/${uid}`).transaction(p => {
     p = p || {};

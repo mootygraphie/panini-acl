@@ -4,7 +4,7 @@
 #app .vg-app { container-type: inline-size; container-name: app; max-width: 1120px; margin: 0 auto; }
 #app .art.pf > .pf-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transform: none; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { #app *, #app *::before, #app *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
-#app button { font-family: inherit; color: inherit; }
+#app button { font-family: inherit; }
 #app button:focus-visible, #app [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 #app section[hidden] { display: none !important; }
 #app .card { width: var(--w, 100%); aspect-ratio: 5 / 7; container-type: inline-size; perspective: 1100px; position: relative; }
