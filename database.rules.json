@@ -37,6 +37,10 @@
         "lang": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isString() && newData.val().matches(/^(fr|en|de)$/)"
+        },
+        "lastSeen": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
         }
       }
     },

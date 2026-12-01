@@ -680,3 +680,11 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 #app .cv8-t { position: absolute; left: 0; right: 0; bottom: 9cqw; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 3.4cqw; }
 #app .cv8-t .acl-logo { width: 36cqw; }
 #app .cv8-t small { font-size: 3.8cqw; letter-spacing: .38em; text-transform: uppercase; color: #d0d0d0; font-weight: 600; }
+
+/* admin : invités / inscrits */
+.ucount { font-size: 13.5px; color: var(--text2); }
+.ucount b { color: var(--text); font-size: 15px; }
+.ucount b.ok { color: var(--good); }
+.u-n .reg { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; background: var(--good); color: #fff; vertical-align: -3px; }
+.u-n .reg .ico { width: 12px; height: 12px; stroke-width: 2.6; }
+.u-n em.inv { font-style: normal; margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--text3); background: var(--track); border-radius: 40px; padding: 1px 8px; vertical-align: 2px; }

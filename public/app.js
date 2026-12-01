@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.4 · 01/12/2026";
+const VERSION = "V2.5 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1040,9 +1040,9 @@ function adUsers() {
       <label>${t("ad_linked_card")}<select name="card">${cardOpts("")}</select></label>
       <label>${t("ad_pw_opt")}<input name="password" type="text" minlength="6" autocomplete="off" placeholder="${t("ad_pw_ph")}"></label>
       <button class="cta">${t("ad_create")}</button><p class="hint left">${t("ad_create_hint")}</p></form>
-    <div class="panel"><h3>${t("ad_users")} · ${L.length}</h3><input class="vt-search" id="ad-q" placeholder="${t("search")}">
+    <div class="panel"><div class="row-h"><h3>${t("ad_users")}</h3><span class="ucount"><b>${L.length}</b> ${t("ad_invited_n", L.length)} · <b class="ok">${L.filter(a => a.lastSeen).length}</b> ${t("ad_registered_n", L.filter(a => a.lastSeen).length)}</span></div><input class="vt-search" id="ad-q" placeholder="${t("search")}">
     <div class="tbl" id="ad-users">${L.map(a => `<div class="tr-u" data-u="${esc(a.u)}" data-s="${esc(trNorm((a.pseudo || "") + " " + (a.email || "")))}">
-      <span class="vt-av">${esc(ini(a.pseudo))}</span><span class="u-n"><b>${esc(a.pseudo || "—")}${a.disabled ? ` <em class="off">${t("disabled")}</em>` : ""}</b><small>${esc(a.email || "")} · ${t("role_" + (a.role || "player"))}${a.card && BYK[a.card] ? " · " + esc(BYK[a.card].n) : ""}</small></span>
+      <span class="vt-av">${esc(ini(a.pseudo))}</span><span class="u-n"><b>${esc(a.pseudo || "—")}${a.lastSeen ? `<span class="reg" title="${t("ad_registered")}">${ic("check")}</span>` : `<em class="inv">${t("ad_invited")}</em>`}${a.disabled ? ` <em class="off">${t("disabled")}</em>` : ""}</b><small>${esc(a.email || "")} · ${t("role_" + (a.role || "player"))}${a.card && BYK[a.card] ? " · " + esc(BYK[a.card].n) : ""}</small></span>
       <span class="u-a"><button class="mini-btn" data-au="edit">${t("edit")}</button></span></div>`).join("")}</div></div>`;
   $("#f-new-user").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
@@ -1315,6 +1315,7 @@ auth.onAuthStateChanged(async u => {
   ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ACCOUNTS = {}; ACC = null; COVER = null;
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
+  db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
   TAB = "home";
   db.ref(".info/serverTimeOffset").on("value", s => { OFFSET = s.val() || 0; });
   watch("acc", `accounts/${UID}`, v => {
