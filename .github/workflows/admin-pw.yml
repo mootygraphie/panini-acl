@@ -1,0 +1,13 @@
+name: Mot de passe provisoire admin
+on: workflow_dispatch
+jobs:
+  pw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/set_admin_pw.py
+        env:
+          SA: ${{ secrets.FIREBASE_SA }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_TEMP_PW: ${{ secrets.ADMIN_TEMP_PW }}
