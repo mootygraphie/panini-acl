@@ -688,3 +688,19 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
 .u-n .reg { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; background: var(--good); color: #fff; vertical-align: -3px; }
 .u-n .reg .ico { width: 12px; height: 12px; stroke-width: 2.6; }
 .u-n em.inv { font-style: normal; margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--text3); background: var(--track); border-radius: 40px; padding: 1px 8px; vertical-align: 2px; }
+
+/* ── cartes en éventail dans « Mon album » (accueil) : réglages de l'utilisateur, adaptés au téléphone ── */
+.hprog { position: relative; }
+.hpeek { display: flex; justify-content: flex-end; margin-top: -160px; pointer-events: none; }
+.hpeek span { width: 122px; margin-left: -28px; }
+.hpeek span:nth-child(1) { transform: rotate(-10deg) translateY(44px) translateX(-5px); }
+.hpeek span:nth-child(3) { transform: rotate(10deg) translateY(6px); }
+.hprog .hbar, .hprog .hdots { max-width: calc(100% - 330px); }
+@media (max-width: 700px) {
+  .hpeek { display: flex; position: absolute; right: 10px; top: 2px; margin: 0; }
+  .hpeek span { width: 58px; margin-left: -16px; }
+  .hpeek span:nth-child(1) { transform: rotate(-10deg) translateY(20px) translateX(-3px); }
+  .hpeek span:nth-child(3) { transform: rotate(10deg) translateY(4px); }
+  .hprog .hbar, .hprog .hdots { max-width: none; }
+  .hprog .big { max-width: calc(100% - 140px); }
+}
