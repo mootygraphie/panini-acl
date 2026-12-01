@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.6 · 01/12/2026";
+const VERSION = "V2.7 · 01/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -37,6 +37,12 @@ function applyTheme() {
 }
 function setTheme(th) { THEME = th === "dark" ? "dark" : "light"; try { localStorage.setItem("acl_theme", THEME); } catch (e) {} applyTheme(); if (UID) renderChrome(); if (TAB === "account") renderAll(); }
 applyTheme();
+const FLAGS = {
+  fr: '<svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><path fill="#002395" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ED2939" d="M2 0h1v2H2z"/></svg>',
+  en: '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#C8102E" stroke-width="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="12" d="M30 0v40M0 20h60"/><path stroke="#C8102E" stroke-width="7" d="M30 0v40M0 20h60"/></svg>',
+  de: '<svg class="flag" viewBox="0 0 5 3" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#DD0000" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>',
+};
+const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch" };
 const themeSwitch = () => `<button class="tgl" data-theme-tgl role="switch" aria-checked="${THEME === "dark"}"><span>${t("dark_mode")}</span><i><b></b></i></button>`;
 
 /* ═════════ outils ═════════ */
@@ -237,7 +243,7 @@ function renderChrome() {
     <button role="menuitem" data-go="help">${ic("help")}${t("tab_help")}</button>
     ${isAdmin() ? `<button role="menuitem" data-go="admin">${ic("tools")}${t("tab_admin")}</button>` : ""}
     ${themeSwitch()}
-    <div class="menu-langs">${LANGS.map(l => `<button data-lang="${l}" aria-pressed="${LANG === l}">${l.toUpperCase()}</button>`).join("")}</div>
+    <div class="menu-langs">${LANGS.map(l => `<button data-lang="${l}" aria-pressed="${LANG === l}" aria-label="${LANG_NAMES[l]}">${FLAGS[l]}${l.toUpperCase()}</button>`).join("")}</div>
     <button role="menuitem" data-act="logout">${ic("logout")}${t("logout")}</button>`;
 }
 const backHome = () => `<button class="back-link" data-go="home">${ic("back")}${t("tab_home")}</button>`;
@@ -998,7 +1004,7 @@ function renderAccount() {
       <div class="panel">
         <form id="f-pseudo" class="form"><label>${t("pseudo")}<input name="pseudo" maxlength="24" minlength="2" required value="${esc(ACC.pseudo || "")}"></label><p class="hint left">${t("pseudo_hint")}</p><button class="cta">${t("save")}</button></form>
         <div class="form">${themeSwitch()}</div>
-        <div class="form"><label>${t("language")}</label><div class="lang-pick">${LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${LANG === l}">${{ fr: "Français", en: "English", de: "Deutsch" }[l]}</button>`).join("")}</div></div>
+        <div class="form"><label>${t("language")}</label><div class="lang-pick">${LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${LANG === l}">${FLAGS[l]}${LANG_NAMES[l]}</button>`).join("")}</div></div>
         <form id="f-pw" class="form"><label>${t("current_pw")}<input type="password" name="cur" autocomplete="current-password" required></label><label>${t("new_pw")}<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><button class="cta ghost">${t("change_pw")}</button></form>
         <p class="hint left">${t("email")} : <b>${esc(USER.email)}</b></p>
         <button class="cta ghost" data-act="logout">${ic("logout")}${t("logout")}</button>
@@ -1293,7 +1299,7 @@ function renderLogin(msg) {
       ${msg ? `<p class="err">${msg}</p>` : ""}<button class="cta">${t("login")}</button>
       <button type="button" class="link" id="forgot">${t("forgot")}</button></form>
     <p class="hint">${t("login_help")}</p>
-    <div class="menu-langs center">${LANGS.map(l => `<button data-lang-login="${l}" aria-pressed="${LANG === l}">${l.toUpperCase()}</button>`).join("")}</div></div>`;
+    <div class="menu-langs center">${LANGS.map(l => `<button data-lang-login="${l}" aria-pressed="${LANG === l}" aria-label="${LANG_NAMES[l]}">${FLAGS[l]}${l.toUpperCase()}</button>`).join("")}</div></div>`;
   $("#f-login").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector(".cta"); b.disabled = true;
     try { await auth.signInWithEmailAndPassword(f.email.value.trim(), f.pw.value); }
@@ -1305,7 +1311,11 @@ function renderLogin(msg) {
     try { await auth.sendPasswordResetEmail(em); } catch (er) {}
     toastLogin(t("forgot_sent"));
   });
-  document.querySelectorAll("[data-lang-login]").forEach(b => b.addEventListener("click", () => { LANG = b.dataset.langLogin; try { localStorage.setItem("acl_lang", LANG); } catch (e) {} renderLogin(); }));
+  document.querySelectorAll("[data-lang-login]").forEach(b => b.addEventListener("click", () => {
+    const f = $("#f-login"), em = f.email.value, pw = f.pw.value; // on garde ce qui est déjà saisi
+    LANG = b.dataset.langLogin; try { localStorage.setItem("acl_lang", LANG); } catch (e) {}
+    renderLogin(); const g = $("#f-login"); g.email.value = em; g.pw.value = pw;
+  }));
 }
 function toastLogin(m) { let p = $(".login .err"); if (!p) { p = document.createElement("p"); p.className = "err"; $("#f-login .cta").before(p); } p.textContent = m; }
 

@@ -704,3 +704,11 @@ body { background: linear-gradient(180deg, #E6E8F2 0, #F6F6F9 340px) no-repeat, 
   .hprog .hbar, .hprog .hdots { max-width: none; }
   .hprog .big { max-width: calc(100% - 140px); }
 }
+
+/* langues : drapeaux dessinés, texte toujours lisible */
+.flag { width: 18px; height: 12px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.12); display: block; }
+.menu-langs button, .lang-pick button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.login .menu-langs { gap: 8px; }
+.login .menu-langs button { padding: 8px 14px; font-size: 13px; color: var(--text2); }
+.login .menu-langs button[aria-pressed="true"], .menu-langs button[aria-pressed="true"] { background: #000; color: #fff; border-color: #000; }
+:root[data-theme="dark"] .login .menu-langs button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
