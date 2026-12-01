@@ -5,18 +5,19 @@ from firebase_admin import credentials, db
 firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ["SA"])), {"databaseURL": "https://panini-acl-default-rtdb.europe-west1.firebasedatabase.app"})
 z = zipfile.ZipFile(sys.argv[1]); d = json.loads(z.read("data.json"))
 upd = {}
-for k in d["delete"]["cards"]:
+for k in d.get("delete", {}).get("cards", []):
     for root in ("cards", "cardPhotos", "quiz", "quizKey"): upd[f"{root}/{k}"] = None
-for k in d["delete"]["sections"]: upd[f"sections/{k}"] = None
+for k in d.get("delete", {}).get("sections", []): upd[f"sections/{k}"] = None
 for root in ("sections", "cards", "quiz", "quizKey"):
-    for k, v in d[root].items(): upd[f"{root}/{k}"] = v
+    for k, v in d.get(root, {}).items(): upd[f"{root}/{k}"] = v
+for path, v in d.get("patch", {}).items(): upd[path] = v  # modifications partielles
 for n in z.namelist():
     if n.startswith("photos/") and not n.endswith("/"):
         k, ext = os.path.splitext(os.path.basename(n))
         mime = "image/png" if ext == ".png" else "image/jpeg"
         upd[f"cardPhotos/{k}"] = f"data:{mime};base64," + base64.b64encode(z.read(n)).decode()
 db.reference().update(upd)
-print("cartes importées :", len(d["cards"]), "· quiz :", len(d["quiz"]))
+print("cartes importées :", len(d.get("cards", {})), "· quiz :", len(d.get("quiz", {})), "· modifs :", len(d.get("patch", {})))
 # carte du super admin (secret ADMIN_EMAIL) : relie le compte et offre la carte
 link = d.get("link_admin")
 if link:
