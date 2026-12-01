@@ -1,0 +1,16 @@
+name: Remise à zéro de la partie
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Tape RESET pour confirmer"
+        required: true
+jobs:
+  reset:
+    if: ${{ inputs.confirm == 'RESET' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/reset_game.py
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
