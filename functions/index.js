@@ -136,13 +136,20 @@ exports.openPack = onCall(async req => {
       c[card.id] = (c[card.id] || 0) + 1;
     }
     pk.opened = (pk.opened || 0) + 1;
-    out = { drawn, bonus };
+    // série de jours : un paquet ouvert chaque jour ouvré ; tous les 5 jours d'affilée = 1 paquet bonus
+    let streak = false;
+    if (pk.sd !== today) {
+      let prev = today - 1; while (!cfg.weekends && !isWork(prev)) prev--;
+      pk.sn = pk.sd === prev ? (pk.sn || 0) + 1 : 1; pk.sd = today;
+      if (pk.sn % 5 === 0) { pk.bonus = (pk.bonus || 0) + 1; streak = true; }
+    }
+    out = { drawn, bonus, streak };
     return { ...col, c, pk };
   });
   if (!res.committed || !out || out.err) throw new HttpsError("failed-precondition", (out && out.err) || "retry");
   const ctx = await refreshStats(uid, pool);
   const ach = await checkAch(uid, ctx);
-  return { cards: out.drawn, bonus: out.bonus, ach };
+  return { cards: out.drawn, bonus: out.bonus, streak: out.streak, ach };
 });
 
 /* ───────── QUIZ ───────── */

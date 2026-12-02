@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V2.18 · 01/12/2026";
+const VERSION = "V3.0 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -92,7 +92,7 @@ function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec])
-    .map(([id, c]) => ({ ...c, k: id, n: c.name || "?", role: loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
+    .map(([id, c]) => ({ ...c, k: id, n: c.name || "?", role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
   SECLIST.forEach(s => { s.items = ALL.filter(c => c.sec === s.id); });
@@ -176,30 +176,30 @@ const pname = n => { const w = String(n || "").trim().split(/\s+/); if (w.length
   const fn = w[0].split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join("-");
   return `<span class="fn">${esc(fn)}</span><span class="ln">${esc(w.slice(1).join(" ").toUpperCase())}</span>`; };
 function years(c) { const y = new Date().getFullYear() - (+c.yr || 0); return c.yr ? Math.max(0, y) : ""; }
+/* Cartes « Plein cadre » (V3) : photo sur toute la carte, nom en surimpression, rareté dans la forme du logo */
+const vbm = c => { // véhicules : marque puis modèle (plus de plaque)
+  const fb = (c.facts || []).find(f => f && f.k === "brand"), brand = fb ? loc(fb.a) : "";
+  if (brand) { const re = new RegExp("\\s*" + brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"); return { brand, model: c.n.replace(re, " ").trim() || c.n }; }
+  const w = String(c.n).split(/\s+/); return w.length > 1 ? { brand: w[0], model: w.slice(1).join(" ") } : { brand: "", model: c.n };
+};
+const pcSize = s => s.length > 13 ? " xl" : s.length > 10 ? " l" : "";
+function pcName(c) {
+  if (c.fam === "v") { const m = vbm(c); return `${m.brand ? `<em>${esc(m.brand)}</em>` : ""}<b class="${pcSize(m.model)}">${esc(m.model)}</b>`; }
+  if (c.fam === "e") { const w = String(c.n).trim().split(/\s+/); if (w.length > 1) { const ln = w.slice(1).join(" ").toUpperCase(); return `<i>${esc(w[0].split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join("-"))}</i><b class="${pcSize(ln)}">${esc(ln)}</b>`; } }
+  return `<b class="${pcSize(c.n)}">${esc(c.n)}</b>`;
+}
+const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
 function frontHTML(c) {
-  const sec = SECS[c.sec] || {};
-  if (c.fam === "x") {
-    return `<div class="face-in"><div class="art logo">${c.ph ? photo(c) : `<div class="emb"><b>ACL</b><small>${esc(c.yr || "")}</small></div>`}</div>${c.look === "y" ? "" : `<div class="ovr"><b>★</b><span>ACL</span></div>`}
-      <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
-      <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
-  }
-  if (c.fam === "v") {
-    return `<div class="face-in"><div class="art pf"><div class="gen">${ic("car", "gen-ic")}<small>${t("photo_soon")}</small></div>${photo(c)}${seal}</div>${c.yr ? `<div class="ovr yr"><b>’${esc(String(c.yr).slice(-2))}</b><span>${t("model_year")}</span></div>` : ""}
-      <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
-      <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
-  }
-  const y = years(c);
-  return `<div class="face-in"><div class="art pf"><div class="gen"><span>${esc(ini(c.n))}</span><small>${esc(loc(sec.name))}</small></div>${photo(c)}${seal}</div>
-    ${y === "" ? "" : `<div class="ovr${y === 0 ? " nw" : ""}"><b>${y === 0 ? t("new_short") : y}</b><span>${y === 0 ? t("arrived") : t("years_short")}</span></div>`}
-    <div class="strip" data-sub="${esc(c.role)}"><div class="nm">${c.fam === "e" ? pname(c.n) : esc(c.n)}</div><div class="gsub">${esc(c.role)}</div></div>
-    <div class="holo"></div>${twinkles(c.r)}</div>${gem(c)}`;
+  const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
+    : `<div class="pc-art"><div class="gen">${c.fam === "v" ? ic("car") : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
+  return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<span class="pc-r">${RL(c.r)}</span><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
 const FACT_KEYS = ["hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
 const isGiftK = k => ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"].includes(k);
 const giftFacts = c => (c.facts || []).filter(x => x && x.k && isGiftK(x.k) && loc(x.a));
-const factList = (c, part) => { const f = (c.facts || []).filter(x => x && x.k), done = f.filter(x => loc(x.a));
+const factList = (c, part) => { const f = (c.facts || []).filter(x => x && x.k && x.k !== "plate"), done = f.filter(x => loc(x.a));
   if (part === "gift") return giftFacts(c);
   const know = done.filter(x => !isGiftK(x.k)); return know.length ? know : done.length ? [] : f.slice(0, 3); };
 const factRows = (c, part) => factList(c, part).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
@@ -207,23 +207,85 @@ function backHTML(c, part) {
   if (part === "gift") return giftBackHTML(c);
   const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
-  const yl = c.fam === "e" ? t("since") : c.fam === "v" ? t("model_year") : t("year");
-  return `<div class="face-in bk"><div class="bk-h"><b>${c.fam === "e" ? pname(c.n) : esc(c.n)}</b><span>${esc(loc(sec.name))}</span></div>
-    ${c.role ? `<div class="bk-row"><span>${c.fam === "e" ? t("role") : t("about")}</span><b class="wrap">${esc(c.role)}</b></div>` : ""}
-    ${c.yr ? `<div class="bk-row"><span>${yl}</span><b>${esc(c.yr)}</b></div>` : ""}
-    ${hasQuiz(c.k) || c.fam === "e" ? `<div class="bk-row"><span>${t("quiz")}</span><b>${q}</b></div>` : ""}
-    <div class="bk-facts">${factRows(c)}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
-    <div class="bk-f">${RL(c.r)} · N° ${String(c.no || 0).padStart(3, "0")}</div></div>`;
+  const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
+  let rows = "";
+  if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); }
+  else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); rows += factRows(c); }
+  if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
+  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>
+    <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
 }
 function giftBackHTML(c) {
-  return `<div class="face-in bk bk-gift"><div class="bk-h"><b>${c.fam === "e" ? pname(c.n) : esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
-    <div class="bk-gt">${ic("gift")}<b>${t("me_gift_t")}</b></div>
+  return `<div class="face-in pcb gift"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
+    <div class="pcb-gt">${ic("gift")}${t("me_gift_t")}</div>
     <div class="bk-facts">${factRows(c, "gift")}</div>
-    <div class="bk-f">${RL(c.r)} · N° ${String(c.no || 0).padStart(3, "0")}</div></div>`;
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
 const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Sticker Album</small></div>`;
+
+/* ═════════ V3 : illustrations d'en-tête, coloriage au feutre, paquet booster, progression ═════════ */
+const HK = 'stroke="#000" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+const hStar = (x, y, r, d = 0) => `<path class="tw" style="animation-delay:${d}s;transform-origin:${x}px ${y}px" d="M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}z" fill="#FCD900" ${HK}/>`;
+const hMini = (x, y, rot, fill, inner = "#E4EBFE") => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-13" y="-18" width="26" height="36" rx="4" fill="${fill}" ${HK}/><rect x="-9" y="-14" width="18" height="18" rx="2" fill="${inner}" stroke="#000" stroke-width="1.6"/><path d="M-8 9h16M-8 13h10" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const HD_ART = {
+  home: () => `<g class="fl1">${hMini(44,30,-22,"#fff")}${hMini(62,24,0,"#fff","#FCD900")}${hMini(80,30,22,"#fff")}</g><g transform="translate(62 60) rotate(-6)"><rect x="-26" y="-14" width="52" height="34" rx="5" fill="#FCD900" ${HK}/><path d="M-26 -7h52" stroke="#000" stroke-width="2" stroke-dasharray="3 3"/><text x="0" y="12" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13">ACL</text></g><path d="M22 18l-6-4M20 32h-7M102 18l6-4M104 32h7" ${HK} fill="none"/>${hStar(16,52,6,.2)}${hStar(108,52,5,.9)}`,
+  album: () => `<g class="fl1" transform="rotate(-6 62 46)"><path d="M14 22c16-6 32-6 48 2v52c-16-8-32-8-48-2z" fill="#fff" ${HK}/><path d="M110 22c-16-6-32-6-48 2v52c16-8 32-8 48-2z" fill="#fff" ${HK}/><rect x="22" y="30" width="14" height="18" rx="2" fill="#FCD900" ${HK}/><rect x="40" y="32" width="14" height="18" rx="2" fill="#E4EBFE" ${HK}/><rect x="70" y="32" width="14" height="18" rx="2" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="3 3"/><rect x="88" y="30" width="14" height="18" rx="2" fill="#FCD900" ${HK}/></g>${hStar(104,14,6,.3)}${hStar(14,16,5,1)}`,
+  quiz: () => `<g class="fl1">${hMini(48,44,-8,"#fff","#FCD900")}<text x="48" y="42" text-anchor="middle" transform="rotate(-8 48 44)" font-family="Albert Sans" font-weight="900" font-size="15">?</text><circle cx="78" cy="36" r="17" fill="#E4EBFE" fill-opacity=".9" ${HK}/><path d="M70 30a9 9 0 0 1 8-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M90 49l14 14" stroke="#000" stroke-width="7" stroke-linecap="round"/></g>${hStar(108,18,6,.5)}${hStar(18,22,5,0)}`,
+  trades: () => `<g class="fl1">${hMini(36,44,-10,"#fff","#FCD900")}${hMini(88,44,10,"#fff")}</g><path d="M44 14c10-8 26-8 36 0" fill="none" ${HK}/><path d="M74 8l7 6-9 3" fill="none" ${HK}/><path d="M80 76c-10 8-26 8-36 0" fill="none" ${HK}/><path d="M50 82l-7-6 9-3" fill="none" ${HK}/>${hStar(62,44,6,.4)}`,
+  rank: () => `<g class="fl1"><path d="M44 16h36v16a18 18 0 0 1-36 0z" fill="#FCD900" ${HK}/><path d="M44 20H34v4a10 10 0 0 0 10 10M80 20h10v4a10 10 0 0 1-10 10" fill="none" ${HK}/><path d="M62 50v8" ${HK}/><rect x="50" y="58" width="24" height="8" rx="2" fill="#000"/><text x="62" y="35" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-size="15">1</text></g><rect x="20" y="70" width="24" height="14" fill="#E4EBFE" ${HK}/><rect x="80" y="74" width="24" height="10" fill="#fff" ${HK}/>${hStar(18,22,6,.2)}${hStar(106,24,5,.8)}`,
+  ach: () => `<g class="fl1"><path d="M50 8l-10 26h14l8-20zM74 8l10 26H70l-8-20z" fill="#E4EBFE" ${HK}/><circle cx="62" cy="52" r="22" fill="#FCD900" ${HK}/><circle cx="62" cy="52" r="14" fill="#fff" ${HK}/>${hStar(62,52,8)}</g>${hStar(18,30,5,.4)}${hStar(106,64,6,1)}`,
+  account: () => `<g class="fl1" transform="rotate(5 62 48)"><path d="M62 4v14" ${HK}/><rect x="30" y="18" width="64" height="58" rx="8" fill="#fff" ${HK}/><rect x="30" y="18" width="64" height="14" rx="6" fill="#FCD900" ${HK}/><circle cx="50" cy="52" r="10" fill="#E4EBFE" ${HK}/><path d="M66 46h18M66 54h14M66 62h18" stroke="#000" stroke-width="2.6" stroke-linecap="round"/></g>${hStar(16,30,6,.3)}${hStar(108,70,5,1)}`,
+  help: () => `<g class="fl1"><circle cx="62" cy="44" r="26" fill="#FCD900" ${HK}/><text x="62" y="55" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-size="30">?</text></g>${hStar(20,24,6,.3)}${hStar(104,66,5,1)}`
+};
+const hdArt = p => HD_ART[p] ? `<div class="hdimg" aria-hidden="true"><svg viewBox="0 0 124 92">${HD_ART[p]()}</svg></div>` : "";
+/* remplissage « colorié au feutre » */
+let SEED = 7; const rnd = () => (SEED = SEED * 16807 % 2147483647) / 2147483647;
+function scrib(pct, col) {
+  const W = 340, H = 180, X = pct / 100 * W, sl = 42, k = col === "#000000";
+  const zig = (step, off, j) => { let d = "", i = 0; for (let x = -60 + off; x < X + 6; x += step, i++) { const top = i % 2 === 0, xe = Math.min(x, X + (rnd() - .5) * 10); d += (i ? "L" : "M") + (top ? xe + sl + (rnd() - .5) * j : xe - sl + (rnd() - .5) * j).toFixed(1) + " " + (top ? -14 + rnd() * 10 : H + 4 + rnd() * 10).toFixed(1); } return d; };
+  SEED = 7; if (pct <= 0) return "";
+  const id = "rough" + (k ? "k" : "y");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>
+    <g filter="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="${zig(13, 0, 6)}" stroke="${col}" stroke-width="24" stroke-opacity="${k ? .96 : .78}"/><path class="dr d2" pathLength="1" d="${zig(15, 7, 8)}" stroke="${col}" stroke-width="18" stroke-opacity="${k ? .92 : .7}"/><path class="dr d3" pathLength="1" d="${zig(23, 4, 14)}" stroke="#fff" stroke-width="1.6" opacity="${k ? .1 : .22}"/></g></svg>`;
+}
+/* paquet booster aux couleurs de l'appli : alu jaune, gros ACL, bords sertis, se déchire */
+function packSVG() {
+  const W = 200, H = 300; let B = "M0 7"; for (let x = 0; x < W; x += 10) B += ` L${x+5} 0 L${x+10} 7`; B += ` L${W} ${H-7}`; for (let x = W; x > 0; x -= 10) B += ` L${x-5} ${H} L${x-10} ${H-7}`; B += "Z";
+  const bands = `<g opacity=".22"><path d="${Array.from({length:50},(_,i)=>`M${i*4+1} 2V24M${i*4+1} ${H-24}V${H-2}`).join("")}" stroke="#000" stroke-width="1.6"/><path d="M0 24H${W}M0 ${H-24}H${W}" stroke="#000" stroke-width="1.5"/></g>`;
+  const back = (x, rot, k) => `<g class="cdk k${k}"><g transform="rotate(${rot} ${x+40} 140)"><rect x="${x}" y="40" width="80" height="112" rx="7" fill="#0c0c0c" stroke="#FCD900" stroke-width="2"/><image href="logo.png" x="${x+14}" y="84" width="52" height="23"/></g></g>`;
+  const art = `<path d="${B}" fill="url(#pkY)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
+    <image href="acl-letters.png" x="14" y="70" width="172" height="64"/><text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19">STICKER ALBUM</text>
+    <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="#000"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="#FCD900">${esc(t("pk_cards", CFG.packSize)).toUpperCase()}</text></g>
+    <path d="${B}" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M${W} 32l-8 4 8 4" fill="#F1F2F4" stroke="#000" stroke-width="1.2"/><text x="${W-14}" y="38.5" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".08em" font-family="Albert Sans">${esc(t("pk_open_here")).toUpperCase()}</text>
+    <g clip-path="url(#pkC)"><rect class="sheen" x="-60" y="-40" width="60" height="400" fill="url(#pkS)" opacity=".55" transform="rotate(18 100 150)"/></g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="pkC"><path d="${B}"/></clipPath><linearGradient id="pkS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pkY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCD900"/><stop offset=".35" stop-color="#FFF3A6"/><stop offset=".55" stop-color="#FCD900"/><stop offset=".8" stop-color="#FFEB70"/><stop offset="1" stop-color="#FCD900"/></linearGradient>
+    <clipPath id="pkLow"><rect x="-20" y="34" width="240" height="300"/></clipPath><clipPath id="pkUp"><rect x="-20" y="-20" width="240" height="54"/></clipPath><g id="pkArt">${art}</g></defs>
+    ${back(30,-8,1)}${back(60,0,2)}${back(90,8,3)}<use href="#pkArt" clip-path="url(#pkLow)"/><g class="tp"><use href="#pkArt" clip-path="url(#pkUp)"/></g><path d="M0 34H${W}" stroke="#000" stroke-width="1" stroke-dasharray="2 3" opacity=".35"/></svg>`;
+}
+/* progression : XP et niveau (calculés à partir des statistiques), série de jours, défis du jour */
+const FIRE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.2 1.6 1 2.6 2 2.9C10.6 8.8 11 5.6 12 3z" fill="currentColor"/></svg>`;
+const LVL_STEP = 150;
+function myXP() {
+  const P = PLAYERS[UID] || {}, pk = COL().pk || {}, C = myC();
+  const own = r => ALL.filter(c => c.r === r && C[c.k]).length;
+  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(ACHS || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100;
+}
+function lvlOf(xp) { let l = 1; while (xp >= LVL_STEP * l * (l + 1) / 2) l++; const lo = LVL_STEP * (l - 1) * l / 2, hi = LVL_STEP * l * (l + 1) / 2; return { l, lo, hi, pct: Math.round((xp - lo) / (hi - lo) * 100) }; }
+const prevWork = d => { let x = d - 1; while (!CFG.weekends && !isWork(x)) x--; return x; };
+function streakInfo() { const pk = COL().pk || {}, td = dayNum(), alive = pk.sd === td || pk.sd === prevWork(td); return { n: alive ? (pk.sn || 0) : 0, today: pk.sd === td }; }
+function questsToday() {
+  const td = dayNum(), pk = COL().pk || {};
+  return [
+    { k: "pack", done: pk.sd === td, xp: 50, go: "packs" },
+    { k: "quiz", done: Object.values(QS || {}).some(q => q && q.at && dayNum(q.at) === td), xp: 30, go: "quiz" },
+    { k: "trade", done: trList().some(x => x.from === UID && x.at && dayNum(x.at) === td), xp: 40, go: "trades" }
+  ];
+}
+function xpFloat(el, txt) { if (!el || reduced()) return; const b = el.getBoundingClientRect(), d = document.createElement("div"); d.className = "v3-xpf"; d.textContent = txt; d.style.left = (b.left + b.width / 2) + "px"; d.style.top = (b.bottom + 6) + "px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
 
 /* ═════════ coquille de l'appli ═════════ */
 let TAB = "home";
@@ -277,7 +339,7 @@ function renderChrome() {
     <button role="menuitem" data-act="logout">${ic("logout")}${t("logout")}</button>`;
 }
 const backHome = () => `<button class="back-link" data-go="home">${ic("back")}${t("tab_home")}</button>`;
-const pageHead = (title, sub) => `<div class="scr-h">${SUBPAGES.includes(TAB) ? `<button class="sq-back" data-go="home" aria-label="${t("tab_home")}">${ic("back")}</button>` : "<span></span>"}<h1>${title}</h1><span></span></div>${sub ? `<p class="scr-sub">${sub}</p>` : ""}`;
+const pageHead = (title, sub) => `<div class="scr-h${HD_ART[TAB] ? " has-art" : ""}">${SUBPAGES.includes(TAB) ? `<button class="sq-back" data-go="home" aria-label="${t("tab_home")}">${ic("back")}</button>` : "<span></span>"}<h1>${title}</h1><span></span>${hdArt(TAB)}</div>${sub ? `<p class="scr-sub">${sub}</p>` : ""}`;
 let HOLD = false; // une animation ou un formulaire est en cours : pas de re-rendu automatique
 function go(tab) {
   if (tab === "admin" && !isAdmin()) tab = "home";
@@ -291,7 +353,7 @@ function renderAll() {
   shell(); renderChrome();
   const v = $("#view");
   if (!["cards", "col", "acc", "secs", "cfg"].every(k => LOADED.has(k))) { v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; return; }
-  v.dataset.tab = TAB;
+  v.dataset.tab = TAB; document.body.dataset.tab = TAB;
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
 }
 let GIFT_DONE = false;
@@ -318,6 +380,12 @@ function progHTML() {
   return `<div class="vg-prog"><div class="vg-prog-top"><span>${t("my_album")}</span><b>${owned} / ${ALL.length}</b></div><div class="vg-progbar"><i style="width:${ALL.length ? owned / ALL.length * 100 : 0}%"></i></div>
     <div class="vg-prog-r">${RARS.map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => myC()[c.k]).length}/${all.length}</b>${RL(r)}</span>`; }).join("")}</div></div>`;
 }
+function albumFill() {
+  const owned = ownedN(), pct = Math.round(owned / (ALL.length || 1) * 100), mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
+  const tx = `<span class="lb">${t("my_album")}</span><span class="big">${pct} %</span><span class="of">${t("home_cards_of", owned, ALL.length)}</span><span class="nx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>`;
+  return `<div class="afill" style="--p:${pct}%${mine ? "" : ";padding-right:18px"}"><span class="lvl">${scrib(pct, "#000000")}</span><div class="tx">${tx}</div><div class="inv" aria-hidden="true">${tx}</div>${mine ? `<span class="me" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</div>`;
+}
+function fillAnim() {}
 function refreshProg() { const box = document.querySelector("#view .vg-prog"); if (box) box.outerHTML = progHTML(); }
 
 /* ═════════ ACCUEIL : tableau de bord ═════════ */
@@ -330,18 +398,23 @@ function renderHome() {
   const qn = quizPending().length, tn = trPending().length, nd = nextCreditDay(), rk = myRank();
   const achN = ACH_DEFS.filter(a => ACHS[a.id]).length;
   const nextTxt = nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
-  const dots = ["M", "L", "E"].map(r => `<span><i class="rd r${r}"></i>${ALL.filter(c => c.r === r && myC()[c.k]).length} ${RL(r)}</span>`).join("");
   const mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
+  const xp = myXP(), L = lvlOf(xp), st = streakInfo(), Q = questsToday(), qd = Q.filter(q => q.done).length;
+  const on = st.n ? ((st.n - 1) % 5) + 1 : 0;
   const hrow = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
-  const tile = (go, icn, tag, title, sub, badge) => `<button class="htile" data-go="${go}"><span class="hart">${ic(icn, "hbig")}${badge ? `<em class="hn">${badge}</em>` : ""}</span><span class="htag">${tag}</span><b>${title}</b><small>${sub}</small><span class="hgo">${t("open")}${ic("chev")}</span></button>`;
   $("#view").innerHTML = `<div class="home">
-    <div class="hello"><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small><h1>${t("hello", esc((ACC && ACC.pseudo) || ""))}</h1></div>
-    ${n ? `<button class="hpack" data-go="packs"><span class="hp-t"><b>${t("home_packs", n)}</b><small>${nextTxt}</small><span class="hp-btn">${t("open_pack")}${ic("chev")}</span></span></button>`
-      : `<div class="hcard hnone"><span class="hic">${ic("clock")}</span><span class="ht"><b>${t("no_pack_today")}</b><small>${nextTxt}</small></span></div>`}
-    <button class="hfill${mine ? " has-me" : ""}" data-go="album"><span class="hlvl" style="width:${pct}%"></span>
+    <div class="hi"><h1>${t("hello2", esc((ACC && ACC.pseudo) || ""))}</h1><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small>${hdArt("home")}</div>
+    <div class="v3-box v3-lvl"><span class="v3-gem"><b>${L.l}</b></span><div style="flex:1;min-width:0"><div class="v3-row"><b class="n">${t("lvl_n", L.l, t("lvl_name_" + Math.min(L.l, 8)))}</b><small>${xp} / ${L.hi} XP</small></div><div class="v3-xp"><i style="width:${L.pct}%"></i></div></div></div>
+    <button class="v3-open v3-btn" data-go="packs"${n ? "" : " disabled"}>${n ? t("open_my_packs", n) : t("no_pack_today")}<small>${nextTxt}</small></button>
+    <button class="hfill${mine ? " has-me" : ""}" data-go="album"><span class="hlvl sc">${scrib(pct, "#FCD900")}</span>
       <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
       <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
       ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
+    <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
+      <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
+      <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
+    <div class="v3-box"><div class="v3-row" style="margin-bottom:2px"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}" style="width:100%;border:none;background:none;text-align:left;color:inherit;cursor:pointer"><span class="ck">${q.done ? ic("check") : ""}</span><span style="flex:1"><b>${t("quest_" + q.k)}</b></span><span class="rw">+${q.xp} XP</span></button>`).join("")}</div>
     <div class="hcard hlist">
       ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
       ${hrow("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), qn)}
@@ -350,6 +423,7 @@ function renderHome() {
       ${hrow("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"))}
     </div>
   </div>`;
+  const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }
 }
 
 /* ═════════ effets (repris de Happy Monday) ═════════ */
@@ -483,34 +557,29 @@ function renderPacks() {
     v.innerHTML = `<div class="vg-bar">${progHTML()}</div><div class="vg-pause"><span>${ic("clock")}</span><b>${t("soon_title")}</b><p>${t("soon_text", fmtDay(start))}</p></div>`; return;
   }
   if (!ALL.length) { v.innerHTML = `<div class="vg-pause"><span>${ic("box")}</span><b>${t("no_cards_title")}</b><p>${t("no_cards_text")}</p></div>`; return; }
-  v.innerHTML = `${pageHead(t("tab_packs"))}
-    <section class="stage" id="vg-stage"><div class="pack-msg" id="vg-packmsg"></div>
-    <button class="pack" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>
-      <div class="pack-body"></div><div class="pack-top"></div>
-      <div class="pack-label"><img class="acl-letters pk" src="acl-letters.png" alt="ACL"><b>Sticker Album</b><small>${t("pack_n", CFG.packSize)}</small></div></button>
-    <div class="pk-txt"><h2>${n ? t("home_packs", n) : t("no_pack_today")}</h2><p>${pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nextCreditDay() != null ? t("next_packs", CFG.packsPerDay, nextCreditDay() === dayNum() + 1 ? t("tomorrow") : fmtDay(nextCreditDay())) : t("game_over"))}</p></div>
-    <div class="big-btns"><button class="big-btn" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? t("no_pack_today") : t("open_pack")}${ic("chev")}</button><button class="big-btn soft" data-go="album">${t("see_album")}</button></div>
+  const nd = nextCreditDay(), next = pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over"));
+  v.innerHTML = `${pageHead(n ? t("home_packs", n) : t("no_pack_today"))}
+    <section class="stage pk3" id="vg-stage"><p class="pk-sub">${n ? t("pk_tap") : next}</p>
+    <button class="pack3" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>
+    <div class="pk-txt"><p>${n ? next : ""}</p></div>
     <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
-  if (n >= 1) { $("#vg-pack").addEventListener("click", openPack); $("#vg-open").addEventListener("click", openPack); }
+  if (n >= 1) $("#vg-pack").addEventListener("click", openPack);
 }
 let opening = false;
 async function openPack() {
   const pack = $("#vg-pack");
   if (!pack || opening) return;
-  opening = true; HOLD = true; pack.disabled = true; $("#vg-open").disabled = true;
-  pack.classList.add("shake");
+  opening = true; HOLD = true; pack.disabled = true;
+  pack.classList.remove("shake"); void pack.offsetWidth; pack.classList.add("shake");
   let res;
-  try { res = await call("openPack"); }
+  try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 500))]); }
   catch (e) { opening = false; HOLD = false; toast(errMsg(e)); renderPacks(); return; }
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
-  const hasL = !single() && cards.some((c, i) => (c.r === "L" || c.r === "M") && isNew[i]);
-  pack.classList.remove("shake"); void pack.offsetWidth; pack.classList.add("shake");
-  if (hasL) { pack.classList.add("big", "has-L"); $("#vg-packmsg").textContent = t("something_shines"); }
-  const tm = hasL ? 1150 : 600;
-  setTimeout(() => pack.classList.add("open"), tm);
-  setTimeout(() => { opening = false; (single() ? showCarousel : showReveal)(cards, isNew); renderChrome(); refreshProg(); }, tm + 650);
-  if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), tm + 1200);
+  pack.classList.remove("shake"); pack.classList.add("open");
+  setTimeout(() => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); }, reduced() ? 0 : 1100);
+  if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
+  if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 2400);
 }
 async function quickOpen() {
   const pk = packInfo();
@@ -524,7 +593,7 @@ async function quickOpen() {
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   st.classList.remove("deal-out"); opening = false;
-  (single() ? showCarousel : showReveal)(cards, isNew); renderChrome(); refreshProg();
+  showCarousel(cards, isNew); renderChrome(); refreshProg();
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
 }
 function achToast(ids) {
@@ -560,43 +629,63 @@ function showReveal(cards, isNew) {
     busy = false;
   });
 }
+const XPR = { M: 100, L: 60, E: 20, R: 10, C: 10 };
+async function revealInline(slot, c, nw) { // Oldtimer en place ; Mythic : grande séquence ; les autres : petits éclats
+  const mythic = c.r === "M" && nw, olt = c.r === "L" && nw;
+  if ((mythic || olt) && !reduced()) { slot.classList.add("sus-" + c.r); await new Promise(r => setTimeout(r, 650)); slot.classList.remove("sus-" + c.r); }
+  if (mythic) { await mythicReveal(c); slot.classList.add("shown"); }
+  else {
+    slot.classList.add("shown");
+    if (olt && !reduced()) { slot.classList.add("ol"); slot.insertAdjacentHTML("beforeend", `<span class="olt">${RL("L").toUpperCase()} !</span>`); setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#fff", "#000"], 30, 170); }, 250); }
+    else if (nw && (c.r === "E" || c.r === "R")) setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#E4EBFE", "#fff"], c.r === "E" ? 24 : 12, 110); }, 300);
+  }
+  setTimeout(() => xpFloat(slot.querySelector(".card"), `+${XPR[c.r] || 10} XP`), 350);
+}
+function showRecap(cards, isNew) {
+  HOLD = false;
+  const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0);
+  $("#view").innerHTML = `${pageHead(t("recap_t"))}<section class="stage pk3" id="vg-stage"><p class="pk-sub">${t("recap_sub", cards.length)}</p>
+    <div class="recap">${cards.map((c, i) => `<button class="rc" data-rk="${i}">${cardHTML(c)}<span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span></button>`).join("")}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;margin-top:8px">${n > 0 ? `<button class="v3-next v3-btn" data-act="again">${t("open_another", n)}</button>` : ""}<button class="cta ghost" data-go="album">${t("see_album")}</button>${quizBtn(cards)}</div></section>`;
+  hydratePhotos($("#view"));
+  document.querySelectorAll("#view [data-rk]").forEach(b => b.addEventListener("click", () => openModal(cards[+b.dataset.rk].k, cards.map(x => x.k))));
+}
 function showCarousel(cards, isNew) {
-  const st = $("#vg-stage");
-  st.innerHTML = `<p class="hint">${t("swipe_hint")}</p>
+  const st = $("#vg-stage"), h = $("#view .scr-h h1"); if (h) h.textContent = t("recap_t");
+  st.innerHTML = `<div class="car-dots" id="vg-dots">${cards.map(() => "<i></i>").join("")}</div>
     <div class="carousel" id="vg-car"><button class="car-arrow l" id="vg-carL" aria-label="‹">‹</button><button class="car-arrow r" id="vg-carR" aria-label="›">›</button><div class="car-track" id="vg-track">${cards.map((c, i) => `<div class="car-slot"><div class="slot${isNew[i] ? "" : " dup"}" data-i="${i}">
       <div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}"><div class="card-in"><div class="face front">${frontHTML(c)}</div><div class="face back cover-face">${coverHTML()}</div></div></div>
-      <span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span><span class="type-tag">${esc(loc((SECS[c.sec] || {}).name))}</span></div></div>`).join("")}</div></div>
-    <div class="car-dots" id="vg-dots">${cards.map(() => "<i></i>").join("")}</div>
-    <div class="reveal-actions"><button class="cta ghost" id="vg-carPrev" aria-label="‹">‹</button><button class="cta" id="vg-carNext">${t("next_card")}</button></div><div class="reveal-actions" id="vg-after" hidden>${quizBtn(cards)}</div>`;
+      <span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span></div></div>`).join("")}</div></div>
+    <button class="v3-next v3-btn" id="vg-carNext">${t("next_card2")}</button><button class="v3-skip" id="vg-skip">${t("reveal_all")}</button>`;
+  hydratePhotos(st);
   const track = $("#vg-track"), slots = [...st.querySelectorAll(".car-slot .slot")], dots = [...st.querySelectorAll("#vg-dots i")];
   const seen = new Set(); let idx = -1, busy = false; const last = cards.length - 1;
   const btns = () => {
-    $("#vg-carPrev").disabled = idx <= 0 || busy; $("#vg-carL").disabled = idx <= 0 || busy; $("#vg-carR").disabled = idx >= last || busy;
-    const nb = $("#vg-carNext"); nb.disabled = busy;
-    if (idx === last) { const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0); nb.textContent = n > 0 ? t("open_another", n) : t("finish"); $("#vg-after").hidden = false; }
-    else nb.textContent = t("next_card");
+    $("#vg-carL").disabled = idx <= 0 || busy; $("#vg-carR").disabled = idx >= last || busy || !seen.has(idx);
+    const nb = $("#vg-carNext"); nb.disabled = busy || !seen.has(idx);
+    nb.textContent = idx === last ? t("see_my_cards", cards.length) : t("next_card2");
     dots.forEach((d, i) => { d.className = i === idx ? "on" : seen.has(i) ? "seen" : ""; });
   };
   const goI = async i => {
     if (busy || i < 0 || i > last || i === idx) return;
     idx = i; busy = true; btns();
     track.style.transform = `translateX(-${idx * 100}%)`;
-    await new Promise(r => setTimeout(r, reduced() ? 0 : 450));
-    if (!seen.has(idx)) { seen.add(idx); await revealCard(slots[idx], cards[idx], isNew[idx]); }
+    await new Promise(r => setTimeout(r, reduced() ? 0 : 500));
+    if (!seen.has(idx)) { seen.add(idx); await revealInline(slots[idx], cards[idx], isNew[idx]); }
     busy = false; btns();
   };
-  $("#vg-carPrev").addEventListener("click", () => goI(idx - 1));
   $("#vg-carL").addEventListener("click", e => { e.stopPropagation(); goI(idx - 1); });
   $("#vg-carR").addEventListener("click", e => { e.stopPropagation(); goI(idx + 1); });
-  $("#vg-carNext").addEventListener("click", () => { if (idx === last && !busy) quickOpen(); else goI(idx + 1); });
+  $("#vg-carNext").addEventListener("click", () => { if (busy) return; if (idx === last) showRecap(cards, isNew); else goI(idx + 1); });
+  $("#vg-skip").addEventListener("click", () => showRecap(cards, isNew));
   const car = $("#vg-car");
   let x0 = null, dx = 0, moved = false;
   car.addEventListener("pointerdown", e => { if (busy || e.target.closest(".car-arrow")) return; x0 = e.clientX; dx = 0; moved = false; track.style.transition = "none"; });
   car.addEventListener("pointermove", e => { if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6) moved = true; const d = (idx === 0 && dx > 0) || (idx === last && dx < 0) ? dx * .3 : dx; track.style.transform = `translateX(calc(-${idx * 100}% + ${d}px))`; });
-  const endDrag = () => { if (x0 === null) return; x0 = null; track.style.transition = ""; const ni = idx + (dx < 0 ? 1 : -1); if (Math.abs(dx) > Math.min(70, car.clientWidth * .18) && ni >= 0 && ni <= last) { goI(ni); return; } track.style.transform = `translateX(-${idx * 100}%)`; };
+  const endDrag = () => { if (x0 === null) return; x0 = null; track.style.transition = ""; const ni = idx + (dx < 0 ? 1 : -1); if (Math.abs(dx) > Math.min(70, car.clientWidth * .18) && ni >= 0 && ni <= last && (ni < idx || seen.has(idx))) { goI(ni); return; } track.style.transform = `translateX(-${idx * 100}%)`; };
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => car.addEventListener(ev, endDrag));
-  car.addEventListener("click", e => { if (moved) { moved = false; return; } const s = e.target.closest(".slot.shown"); if (s && !busy) openModal(cards[+s.dataset.i].k, cards.map(x => x.k)); });
-  btns(); setTimeout(() => goI(0), reduced() ? 0 : 350);
+  car.addEventListener("click", e => { if (moved) { moved = false; return; } const s = e.target.closest(".slot.shown"); if (s && !busy) { if (+s.dataset.i === idx && idx < last) goI(idx + 1); else openModal(cards[+s.dataset.i].k, cards.map(x => x.k)); } });
+  btns(); setTimeout(() => goI(0), reduced() ? 0 : 200);
 }
 
 /* ═════════ ALBUM (livre à pages qui tournent, repris de Happy Monday) ═════════ */
@@ -668,15 +757,15 @@ function renderGrid() {
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
-    $("#view").innerHTML = `<div class="vg-bar">${progHTML()}</div>${modeSwitch()}<div id="agrid"></div>`;
-    renderGrid(); return;
+    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}<div id="agrid"></div>`;
+    renderGrid(); fillAnim(); return;
   }
-  $("#view").innerHTML = `<div class="vg-bar">${progHTML()}</div>${modeSwitch()}
+  $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
     <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>`;
-  renderBook();
+  renderBook(); fillAnim();
 }
 function renderBook(opts = {}) {
   const b = $("#vg-book"); if (!b) return;
@@ -1403,7 +1492,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
   const a = e.target.closest("[data-act]");
-  if (a) { if (a.dataset.act === "logout") auth.signOut(); else if (a.dataset.act === "again") quickOpen(); return; }
+  if (a) { if (a.dataset.act === "logout") auth.signOut(); else if (a.dataset.act === "again") { const pk = packInfo(); if ((pk.stock || 0) + (pk.bonus || 0) > 0) renderPacks(); else go("album"); } return; }
   if (e.target.closest("#vg-prev")) { turn(-1); return; }
   if (e.target.closest("#vg-next")) { turn(1); return; }
   const p = e.target.closest("[data-pg]"); if (p) { goPage(+p.dataset.pg); return; }

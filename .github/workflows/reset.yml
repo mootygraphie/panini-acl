@@ -6,7 +6,7 @@ on:
         description: "Tape RESET pour confirmer"
         required: true
       email:
-        description: "Compte à remettre à zéro : admin, ou un email (vide = tout le monde)"
+        description: "Compte à remettre à zéro : admin, un email, ou card:<id de carte> (vide = tout le monde)"
         required: false
 jobs:
   reset:
