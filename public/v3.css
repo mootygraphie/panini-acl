@@ -312,3 +312,9 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .pcq-b.truth { opacity: .5; }
 .pcq-r { border: 1.5px solid #000; border-radius: 8px; padding: 2.4cqw 3cqw; font-size: 4.1cqw; font-weight: 800; line-height: 1.3; }
 .pcq-r.ok { background: #FCD900; color: #000; } .pcq-r.ko { background: #000; color: #fff; }
+/* Classic : couleur bronze (plus de rayures) ; cadres plus fins, surtout dans l'album */
+#app .card.r-E { --pk: #C98A4B; --pt: #000; --pkbg: linear-gradient(135deg, #9C6230, #F0C79A 45%, #C98A4B 60%, #8A5426); }
+#app .card.r-E .pc-r { background: #E0A86E; box-shadow: none; }
+#app { --rE: #C98A4B; }
+#app .card .face { border-width: .22em; }
+#app .stk .card .face, #app .gst .card .face, #app .hme .card .face, #app .me .card .face, #app .rc .card .face, #app .q-card .card .face, #app .vt-mini .card .face, #app .cv8 .card .face { border-width: .16em; }
