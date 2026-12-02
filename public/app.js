@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.8 · 02/12/2026";
+const VERSION = "V3.9 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -249,7 +249,7 @@ function scrib(pct, col) {
   SEED = 7; if (pct <= 0) return "";
   const id = "rough" + (k ? "k" : "y");
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>
-    <g filter="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="${zig(13, 0, 6)}" stroke="${col}" stroke-width="24" stroke-opacity="1"/><path class="dr d2" pathLength="1" d="${zig(15, 7, 8)}" stroke="${col}" stroke-width="18" stroke-opacity="1"/><path class="dr d3" pathLength="1" d="${zig(23, 4, 14)}" stroke="#fff" stroke-width="1.6" opacity="${k ? .1 : .22}"/></g></svg>`;
+    <g filter="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="${zig(13, 0, 6)}" stroke="${col}" stroke-width="24" stroke-opacity="1"/><path class="dr d2" pathLength="1" d="${zig(15, 7, 8)}" stroke="${col}" stroke-width="18" stroke-opacity="1"/><path class="dr d3" pathLength="1" d="${zig(23, 4, 14)}" stroke="#fff" stroke-width="1.6" opacity="${k ? .08 : .12}"/></g></svg>`;
 }
 /* paquet booster aux couleurs de l'appli : alu jaune, gros ACL, bords sertis, se déchire */
 function packSVG() {
