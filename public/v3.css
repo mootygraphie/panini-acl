@@ -199,3 +199,12 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .modal .card { --w: min(380px, 80vw, 64vh); }
 @media (max-width: 600px) { #app .modal .card { --w: min(340px, 78vw, 62vh); } #app .m-nav { width: 34px; height: 34px; } }
 #app .pcb .bk-row b.wrap { -webkit-line-clamp: 3; }
+/* titres de page en 40 px (réduits seulement s'ils dépassent) */
+.scr-h h1 { font-size: 40px; line-height: 1; overflow-wrap: normal; }
+/* aide : accordéon, la section ouverte passe en jaune */
+#app .hq { transition: background .2s; }
+#app .hq[open] { background: #FCD900 !important; color: #000; }
+#app .hq[open] p, #app .hq[open] p b, #app .hq[open] summary { color: #000; }
+#app .hq summary .emo { display: inline-block; width: 1.6em; font-size: 18px; }
+#app .help-h { display: block !important; }
+#app .help-h .scr-sub { text-align: center; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.2 · 02/12/2026";
+const VERSION = "V3.3 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -355,6 +355,7 @@ function renderAll() {
   if (!["cards", "col", "acc", "secs", "cfg"].every(k => LOADED.has(k))) { v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; return; }
   v.dataset.tab = TAB; document.body.dataset.tab = TAB;
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
+  document.querySelectorAll("#view .scr-h h1").forEach(h => { let fs = 40; h.style.fontSize = fs + "px"; while ((h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > fs * 2.3) && fs > 22) h.style.fontSize = --fs + "px"; });
 }
 let GIFT_DONE = false;
 function maybeGift() {
@@ -1277,6 +1278,9 @@ function renderHelp() {
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>`;
+  const EMO = ["🎯", "🎁", "📒", "❓", "🔄", "🏆", "🏅", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
+  D.forEach((d, i) => { const sm = d.querySelector("summary"); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
+    d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });
 }
 
 /* ═════════ ADMINISTRATION ═════════ */
