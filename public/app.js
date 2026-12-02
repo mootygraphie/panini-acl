@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.13 · 02/12/2026";
+const VERSION = "V3.14 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -214,8 +214,18 @@ const factList = (c, part) => { const f = (c.facts || []).filter(x => x && x.k &
   if (part === "gift") return giftFacts(c);
   const know = done.filter(x => !isGiftK(x.k)); return know.length ? know : done.length ? [] : f.slice(0, 3); };
 const factRows = (c, part) => factList(c, part).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
+const quizOpen = c => hasQuiz(c.k) && !QS[c.k] && !!myC()[c.k] && !(ACC && ACC.card === c.k);
+const qBadge = c => hasQuiz(c.k) && myC()[c.k] && !(ACC && ACC.card === c.k) ? `<span class="qbd ${QS[c.k] ? "ok" : "todo"}" aria-label="${QS[c.k] ? t("quiz_right") : t("quiz_todo")}">${QS[c.k] ? ic("check") : "?"}</span>` : "";
+const JUSTQ = {};
+function quizBackHTML(c) {
+  const L = qLines(c.k), O = qOrder(c.k);
+  return `<div class="face-in pcb pcq"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${t("quiz")}</span></div>
+    <p class="pcq-t">${t("mq_pick")}</p><div class="pcq-l">${O.map((i, j) => `<span class="pcq-b" role="button" tabindex="0" data-mq="${i}"><span>${"ABC"[j]}</span>${esc(L[i])}</span>`).join("")}</div>
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
+}
 function backHTML(c, part) {
   if (part === "gift") return giftBackHTML(c);
+  if (part === "q" && quizOpen(c)) return quizBackHTML(c);
   const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
@@ -223,7 +233,8 @@ function backHTML(c, part) {
   if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); }
   else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
-  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>
+  const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
+  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
 }
@@ -760,7 +771,7 @@ function pageHTML(p, i, side) {
   const s = p.s, C = myC();
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p></div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
-    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>`
+    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>`
     : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${esc(c.n)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
@@ -792,7 +803,7 @@ function renderGrid() {
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}">${l}</button>`).join("")}</div></div>
     ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; return `<section class="gsec" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${esc(c.n)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${esc(c.n)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -901,15 +912,31 @@ function showModalCard(dir) {
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
-  const faces = giftFacts(c).length ? [frontHTML(c), backHTML(c), backHTML(c, "gift")] : null;
+  { const bf = card.querySelector(".face.back"); if (bf) bf.innerHTML = backHTML(c, "q"); }
   let step = 0;
-  card.addEventListener("click", () => {
+  card.addEventListener("click", async e => {
+    const q = e.target.closest("[data-mq]");
+    if (q) { e.stopPropagation(); if (!card.dataset.qlock) await modalAnswer(c, +q.dataset.mq, card, q); return; }
+    if (card.dataset.qlock) return;
     step++;
-    if (faces) card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = faces[step % 3];
+    const gift = giftFacts(c).length && !quizOpen(c), idx = gift ? step % 3 : step % 2;
+    card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = [frontHTML(c), backHTML(c, "q"), backHTML(c, "gift")][idx];
     card.classList.toggle("flipped", step % 2 === 1); card.querySelector(".card-in").style.transform = "";
-    if (faces) hydratePhotos(card);
+    hydratePhotos(card);
   });
   tilt(card);
+}
+async function modalAnswer(c, a, card, btn) { // répondre au quiz directement au verso de la carte
+  card.dataset.qlock = "1"; card.querySelectorAll("[data-mq]").forEach(b => { b.style.pointerEvents = "none"; }); btn.classList.add("on");
+  try {
+    const r = await call("answerQuiz", { id: c.k, a });
+    QS[c.k] = { a, ok: r.ok, lie: r.lie, at: now() }; JUSTQ[c.k] = r;
+    const L = card.querySelectorAll("[data-mq]"); L.forEach(b => { const i = +b.dataset.mq; b.classList.add(i === r.lie ? "lie" : "truth"); });
+    setTimeout(() => { const f = card.querySelector(".face.back"); if (f) { f.innerHTML = backHTML(c); hydratePhotos(card); } delete card.dataset.qlock; }, 900);
+    if (r.ok) { const [x, y] = center(card); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 140); }
+    if (r.ach && r.ach.length) achToast(r.ach);
+    renderChrome();
+  } catch (er) { toast(errMsg(er)); card.querySelectorAll("[data-mq]").forEach(b => { b.style.pointerEvents = ""; }); btn.classList.remove("on"); delete card.dataset.qlock; }
 }
 function stepModal(d) { const n = MI + d; if (n < 0 || n >= MLIST.length) return; MI = n; showModalCard(d); }
 function closeModal() { const m = $("#vg-modal"); if (m && !m.hidden) { m.hidden = true; lockScroll(false); } }

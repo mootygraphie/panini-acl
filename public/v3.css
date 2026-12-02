@@ -296,3 +296,19 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #busy-pill.on { opacity: 1; transform: translate(-50%, 0); }
 #busy-pill .spin { width: 16px; height: 16px; border: 3px solid #FCD900; border-right-color: transparent; border-radius: 50%; animation: v3spin2 .7s linear infinite; }
 .pack3.is-busy::after, .fc.is-busy::after, .hrow.is-busy::after { display: none; } .fc.is-busy, .pack3.is-busy { opacity: 1; }
+/* pastille de quiz sur les cartes de l'album : rouge = à faire, jaune = fait */
+#app .stk, #app .gst { position: relative; }
+.qbd { position: absolute; left: -6px; top: -6px; z-index: 8; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #000; display: grid; place-items: center; font-weight: 900; font-size: 13px; line-height: 1; box-shadow: 0 2px 0 #000; pointer-events: none; }
+.qbd.todo { background: #E5252A; color: #fff; }
+.qbd.ok { background: #FCD900; color: #000; }
+.qbd .ico { width: 14px; height: 14px; }
+/* quiz au verso de la carte en grand */
+.pcq .pcq-t { margin: 0; font-size: 4.2cqw; font-weight: 700; color: #000; }
+.pcq .pcq-l { display: flex; flex-direction: column; gap: 2.4cqw; }
+.pcq-b { display: flex; gap: 2.6cqw; align-items: center; text-align: left; border: 1.5px solid #000; background: #fff; border-radius: 8px; padding: 2.4cqw 3cqw; font: inherit; font-size: 4.1cqw; font-weight: 600; color: #000; cursor: pointer; line-height: 1.3; box-shadow: 0 2px 0 #000; }
+.pcq-b span { flex: none; width: 6.4cqw; height: 6.4cqw; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; font-weight: 900; font-size: 3.6cqw; }
+.pcq-b.on { background: #E4EBFE; }
+.pcq-b.lie { background: #000; color: #FCD900; } .pcq-b.lie span { background: #FCD900; color: #000; }
+.pcq-b.truth { opacity: .5; }
+.pcq-r { border: 1.5px solid #000; border-radius: 8px; padding: 2.4cqw 3cqw; font-size: 4.1cqw; font-weight: 800; line-height: 1.3; }
+.pcq-r.ok { background: #FCD900; color: #000; } .pcq-r.ko { background: #000; color: #fff; }
