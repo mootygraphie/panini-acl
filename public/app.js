@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.5 · 02/12/2026";
+const VERSION = "V3.6 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1028,15 +1028,16 @@ function trRecvHTML() {
         : `<div class="vt-warn">${t("tr_stale")}</div><div class="vt-acts one"><button class="vt-btn ghost" data-vt="refuse" data-id="${x.id}">${t("remove")}</button></div>`}</div>`;
   }).join("");
 }
-function trSentHTML() {
+function trSentHTML() { // compact : pas de cartes, juste les noms
   const L = trList().filter(x => x.from === UID && x.status === "wait" && !trExpired(x)).sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!L.length) return `<div class="vt-none">${t("tr_no_sent")}</div>`;
-  return L.map(x => {
+  const names = ks => ks.length ? ks.map(trLabel).map(esc).join(", ") : t("nothing_l");
+  return `<div class="vt-done">${L.map(x => {
     const gift = !x.get.length, stale = !trValid(x);
-    return `<div class="vt-box${stale ? " dim" : ""}"><div class="vt-who">${trAv(x.to)}<span><b>${t("for_x", pseudo(x.to))}</b><small>${gift ? t("gift") : t("trade")}${stale ? "" : " · " + trLeft(x)}</small></span><span class="vt-st ${stale ? "ko" : "wait"}">${stale ? t("tr_void") : t("waiting")}</span></div>
-      <div class="vt-swap">${trSide(t("you_give"), x.give, "")}<span class="arrow">${ic(gift ? "gift" : "trade")}</span>${trSide(t("you_get"), x.get, t("nothing_gift"))}</div>
-      <div class="vt-acts one"><button class="vt-btn ghost" data-vt="cancel" data-id="${x.id}">${stale ? t("remove") : t("cancel_offer")}</button></div></div>`;
-  }).join("");
+    return `<div class="vt-drow${stale ? " dim" : ""}"><div class="h"><b>${ic(gift ? "gift" : "trade")}<span>${esc(t("for_x", pseudo(x.to)))}</span></b><span class="vt-st ${stale ? "ko" : "wait"}">${stale ? t("tr_void") : t("waiting")}</span><small>${stale ? "" : trLeft(x)}</small></div>
+      <div class="l">${t("you_give")} : <span>${names(x.give)}</span></div><div class="l">${t("you_get")} : <span>${gift ? t("nothing_gift") : names(x.get)}</span></div>
+      <button class="vt-cancel" data-vt="cancel" data-id="${x.id}">${stale ? t("remove") : t("cancel_offer")}</button></div>`;
+  }).join("")}</div>`;
 }
 function trDoneHTML() {
   const when = x => x.status === "wait" ? (x.at || 0) + ttl() : (x.doneAt || x.at || 0);

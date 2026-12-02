@@ -240,3 +240,22 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .sw-k { position: absolute; left: 50%; top: 0; width: min(92vw, 560px); margin-left: calc(min(92vw, 560px) / -2); animation: v3sweep .9s cubic-bezier(.3,.2,.7,.8) both; animation-delay: calc(var(--i) * .1s); }
 .sw-k .card { width: 100%; }
 @keyframes v3sweep { from { transform: translate(var(--x), 110vh) rotate(var(--r)) scale(1.1); } to { transform: translate(calc(var(--x) * -1), -160vh) rotate(calc(var(--r) * -1)) scale(1.3); } }
+/* titres de page alignés à gauche, comme « Salut » */
+.scr-h { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; max-width: none; }
+.scr-h > span:empty { display: none; }
+.scr-h h1 { text-align: left; flex: 1; min-width: 0; }
+.scr-sub { text-align: left; margin: 0 0 20px; max-width: 62ch; }
+#app .help-h .scr-sub { text-align: left; }
+/* échanges envoyés et historique : lignes compactes, icônes alignées */
+#app .vt-done { border: 2.5px solid #000; box-shadow: 0 5px 0 #000; border-radius: 16px; background: #fff; overflow: hidden; }
+#app .vt-drow { padding: 12px 14px; font-size: 13px; border-top: 1.5px solid #E4EBFE; color: #000; }
+#app .vt-drow.dim { opacity: .6; }
+#app .vt-drow .h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+#app .vt-drow .h b { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; line-height: 1; }
+#app .vt-drow .h b .ico { width: 18px; height: 18px; flex: none; display: block; }
+#app .vt-drow .l { color: #5f6268; line-height: 1.5; }
+#app .vt-drow .l span { color: #000; font-weight: 600; }
+#app .vt-cancel { margin-top: 6px; border: none; background: none; padding: 0; font-size: 12.5px; font-weight: 700; color: #000; text-decoration: underline; text-decoration-color: #FCD900; text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; }
+:root[data-theme="dark"] #app .vt-done { background: #1b1b1b; } :root[data-theme="dark"] #app .vt-drow, :root[data-theme="dark"] #app .vt-drow .l span, :root[data-theme="dark"] #app .vt-cancel { color: #fff; }
+#app .vt-st { border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+#app .vt-st.ok { background: #000; color: #FCD900; } #app .vt-st.wait { background: #FCD900; color: #000; } #app .vt-st.ko { background: #F1F2F4; color: #5f6268; }
