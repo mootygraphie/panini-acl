@@ -96,7 +96,7 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .afill .big { font-size: 46px; font-weight: 900; font-style: italic; line-height: 1; margin: 6px 0 2px; letter-spacing: -.03em; }
 .afill .of { font-weight: 700; font-size: 14px; }
 .afill .nx { align-self: flex-start; margin-top: 10px; border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 800; }
-.afill .tx .lb, .afill .tx .big { color: #000; } .afill .tx .of { color: #5f6268; } .afill .tx .nx { background: #E4EBFE; color: #000; }
+.afill .tx .lb, .afill .tx .big { color: #000; } .afill .tx .of { color: #5f6268; } .afill .tx .nx { background: #FCD900; color: #000; }
 .afill .inv .lb { color: #E4EBFE; } .afill .inv .big { color: #FCD900; } .afill .inv .of { color: #fff; } .afill .inv .nx { background: #FCD900; color: #000; }
 .afill .me { position: absolute; right: 16px; top: 0; bottom: 0; margin: auto 0; height: max-content; width: 100px; z-index: 2; }
 @media (max-width: 700px) { .afill { padding-right: 112px; } .afill .me { width: 84px; } .afill .big { font-size: 40px; } }
@@ -127,19 +127,19 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .pcf .pc-nm em { display: block; font-style: normal; font-size: 4.4cqw; letter-spacing: .16em; opacity: .85; text-transform: uppercase; font-weight: 600; }
 .pcb { background: #E4EBFE !important; color: #000; padding: 8cqw 7cqw 7cqw; gap: 3cqw; }
 .pcb.gift { background: #fff !important; }
-.pcb .pcb-h b { display: block; font-size: 8cqw; line-height: 1.05 !important; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
-.pcb .pcb-h span { font-size: 3.8cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #333; }
-.pcb .pcb-gt { display: flex; align-items: center; gap: 2cqw; background: #FCD900; border: 1.5px solid #000; border-radius: 6px; padding: 2cqw 3cqw; font-size: 4.4cqw; font-weight: 900; }
+.pcb .pcb-h b { display: block; font-size: 7.2cqw; line-height: 1.05 !important; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.pcb .pcb-h span { font-size: 3.4cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #333; }
+.pcb .pcb-gt { display: flex; align-items: center; gap: 2cqw; background: #FCD900; border: 1.5px solid #000; border-radius: 6px; padding: 2cqw 3cqw; font-size: 3.9cqw; font-weight: 900; }
 .pcb .pcb-gt .ico { width: 6cqw; height: 6cqw; }
 #app .pcb .bk-facts { display: flex; flex-direction: column; gap: 2cqw; }
-#app .pcb .bk-row { background: #fff; border: none; border-radius: 6px; padding: 2.2cqw 3.2cqw; color: #333; font-size: 4.4cqw; line-height: 1.35; gap: 3cqw; }
+#app .pcb .bk-row { background: #fff; border: none; border-radius: 6px; padding: 2cqw 3cqw; color: #333; font-size: 3.9cqw; line-height: 1.35; gap: 3cqw; }
 #app .pcb.gift .bk-row { background: #F1F2F4; }
 #app .pcb .bk-row b { color: #000; font-size: 1em; }
 #app .pcb .bk-row.fact span { color: #333; }
 #app .pcb .bk-row b.soon { color: #777; }
-#app .pcb .bk-more { color: #000; font-size: 4.2cqw; font-weight: 800; }
+#app .pcb .bk-more { color: #000; font-size: 3.7cqw; font-weight: 800; }
 .pcb .pcb-f { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
-.pcb .pcb-f .big { font-size: 10cqw; font-weight: 900; font-style: italic; line-height: 1; }
+.pcb .pcb-f .big { font-size: 9cqw; font-weight: 900; font-style: italic; line-height: 1; }
 .pcb .pc-r { position: static; }
 #app .card .ovr, #app .card .gem, #app .card .strip { display: none; }
 
@@ -228,3 +228,15 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .seg .cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px; border-radius: 99px; background: #F1F2F4; color: #000; font-weight: 900; font-size: 12px; border: 1.5px solid #000; }
 #app .seg button[aria-selected="true"] .cnt { background: #FCD900; }
 :root[data-theme="dark"] #app .seg { background: #1b1b1b; } :root[data-theme="dark"] #app .seg button { color: #fff; }
+/* quiz : pas de pulsation */
+#app .fc.picked .f { animation: none !important; }
+/* ouverture : les 3 cartes montent et sortent de l'écran */
+.pack3.exit .cdk { transition: transform .5s cubic-bezier(.5,0,.9,.5) !important; }
+.pack3.exit .cdk.k1 { transform: translateY(-160vh) rotate(-24deg) !important; }
+.pack3.exit .cdk.k2 { transform: translateY(-170vh) !important; transition-delay: .06s !important; }
+.pack3.exit .cdk.k3 { transform: translateY(-160vh) rotate(24deg) !important; transition-delay: .12s !important; }
+/* écran de transition : les cartes passent en très grand devant l'écran */
+.sweep { position: fixed; inset: 0; z-index: 1600; pointer-events: none; overflow: hidden; }
+.sw-k { position: absolute; left: 50%; top: 0; width: min(92vw, 560px); margin-left: calc(min(92vw, 560px) / -2); animation: v3sweep .9s cubic-bezier(.3,.2,.7,.8) both; animation-delay: calc(var(--i) * .1s); }
+.sw-k .card { width: 100%; }
+@keyframes v3sweep { from { transform: translate(var(--x), 110vh) rotate(var(--r)) scale(1.1); } to { transform: translate(calc(var(--x) * -1), -160vh) rotate(calc(var(--r) * -1)) scale(1.3); } }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.4 · 02/12/2026";
+const VERSION = "V3.5 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -579,8 +579,13 @@ async function openPack() {
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   pack.classList.remove("shake"); pack.classList.add("open");
-  if (!reduced()) setTimeout(() => flyOut(pack, cards.length), 650);
-  setTimeout(() => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); }, reduced() ? 0 : 2050);
+  const go2 = () => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); };
+  if (reduced()) { go2(); }
+  else {
+    setTimeout(() => pack.classList.add("exit"), 1150);
+    setTimeout(sweep, 1500);
+    setTimeout(go2, 1950);
+  }
   if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 2400);
 }
@@ -633,6 +638,11 @@ function showReveal(cards, isNew) {
   });
 }
 const XPR = { M: 100, L: 60, E: 20, R: 10, C: 10 };
+function sweep() { // écran de transition : de grandes cartes passent devant l'écran, de bas en haut
+  const w = document.createElement("div"); w.className = "sweep";
+  w.innerHTML = [0, 1, 2].map(i => `<div class="sw-k" style="--i:${i};--x:${(i - 1) * 26}vw;--r:${(i - 1) * 9}deg"><div class="card"><div class="card-in"><div class="face cover-face">${coverHTML()}</div></div></div></div>`).join("");
+  fxRoot().appendChild(w); setTimeout(() => w.remove(), 1500);
+}
 async function flyOut(pack, n) { // les cartes sortent du paquet et passent devant l'écran
   const b = pack.getBoundingClientRect(), x0 = b.left + b.width / 2, y0 = b.top + b.height * .25;
   for (let i = 0; i < n; i++) {
@@ -946,12 +956,12 @@ async function answerQuiz(k, a, btn) {
     const r = await call("answerQuiz", { id: k, a });
     QS[k] = { a, ok: r.ok, lie: r.lie, at: now() };
     btn.classList.remove("picked");
-    revealFlip(k, a, r.ok, r.lie, true);
+    revealFlip(k, a, r.ok, r.lie, false);
     setTimeout(() => {
       $("#q-zone").innerHTML = qResult(r.ok) + `<div class="reveal-actions">${quizPending().length ? `<button class="cta" data-qnext>${t("quiz_next")}</button>` : ""}<button class="cta ghost" data-sheet-close>${t("ok")}</button></div>`;
       if (r.ok) { const z = $("#q-zone .q-res"); if (z) { const [x, y] = center(z); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 120); } }
       const sh = $("#sheet .sheet"); if (sh) sh.scrollTo({ top: sh.scrollHeight, behavior: "smooth" });
-    }, reduced() ? 0 : 900);
+    }, 0);
     if (r.ach && r.ach.length) achToast(r.ach);
     renderChrome();
   } catch (e) { toast(errMsg(e)); document.querySelectorAll("#sheet .fc").forEach(b => { b.disabled = false; }); btn.classList.remove("picked"); }
