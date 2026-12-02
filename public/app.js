@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.20 · 02/12/2026";
+const VERSION = "V3.21 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -210,7 +210,7 @@ function frontHTML(c) {
     : `<div class="pc-art"><div class="gen">${c.fam === "v" ? ic("car") : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
   return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}${starsHTML(c.r)}<div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
-const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
+const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
 const FACT_KEYS = ["hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
 const isGiftK = k => ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"].includes(k);
@@ -1340,15 +1340,18 @@ function renderAccount() {
 
 /* Ma fiche : infos du verso + quiz « 2 vérités 1 mensonge » */
 let ME_INFO = null;
+const meRow = (grp, k, v) => `<div class="me-row" data-grp="${grp}"><select class="me-sel" aria-label="${t("me_pick_q")}">${(grp === "gift" ? ME_GIFT : ME_KNOW).map(x => `<option value="${x}"${x === k ? " selected" : ""}>${t("fact_" + x)}</option>`).join("")}</select><input class="me-val" maxlength="60" value="${esc(v || "")}" placeholder="${esc(t("me_ph_" + k))}"><button type="button" class="me-del" aria-label="${t("me_remove")}">✕</button></div>`;
 function meForm(c) {
   const F = Object.fromEntries((CARDS[c.k].facts || []).filter(f => f && f.k).map(f => [f.k, loc(f.a)]));
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
     <div class="me-h"><b>${t("me_facts_t")}</b><span class="me-n" id="me-n"></span></div>
-    <div class="me-grid">${ME_KNOW.map(k => `<label>${t("fact_" + k)}<input name="f_${k}" maxlength="60" value="${esc(F[k] || "")}" placeholder="${esc(t("me_ph_" + k))}"></label>`).join("")}</div>
+    <div class="me-rows" id="me-know">${(() => { const done = ME_KNOW.filter(k => F[k]), rest = ME_KNOW.filter(k => !F[k]), rows = done.slice(); while (rows.length < 3 && rest.length) rows.push(rest.shift()); return rows.map(k => meRow("know", k, F[k] || "")).join(""); })()}</div>
+    <button type="button" class="me-add" data-meadd="know">+ ${t("me_add_q")}</button>
     <div class="me-h gift"><b>${t("me_gift_t")}</b></div><p class="hint left">${t("me_gift_p")}</p>
-    <div class="me-grid">${ME_GIFT.map(k => `<label>${t("fact_" + k)}<input name="f_${k}" maxlength="60" value="${esc(F[k] || "")}" placeholder="${esc(t("me_ph_" + k))}"></label>`).join("")}</div>
+    <div class="me-rows" id="me-gift">${ME_GIFT.filter(k => F[k]).map(k => meRow("gift", k, F[k])).join("")}</div>
+    <button type="button" class="me-add" data-meadd="gift">+ ${t("me_add_gift")}</button>
     <div class="me-h"><b>${t("me_quiz_t")}</b></div><p class="hint left">${t("me_quiz_p")}</p>
     <div id="me-lock"></div>
     ${[0, 1, 2].map(i => `<div class="me-q"><label>${t("me_q", i + 1)}<input name="q_${i}" maxlength="120" value="${esc(Q[i] || "")}"></label><label class="chk"><input type="radio" name="lie" value="${i}"> ${t("me_lie")}</label></div>`).join("")}
@@ -1356,8 +1359,21 @@ function meForm(c) {
 }
 function bindMe(c) {
   const f = $("#f-me"); if (!f) return;
-  const count = () => { const n = ME_KEYS.filter(k => f["f_" + k].value.trim()).length; const el = $("#me-n"); el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3); };
-  f.addEventListener("input", count); count();
+  const rows = grp => [...f.querySelectorAll(`.me-row[data-grp="${grp}"]`)];
+  const sync = () => { // une question ne peut être choisie qu'une fois ; boutons « ajouter » masqués quand tout est pris
+    ["know", "gift"].forEach(grp => { const R = rows(grp), used = R.map(r => r.querySelector(".me-sel").value), all = grp === "gift" ? ME_GIFT : ME_KNOW;
+      R.forEach(r => { const me = r.querySelector(".me-sel").value; [...r.querySelectorAll("option")].forEach(o => { o.disabled = o.value !== me && used.includes(o.value); }); });
+      const add = f.querySelector(`[data-meadd="${grp}"]`); if (add) add.hidden = R.length >= all.length; });
+    const n = [...f.querySelectorAll(".me-val")].filter(i => i.value.trim()).length, el = $("#me-n"); el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3);
+  };
+  f.addEventListener("input", sync);
+  f.addEventListener("change", e => { const sel = e.target.closest(".me-sel"); if (sel) { sel.parentNode.querySelector(".me-val").placeholder = t("me_ph_" + sel.value); sync(); } });
+  f.addEventListener("click", e => {
+    const add = e.target.closest("[data-meadd]"), del = e.target.closest(".me-del");
+    if (add) { const grp = add.dataset.meadd, used = rows(grp).map(r => r.querySelector(".me-sel").value), k = (grp === "gift" ? ME_GIFT : ME_KNOW).find(x => !used.includes(x)); if (k) { f.querySelector(grp === "gift" ? "#me-gift" : "#me-know").insertAdjacentHTML("beforeend", meRow(grp, k, "")); sync(); const inp = f.querySelector(`.me-row[data-grp="${grp}"]:last-child .me-val`); if (inp) inp.focus(); } }
+    if (del) { del.closest(".me-row").remove(); sync(); }
+  });
+  sync();
   const apply = r => {
     if (r.lie != null && f.lie[r.lie]) f.lie[r.lie].checked = true;
     if (r.played) { $("#me-lock").innerHTML = `<p class="hint left me-lock">${t("me_locked", r.played)}</p>`; f.querySelectorAll(".me-q input").forEach(i => { i.disabled = true; }); }
@@ -1366,7 +1382,7 @@ function bindMe(c) {
   else call("myCard").then(r => { ME_INFO = r; if ($("#f-me") === f) apply(r); }).catch(() => {});
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const facts = Object.fromEntries(ME_KEYS.map(k => [k, f["f_" + k].value.trim()]));
+    const facts = Object.fromEntries(ME_KEYS.map(k => [k, ""])); f.querySelectorAll(".me-row").forEach(r => { const k = r.querySelector(".me-sel").value, v = r.querySelector(".me-val").value.trim(); if (v) facts[k] = v; });
     if (Object.values(facts).filter(Boolean).length < 3) { toast(t("me_min3")); return; }
     const s = [0, 1, 2].map(i => f["q_" + i].value.trim()), lie = f.lie.value;
     if (s.some(Boolean) && (!s.every(Boolean) || lie === "")) { toast(t("me_quiz_bad")); return; }
@@ -1486,7 +1502,7 @@ async function adCardSheet(k) {
       <div class="qz">${ql("fr")}</div>
       <label>${t("ad_lie")}</label><div class="row lie">${[0, 1, 2].map(i => `<label class="chk"><input type="radio" name="lie" value="${i}"${key === i ? " checked" : ""}> ${"ABC"[i]}</label>`).join("")}</div>
       <label>${t("ad_facts")}</label><p class="hint left">${t("ad_facts_hint")}</p>
-      ${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><select name="fk_${i}"><option value="">—</option>${FACT_KEYS.map(k => `<option value="${k}"${fa.k === k ? " selected" : ""}>${t("fact_" + k)}</option>`).join("")}</select><input name="fa_${i}" maxlength="60" value="${esc((fa.a || {}).fr || "")}" placeholder="${t("ad_fact_a")}"></div>`; }).join("")}
+      ${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><select name="fk_${i}"><option value="">—</option>${[...new Set((c.fam === "v" ? ["brand", "type"] : c.fam === "x" ? [] : ME_KEYS).concat((c.facts || []).filter(x => x && x.k && x.k !== "plate").map(x => x.k)))].map(k => `<option value="${k}"${fa.k === k ? " selected" : ""}>${t("fact_" + k)}</option>`).join("")}</select><input name="fa_${i}" maxlength="60" value="${esc((fa.a || {}).fr || "")}" placeholder="${t("ad_fact_a")}"></div>`; }).join("")}
       <details><summary>${t("ad_quiz_tr")}</summary>${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><input name="fa_${i}_en" maxlength="60" value="${esc((fa.a || {}).en || "")}" placeholder="${t("ad_fact_a")} ${i + 1} (EN)"><input name="fa_${i}_de" maxlength="60" value="${esc((fa.a || {}).de || "")}" placeholder="${t("ad_fact_a")} ${i + 1} (DE)"></div>`; }).join("")}<div class="qz">${ql("en")}</div><div class="qz">${ql("de")}</div></details>
     </div></div>
     <div class="row"><button class="cta">${t("save")}</button>${k ? `<button type="button" class="cta danger" id="card-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);

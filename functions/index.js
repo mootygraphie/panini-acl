@@ -183,7 +183,7 @@ exports.answerQuiz = onCall(async req => {
 });
 
 /* ───────── MA FICHE : chacun remplit ses infos et son quiz ───────── */
-const ME_KEYS = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"];
+const ME_KEYS = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"];
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 async function quizPlayed(card) {
   const all = (await db.ref("qs").once("value")).val() || {};

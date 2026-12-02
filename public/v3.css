@@ -347,3 +347,11 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .ad-sec-hl { background: #FFF6B8; border: 2px solid #000; border-radius: 12px; padding: 10px 12px; }
 .ad-sec-hl small { font-weight: 500; color: #333; font-size: 12px; }
 #view .stk, #view .gst, #view .stk-empty, #view .gempty { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* Ma fiche : questions au choix (menu déroulant + réponse), ajout à la demande */
+.me-rows { display: flex; flex-direction: column; gap: 10px; }
+.me-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 40px; gap: 8px; align-items: center; }
+@media (max-width: 600px) { .me-row { grid-template-columns: minmax(0, 1fr) 40px; } .me-row .me-val { grid-column: 1 / -1; grid-row: 2; } }
+.me-row .me-sel { font-weight: 700; }
+.me-del { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #000; background: #fff; color: #000; font-weight: 900; cursor: pointer; }
+.me-add { align-self: flex-start; border: 2px dashed #000; background: transparent; color: var(--text); border-radius: 12px; padding: 9px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+.me-add:hover { background: #FFF6B8; }
