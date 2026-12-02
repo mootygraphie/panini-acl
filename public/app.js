@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.17 · 02/12/2026";
+const VERSION = "V3.18 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -99,11 +99,13 @@ function rarOf(yr) {
 }
 // personnes : ordre alphabétique du nom de famille (tout ce qui suit le prénom)
 const surname = n => String(n || "").trim().split(/\s+/).slice(1).join(" ") || String(n || "");
+// personnes : « Prénom NOM » d'office (prénom capitalisé, nom de famille en majuscules)
+const normName = n => { const w = String(n || "").trim().split(/\s+/); if (w.length < 2) return String(n || "").trim(); const cap = x => x.split("-").map(y => y.charAt(0).toUpperCase() + y.slice(1).toLowerCase()).join("-"); return cap(w[0]) + " " + w.slice(1).join(" ").toUpperCase(); };
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec])
-    .map(([id, c]) => ({ ...c, k: id, n: c.name || "?", role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
+    .map(([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? normName(c.name || "?") : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
   SECLIST.forEach(s => { s.items = ALL.filter(c => c.sec === s.id); });
@@ -1492,7 +1494,7 @@ async function adCardSheet(k) {
   });
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const fam = f.sec.selectedOptions[0].dataset.fam || "e", name = f.cname.value.trim();
+    const fam = f.sec.selectedOptions[0].dataset.fam || "e", name = fam === "e" ? normName(f.cname.value) : f.cname.value.trim();
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || (fam === "e" ? rarOf(f.yr.value) : "C");
