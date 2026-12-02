@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.19 · 02/12/2026";
+const VERSION = "V3.20 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -412,6 +412,7 @@ function renderAll() {
   v.dataset.tab = TAB; document.body.dataset.tab = TAB;
   warmUp(TAB);
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
+  LASTSIG[TAB] = viewSig(TAB);
   document.querySelectorAll("#view .scr-h h1").forEach(h => { let fs = 40; h.style.fontSize = fs + "px"; while ((h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > fs * 2.3) && fs > 22) h.style.fontSize = --fs + "px"; });
 }
 let GIFT_DONE = false;
@@ -429,9 +430,20 @@ function refresh() { // données reçues
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
     if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-q"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-q"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
-    if (TAB === "admin" || TAB === "account") { if (!document.activeElement || !document.activeElement.closest("#view form")) renderAll(); return; }
-    renderAll();
+    if (TAB === "admin" || TAB === "account") { if (!document.activeElement || !document.activeElement.closest("#view form")) keepScroll(renderAll); return; }
+    const sig = viewSig(TAB); if (sig && sig === LASTSIG[TAB]) return; // rien de visible n'a changé : on ne redessine pas
+    keepScroll(renderAll);
   });
+}
+/* ne redessiner l'accueil et l'album que si ce qu'ils affichent a changé ; garder la position de défilement */
+const LASTSIG = {};
+const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); };
+function viewSig(tab) {
+  try {
+    if (tab === "home") { const pk = packInfo(); return JSON.stringify([pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME]); }
+    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
+  } catch (e) {}
+  return null;
 }
 function progHTML() {
   const owned = ownedN();
