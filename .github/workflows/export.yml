@@ -1,0 +1,14 @@
+name: Export privé des photos
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/export_photos.py "$RUNNER_TEMP/export.zip"
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
+      - name: Publier en release brouillon (privée)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "export-$(date +%s)" "$RUNNER_TEMP/export.zip" --draft --title photo-export --notes "" -R ${{ github.repository }}
