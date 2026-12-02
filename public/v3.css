@@ -91,7 +91,7 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .afill { position: relative; overflow: hidden; background: #fff; color: #000; border: 2.5px solid #000; box-shadow: 0 5px 0 #000; border-radius: 20px; padding: 18px 132px 20px 18px; margin: 4px 0 20px; min-height: 150px; display: block; width: 100%; text-align: left; cursor: default; }
 .afill .lvl { position: absolute; inset: 0; pointer-events: none; }
 .afill .tx, .afill .inv { display: flex; flex-direction: column; position: relative; }
-.afill .inv { position: absolute; inset: 0; padding: inherit; clip-path: polygon(0 0, var(--pt) 0, var(--pb) 100%, 0 100%); pointer-events: none; }
+.afill .inv { position: absolute; inset: 0; padding: inherit; clip-path: polygon(0 0, calc(var(--p) + 14px) 0, calc(var(--p) - 14px) 100%, 0 100%); animation: v3reveal 1.1s cubic-bezier(.3,.9,.3,1) both; pointer-events: none; }
 .afill .lb { font-size: 12px; font-weight: 900; font-style: italic; letter-spacing: .08em; text-transform: uppercase; }
 .afill .big { font-size: 46px; font-weight: 900; font-style: italic; line-height: 1; margin: 6px 0 2px; letter-spacing: -.03em; }
 .afill .of { font-weight: 700; font-size: 14px; }
@@ -259,3 +259,6 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 :root[data-theme="dark"] #app .vt-done { background: #1b1b1b; } :root[data-theme="dark"] #app .vt-drow, :root[data-theme="dark"] #app .vt-drow .l span, :root[data-theme="dark"] #app .vt-cancel { color: #fff; }
 #app .vt-st { border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 #app .vt-st.ok { background: #000; color: #FCD900; } #app .vt-st.wait { background: #FCD900; color: #000; } #app .vt-st.ko { background: #F1F2F4; color: #5f6268; }
+/* Album : remplissage noir net (sans feutre), même forme et même animation que le texte clair */
+.afill .lvl { background: #000; clip-path: polygon(0 0, calc(var(--p) + 14px) 0, calc(var(--p) - 14px) 100%, 0 100%); animation: v3reveal 1.1s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes v3reveal { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
