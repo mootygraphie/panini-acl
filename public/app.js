@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.11 · 02/12/2026";
+const VERSION = "V3.12 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -348,12 +348,19 @@ function go(tab) {
   try { localStorage.setItem("acl_tab", tab); } catch (e) {}
   renderAll(); scrollTo({ top: 0 });
 }
+const WARM = {};
+function warmUp(tab) { // réveille la fonction serveur avant qu'on en ait besoin (au plus une fois toutes les 4 minutes)
+  const fn = { quiz: "answerQuiz", home: "openPack", packs: "openPack" }[tab]; if (!fn || !UID) return;
+  if (Date.now() - (WARM[fn] || 0) < 24e4) return; WARM[fn] = Date.now();
+  call(fn, { warm: 1 }).catch(() => {});
+}
 function renderAll() {
   if (!UID) return;
   shell(); renderChrome();
   const v = $("#view");
   if (!["cards", "col", "acc", "secs", "cfg"].every(k => LOADED.has(k))) { v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; return; }
   v.dataset.tab = TAB; document.body.dataset.tab = TAB;
+  warmUp(TAB);
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
   document.querySelectorAll("#view .scr-h h1").forEach(h => { let fs = 40; h.style.fontSize = fs + "px"; while ((h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > fs * 2.3) && fs > 22) h.style.fontSize = --fs + "px"; });
 }
@@ -941,6 +948,7 @@ function revealFlip(k, a, ok, lie, animate) {
   setTimeout(flipAll, reduced() ? 0 : 650);
 }
 function openQuiz(k) {
+  warmUp("quiz");
   const c = BYK[k]; if (!c || !hasQuiz(k)) return;
   const r = QS[k];
   openSheet(`<div class="q-sheet"><div class="q-big">${cardHTML(c)}</div><div class="q-body"><div class="lbl">${t("quiz_2t1l")}</div><h3>${esc(c.n)}</h3><p class="muted">${esc(c.role)}</p>

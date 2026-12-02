@@ -115,6 +115,7 @@ async function checkAch(uid, ctx) {
 /* ───────── PAQUETS ───────── */
 exports.openPack = onCall(async req => {
   const uid = need(req);
+  if (req.data && req.data.warm) return { warm: true };
   const [cfg, pool] = await Promise.all([getCfg(), getCards()]);
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   const today = dayNum();
@@ -155,6 +156,7 @@ exports.openPack = onCall(async req => {
 /* ───────── QUIZ ───────── */
 exports.answerQuiz = onCall(async req => {
   const uid = need(req);
+  if (req.data && req.data.warm) return { warm: true }; // préchauffage : évite le démarrage à froid
   const id = String((req.data && req.data.id) || ""), a = Number(req.data && req.data.a);
   if (!/^[\w-]{1,64}$/.test(id) || ![0, 1, 2].includes(a)) throw new HttpsError("invalid-argument", "bad");
   const [n, mine, key] = await Promise.all([
