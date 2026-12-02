@@ -21,7 +21,8 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .cta, .big-btn, .v3-btn { border: 2.5px solid #000 !important; box-shadow: 0 5px 0 #000; transition: transform .08s, box-shadow .08s; }
 .cta:active, .big-btn:active, .v3-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
 .fbar { border: 2.5px solid #000; box-shadow: 0 5px 0 #000; }
-.ic-btn, .me-btn .av { border: 1.5px solid #000; }
+.ic-btn { border: 1.5px solid #000; }
+:root[data-theme="dark"] .ic-btn { border-color: #444; }
 :root[data-theme="dark"] .hcard, :root[data-theme="dark"] .panel, :root[data-theme="dark"] .v3-box { border-color: #444 !important; box-shadow: 0 5px 0 #000 !important; }
 
 /* ── illustration d'en-tête ── */
@@ -90,7 +91,7 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .afill { position: relative; overflow: hidden; background: #fff; color: #000; border: 2.5px solid #000; box-shadow: 0 5px 0 #000; border-radius: 20px; padding: 18px 132px 20px 18px; margin: 4px 0 20px; min-height: 150px; display: block; width: 100%; text-align: left; cursor: default; }
 .afill .lvl { position: absolute; inset: 0; pointer-events: none; }
 .afill .tx, .afill .inv { display: flex; flex-direction: column; position: relative; }
-.afill .inv { position: absolute; inset: 0; padding: inherit; clip-path: polygon(0 0, calc(var(--p) + 18px) 0, calc(var(--p) - 18px) 100%, 0 100%); pointer-events: none; }
+.afill .inv { position: absolute; inset: 0; padding: inherit; clip-path: polygon(0 0, var(--pt) 0, var(--pb) 100%, 0 100%); pointer-events: none; }
 .afill .lb { font-size: 12px; font-weight: 900; font-style: italic; letter-spacing: .08em; text-transform: uppercase; }
 .afill .big { font-size: 46px; font-weight: 900; font-style: italic; line-height: 1; margin: 6px 0 2px; letter-spacing: -.03em; }
 .afill .of { font-weight: 700; font-size: 14px; }
@@ -118,27 +119,27 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .pcf .pc-art .gen .ico { width: 34cqw; height: 34cqw; }
 .pcf .pc-art .emb { position: absolute; inset: 0; display: grid; place-items: center; color: #FCD900; font-weight: 900; font-style: italic; font-size: 24cqw; }
 .pcf .pc-seal { position: absolute; left: 5cqw; top: 5cqw; width: 21cqw; z-index: 3; }
-.pc-r { position: absolute; right: 5cqw; top: 5cqw; z-index: 3; background: var(--pk); color: var(--pt); border: 1.5px solid #000; font-size: 4.6cqw; font-weight: 900; padding: 1cqw 3cqw; border-radius: 4px; transform: skewX(-12deg); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; line-height: 1.3; }
+.pc-r { position: absolute; right: 5cqw; top: 5cqw; z-index: 3; background: var(--pk); color: var(--pt); border: 1.5px solid #000; font-size: 4cqw; font-weight: 900; padding: 1cqw 2.6cqw; border-radius: 4px; transform: skewX(-12deg); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; line-height: 1.3; }
 .pcf .pc-nm { position: absolute; left: 7cqw; right: 6cqw; bottom: 7cqw; color: #fff; z-index: 3; }
-.pcf .pc-nm b { display: block; font-size: 12cqw; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
-.pcf .pc-nm b.l { font-size: 9.5cqw; } .pcf .pc-nm b.xl { font-size: 8cqw; }
-.pcf .pc-nm i { display: block; font-weight: 600; font-size: 7cqw; font-style: italic; line-height: 1.1; }
-.pcf .pc-nm em { display: block; font-style: normal; font-size: 5cqw; letter-spacing: .18em; opacity: .85; text-transform: uppercase; font-weight: 600; }
-.pcb { background: #E4EBFE !important; color: #000; padding: 8cqw 7cqw 7cqw; gap: 2.6cqw; }
+.pcf .pc-nm b { display: block; font-size: 10.5cqw; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.pcf .pc-nm b.l { font-size: 8.6cqw; } .pcf .pc-nm b.xl { font-size: 7.4cqw; }
+.pcf .pc-nm i { display: block; font-weight: 600; font-size: 6.2cqw; font-style: italic; line-height: 1.1; }
+.pcf .pc-nm em { display: block; font-style: normal; font-size: 4.4cqw; letter-spacing: .16em; opacity: .85; text-transform: uppercase; font-weight: 600; }
+.pcb { background: #E4EBFE !important; color: #000; padding: 8cqw 7cqw 7cqw; gap: 3cqw; }
 .pcb.gift { background: #fff !important; }
-.pcb .pcb-h b { display: block; font-size: 10cqw; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
-.pcb .pcb-h span { font-size: 4.6cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #333; }
-.pcb .pcb-gt { display: flex; align-items: center; gap: 2cqw; background: #FCD900; border: 1.5px solid #000; border-radius: 6px; padding: 2cqw 3cqw; font-size: 5cqw; font-weight: 900; }
+.pcb .pcb-h b { display: block; font-size: 8cqw; line-height: 1.05 !important; font-weight: 900; font-style: italic; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
+.pcb .pcb-h span { font-size: 3.8cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #333; }
+.pcb .pcb-gt { display: flex; align-items: center; gap: 2cqw; background: #FCD900; border: 1.5px solid #000; border-radius: 6px; padding: 2cqw 3cqw; font-size: 4.4cqw; font-weight: 900; }
 .pcb .pcb-gt .ico { width: 6cqw; height: 6cqw; }
 #app .pcb .bk-facts { display: flex; flex-direction: column; gap: 2cqw; }
-#app .pcb .bk-row { background: #fff; border: none; border-radius: 6px; padding: 2cqw 3cqw; color: #333; font-size: 5.4cqw; }
+#app .pcb .bk-row { background: #fff; border: none; border-radius: 6px; padding: 2.2cqw 3.2cqw; color: #333; font-size: 4.4cqw; line-height: 1.35; gap: 3cqw; }
 #app .pcb.gift .bk-row { background: #F1F2F4; }
 #app .pcb .bk-row b { color: #000; font-size: 1em; }
 #app .pcb .bk-row.fact span { color: #333; }
 #app .pcb .bk-row b.soon { color: #777; }
-#app .pcb .bk-more { color: #000; font-size: 4.8cqw; font-weight: 800; }
+#app .pcb .bk-more { color: #000; font-size: 4.2cqw; font-weight: 800; }
 .pcb .pcb-f { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
-.pcb .pcb-f .big { font-size: 13cqw; font-weight: 900; font-style: italic; line-height: 1; }
+.pcb .pcb-f .big { font-size: 10cqw; font-weight: 900; font-style: italic; line-height: 1; }
 .pcb .pc-r { position: static; }
 #app .card .ovr, #app .card .gem, #app .card .strip { display: none; }
 
@@ -194,3 +195,7 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .wo-kicker { padding-left: .4em; text-align: center; }
 #app .wo-title { padding-left: .06em; text-align: center; white-space: nowrap; letter-spacing: .06em; font-size: clamp(20px, 6.4vw, 46px); font-weight: 900; }
 #app .wo-sub { text-align: center; }
+/* cartes en grand : plus grandes à l'écran */
+#app .modal .card { --w: min(380px, 80vw, 64vh); }
+@media (max-width: 600px) { #app .modal .card { --w: min(340px, 78vw, 62vh); } #app .m-nav { width: 34px; height: 34px; } }
+#app .pcb .bk-row b.wrap { -webkit-line-clamp: 3; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.1 · 02/12/2026";
+const VERSION = "V3.2 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -383,7 +383,8 @@ function progHTML() {
 function albumFill() {
   const owned = ownedN(), pct = Math.round(owned / (ALL.length || 1) * 100), mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
   const tx = `<span class="lb">${t("my_album")}</span><span class="big">${pct} %</span><span class="of">${t("home_cards_of", owned, ALL.length)}</span><span class="nx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>`;
-  return `<div class="afill" style="--p:${pct}%${mine ? "" : ";padding-right:18px"}"><span class="lvl">${scrib(pct, "#000000")}</span><div class="tx">${tx}</div><div class="inv" aria-hidden="true">${tx}</div>${mine ? `<span class="me" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</div>`;
+  const pt = pct ? Math.min(100, pct + 16) : 0, pb = pct ? Math.max(0, pct - 8) : 0;
+  return `<div class="afill" style="--pt:${pt}%;--pb:${pb}%${mine ? "" : ";padding-right:18px"}"><span class="lvl">${scrib(pct, "#000000")}</span><div class="tx">${tx}</div><div class="inv" aria-hidden="true">${tx}</div>${mine ? `<span class="me" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</div>`;
 }
 function fillAnim() {}
 function refreshProg() { const box = document.querySelector("#view .vg-prog"); if (box) box.outerHTML = progHTML(); }
