@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.12 · 02/12/2026";
+const VERSION = "V3.13 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -15,7 +15,18 @@ firebase.initializeApp({
 });
 const auth = firebase.auth(), db = firebase.database(), fns = firebase.app().functions("europe-west1");
 let MSG = null; try { if (firebase.messaging && firebase.messaging.isSupported()) MSG = firebase.messaging(); } catch (e) {}
-const call = (name, data) => fns.httpsCallable(name)(data || {}).then(r => r.data);
+/* chargement visible : bouton touché en attente + pastille « Envoi en cours… » si l'action dure */
+let BUSY_N = 0, BUSY_T = 0, LAST_BTN = null;
+document.addEventListener("click", e => { LAST_BTN = e.target.closest && e.target.closest("button, .cta, [data-act]"); }, true);
+document.addEventListener("submit", e => { LAST_BTN = e.submitter || (e.target && e.target.querySelector("button[type=submit], button:not([type])")); }, true);
+function withBusy(p) {
+  const b = LAST_BTN && document.contains(LAST_BTN) ? LAST_BTN : null; LAST_BTN = null;
+  if (b) { b.classList.add("is-busy"); b.setAttribute("aria-busy", "true"); }
+  if (!BUSY_N++) BUSY_T = setTimeout(() => { let el = document.getElementById("busy-pill"); if (!el) { el = document.createElement("div"); el.id = "busy-pill"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.innerHTML = `<i class="spin"></i>${typeof t === "function" ? t("busy_send") : "…"}`; el.classList.add("on"); }, 250);
+  const done = () => { if (b) { b.classList.remove("is-busy"); b.removeAttribute("aria-busy"); } if (!--BUSY_N) { clearTimeout(BUSY_T); const el = document.getElementById("busy-pill"); if (el) el.classList.remove("on"); } };
+  return Promise.resolve(p).then(v => { done(); return v; }, e => { done(); throw e; });
+}
+const call = (name, data) => { const p = fns.httpsCallable(name)(data || {}).then(r => r.data); return (data && data.warm) || name === "openPack" ? p : withBusy(p); };
 
 /* ═════════ langue ═════════ */
 const LANGS = ["fr", "en", "de"];
@@ -1250,11 +1261,11 @@ function renderAccount() {
   $("#f-pseudo").addEventListener("submit", async e => {
     e.preventDefault(); const p = e.target.pseudo.value.trim();
     if (p.length < 2) return;
-    try { await db.ref().update({ [`accounts/${UID}/pseudo`]: p, [`players/${UID}/p`]: p }); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
+    try { await withBusy(db.ref().update({ [`accounts/${UID}/pseudo`]: p, [`players/${UID}/p`]: p })); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
   $("#f-pw").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
-    try { await USER.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(USER.email, f.cur.value)); await USER.updatePassword(f.pw.value); f.reset(); toast(t("pw_changed")); }
+    try { await withBusy(USER.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(USER.email, f.cur.value)).then(() => USER.updatePassword(f.pw.value))); f.reset(); toast(t("pw_changed")); }
     catch (er) { toast(/wrong-password|invalid-credential|invalid-login/.test(er.code || "") ? t("err_bad_pw") : t("err_generic")); }
   });
 }

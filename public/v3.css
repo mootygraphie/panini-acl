@@ -288,3 +288,11 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .card.r-C .pc-r { background: #C9CCD2; }
 #app { --rC: #A7ACB4; --rR: #6F8FE6; --rE: #000; --rL: #E9C600; --rM: #000; }
 #app .gsec-h i u, #app .toc-row .pr u, #app .sec-chip { --sc: #000; } #app .gsec-h i u { background: #000 !important; }
+/* chargement : bouton en attente + pastille */
+.is-busy { position: relative; pointer-events: none; opacity: .85; }
+.is-busy::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 8px; vertical-align: -2px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: v3spin2 .7s linear infinite; }
+@keyframes v3spin2 { to { transform: rotate(360deg); } }
+#busy-pill { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -20px); opacity: 0; z-index: 3000; display: flex; align-items: center; gap: 10px; background: #000; color: #FCD900; font-weight: 800; font-size: 14px; padding: 10px 16px; border-radius: 99px; box-shadow: 0 4px 0 rgba(0,0,0,.25); transition: opacity .2s, transform .2s; pointer-events: none; font-family: "Albert Sans", system-ui, sans-serif; }
+#busy-pill.on { opacity: 1; transform: translate(-50%, 0); }
+#busy-pill .spin { width: 16px; height: 16px; border: 3px solid #FCD900; border-right-color: transparent; border-radius: 50%; animation: v3spin2 .7s linear infinite; }
+.pack3.is-busy::after, .fc.is-busy::after, .hrow.is-busy::after { display: none; } .fc.is-busy, .pack3.is-busy { opacity: 1; }
