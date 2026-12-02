@@ -189,3 +189,8 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .recap .rc .badge { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); z-index: 9; }
 @keyframes v3grow { from { width: 0; } }
 body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="account"] .sq-back { background: #000; color: #FCD900; }
+/* révélation de la carte offerte : compense l'espacement des lettres pour un centrage parfait */
+#app .wo { padding-inline: 16px; text-align: center; }
+#app .wo-kicker { padding-left: .4em; text-align: center; }
+#app .wo-title { padding-left: .06em; text-align: center; white-space: nowrap; letter-spacing: .06em; font-size: clamp(20px, 6.4vw, 46px); font-weight: 900; }
+#app .wo-sub { text-align: center; }
