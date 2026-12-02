@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.3 · 02/12/2026";
+const VERSION = "V3.4 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -249,7 +249,7 @@ function scrib(pct, col) {
   SEED = 7; if (pct <= 0) return "";
   const id = "rough" + (k ? "k" : "y");
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>
-    <g filter="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="${zig(13, 0, 6)}" stroke="${col}" stroke-width="24" stroke-opacity="${k ? .96 : .78}"/><path class="dr d2" pathLength="1" d="${zig(15, 7, 8)}" stroke="${col}" stroke-width="18" stroke-opacity="${k ? .92 : .7}"/><path class="dr d3" pathLength="1" d="${zig(23, 4, 14)}" stroke="#fff" stroke-width="1.6" opacity="${k ? .1 : .22}"/></g></svg>`;
+    <g filter="url(#${id})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="${zig(13, 0, 6)}" stroke="${col}" stroke-width="24" stroke-opacity="1"/><path class="dr d2" pathLength="1" d="${zig(15, 7, 8)}" stroke="${col}" stroke-width="18" stroke-opacity="1"/><path class="dr d3" pathLength="1" d="${zig(23, 4, 14)}" stroke="#fff" stroke-width="1.6" opacity="${k ? .1 : .22}"/></g></svg>`;
 }
 /* paquet booster aux couleurs de l'appli : alu jaune, gros ACL, bords sertis, se déchire */
 function packSVG() {
@@ -562,7 +562,7 @@ function renderPacks() {
   const nd = nextCreditDay(), next = pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over"));
   v.innerHTML = `${pageHead(n ? t("home_packs", n) : t("no_pack_today"))}
     <section class="stage pk3" id="vg-stage"><p class="pk-sub">${n ? t("pk_tap") : next}</p>
-    <button class="pack3" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>
+    <button class="pack3${n < 1 ? " none" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>
     <div class="pk-txt"><p>${n ? next : ""}</p></div>
     <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
   if (n >= 1) $("#vg-pack").addEventListener("click", openPack);
@@ -579,7 +579,8 @@ async function openPack() {
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   pack.classList.remove("shake"); pack.classList.add("open");
-  setTimeout(() => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); }, reduced() ? 0 : 1100);
+  if (!reduced()) setTimeout(() => flyOut(pack, cards.length), 650);
+  setTimeout(() => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); }, reduced() ? 0 : 2050);
   if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 2400);
 }
@@ -632,6 +633,16 @@ function showReveal(cards, isNew) {
   });
 }
 const XPR = { M: 100, L: 60, E: 20, R: 10, C: 10 };
+async function flyOut(pack, n) { // les cartes sortent du paquet et passent devant l'écran
+  const b = pack.getBoundingClientRect(), x0 = b.left + b.width / 2, y0 = b.top + b.height * .25;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div"); d.className = "fly-k";
+    d.innerHTML = `<div class="card"><div class="card-in"><div class="face cover-face">${coverHTML()}</div></div></div>`;
+    const dx = (i - (n - 1) / 2) * 70 + (Math.random() - .5) * 30, rot = (i - (n - 1) / 2) * 14 + (Math.random() - .5) * 10;
+    d.style.cssText = `left:${x0}px;top:${y0}px;--dx:${dx}px;--dy:${innerHeight * .5 - y0}px;--rt:${rot}deg;animation-delay:${i * .12}s`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1500 + i * 120);
+  }
+}
 async function revealInline(slot, c, nw) { // Oldtimer en place ; Mythic : grande séquence ; les autres : petits éclats
   const mythic = c.r === "M" && nw, olt = c.r === "L" && nw;
   if ((mythic || olt) && !reduced()) { slot.classList.add("sus-" + c.r); await new Promise(r => setTimeout(r, 650)); slot.classList.remove("sus-" + c.r); }
@@ -665,7 +676,7 @@ function showCarousel(cards, isNew) {
   const btns = () => {
     $("#vg-carL").disabled = idx <= 0 || busy; $("#vg-carR").disabled = idx >= last || busy || !seen.has(idx);
     const nb = $("#vg-carNext"); nb.disabled = busy || !seen.has(idx);
-    nb.textContent = idx === last ? t("see_my_cards", cards.length) : t("next_card2");
+    nb.textContent = idx === last ? ((p => (p.stock || 0) + (p.bonus || 0))(packInfo()) > 0 ? t("open_new_pack") : t("see_album")) : t("next_card2");
     dots.forEach((d, i) => { d.className = i === idx ? "on" : seen.has(i) ? "seen" : ""; });
   };
   const goI = async i => {
@@ -678,7 +689,7 @@ function showCarousel(cards, isNew) {
   };
   $("#vg-carL").addEventListener("click", e => { e.stopPropagation(); goI(idx - 1); });
   $("#vg-carR").addEventListener("click", e => { e.stopPropagation(); goI(idx + 1); });
-  $("#vg-carNext").addEventListener("click", () => { if (busy) return; if (idx === last) showRecap(cards, isNew); else goI(idx + 1); });
+  $("#vg-carNext").addEventListener("click", () => { if (busy) return; if (idx === last) { const p = packInfo(); if ((p.stock || 0) + (p.bonus || 0) > 0) renderPacks(); else go("album"); } else goI(idx + 1); });
   $("#vg-skip").addEventListener("click", () => showRecap(cards, isNew));
   const car = $("#vg-car");
   let x0 = null, dx = 0, moved = false;
@@ -897,7 +908,7 @@ function renderQuiz() {
     <div class="q-score"><div><b>${P.qp || 0}</b><small>${t("points")}</small></div><div><b>${done.length ? Math.round(ok / done.length * 100) : 0} %</b><small>${t("success_rate")}</small></div><div><b>${P.qs || 0}</b><small>${t("streak")}</small></div><div><b>${pend.length}</b><small>${t("to_answer")}</small></div></div>
     <div class="seg" role="tablist"><button role="tab" data-qf="todo" aria-selected="${QF === "todo"}">${t("to_answer")} <span class="cnt">${pend.length}</span></button><button role="tab" data-qf="done" aria-selected="${QF === "done"}">${t("answered")} <span class="cnt">${done.length}</span></button></div>
     ${QF === "todo"
-      ? (pend.length ? `<div class="q-list">${pend.map(item).join("")}</div>` : `<div class="empty with-m">${mascot("detective", "m-empty")}<span>${t("quiz_none")}</span></div>`) + (soon.length ? `<p class="hint left">${t("quiz_soon_n", soon.length)}</p>` : "")
+      ? (pend.length ? `<div class="q-list">${pend.map(item).join("")}</div>` : `<div class="empty with-m">${mascot("detective", "m-empty")}<span>${t("quiz_none")}</span></div>`)
       : (done.length ? `<div class="q-list">${done.slice().sort((a, b) => QS[b.k].at - QS[a.k].at).map(item).join("")}</div>` : `<div class="empty">${t("quiz_none_done")}</div>`)}`;
 }
 const qResult = ok => `<div class="q-res ${ok ? "win" : "lose"}"><span class="qr-ic">${ic(ok ? "check" : "x")}</span><span class="qr-t"><b>${ok ? t("res_win") : t("res_lose")}</b><small>${ok ? t("res_win_s") : t("res_lose_s")}</small></span><span class="qr-p">${ok ? "+1" : "0"}</span></div>`;
