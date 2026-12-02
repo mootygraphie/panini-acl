@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.10 · 02/12/2026";
+const VERSION = "V3.11 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",

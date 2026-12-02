@@ -274,3 +274,17 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
   .afill[style*="padding-right:18px"] { padding-right: 18px !important; }
   .hfill .hme, .afill .me { width: 126px !important; right: 12px !important; top: 0 !important; bottom: 0 !important; margin: auto 0 !important; height: max-content; transform: rotate(-6deg) !important; z-index: 3; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); backface-visibility: hidden; }
 }
+/* raretés plus faciles à distinguer : cadres métallisés / motifs, plus épais */
+#app .card.r-C { --pk: #B9BDC5; --pkbg: linear-gradient(135deg, #8E939C, #E9EBEF 45%, #A7ACB4 60%, #7F848D); }
+#app .card.r-R { --pk: #9DB4F3; --pkbg: linear-gradient(135deg, #6F8FE6, #E4EBFE 45%, #9DB4F3 60%, #5E80DE); }
+#app .card.r-E { --pk: #fff; --pkbg: repeating-linear-gradient(-45deg, #fff 0 5px, #000 5px 7px); }
+#app .card.r-L { --pk: #FCD900; --pkbg: linear-gradient(135deg, #D9B800, #FFF6B8 40%, #FCD900 55%, #C9A900); }
+#app .card.r-M { --pk: #000; --pt: #FCD900; --pkbg: linear-gradient(135deg, #000, #444 40%, #000 55%, #222); }
+#app .card .face { border: .3em solid transparent; background: var(--pkbg, var(--pk)) border-box; }
+#app .card .face.cover-face { background: #000; border-color: #000; }
+#app .card.r-M .face { box-shadow: 0 0 0 .09em #FCD900, 0 .3em .8em rgba(0,0,0,.22); }
+#app .card.r-E .pc-r { background: #fff; box-shadow: inset 0 0 0 1px #000; }
+#app .card.r-R .pc-r { background: #9DB4F3; }
+#app .card.r-C .pc-r { background: #C9CCD2; }
+#app { --rC: #A7ACB4; --rR: #6F8FE6; --rE: #000; --rL: #E9C600; --rM: #000; }
+#app .gsec-h i u, #app .toc-row .pr u, #app .sec-chip { --sc: #000; } #app .gsec-h i u { background: #000 !important; }
