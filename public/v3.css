@@ -318,3 +318,21 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app { --rE: #C98A4B; }
 #app .card .face { border-width: .22em; }
 #app .stk .card .face, #app .gst .card .face, #app .hme .card .face, #app .me .card .face, #app .rc .card .face, #app .q-card .card .face, #app .vt-mini .card .face, #app .cv8 .card .face { border-width: .16em; }
+/* R2 : cadre noir identique pour toutes, rareté en étoiles (nom coloré seulement au verso) */
+#app .card .face, #app .stk .card .face, #app .gst .card .face { background: #000 !important; border-color: #000 !important; }
+#app .card.r-M .face { box-shadow: 0 0 0 .09em #000, 0 .3em .8em rgba(0,0,0,.22); }
+.pc-st { position: absolute; right: 4cqw; top: 4.4cqw; z-index: 3; display: flex; gap: .6cqw; background: #000; border-radius: 99px; padding: 1.5cqw 2.4cqw; }
+.pc-st i { width: 5cqw; height: 5cqw; background: #555; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.pc-st i.on { background: #FCD900; }
+.r-M .pc-st { background: #FCD900; } .r-M .pc-st i.on { background: #000; } .r-M .pc-st i { background: rgba(0,0,0,.25); }
+.pcb-rr { display: inline-flex; align-items: center; gap: 2cqw; }
+.pc-st.sm { position: static; background: transparent; padding: 0; } .pc-st.sm i { background: #c9ccd2; width: 4.6cqw; height: 4.6cqw; } .pc-st.sm i.on { background: #000; }
+#app .pcb .pc-r { background: var(--pkbg, var(--pk)); }
+#app .card.r-M .pcb .pc-r { color: #FCD900; }
+/* Q3 : point de quiz + légende */
+#app .stk .qbd, #app .gst .qbd { display: none; }
+.qdot { position: absolute; right: 5px; bottom: 5px; z-index: 8; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #000; pointer-events: none; }
+.qdot.todo { background: #E5252A; } .qdot.ok { background: #FCD900; } .qdot.none { background: #c9ccd2; }
+.qlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 6px 0 14px; font-size: 13px; font-weight: 700; }
+.qlegend span { display: inline-flex; align-items: center; gap: 6px; }
+.qlegend .qdot { position: static; display: inline-block; }

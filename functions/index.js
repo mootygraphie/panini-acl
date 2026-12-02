@@ -193,7 +193,7 @@ exports.myCard = onCall(async req => {
   const uid = need(req), d = req.data || {};
   const card = (await db.ref(`accounts/${uid}/card`).once("value")).val();
   if (!card || !(await db.ref(`cards/${card}/name`).once("value")).exists()) throw new HttpsError("failed-precondition", "no-card");
-  const [lie, cur, played] = await Promise.all([db.ref(`quizKey/${card}`).once("value").then(s => s.val()), db.ref(`quiz/${card}/s/fr`).once("value").then(s => s.val()), quizPlayed(card)]);
+  const [lie, cur, played, qat] = await Promise.all([db.ref(`quizKey/${card}`).once("value").then(s => s.val()), db.ref(`quiz/${card}/s/fr`).once("value").then(s => s.val()), quizPlayed(card), db.ref(`quiz/${card}/at`).once("value").then(s => s.val())]);
   if (d.action !== "save") return { card, lie: lie == null ? null : lie, played };
   const ans = d.facts || {};
   const facts = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: { fr: f.v, en: f.v, de: f.v } }));
@@ -204,31 +204,35 @@ exports.myCard = onCall(async req => {
   if (lines.some(Boolean) && !same) {
     if (!lines.every(Boolean) || ![0, 1, 2].includes(qlie)) throw new HttpsError("invalid-argument", "quiz");
     if (played) throw new HttpsError("failed-precondition", "quiz-locked");
-    upd[`quiz/${card}`] = { s: { fr: lines, en: lines, de: lines } };
+    upd[`quiz/${card}`] = { s: { fr: lines, en: lines, de: lines }, at: cur ? (qat || Date.now()) : Date.now() };
     upd[`quizKey/${card}`] = qlie;
   }
   await db.ref().update(upd);
+  if (!cur && upd[`quiz/${card}`]) { // nouveau quiz : prévenir ceux qui possèdent déjà la carte
+    const [all, name] = await Promise.all([db.ref("col").once("value").then(s => s.val() || {}), db.ref(`cards/${card}/name`).once("value").then(s => s.val() || "")]);
+    await Promise.all(Object.keys(all).filter(u => u !== uid && all[u] && all[u].c && all[u].c[card] > 0).map(u => notify(u, "quiz", uid, false, name)));
+  }
   return { ok: true, card, played };
 });
 
 /* ───────── NOTIFICATIONS PUSH ───────── */
 const APP_URL = "https://acl-sticker-album.web.app/";
 const PUSH_TXT = {
-  fr: { offer: p => [`${p} te propose un échange`, "Ouvre l'appli pour répondre."], gift: p => [`${p} veut t'offrir une carte`, "Ouvre l'appli pour l'accepter."],
+  fr: { quiz: p => [`Nouveau quiz : ${p}`, "Trouve son mensonge dans l'onglet Quiz."], offer: p => [`${p} te propose un échange`, "Ouvre l'appli pour répondre."], gift: p => [`${p} veut t'offrir une carte`, "Ouvre l'appli pour l'accepter."],
         accepted: (p, g) => [`${p} a accepté ${g ? "ton cadeau" : "ton échange"}`, g ? "Merci pour ce geste !" : "Les cartes sont dans ton album."], refused: (p, g) => [`${p} a refusé ${g ? "ton cadeau" : "ton échange"}`, "Tente ta chance avec quelqu'un d'autre."] },
-  en: { offer: p => [`${p} offers you a trade`, "Open the app to reply."], gift: p => [`${p} wants to give you a card`, "Open the app to accept it."],
+  en: { quiz: p => [`New quiz: ${p}`, "Find the lie in the Quiz tab."], offer: p => [`${p} offers you a trade`, "Open the app to reply."], gift: p => [`${p} wants to give you a card`, "Open the app to accept it."],
         accepted: (p, g) => [`${p} accepted your ${g ? "gift" : "trade"}`, g ? "Thanks for the kind gesture!" : "The cards are in your album."], refused: (p, g) => [`${p} declined your ${g ? "gift" : "trade"}`, "Try your luck with someone else."] },
-  de: { offer: p => [`${p} schlägt dir einen Tausch vor`, "Öffne die App, um zu antworten."], gift: p => [`${p} möchte dir eine Karte schenken`, "Öffne die App, um sie anzunehmen."],
+  de: { quiz: p => [`Neues Quiz: ${p}`, "Finde die Lüge im Quiz-Tab."], offer: p => [`${p} schlägt dir einen Tausch vor`, "Öffne die App, um zu antworten."], gift: p => [`${p} möchte dir eine Karte schenken`, "Öffne die App, um sie anzunehmen."],
         accepted: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} angenommen`, g ? "Danke für die nette Geste!" : "Die Karten sind in deinem Album."], refused: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} abgelehnt`, "Versuch es bei jemand anderem."] },
 };
-async function notify(uid, kind, from, gift) {
+async function notify(uid, kind, from, gift, name) {
   try {
     const [toks, lang, p] = await Promise.all([db.ref(`push/${uid}`).once("value").then(s => s.val() || {}), db.ref(`accounts/${uid}/lang`).once("value").then(s => s.val()),
-      db.ref(`players/${from}/p`).once("value").then(s => s.val() || "?")]);
+      name ? Promise.resolve(name) : db.ref(`players/${from}/p`).once("value").then(s => s.val() || "?")]);
     const keys = Object.keys(toks).filter(k => toks[k] && toks[k].t); if (!keys.length) return;
     const [title, body] = (PUSH_TXT[lang] || PUSH_TXT.fr)[kind](p, gift);
     const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
-      webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag: kind }, fcmOptions: { link: APP_URL + "?go=trades" } } });
+      webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag: kind }, fcmOptions: { link: APP_URL + (kind === "quiz" ? "?go=quiz" : "?go=trades") } } });
     const dead = {}; res.responses.forEach((r, i) => { if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; });
     if (Object.keys(dead).length) await db.ref().update(dead);
   } catch (e) { console.warn("push", e.message); }

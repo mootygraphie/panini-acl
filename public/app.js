@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.15 · 02/12/2026";
+const VERSION = "V3.16 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -193,6 +193,8 @@ const vbm = c => { // véhicules : marque puis modèle (plus de plaque)
   if (brand) { const re = new RegExp("\\s*" + brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"); return { brand, model: c.n.replace(re, " ").trim() || c.n }; }
   const w = String(c.n).split(/\s+/); return w.length > 1 ? { brand: w[0], model: w.slice(1).join(" ") } : { brand: "", model: c.n };
 };
+const STARS = { C: 1, R: 2, E: 3, L: 4, M: 5 };
+const starsHTML = (r, cls = "") => `<span class="pc-st ${cls}" aria-label="${RL(r)}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= STARS[r] ? "on" : ""}"></i>`).join("")}</span>`;
 const pcSize = s => s.length > 13 ? " xl" : s.length > 10 ? " l" : "";
 function pcName(c) {
   if (c.fam === "v") { const m = vbm(c); return `${m.brand ? `<em>${esc(m.brand)}</em>` : ""}<b class="${pcSize(m.model)}">${esc(m.model)}</b>`; }
@@ -203,7 +205,7 @@ const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)
 function frontHTML(c) {
   const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
     : `<div class="pc-art"><div class="gen">${c.fam === "v" ? ic("car") : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
-  return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<span class="pc-r">${RL(c.r)}</span><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
+  return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}${starsHTML(c.r)}<div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
@@ -215,13 +217,14 @@ const factList = (c, part) => { const f = (c.facts || []).filter(x => x && x.k &
   const know = done.filter(x => !isGiftK(x.k)); return know.length ? know : done.length ? [] : f.slice(0, 3); };
 const factRows = (c, part) => factList(c, part).map(f => { const a = loc(f.a); return `<div class="bk-row fact"><span>${t("fact_" + f.k)}</span><b class="wrap${a ? "" : " soon"}">${a ? esc(a) : t("fact_soon")}</b></div>`; }).join("");
 const quizOpen = c => hasQuiz(c.k) && !QS[c.k] && !!myC()[c.k] && !(ACC && ACC.card === c.k);
-const qBadge = c => hasQuiz(c.k) && myC()[c.k] && !(ACC && ACC.card === c.k) ? `<span class="qbd ${QS[c.k] ? "ok" : "todo"}" aria-label="${QS[c.k] ? t("quiz_right") : t("quiz_todo")}">${QS[c.k] ? ic("check") : "?"}</span>` : "";
+const qBadge = c => { if (!myC()[c.k]) return ""; const st = ACC && ACC.card === c.k ? "none" : !hasQuiz(c.k) ? "none" : QS[c.k] ? "ok" : "todo"; return `<span class="qdot ${st}" aria-label="${t("qd_" + st)}"></span>`; };
+const qLegend = () => `<div class="qlegend"><span><i class="qdot todo"></i>${t("qd_todo")}</span><span><i class="qdot ok"></i>${t("qd_ok")}</span><span><i class="qdot none"></i>${t("qd_none")}</span></div>`;
 const JUSTQ = {};
 function quizBackHTML(c) {
   const L = qLines(c.k), O = qOrder(c.k);
   return `<div class="face-in pcb pcq"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${t("quiz")}</span></div>
     <p class="pcq-t">${t("mq_pick")}</p><div class="pcq-l">${O.map((i, j) => `<span class="pcq-b" role="button" tabindex="0" data-mq="${i}"><span>${"ABC"[j]}</span>${esc(L[i])}</span>`).join("")}</div>
-    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 function backHTML(c, part) {
   if (part === "gift") return giftBackHTML(c);
@@ -236,13 +239,13 @@ function backHTML(c, part) {
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
   return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
-    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 function giftBackHTML(c) {
   return `<div class="face-in pcb gift"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
     <div class="pcb-gt">${ic("gift")}${t("me_gift_t")}</div>
     <div class="bk-facts">${factRows(c, "gift")}</div>
-    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pc-r">${RL(c.r)}</span></div></div>`;
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
@@ -808,10 +811,10 @@ function renderGrid() {
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
-    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}<div id="agrid"></div>`;
+    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}${qLegend()}<div id="agrid"></div>`;
     renderGrid(); fillAnim(); return;
   }
-  $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}
+  $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}${qLegend()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
@@ -1164,11 +1167,12 @@ function notifs() {
   const lim = now() - 14 * 864e5;
   trList().filter(x => x.from === UID && (x.status === "ok" || x.status === "ko") && (x.doneAt || 0) > lim)
     .forEach(x => L.push({ id: "d" + x.id, kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
+  ALL.filter(c => myC()[c.k] && hasQuiz(c.k) && QUIZ[c.k].at && !QS[c.k] && !(ACC && ACC.card === c.k)).forEach(c => L.push({ id: "q" + c.k, kind: "quiz", go: "quiz", ts: QUIZ[c.k].at, txt: t("nt_quiz", c.n) }));
   return L.sort((a, b) => b.ts - a.ts).slice(0, 20);
 }
 function bellHTML(L) {
   const un = L.filter(isNew).length;
-  return `<div class="menu-h nt-h"><b>${t("notif_title")}</b>${un ? `<button class="nt-all" data-nt-all>${ic("check")}${t("notif_read_all")}</button>` : ""}</div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${isNew(n) ? " new" : ""}" data-go="${n.go}" data-nt="${esc(n.id)}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
+  return `<div class="menu-h nt-h"><b>${t("notif_title")}</b>${un ? `<button class="nt-all" data-nt-all>${ic("check")}${t("notif_read_all")}</button>` : ""}</div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${isNew(n) ? " new" : ""}" data-go="${n.go}" data-nt="${esc(n.id)}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "quiz" ? "quiz" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
     + (pushOn() ? "" : `<div class="nt-push">${pushSwitch()}</div>`);
 }
 function openBell() { $("#bell-menu").innerHTML = bellHTML(notifs()); }
@@ -1478,7 +1482,7 @@ async function adCardSheet(k) {
     const upd = { [`cards/${id}`]: card };
     if (fr.every(Boolean)) {
       if (lie === "") { toast(t("ad_need_lie")); return; }
-      upd[`quiz/${id}`] = { s: { fr, ...(en.every(Boolean) ? { en } : {}), ...(de.every(Boolean) ? { de } : {}) } };
+      upd[`quiz/${id}`] = { s: { fr, ...(en.every(Boolean) ? { en } : {}), ...(de.every(Boolean) ? { de } : {}) }, at: (QUIZ[id] && QUIZ[id].at) || Date.now() };
       upd[`quizKey/${id}`] = +lie;
     } else if (fr.some(Boolean)) { toast(t("ad_need_3")); return; }
     else { upd[`quiz/${id}`] = null; upd[`quizKey/${id}`] = null; }
