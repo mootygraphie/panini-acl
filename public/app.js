@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.16 · 02/12/2026";
+const VERSION = "V3.17 · 02/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -311,6 +311,28 @@ function questsToday() {
   ];
 }
 function xpFloat(el, txt) { if (!el || reduced()) return; const b = el.getBoundingClientRect(), d = document.createElement("div"); d.className = "v3-xpf"; d.textContent = txt; d.style.left = (b.left + b.width / 2) + "px"; d.style.top = (b.bottom + 6) + "px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
+
+/* ═════════ déplacer une carte : appui long dans l'album (admins) ═════════ */
+let LP = { t: 0, fired: false };
+function moveSheet(k) {
+  const c = BYK[k] || (CARDS[k] && { k, n: CARDS[k].name, sec: CARDS[k].sec }); if (!c) return;
+  openSheet(`<h3 class="mv-h">${t("mv_title", esc(c.n))}</h3><div class="mv-l">${SECLIST.map(s => `<button class="mv-b" data-mvsec="${esc(s.id)}" data-mvk="${esc(k)}" aria-current="${c.sec === s.id}">${esc(loc(s.name))}${c.sec === s.id ? `<small>${t("mv_current")}</small>` : ""}</button>`).join("")}</div><button class="cta ghost" data-sheet-close>${t("mv_cancel")}</button>`);
+}
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest && e.target.closest("#view .stk, #view .gst, #view .stk-empty, #view .gempty"); if (!el || !isAdmin()) return;
+  const k = el.dataset.k || el.dataset.gk || el.dataset.mk; if (!k) return;
+  LP.fired = false; clearTimeout(LP.t); el.classList.add("lp-on");
+  LP.t = setTimeout(() => { LP.fired = true; el.classList.remove("lp-on"); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} moveSheet(k); }, 550);
+}, true);
+["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(ev => document.addEventListener(ev, e => { if (ev === "pointermove" && !(Math.abs(e.movementX) + Math.abs(e.movementY) > 6)) return; clearTimeout(LP.t); document.querySelectorAll(".lp-on").forEach(x => x.classList.remove("lp-on")); }, true));
+document.addEventListener("click", e => { if (LP.fired && e.target.closest && e.target.closest("#view .stk, #view .gst, #view .stk-empty, #view .gempty")) { e.stopImmediatePropagation(); e.preventDefault(); LP.fired = false; } }, true);
+document.addEventListener("contextmenu", e => { if (isAdmin() && e.target.closest && e.target.closest("#view .stk, #view .gst, #view .stk-empty, #view .gempty")) e.preventDefault(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-mvsec]"); if (!b) return;
+  const k = b.dataset.mvk, sec = b.dataset.mvsec, c = CARDS[k]; closeSheet();
+  if (!c || c.sec === sec) return;
+  try { await withBusy(db.ref(`cards/${k}/sec`).set(sec)); toast(t("mv_done", esc(c.name), esc(loc((SECS[sec] || {}).name)))); } catch (er) { toast(t("err_generic")); }
+});
 
 /* ═════════ coquille de l'appli ═════════ */
 let TAB = "home";
@@ -775,7 +797,7 @@ function pageHTML(p, i, side) {
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p></div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
     ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>`
-    : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${esc(c.n)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
+    : `<div class="stk-empty" data-mk="${esc(c.k)}" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${esc(c.n)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
 }
@@ -806,7 +828,7 @@ function renderGrid() {
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}">${l}</button>`).join("")}</div></div>
     ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; return `<section class="gsec" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${esc(c.n)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty" data-mk="${esc(c.k)}"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${esc(c.n)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -1433,7 +1455,7 @@ async function adCardSheet(k) {
   openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3>
     <div class="cols"><div>
       <label>${t("ad_name")}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label>
-      <label>${t("ad_section")}<select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
+      <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <label>${t("ad_role_fr")}<input name="role_fr" maxlength="60" value="${esc((c.role || {}).fr || "")}"></label>
       <label>${t("ad_role_en")}<input name="role_en" maxlength="60" value="${esc((c.role || {}).en || "")}"></label>
       <label>${t("ad_role_de")}<input name="role_de" maxlength="60" value="${esc((c.role || {}).de || "")}"></label>
