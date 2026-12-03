@@ -8,6 +8,9 @@ on:
       email:
         description: "Compte à remettre à zéro : admin, un email, ou card:<id de carte> (vide = tout le monde)"
         required: false
+      fiche:
+        description: "oui = effacer aussi le quiz et les infos de sa carte (refaire la première connexion)"
+        required: false
 jobs:
   reset:
     if: ${{ inputs.confirm == 'RESET' }}
@@ -16,4 +19,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q firebase-admin
       - run: python tools/reset_game.py
-        env: { SA: "${{ secrets.FIREBASE_SA }}", EMAIL: "${{ inputs.email == 'admin' && secrets.ADMIN_EMAIL || inputs.email }}" }
+        env: { SA: "${{ secrets.FIREBASE_SA }}", EMAIL: "${{ inputs.email == 'admin' && secrets.ADMIN_EMAIL || inputs.email }}", FICHE: "${{ inputs.fiche }}" }

@@ -1404,7 +1404,7 @@ function openOb() {
   const pref = ["dreamcar", "talent", "song", "holiday", "dish", "hobby"].concat(ME_KNOW).filter((k, i, a) => a.indexOf(k) === i && !have[k]);
   const w = document.createElement("div"); w.className = "ob"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
   w.innerHTML = `<div class="ob-pop"></div>`; ($("#app") || document.body).appendChild(w);
-  OB = { w, pop: w.firstChild, ans: ["", "", ""], ex: pref.slice(0, 3).map(k => [k, ""]), have, ideas: shuf(t("ob_ideas")), ii: 0, cur: "hello", busy: false };
+  OB = { w, pop: w.firstChild, ans: ["", "", ""], ex: pref.slice(0, 3).map(k => [k, ""]), have, ideas: shuf(t("ob_ideas")), ii: 0, cur: "hello", busy: false, edit: 0 };
   lockScroll(true);
   w.addEventListener("input", obInput); w.addEventListener("click", obClick); w.addEventListener("keydown", obKey);
   obGo("hello");
@@ -1417,16 +1417,29 @@ function obGo(s) {
   if (s === "hello") h = `<div class="ob-scr mid"><h2>${t("ob_hello", ps)}</h2><p class="ob-big">${t("ob_lead")}</p><p class="ob-sub">${t("ob_sub")}</p><button class="ob-btn" data-ob="t0">${t("ob_start")}</button></div>`;
   else if (s[0] === "t") { const i = +s[1]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "t" + (i - 1) : "hello"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}</div><p class="ob-kick">${t("ob_k", i)}</p><h3>${t("ob_q", i)}</h3><textarea class="ob-in" rows="3" maxlength="120" placeholder="${esc(t("ob_ph", i))}">${esc(O.ans[i])}</textarea><button class="ob-idea" data-idea>${t("ob_idea")}</button><div class="ob-grow"></div><button class="ob-btn" data-next${O.ans[i].trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_vq")}</button></div>`; }
   else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card">${cardHTML(me)}</div><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
-  else if (s === "more") h = `<div class="ob-scr mid"><h2 class="sm">${t("ob_more_t")}</h2><p class="ob-big">${t("ob_more_p")}</p><p class="ob-sub">${t("ob_more_s")}</p><div class="ob-five"><i></i><i></i><i></i><i class="x">+</i><i class="x">+</i></div><span class="ob-badge">${Math.max(1, CFG.packSize - 2)} → ${CFG.packSize}</span><p class="ob-sub">${t("ob_more_time")}</p><button class="ob-btn" data-ob="x0">${t("ob_more_go")}</button><button class="ob-link" data-ob="skip">${t("ob_later")}</button></div>`;
-  else if (s[0] === "x") { const i = +s[1], [k, v] = O.ex[i]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "x" + (i - 1) : "more"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}<button class="ob-skip" data-ob="skip">${t("ob_later")}</button></div><p class="ob-kick">${t("ob_qn", i + 1)}</p><h3>${t("ob_pickq")}</h3><div class="ob-chips">${ME_KNOW.filter(q => !O.have[q]).map(q => `<button class="ob-chip${q === k ? " on" : ""}" data-q="${q}"${O.ex.some((e, j) => j !== i && e[0] === q) ? " disabled" : ""}>${t("fact_" + q)}</button>`).join("")}</div><input class="ob-in" maxlength="60" value="${esc(v)}" placeholder="${esc(t("me_ph_" + k))}"><div class="ob-grow"></div><button class="ob-btn" data-next${v.trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_unlock")}</button></div>`; }
+  else if (s === "more") h = `<div class="ob-scr"><h2 class="sm">${t("ob_more_t")}</h2><p class="ob-big">${t("ob_more_p")}</p><p class="ob-sub">${t("ob_more_s")}</p><p class="ob-kick">${t("ob_back_k")}</p><div class="ob-b2"><div class="ob-bh"><b>${esc(me.n)}</b><small>${t("ob_back_s")}</small></div>${[0, 1, 2].map(obLine).join("")}</div><div class="ob-grow"></div><button class="ob-btn ob-prog" data-xval></button><button class="ob-link" data-ob="skip">${t("ob_later")}</button></div>
+    <div class="ob-shbg" data-shclose></div><div class="ob-sh"><div class="ob-dd"><button class="ob-ddb" data-dd aria-haspopup="listbox"><small>${t("ob_yourq")}</small><span></span><i></i></button><div class="ob-ddl" role="listbox" hidden></div></div><input class="ob-sin" maxlength="60"><div class="ob-shr"><button class="ob-btn" data-shok>OK</button></div></div>`;
   else if (s === "done") h = `<div class="ob-scr mid"><div class="ob-rays"></div><h2>${t("ob_bravo")}</h2><p class="ob-big">${t("ob_bravo_p", CFG.packSize, CFG.packSize * CFG.packsPerDay)}</p><p class="ob-sub">${t("ob_edit")}</p><button class="ob-btn" data-ob="play">${t("ob_go")}</button></div>`;
   else if (s === "skip") h = `<div class="ob-scr mid"><h2 class="sm">${t("ob_skip_t")}</h2><p class="ob-big">${t("ob_skip_p")}</p><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="tour">${t("ob_show")}</button><button class="ob-link" data-ob="play">${t("ob_go")}</button></div>`;
-  O.pop.innerHTML = h;
+  O.pop.innerHTML = h; O.pop.classList.remove("sh-open");
+  if (s === "more") obProg();
   const inp = O.pop.querySelector(".ob-in"); if (inp) { inp.focus({ preventScroll: true }); const l = inp.value.length; try { inp.setSelectionRange(l, l); } catch (e) {} }
+}
+const obAvail = () => ME_KNOW.filter(q => !OB.have[q]);
+const obLine = i => { const [k, v] = OB.ex[i]; return `<button class="ob-bl${v ? " done" : ""}" data-l="${i}"><small>${t("fact_" + k)}</small><span>${v ? esc(v) : t("ob_tap")}</span></button>`; };
+function obProg() { const n = OB.ex.filter(e => e[1]).length, b = OB.pop.querySelector("[data-xval]"); if (!b) return; b.disabled = n < 3; b.style.setProperty("--p", n / 3 * 100 + "%"); b.textContent = n < 3 ? t("ob_left", 3 - n) : t("ob_unlock"); }
+function obPick(i) { const O = OB, sh = O.pop.querySelector(".ob-sh"), k = O.ex[i][0]; sh.querySelector(".ob-ddb span").textContent = t("fact_" + k); const l = sh.querySelector(".ob-ddl"); l.hidden = true; l.innerHTML = obAvail().map(q => { const used = O.ex.some((e, j) => j !== i && e[0] === q); return `<button class="ob-ddo${q === k ? " on" : ""}" role="option" aria-selected="${q === k}" data-q="${q}"${used ? " disabled" : ""}>${t("fact_" + q)}${used ? `<em>${t("ob_taken")}</em>` : ""}</button>`; }).join(""); sh.querySelector(".ob-sin").placeholder = t("me_ph_" + k); }
+function obOpen(i) { const O = OB; O.edit = i; obPick(i); const inp = O.pop.querySelector(".ob-sin"); inp.value = O.ex[i][1]; O.pop.classList.add("sh-open"); setTimeout(() => inp.focus({ preventScroll: true }), 250); }
+function obShOk() { const O = OB, i = O.edit; O.ex[i][1] = O.pop.querySelector(".ob-sin").value.trim(); O.pop.classList.remove("sh-open"); O.pop.querySelector(`[data-l="${i}"]`).outerHTML = obLine(i); obProg(); }
+async function obSaveFacts() {
+  const O = OB; if (O.busy) return; const facts = Object.assign({}, O.have); O.ex.forEach(([k, v]) => { if (v.trim()) facts[k] = v.trim(); });
+  O.busy = true;
+  try { await call("myCard", { action: "save", facts }); O.busy = false; obGo("done"); }
+  catch (er) { O.busy = false; toast(errMsg(er)); }
 }
 function obVal(v) { const O = OB, i = +O.cur[1]; if (O.cur[0] === "t") O.ans[i] = v; else O.ex[i][1] = v; const b = O.pop.querySelector("[data-next]"); if (b) b.disabled = !v.trim(); }
 function obInput(e) { if (e.target.matches(".ob-in")) obVal(e.target.value); }
-function obKey(e) { if (e.key === "Enter" && !e.shiftKey && e.target.matches(".ob-in")) { e.preventDefault(); if (e.target.value.trim()) obNext(); } }
+function obKey(e) { if (e.key === "Enter" && !e.shiftKey && e.target.matches(".ob-in")) { e.preventDefault(); if (e.target.value.trim()) obNext(); } if (e.key === "Enter" && e.target.matches(".ob-sin")) { e.preventDefault(); obShOk(); } }
 async function obNext() {
   const O = OB; if (!O || O.busy) return; const i = +O.cur[1];
   if (O.cur[0] === "t") {
@@ -1437,11 +1450,6 @@ async function obNext() {
     catch (er) { O.busy = false; toast(errMsg(er)); }
     return;
   }
-  if (i < 2) return obGo("x" + (i + 1));
-  const facts = Object.assign({}, O.have); O.ex.forEach(([k, v]) => { if (v.trim()) facts[k] = v.trim(); });
-  O.busy = true;
-  try { await call("myCard", { action: "save", facts }); O.busy = false; obGo("done"); }
-  catch (er) { O.busy = false; toast(errMsg(er)); }
 }
 function obClose() { if (!OB) return; OB.w.remove(); OB = null; lockScroll(false); go("home"); }
 function obClick(e) {
@@ -1449,9 +1457,14 @@ function obClick(e) {
   const n = e.target.closest("[data-ob]");
   if (n) { const s = n.dataset.ob; if (s === "play") return obClose(); if (s === "tour") { obClose(); return obTour(); } return obGo(s); }
   const b = e.target.closest("[data-next]"); if (b && !b.disabled) return obNext();
+  const l = e.target.closest("[data-l]"); if (l) return obOpen(+l.dataset.l);
+  if (e.target.closest("[data-dd]")) { const dl = O.pop.querySelector(".ob-ddl"); dl.hidden = !dl.hidden; if (!dl.hidden) { const on = dl.querySelector(".on"); if (on) dl.scrollTop = on.offsetTop - dl.clientHeight / 2 + on.offsetHeight / 2; } return; }
+  if (e.target.closest("[data-shclose]")) return O.pop.classList.remove("sh-open");
+  if (e.target.closest("[data-shok]")) return obShOk();
+  const xv = e.target.closest("[data-xval]"); if (xv && !xv.disabled) return obSaveFacts();
   if (e.target.closest("[data-idea]")) { const inp = O.pop.querySelector(".ob-in"); inp.value = O.ideas[O.ii++ % O.ideas.length]; obVal(inp.value); inp.focus(); const l = inp.value.length; try { inp.setSelectionRange(l, l); } catch (er) {} return; }
   const c = e.target.closest("[data-q]");
-  if (c && !c.disabled) { const i = +O.cur[1]; O.ex[i][0] = c.dataset.q; O.pop.querySelectorAll(".ob-chip").forEach(x => x.classList.toggle("on", x === c)); const inp = O.pop.querySelector(".ob-in"); inp.placeholder = t("me_ph_" + c.dataset.q); inp.focus(); }
+  if (c && !c.disabled) { O.ex[O.edit][0] = c.dataset.q; obPick(O.edit); O.pop.querySelector(".ob-sin").focus(); }
 }
 function obTour() { // montre où se trouve « Mon compte » : doigt sur l'avatar, ouverture du menu, « Mon compte » mis en avant
   const f = document.createElement("div"); f.className = "ob-finger"; f.innerHTML = `<svg viewBox="0 0 48 48"><path d="M18 44c-3-4-9-11-10-14-1-2 1-4 3-3l5 4V8a3 3 0 0 1 6 0v14l2-1a3 3 0 0 1 5 1l2-1a3 3 0 0 1 5 1l1 0a3 3 0 0 1 4 3v8c0 6-3 9-5 12z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg><b></b>`;

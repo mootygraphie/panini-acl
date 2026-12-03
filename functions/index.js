@@ -213,7 +213,7 @@ exports.myCard = onCall(async req => {
   const same = cur && lie != null && lines.every((l, i) => l === cur[i]) && qlie === lie;
   if (lines.some(Boolean) && !same) {
     if (!lines.every(Boolean) || ![0, 1, 2].includes(qlie)) throw new HttpsError("invalid-argument", "quiz");
-    if (played) throw new HttpsError("failed-precondition", "quiz-locked");
+    if (played && cur) throw new HttpsError("failed-precondition", "quiz-locked");
     upd[`quiz/${card}`] = { s: { fr: lines, en: lines, de: lines }, at: cur ? (qat || Date.now()) : Date.now() };
     upd[`quizKey/${card}`] = qlie;
   }

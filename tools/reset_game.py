@@ -30,6 +30,16 @@ else:
     for wk, pairs in (db.reference("tradePairs").get() or {}).items():
         for p in (pairs or {}):
             if u in p: upd[f"tradePairs/{wk}/{p}"] = None
+    c = a.get("card")
+    if c and (os.environ.get("FICHE") or "").strip().lower() in ("1", "oui", "yes", "true"):
+        # repartir de la première connexion : quiz et infos du verso effacés (copie de secours dans backup/fiche, illisible pour l'appli)
+        import time
+        bk = {"quiz": db.reference(f"quiz/{c}").get(), "quizKey": db.reference(f"quizKey/{c}").get(), "facts": db.reference(f"cards/{c}/facts").get()}
+        upd[f"backup/fiche/{c}/{int(time.time())}"] = bk
+        upd[f"quiz/{c}"] = None; upd[f"quizKey/{c}"] = None; upd[f"cards/{c}/facts"] = None; upd[f"cards/{c}/factsAt"] = None
+        for o, q in (db.reference("qs").get() or {}).items():
+            if isinstance(q, dict) and c in q: upd[f"qs/{o}/{c}"] = None
+        print("fiche effacée (copie de secours gardée)")
     db.reference().update(upd)
     restore(u, a)
-    print(f"compte remis à zéro (carte {a.get('card') or 'aucune'})")
+    print(f"compte remis à zéro (carte {c or 'aucune'})")
