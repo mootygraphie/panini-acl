@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.22 · 03/12/2026";
+const VERSION = "V3.23 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -211,6 +211,7 @@ function frontHTML(c) {
   return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}${starsHTML(c.r)}<div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
+const packN = () => (ACC && ACC.card && CARDS[ACC.card] && myFacts() < 3) ? Math.max(1, CFG.packSize - 2) : CFG.packSize; // 2 cartes de moins tant que la fiche n'a pas 3 infos
 const myFacts = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return ((c && c.facts) || []).filter(f => f && f.k && loc(f.a)).length; };
 const FACT_KEYS = ["hobby", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid", "color", "dreamcar", "pet", "firstcar", "holiday", "dish", "sport", "song", "talent", "movie", "season", "nickname", "brand", "plate", "type", "since"];
 const isGiftK = k => ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"].includes(k);
@@ -286,7 +287,7 @@ function packSVG() {
   const back = (x, rot, k) => `<g class="cdk k${k}"><g transform="rotate(${rot} ${x+40} 140)"><rect x="${x}" y="40" width="80" height="112" rx="7" fill="#0c0c0c" stroke="#FCD900" stroke-width="2"/><image href="logo.png" x="${x+14}" y="84" width="52" height="23"/></g></g>`;
   const art = `<path d="${B}" fill="url(#pkY)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
     <image href="acl-letters.png" x="14" y="70" width="172" height="64"/><text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19">STICKER ALBUM</text>
-    <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="#000"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="#FCD900">${esc(t("pk_cards", CFG.packSize)).toUpperCase()}</text></g>
+    <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="#000"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="#FCD900">${esc(t("pk_cards", packN())).toUpperCase()}</text></g>
     <path d="${B}" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M${W} 32l-8 4 8 4" fill="#F1F2F4" stroke="#000" stroke-width="1.2"/><text x="${W-14}" y="38.5" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".08em" font-family="Albert Sans">${esc(t("pk_open_here")).toUpperCase()}</text>
     <g clip-path="url(#pkC)"><rect class="sheen" x="-60" y="-40" width="60" height="400" fill="url(#pkS)" opacity=".55" transform="rotate(18 100 150)"/></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="pkC"><path d="${B}"/></clipPath><linearGradient id="pkS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -345,7 +346,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><img class="acl-logo hd" src="logo.png" alt="ACL"><span>Sticker Album</span></button>
+    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><img class="acl-logo hd" src="logo.png" alt="ACL"><span>/ Sticker Album</span></button>
       <div class="top-r"><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
@@ -417,7 +418,7 @@ function renderAll() {
 }
 let GIFT_DONE = false;
 function maybeGift() {
-  if (GIFT_DONE || !ACC || !ACC.card || ACC.giftSeen || !BYK[ACC.card] || !LOADED.has("cards")) return;
+  if (OB || needOb() || GIFT_DONE || !ACC || !ACC.card || ACC.giftSeen || !BYK[ACC.card] || !LOADED.has("cards")) return;
   GIFT_DONE = true;
   setTimeout(() => legendary(BYK[ACC.card], t("gift_kicker"), t("gift_title")).then(() => db.ref(`accounts/${UID}/giftSeen`).set(true).catch(() => {})), 500);
 }
@@ -426,7 +427,7 @@ function refresh() { // données reçues
   if (!UID || !$("#view")) return;
   cancelAnimationFrame(_rr);
   _rr = requestAnimationFrame(() => {
-    build(); renderChrome(); maybeGift();
+    build(); renderChrome(); maybeOb(); maybeGift();
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
     if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-q"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-q"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
@@ -632,7 +633,7 @@ function renderPacks() {
     <section class="stage pk3" id="vg-stage"><p class="pk-sub">${n ? t("pk_tap") : next}</p>
     <button class="pack3${n < 1 ? " none" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>
     <div class="pk-txt"><p>${n ? next : ""}</p></div>
-    <p class="odds">${t("odds_line", CFG.packSize)}</p></section>`;
+    <p class="odds">${t("odds_line", packN())}</p></section>`;
   if (n >= 1) $("#vg-pack").addEventListener("click", openPack);
 }
 let opening = false;
@@ -643,7 +644,7 @@ async function openPack() {
   pack.classList.remove("shake"); void pack.offsetWidth; pack.classList.add("shake");
   let res;
   try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 500))]); }
-  catch (e) { opening = false; HOLD = false; toast(errMsg(e)); renderPacks(); return; }
+  catch (e) { opening = false; HOLD = false; toast(errMsg(e)); renderPacks(); if (/need-quiz/.test(e.message || "")) openOb(); return; }
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   pack.classList.remove("shake"); pack.classList.add("open");
@@ -665,7 +666,7 @@ async function quickOpen() {
   st.classList.add("deal-out");
   let res;
   try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 420))]); }
-  catch (e) { opening = false; HOLD = false; st.classList.remove("deal-out"); toast(errMsg(e)); renderPacks(); return; }
+  catch (e) { opening = false; HOLD = false; st.classList.remove("deal-out"); toast(errMsg(e)); renderPacks(); if (/need-quiz/.test(e.message || "")) openOb(); return; }
   const cards = [], isNew = [];
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   st.classList.remove("deal-out"); opening = false;
@@ -1383,7 +1384,6 @@ function bindMe(c) {
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const facts = Object.fromEntries(ME_KEYS.map(k => [k, ""])); f.querySelectorAll(".me-row").forEach(r => { const k = r.querySelector(".me-sel").value, v = r.querySelector(".me-val").value.trim(); if (v) facts[k] = v; });
-    if (Object.values(facts).filter(Boolean).length < 3) { toast(t("me_min3")); return; }
     const s = [0, 1, 2].map(i => f["q_" + i].value.trim()), lie = f.lie.value;
     if (s.some(Boolean) && (!s.every(Boolean) || lie === "")) { toast(t("me_quiz_bad")); return; }
     const b = $("#me-save"); b.disabled = true;
@@ -1391,6 +1391,79 @@ function bindMe(c) {
     catch (er) { toast(/locked/.test(er.message || "") ? t("me_locked", 1) : /min3/.test(er.message || "") ? t("me_min3") : t("err_generic")); }
     b.disabled = false;
   });
+}
+
+/* ═════════ PREMIÈRE CONNEXION : quiz obligatoire, ta carte, +2 cartes avec 3 infos ═════════ */
+let OB = null;
+const needOb = () => !!(UID && ACC && ACC.card && BYK[ACC.card] && LOADED.has("quiz") && LOADED.has("cards") && !hasQuiz(ACC.card));
+function maybeOb() { if (!OB && needOb()) openOb(); }
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function openOb() {
+  if (OB || !ACC || !ACC.card || !BYK[ACC.card]) return;
+  const have = Object.fromEntries((CARDS[ACC.card].facts || []).filter(f => f && f.k).map(f => [f.k, loc(f.a)]));
+  const pref = ["dreamcar", "talent", "song", "holiday", "dish", "hobby"].concat(ME_KNOW).filter((k, i, a) => a.indexOf(k) === i && !have[k]);
+  const w = document.createElement("div"); w.className = "ob"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+  w.innerHTML = `<div class="ob-pop"></div>`; ($("#app") || document.body).appendChild(w);
+  OB = { w, pop: w.firstChild, ans: ["", "", ""], ex: pref.slice(0, 3).map(k => [k, ""]), have, ideas: shuf(t("ob_ideas")), ii: 0, cur: "hello", busy: false };
+  lockScroll(true);
+  w.addEventListener("input", obInput); w.addEventListener("click", obClick); w.addEventListener("keydown", obKey);
+  obGo("hello");
+}
+const obBar = i => `<div class="ob-bar">${[0, 1, 2].map(k => `<i class="${k < i ? "on" : k === i ? "cur" : ""}"></i>`).join("")}</div>`;
+function obGo(s) {
+  const O = OB; if (!O) return; O.cur = s;
+  const me = BYK[ACC.card], ps = esc((ACC.pseudo || "").split(" ")[0] || "");
+  let h;
+  if (s === "hello") h = `<div class="ob-scr mid"><h2>${t("ob_hello", ps)}</h2><p class="ob-big">${t("ob_lead")}</p><p class="ob-sub">${t("ob_sub")}</p><button class="ob-btn" data-ob="t0">${t("ob_start")}</button></div>`;
+  else if (s[0] === "t") { const i = +s[1]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "t" + (i - 1) : "hello"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}</div><p class="ob-kick">${t("ob_k", i)}</p><h3>${t("ob_q", i)}</h3><textarea class="ob-in" rows="3" maxlength="120" placeholder="${esc(t("ob_ph", i))}">${esc(O.ans[i])}</textarea><button class="ob-idea" data-idea>${t("ob_idea")}</button><div class="ob-grow"></div><button class="ob-btn" data-next${O.ans[i].trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_vq")}</button></div>`; }
+  else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card">${cardHTML(me)}</div><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
+  else if (s === "more") h = `<div class="ob-scr mid"><h2 class="sm">${t("ob_more_t")}</h2><p class="ob-big">${t("ob_more_p")}</p><p class="ob-sub">${t("ob_more_s")}</p><div class="ob-five"><i></i><i></i><i></i><i class="x">+</i><i class="x">+</i></div><span class="ob-badge">${Math.max(1, CFG.packSize - 2)} → ${CFG.packSize}</span><p class="ob-sub">${t("ob_more_time")}</p><button class="ob-btn" data-ob="x0">${t("ob_more_go")}</button><button class="ob-link" data-ob="skip">${t("ob_later")}</button></div>`;
+  else if (s[0] === "x") { const i = +s[1], [k, v] = O.ex[i]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "x" + (i - 1) : "more"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}<button class="ob-skip" data-ob="skip">${t("ob_later")}</button></div><p class="ob-kick">${t("ob_qn", i + 1)}</p><h3>${t("ob_pickq")}</h3><div class="ob-chips">${ME_KNOW.filter(q => !O.have[q]).map(q => `<button class="ob-chip${q === k ? " on" : ""}" data-q="${q}"${O.ex.some((e, j) => j !== i && e[0] === q) ? " disabled" : ""}>${t("fact_" + q)}</button>`).join("")}</div><input class="ob-in" maxlength="60" value="${esc(v)}" placeholder="${esc(t("me_ph_" + k))}"><div class="ob-grow"></div><button class="ob-btn" data-next${v.trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_unlock")}</button></div>`; }
+  else if (s === "done") h = `<div class="ob-scr mid"><div class="ob-rays"></div><h2>${t("ob_bravo")}</h2><p class="ob-big">${t("ob_bravo_p", CFG.packSize)}</p><span class="ob-badge">${t("ob_n", CFG.packSize)}</span><p class="ob-sub">${t("ob_edit")}</p><button class="ob-btn" data-ob="play">${t("ob_go")}</button></div>`;
+  else if (s === "skip") h = `<div class="ob-scr mid"><h2 class="sm">${t("ob_skip_t")}</h2><p class="ob-big">${t("ob_skip_p")}</p><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="tour">${t("ob_show")}</button><button class="ob-link" data-ob="play">${t("ob_go")}</button></div>`;
+  O.pop.innerHTML = h;
+  const inp = O.pop.querySelector(".ob-in"); if (inp) { inp.focus({ preventScroll: true }); const l = inp.value.length; try { inp.setSelectionRange(l, l); } catch (e) {} }
+}
+function obVal(v) { const O = OB, i = +O.cur[1]; if (O.cur[0] === "t") O.ans[i] = v; else O.ex[i][1] = v; const b = O.pop.querySelector("[data-next]"); if (b) b.disabled = !v.trim(); }
+function obInput(e) { if (e.target.matches(".ob-in")) obVal(e.target.value); }
+function obKey(e) { if (e.key === "Enter" && !e.shiftKey && e.target.matches(".ob-in")) { e.preventDefault(); if (e.target.value.trim()) obNext(); } }
+async function obNext() {
+  const O = OB; if (!O || O.busy) return; const i = +O.cur[1];
+  if (O.cur[0] === "t") {
+    if (i < 2) return obGo("t" + (i + 1));
+    const order = shuf([0, 1, 2]); // on mélange : le mensonge n'est pas toujours le 3e
+    O.busy = true;
+    try { await call("myCard", { action: "save", quiz: { s: order.map(k => O.ans[k].trim()), lie: order.indexOf(2) } }); ME_INFO = null; db.ref(`accounts/${UID}/giftSeen`).set(true).catch(() => {}); O.busy = false; obGo("card"); }
+    catch (er) { O.busy = false; toast(errMsg(er)); }
+    return;
+  }
+  if (i < 2) return obGo("x" + (i + 1));
+  const facts = Object.assign({}, O.have); O.ex.forEach(([k, v]) => { if (v.trim()) facts[k] = v.trim(); });
+  O.busy = true;
+  try { await call("myCard", { action: "save", facts }); O.busy = false; obGo("done"); }
+  catch (er) { O.busy = false; toast(errMsg(er)); }
+}
+function obClose() { if (!OB) return; OB.w.remove(); OB = null; lockScroll(false); go("home"); }
+function obClick(e) {
+  const O = OB; if (!O) return;
+  const n = e.target.closest("[data-ob]");
+  if (n) { const s = n.dataset.ob; if (s === "play") return obClose(); if (s === "tour") { obClose(); return obTour(); } return obGo(s); }
+  const b = e.target.closest("[data-next]"); if (b && !b.disabled) return obNext();
+  if (e.target.closest("[data-idea]")) { const inp = O.pop.querySelector(".ob-in"); inp.value = O.ideas[O.ii++ % O.ideas.length]; obVal(inp.value); inp.focus(); const l = inp.value.length; try { inp.setSelectionRange(l, l); } catch (er) {} return; }
+  const c = e.target.closest("[data-q]");
+  if (c && !c.disabled) { const i = +O.cur[1]; O.ex[i][0] = c.dataset.q; O.pop.querySelectorAll(".ob-chip").forEach(x => x.classList.toggle("on", x === c)); const inp = O.pop.querySelector(".ob-in"); inp.placeholder = t("me_ph_" + c.dataset.q); inp.focus(); }
+}
+function obTour() { // montre où se trouve « Mon compte » : doigt sur l'avatar, ouverture du menu, « Mon compte » mis en avant
+  const f = document.createElement("div"); f.className = "ob-finger"; f.innerHTML = `<svg viewBox="0 0 48 48"><path d="M18 44c-3-4-9-11-10-14-1-2 1-4 3-3l5 4V8a3 3 0 0 1 6 0v14l2-1a3 3 0 0 1 5 1l2-1a3 3 0 0 1 5 1l1 0a3 3 0 0 1 4 3v8c0 6-3 9-5 12z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg><b></b>`;
+  document.body.appendChild(f);
+  const to = (el, txt) => { if (!el) return; const r = el.getBoundingClientRect(); f.style.left = r.left + r.width / 2 + "px"; f.style.top = r.top + r.height * .6 + "px"; f.querySelector("b").textContent = txt; };
+  const tap = () => { f.classList.add("tap"); setTimeout(() => f.classList.remove("tap"), 200); };
+  f.style.left = innerWidth / 2 + "px"; f.style.top = innerHeight * .6 + "px";
+  setTimeout(() => to($("#me-btn"), t("ob_tip_av")), 300);
+  setTimeout(() => { tap(); const m = $("#me-menu"); if (m) m.hidden = false; }, 1500);
+  setTimeout(() => { const a = $('#me-menu [data-go="account"]'); if (a) a.classList.add("ob-hl"); to(a, t("ob_tip_acc")); }, 2000);
+  setTimeout(tap, 3000);
+  setTimeout(() => { f.remove(); const m = $("#me-menu"); if (m) m.hidden = true; document.querySelectorAll(".ob-hl").forEach(x => x.classList.remove("ob-hl")); toast(t("ob_ready")); }, 4300);
 }
 
 /* ═════════ AIDE ═════════ */
@@ -1710,6 +1783,7 @@ let SINCE = 0;
 auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
+  if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
   ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ACCOUNTS = {}; ACC = null; COVER = null;
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
@@ -1731,6 +1805,6 @@ auth.onAuthStateChanged(async u => {
   watch("ach", `ach/${UID}`, v => { ACHS = v || {}; });
   shell(); renderAll(); refreshPush();
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
-  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
+  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
 });
 })();

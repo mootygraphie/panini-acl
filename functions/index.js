@@ -116,8 +116,16 @@ async function checkAch(uid, ctx) {
 exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
-  const [cfg, pool] = await Promise.all([getCfg(), getCards()]);
+  const [cfg, pool, mine] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val())]);
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
+  // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
+  // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
+  let size = cfg.packSize;
+  if (mine) {
+    const [has, key, facts] = await Promise.all([db.ref(`cards/${mine}/name`).once("value").then(s => s.exists()), db.ref(`quizKey/${mine}`).once("value").then(s => s.val()), db.ref(`cards/${mine}/facts`).once("value").then(s => s.val() || [])]);
+    if (has && key == null) throw new HttpsError("failed-precondition", "need-quiz");
+    if (has && (Array.isArray(facts) ? facts : Object.values(facts)).filter(f => f && f.k).length < 3) size = Math.max(1, cfg.packSize - 2);
+  }
   const today = dayNum();
   let out = null;
   const res = await db.ref(`col/${uid}`).transaction(col => {
@@ -129,9 +137,9 @@ exports.openPack = onCall(async req => {
     else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;
     else { out = { err: "empty" }; return; }
     const c = Object.assign({}, col.c || {}), drawn = [];
-    for (let i = 0; i < cfg.packSize; i++) {
+    for (let i = 0; i < size; i++) {
       let card = null;
-      if (bonus && i === cfg.packSize - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
+      if (bonus && i === size - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
       if (!card) card = pick(pool, cfg.weights);
       drawn.push({ id: card.id, isNew: !c[card.id] });
       c[card.id] = (c[card.id] || 0) + 1;
@@ -195,10 +203,12 @@ exports.myCard = onCall(async req => {
   if (!card || !(await db.ref(`cards/${card}/name`).once("value")).exists()) throw new HttpsError("failed-precondition", "no-card");
   const [lie, cur, played, qat] = await Promise.all([db.ref(`quizKey/${card}`).once("value").then(s => s.val()), db.ref(`quiz/${card}/s/fr`).once("value").then(s => s.val()), quizPlayed(card), db.ref(`quiz/${card}/at`).once("value").then(s => s.val())]);
   if (d.action !== "save") return { card, lie: lie == null ? null : lie, played };
-  const ans = d.facts || {};
-  const facts = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: { fr: f.v, en: f.v, de: f.v } }));
-  if (facts.length < 3) throw new HttpsError("invalid-argument", "min3");
-  const upd = { [`cards/${card}/facts`]: facts, [`cards/${card}/factsAt`]: Date.now() };
+  const upd = {};
+  if (d.facts && typeof d.facts === "object") { // infos du verso (facultatives : 3 ou plus = paquets complets)
+    const ans = d.facts;
+    upd[`cards/${card}/facts`] = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: { fr: f.v, en: f.v, de: f.v } }));
+    upd[`cards/${card}/factsAt`] = Date.now();
+  }
   const q = d.quiz || {}, lines = [0, 1, 2].map(i => clean((q.s || [])[i], 120)), qlie = Number(q.lie);
   const same = cur && lie != null && lines.every((l, i) => l === cur[i]) && qlie === lie;
   if (lines.some(Boolean) && !same) {
@@ -207,7 +217,8 @@ exports.myCard = onCall(async req => {
     upd[`quiz/${card}`] = { s: { fr: lines, en: lines, de: lines }, at: cur ? (qat || Date.now()) : Date.now() };
     upd[`quizKey/${card}`] = qlie;
   }
-  await db.ref().update(upd);
+  if (Object.keys(upd).length) await db.ref().update(upd);
+  if (upd[`quiz/${card}`]) await grantOwnCard(uid, card);
   if (!cur && upd[`quiz/${card}`]) { // nouveau quiz : prévenir ceux qui possèdent déjà la carte
     const [all, name] = await Promise.all([db.ref("col").once("value").then(s => s.val() || {}), db.ref(`cards/${card}/name`).once("value").then(s => s.val() || "")]);
     await Promise.all(Object.keys(all).filter(u => u !== uid && all[u] && all[u].c && all[u].c[card] > 0).map(u => notify(u, "quiz", uid, false, name)));
