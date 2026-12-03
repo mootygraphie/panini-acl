@@ -1,0 +1,19 @@
+name: Coupe des services et résumé de la semaine
+on:
+  schedule:
+    - cron: "0 15 * * 5"    # vendredi 16 h (hiver) / 17 h (été) : Coupe des services
+    - cron: "30 5 * * 1"    # lundi 6 h 30 (hiver) / 7 h 30 (été) : résumé de la semaine
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "cup (coupe), recap (résumé) ou init (remise à zéro des compteurs, sans envoi)"
+        required: false
+        default: ""
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/weekly.py "${{ github.event.inputs.mode }}"
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }

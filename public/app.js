@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.30 · 03/12/2026";
+const VERSION = "V3.31 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -88,6 +88,17 @@ const isAdmin = () => ACC && (ACC.role === "admin" || ACC.role === "super");
 const isSuper = () => ACC && ACC.role === "super";
 const COL = () => (ALLCOL[UID] || {});
 const myC = () => COL().c || {};
+/* V3.31 : brillantes, liste de recherche, événements, heure dorée, question du jour, coupe des services */
+let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
+const mySh = k => ((COL().sh || {})[k] || 0) > 0 && (myC()[k] || 0) > 0;
+const myWant = () => COL().want || {};
+const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
+const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
+const evActive = () => evList().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
+const evPendingN = col => evList().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
+const goldLive = () => !!GOLD && now() >= GOLD.from && now() <= GOLD.to;
+const goldGot = () => !!GOLD && !!ACC && ACC.gold === GOLD.wk;
+const weekNo = () => Math.floor((dayNum() + 3) / 7);
 
 const RO = { M: -1, L: 0, E: 1, R: 2, C: 3 };
 const RARS = ["M", "L", "E", "R", "C"];
@@ -137,7 +148,7 @@ function credit(pk, cfg, today, ms) {
   p.tp = Math.max(p.tp, cur); p.day = Math.max(p.day, today);
   return p;
 }
-const packInfo = () => credit(COL().pk, CFG, dayNum(), now());
+const packInfo = () => { const p = credit(COL().pk, CFG, dayNum(), now()); p.bonus = (p.bonus || 0) + evPendingN(COL()); return p; }; // + paquets événement pas encore reçus
 function nextPackTxt() { // prochain paquet : « +1 paquet à 12 h », « +1 paquet demain », « +1 paquet lundi 8 décembre »
   const ppd = Math.max(1, CFG.packsPerDay | 0), start = dateDay(CFG.start), end = dateDay(CFG.end), today = dayNum();
   for (let x = tpNow(ppd, now()) + 1, i = 0; i < 20 * ppd; x++, i++) {
@@ -259,7 +270,7 @@ function backHTML(c, part) {
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
   if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); }
-  else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); rows += factRows(c); }
+  else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since)); rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
   return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>${banner}
@@ -272,7 +283,8 @@ function giftBackHTML(c) {
     <div class="bk-facts">${factRows(c, "gift")}</div>
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
-const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
+const shCls = c => (c.shx != null ? c.shx : mySh(c.k)) ? " shiny" : "";
+const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}${shCls(c)}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
 const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Sticker Album</small></div>`;
 
@@ -324,7 +336,7 @@ const LVL_STEP = 150;
 function myXP() {
   const P = PLAYERS[UID] || {}, pk = COL().pk || {}, C = myC();
   const own = r => ALL.filter(c => c.r === r && C[c.k]).length;
-  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(ACHS || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100;
+  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(ACHS || {}).length * 50 + Object.keys(COL().sh || {}).filter(mySh).length * 30 + own("E") * 20 + own("L") * 50 + own("M") * 100;
 }
 function lvlOf(xp) { let l = 1; while (xp >= LVL_STEP * l * (l + 1) / 2) l++; const lo = LVL_STEP * (l - 1) * l / 2, hi = LVL_STEP * l * (l + 1) / 2; return { l, lo, hi, pct: Math.round((xp - lo) / (hi - lo) * 100) }; }
 const prevWork = d => { let x = d - 1; while (!CFG.weekends && !isWork(x)) x--; return x; };
@@ -450,7 +462,7 @@ function refresh() { // données reçues
   if (!UID || !$("#view")) return;
   cancelAnimationFrame(_rr);
   _rr = requestAnimationFrame(() => {
-    build(); renderChrome(); maybeOb(); maybeGift();
+    build(); renderChrome(); maybeOb(); maybeGift(); checkSecDone();
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
     if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-q"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-q"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
@@ -464,8 +476,8 @@ const LASTSIG = {};
 const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); };
 function viewSig(tab) {
   try {
-    if (tab === "home") { const pk = packInfo(); return JSON.stringify([pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME]); }
-    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
+    if (tab === "home") { const pk = packInfo(); return JSON.stringify([pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup(), COL().sh]); }
+    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME, myWant(), COL().sh || {}]);
   } catch (e) {}
   return null;
 }
@@ -482,6 +494,95 @@ function albumFill() {
 function fillAnim() {}
 function refreshProg() { const box = document.querySelector("#view .vg-prog"); if (box) box.outerHTML = progHTML(); }
 
+/* ═════════ V3.31 : rendez-vous (question du jour, heure dorée, événements, anniversaires, coupe des services), bourse aux doubles, sections complètes ═════════ */
+const fmtLong = iso => { const d = dateDay(iso); return d == null ? "" : new Intl.DateTimeFormat(LANG, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5)); };
+const fmtHM = ms => new Intl.DateTimeFormat(LANG, { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(ms));
+const okSince = v => /^\d{4}-\d\d-\d\d$/.test(v || "");
+function annivToday() { // collègues dont c'est l'anniversaire d'entrée à l'ACL aujourd'hui
+  const iso = new Date(dayNum() * 864e5).toISOString(), y = +iso.slice(0, 4), md = iso.slice(5, 10);
+  return ALL.filter(c => c.fam === "e" && okSince(c.since) && c.since.slice(5) === md && +c.since.slice(0, 4) < y).map(c => ({ c, n: y - +c.since.slice(0, 4) }));
+}
+const face = c => `<span class="fc-av">${c.ph ? photo(c) : `<b>${esc(ini(c.n))}</b>`}</span>`;
+function annivHTML() {
+  return annivToday().map(({ c, n }) => `<div class="v3-box ann"${myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : ""}>${face(c)}<span class="ann-t"><b>${esc(t("ann_t", c.n, n))}</b><small>${t("ann_sub")}</small></span></div>`).join("");
+}
+function eventsHTML() {
+  return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
+    return `<div class="v3-box evb">${ic("gift")}<span class="ann-t"><b>${esc(loc(e.name) || t("ev_ltd"))}</b><small>${pend ? t("ev_packs", e.packs | 0) : e.to ? t("ev_until", fmtLong(e.to)) : ""}</small></span></div>`; }).join("");
+}
+function goldHTML() {
+  if (!goldLive() || goldGot()) return "";
+  return `<div class="v3-box gold"><span class="ann-t"><b>${t("gold_t")}</b><small>${t("gold_sub", fmtHM(GOLD.to))}</small></span><button class="v3-btn gold-b" data-gold>${t("gold_btn")}</button></div>`;
+}
+async function claimGold(btn) {
+  btn.disabled = true;
+  try { await call("claimGolden"); ACC.gold = GOLD.wk; toast(t("gold_ok")); const [x, y] = center(btn); sparks(x, y, ["#FCD900", "#fff", "#000"], 34, 160); setTimeout(() => keepScroll(renderAll), 700); }
+  catch (e) { toast(errMsg(e)); btn.disabled = false; if (/golden/.test(e.message || "")) setTimeout(() => keepScroll(renderAll), 400); }
+}
+/* la question du jour : demandée au serveur une fois par jour */
+function loadDQ() {
+  const d = dayNum(); if (!UID || (DQ && DQ.day === d) || Date.now() - DQ_BUSY < 15000) return;
+  DQ_BUSY = Date.now();
+  fns.httpsCallable("dailyQ")({}).then(r => { DQ = r.data && r.data.none ? { day: d, none: true } : r.data; refresh(); }).catch(() => {});
+}
+function dqHTML() {
+  if (!DQ || DQ.none || DQ.day !== dayNum() || !DQ.opts) return "";
+  const me = ((ACC && ACC.dq) || {})[DQ.day], opts = DQ.opts.map(k => BYK[k]).filter(Boolean);
+  if (opts.length < 2) return "";
+  const first = c => esc(String(c.n).split(/\s+/)[0]);
+  return `<div class="v3-box dq"><div class="v3-row"><b class="v3-h">${t("dq_t")}</b><span class="v3-pill">${me ? (me.ok ? t("dq_ok_pill") : t("dq_ko_pill")) : "+30 XP"}</span></div>
+    <p class="dq-q">${t("dq_q", esc(t("fact_" + DQ.k)), esc(loc(DQ.a)))}</p>
+    <div class="dq-opts">${opts.map(c => `<button class="dq-o${me ? (c.k === me.ans ? " right" : c.k === me.a ? " wrong" : " off") : ""}" data-dq="${esc(c.k)}"${me ? " disabled" : ""}>${face(c)}<b>${first(c)}</b></button>`).join("")}</div>
+    ${me ? `<p class="dq-res">${me.ok ? t("dq_right") : t("dq_wrong", esc((BYK[me.ans] || {}).n || ""))}</p>` : ""}</div>`;
+}
+async function answerDQ(btn) {
+  if (!DQ || btn.disabled) return;
+  document.querySelectorAll("[data-dq]").forEach(b => { b.disabled = true; }); btn.classList.add("picked");
+  try {
+    const r = await call("dailyQ", { a: btn.dataset.dq });
+    ACC.dq = { ...(ACC.dq || {}), [DQ.day]: { a: btn.dataset.dq, ok: r.ok, ans: r.ans } };
+    if (r.ok) { const [x, y] = center(btn); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 130); }
+    if (r.ach && r.ach.length) achToast(r.ach);
+    const box = btn.closest(".dq"); if (box) box.outerHTML = dqHTML();
+  } catch (e) { toast(errMsg(e)); document.querySelectorAll("[data-dq]").forEach(b => { b.disabled = false; }); btn.classList.remove("picked"); }
+}
+/* Coupe des services : nouvelles cartes par personne depuis lundi (w0 = cartes au début de la semaine) */
+function cupBoard() {
+  const g = {}, tot = ALL.length || 1;
+  Object.values(PLAYERS).forEach(p => { if (!p || !p.p || !p.sec || !SECS[p.sec]) return; const d = Math.max(0, (p.own || 0) - (p.w0 == null ? (p.own || 0) : p.w0)); (g[p.sec] = g[p.sec] || []).push({ d, pct: (p.own || 0) / tot }); });
+  return Object.entries(g).map(([s, m]) => ({ s, n: m.length, avg: m.reduce((a, x) => a + x.d, 0) / m.length, pct: Math.round(m.reduce((a, x) => a + x.pct, 0) / m.length * 100) })).sort((a, b) => b.avg - a.avg || b.n - a.n || loc(SECS[a.s].name).localeCompare(loc(SECS[b.s].name)));
+}
+const lastCup = () => { const ks = Object.keys(CUP || {}).map(Number).filter(k => CUP[k] && CUP[k].sec).sort((a, b) => b - a); return ks.length ? { wk: ks[0], ...CUP[ks[0]] } : null; };
+const num1 = v => (Math.round(v * 10) / 10).toString().replace(".", LANG === "en" ? "." : ",");
+function cupMine() { const P = PLAYERS[UID] || {}, B = cupBoard(), i = B.findIndex(x => x.s === P.sec); return i < 0 ? null : { r: i + 1, v: num1(B[i].avg) }; }
+/* bourse aux doubles : liste de recherche (col/{uid}/want) */
+function wantSheet(k) {
+  const c = BYK[k]; if (!c || myC()[k]) return;
+  const on = !!myWant()[k], who = Object.keys(PLAYERS).filter(u => u !== UID && PLAYERS[u] && PLAYERS[u].p && avail(u, k) > 0).sort((a, b) => avail(b, k) - avail(a, k));
+  openSheet(`<div class="want"><small class="want-no">N° ${String(c.no).padStart(3, "0")} · ${RL(c.r)} · ${esc(loc((SECS[c.sec] || {}).name))}</small><h3>${esc(c.n)}</h3>
+    <button class="want-tg${on ? " on" : ""}" data-want="${esc(k)}" aria-pressed="${on}"><span class="ck">${on ? ic("check") : ic("plus")}</span><span><b>${on ? t("want_on") : t("want_add")}</b><small>${t("want_add_h")}</small></span></button>
+    <h4 class="grp">${t("want_who")}</h4>
+    ${who.length ? who.map(u => `<div class="want-u">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("want_has", avail(u, k))}</small></span><button class="mini-btn" data-wantgo="${esc(u)}" data-k="${esc(k)}">${t("want_propose")}</button></div>`).join("") : `<p class="hint left">${t("want_nobody")}</p>`}</div>`);
+}
+function toggleWant(k) {
+  const on = !myWant()[k], col = ALLCOL[UID] = ALLCOL[UID] || {};
+  col.want = { ...(col.want || {}) }; if (on) col.want[k] = true; else delete col.want[k];
+  db.ref(`col/${UID}/want/${k}`).set(on ? true : null).catch(() => toast(t("err_generic")));
+  wantSheet(k);
+}
+/* section complétée : petite fête la première fois */
+let SECQ = [];
+function checkSecDone() {
+  if (!UID || !ALL.length || !LOADED.has("col") || !LOADED.has("cards")) return;
+  const key = "acl_secdone_" + UID, done = visSecs().filter(s => s.items.every(c => myC()[c.k])).map(s => s.id);
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+  if (seen) SECQ = SECQ.concat(done.filter(id => !seen.includes(id) && !SECQ.includes(id)));
+  if (SECQ.length && !HOLD && !opening && !OB) {
+    const names = SECQ.map(id => loc((SECS[id] || {}).name)).join(", "); SECQ = [];
+    setTimeout(() => { toast(t("sec_done_toast", names)); sparks(innerWidth / 2, innerHeight / 3, ["#FCD900", "#fff", "#000"], 46, 200); }, 400);
+  }
+}
 /* ═════════ ACCUEIL : tableau de bord ═════════ */
 function myRank() {
   const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p && p.own).sort((a, b) => (b[1].own || 0) - (a[1].own || 0) || (b[1].lg || 0) - (a[1].lg || 0));
@@ -498,12 +599,14 @@ function renderHome() {
   const hrow = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
   $("#view").innerHTML = `<div class="home">
     <div class="hi"><h1>${t("hello2", esc((ACC && ACC.pseudo) || ""))}</h1><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small>${hdArt("home")}</div>
+    ${goldHTML()}${eventsHTML()}${annivHTML()}
     <div class="v3-box v3-lvl"><span class="v3-gem"><b>${L.l}</b></span><div style="flex:1;min-width:0"><div class="v3-row"><b class="n">${t("lvl_n", L.l, t("lvl_name_" + Math.min(L.l, 8)))}</b><small>${xp} / ${L.hi} XP</small></div><div class="v3-xp"><i style="width:${L.pct}%"></i></div></div></div>
     <button class="v3-open v3-btn" data-go="packs"${n ? "" : " disabled"}>${n ? t("open_my_packs", n) : t("no_pack_today")}<small>${nextTxt}</small></button>
     <button class="hfill${mine ? " has-me" : ""}" data-go="album"><span class="hlvl sc">${scrib(pct, "#FCD900")}</span>
       <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
       <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
       ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
+    ${dqHTML()}
     <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
       <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
@@ -515,8 +618,10 @@ function renderHome() {
       ${hrow("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), tn)}
       ${hrow("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length))}
       ${hrow("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"))}
+      ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
     </div>
   </div>`;
+  loadDQ();
   const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }
 }
 
@@ -652,7 +757,7 @@ function renderPacks() {
   }
   if (!ALL.length) { v.innerHTML = `<div class="vg-pause"><span>${ic("box")}</span><b>${t("no_cards_title")}</b><p>${t("no_cards_text")}</p></div>`; return; }
   const nd = nextCreditDay(), next = pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : nextPackTxt();
-  v.innerHTML = `${pageHead(n ? t("home_packs", n) : t("no_pack_today"))}
+  v.innerHTML = `${pageHead(n ? t("home_packs", n) : t("no_pack_today"))}${goldHTML()}
     <section class="stage pk3" id="vg-stage"><p class="pk-sub">${n ? t("pk_tap") : next}</p>
     <button class="pack3${n < 1 ? " none" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>
     <div class="pk-txt"><p>${n ? next : ""}</p></div>
@@ -669,7 +774,7 @@ async function openPack() {
   try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 500))]); }
   catch (e) { opening = false; HOLD = false; toast(errMsg(e)); renderPacks(); if (/need-quiz/.test(e.message || "")) openOb(); return; }
   const cards = [], isNew = [];
-  res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
+  res.cards.map(x => ({ c: BYK[x.id] && { ...BYK[x.id], shx: !!x.sh }, nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   pack.classList.remove("shake"); pack.classList.add("open");
   const go2 = () => { opening = false; showCarousel(cards, isNew); renderChrome(); refreshProg(); };
   if (reduced()) { go2(); }
@@ -691,7 +796,7 @@ async function quickOpen() {
   try { [res] = await Promise.all([call("openPack"), new Promise(r => setTimeout(r, reduced() ? 0 : 420))]); }
   catch (e) { opening = false; HOLD = false; st.classList.remove("deal-out"); toast(errMsg(e)); renderPacks(); if (/need-quiz/.test(e.message || "")) openOb(); return; }
   const cards = [], isNew = [];
-  res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
+  res.cards.map(x => ({ c: BYK[x.id] && { ...BYK[x.id], shx: !!x.sh }, nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   st.classList.remove("deal-out"); opening = false;
   showCarousel(cards, isNew); renderChrome(); refreshProg();
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
@@ -708,7 +813,7 @@ function showReveal(cards, isNew) {
   const st = $("#vg-stage");
   st.innerHTML = `<p class="hint">${t("flip_hint")}</p>
     <div class="reveal">${cards.map((c, i) => `<div class="slot${isNew[i] ? ` hint-${c.r === "M" ? "L" : c.r} is-new` : " dup"}" data-i="${i}" style="animation-delay:${i * .1}s" tabindex="0" role="button" aria-label="${t("flip_card", i + 1)}">
-      <div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}"><div class="card-in"><div class="face front">${frontHTML(c)}</div><div class="face back cover-face">${coverHTML()}</div></div></div>
+      <div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}${c.shx ? " shiny" : ""}" style="--tc:${esc(c.col)}"><div class="card-in"><div class="face front">${frontHTML(c)}</div><div class="face back cover-face">${coverHTML()}</div></div></div>
       <span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span><span class="type-tag">${esc(loc((SECS[c.sec] || {}).name))}</span></div>`).join("")}</div>
     <div class="reveal-actions"><button class="cta ghost" id="vg-flipall">${t("flip_all")}</button>${quizBtn(cards)}${againBtn()}</div>`;
   const slots = [...st.querySelectorAll(".slot")];
@@ -754,7 +859,8 @@ async function revealInline(slot, c, nw) { // Oldtimer en place ; Mythic : grand
     if (olt && !reduced()) { slot.classList.add("ol"); slot.insertAdjacentHTML("beforeend", `<span class="olt">${RL("L").toUpperCase()} !</span>`); setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#fff", "#000"], 30, 170); }, 250); }
     else if (nw && (c.r === "E" || c.r === "R")) setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#E4EBFE", "#fff"], c.r === "E" ? 24 : 12, 110); }, 300);
   }
-  setTimeout(() => xpFloat(slot.querySelector(".card"), `+${XPR[c.r] || 10} XP`), 350);
+  if (c.shx && !reduced()) { slot.insertAdjacentHTML("beforeend", `<span class="olt shx">${t("shiny_t")}</span>`); setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#fff", "#E4EBFE"], 36, 170); }, 300); }
+  setTimeout(() => xpFloat(slot.querySelector(".card"), `+${(XPR[c.r] || 10) + (c.shx ? 30 : 0)} XP`), 350);
 }
 function showRecap(cards, isNew) {
   HOLD = false;
@@ -767,9 +873,10 @@ function showRecap(cards, isNew) {
 }
 function showCarousel(cards, isNew) {
   const st = $("#vg-stage"), h = $("#view .scr-h h1"); if (h) h.textContent = t("recap_t");
+  document.querySelectorAll("#view > .v3-box.gold").forEach(x => x.remove());
   st.innerHTML = `<div class="car-dots" id="vg-dots">${cards.map(() => "<i></i>").join("")}</div>
     <div class="carousel" id="vg-car"><button class="car-arrow l" id="vg-carL" aria-label="‹">‹</button><button class="car-arrow r" id="vg-carR" aria-label="›">›</button><div class="car-track" id="vg-track">${cards.map((c, i) => `<div class="car-slot"><div class="slot${isNew[i] ? "" : " dup"}" data-i="${i}">
-      <div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}"><div class="card-in"><div class="face front">${frontHTML(c)}</div><div class="face back cover-face">${coverHTML()}</div></div></div>
+      <div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}${c.shx ? " shiny" : ""}" style="--tc:${esc(c.col)}"><div class="card-in"><div class="face front">${frontHTML(c)}</div><div class="face back cover-face">${coverHTML()}</div></div></div>
       <span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span></div></div>`).join("")}</div></div>
     <button class="v3-next v3-btn" id="vg-carNext">${t("next_card2")}</button><button class="v3-skip" id="vg-skip">${t("reveal_all")}</button>`;
   hydratePhotos(st);
@@ -830,15 +937,16 @@ function pageHTML(p, i, side) {
   if (!p) return `<div class="${cls} blank-pg"></div>`;
   if (p.kind === "cover") return `<div class="${cls} cover-pg">${coverInner()}</div>`;
   if (p.kind === "toc") return `<div class="${cls} toc"><h3>${t("toc")}</h3><p>${t("toc_hint")}</p>
-    ${visSecs().map(s => { const got = s.items.filter(c => myC()[c.k]).length; return `<button class="toc-row" data-pg="${s.page}" style="--sc:${esc(s.col)}"><span class="i">${ic(s.fam === "v" ? "car" : s.fam === "x" ? "star" : "people")}</span><span><b>${esc(loc(s.name))}</b><small>${esc(loc(s.sub))} · p. ${s.page + 1}</small></span><span class="pr">${got} / ${s.items.length}<i><u style="width:${got / s.items.length * 100}%"></u></i></span></button>`; }).join("")}${foot(t("toc"))}</div>`;
+    ${visSecs().map(s => { const got = s.items.filter(c => myC()[c.k]).length; return `<button class="toc-row" data-pg="${s.page}" style="--sc:${esc(s.col)}"><span class="i">${ic(s.fam === "v" ? "car" : s.fam === "x" ? "star" : "people")}</span><span><b>${esc(loc(s.name))}</b><small>${esc(loc(s.sub))} · p. ${s.page + 1}</small></span><span class="pr">${got === s.items.length ? ic("check", "tc-ok") : ""}${got} / ${s.items.length}<i><u style="width:${got / s.items.length * 100}%"></u></i></span></button>`; }).join("")}${foot(t("toc"))}</div>`;
   if (p.kind === "blank") return `<div class="${cls} blank-pg">${foot("")}</div>`;
   const s = p.s, C = myC();
-  const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p></div>`;
+  const full = s.items.every(c => C[c.k]), W = myWant();
+  const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p>${full ? `<span class="sec-rb">${ic("check")}${t("sec_done_rb")}</span>` : ""}</div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
     ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>`
-    : `<div class="stk-empty" data-mk="${esc(c.k)}" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
+    : `<div class="stk-empty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0" style="--rc:var(--r${c.r})">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
-  return `<div class="${cls}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
+  return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
 }
 let _pgH = { key: "", h: 0 };
 function fixBookHeight(b) {
@@ -866,8 +974,8 @@ function renderGrid() {
   const f = [["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
-    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; return `<section class="gsec" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty" data-mk="${esc(c.k)}"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const W = myWant(), full = got === s.items.length; return `<section class="gsec${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}${full ? `<span class="sec-rb">${ic("check")}${t("sec_done_rb")}</span>` : ""}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -972,7 +1080,7 @@ function showModalCard(dir) {
   box.innerHTML = cardHTML(c);
   box.classList.remove("from-l", "from-r"); void box.offsetWidth; if (dir) box.classList.add(dir > 0 ? "from-r" : "from-l");
   const sec = SECS[c.sec] || {};
-  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}</small>`;
+  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${mySh(c.k) ? " · " + t("shiny") : ""}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}</small>`;
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
@@ -1110,12 +1218,19 @@ function trSwapHTML() {
     if (q) { const res = all.filter(u => trNorm(pseudo(u)).includes(q)); return search + (res.map(trPlRow).join("") || `<div class="vt-none">${t("tr_notfound")}</div>`); }
     const best = all.map(u => ({ u, sc: Math.min(trGive(u).length, trGet(u).length), r: trGet(u).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 5);
     const giv = all.filter(u => !trGet(u).length && trGive(u).length).sort((a, b) => trGive(b).length - trGive(a).length).slice(0, 5);
-    return search + (best.length ? `<div class="vt-sub">${t("tr_suggest")}</div>${best.map(x => trPlRow(x.u)).join("")}` : `<p class="vt-intro">${t("tr_search_hint")}</p>`)
+    const W = Object.keys(myWant()).filter(k => BYK[k] && !nOf(UID, k)), MAXT = CFG.tradeMax || 3;
+    const hasW = W.length ? all.map(u => ({ u, ks: W.filter(k => avail(u, k) > 0).sort(byRar) })).filter(x => x.ks.length).sort((a, b) => b.ks.length - a.ks.length).slice(0, 5) : [];
+    const wantsMine = all.map(u => ({ u, ks: trGive(u).filter(k => ((ALLCOL[u] || {}).want || {})[k]) })).filter(x => x.ks.length).sort((a, b) => b.ks.length - a.ks.length).slice(0, 5);
+    const wRow = (x, key) => `<button class="vt-pl" data-vt="partner" data-n="${esc(x.u)}" data-w="${key === "tr_want_row" ? esc(x.ks.slice(0, MAXT).join(",")) : ""}">${trAv(x.u)}<span><b>${esc(pseudo(x.u))}</b><small>${esc(t(key, x.ks.map(trLabel).join(", ")))}</small></span><span class="go">›</span></button>`;
+    return search + (hasW.length ? `<div class="vt-sub">${ic("search")}${t("tr_want_sugg")}</div>${hasW.map(x => wRow(x, "tr_want_row")).join("")}` : "")
+      + (wantsMine.length ? `<div class="vt-sub">${ic("star")}${t("tr_wanted_sugg")}</div>${wantsMine.map(x => wRow(x, "tr_wanted_row")).join("")}` : "")
+      + (best.length ? `<div class="vt-sub">${t("tr_suggest")}</div>${best.map(x => trPlRow(x.u)).join("")}` : `<p class="vt-intro">${t("tr_search_hint")}</p>`)
       + (giv.length ? `<div class="vt-sub">${ic("gift")}${t("tr_gift_sugg")}</div><p class="vt-intro">${t("tr_gift_sugg_p")}</p>${giv.map(trPlRow).join("")}` : "");
   }
-  const u = TR.partner, g = trGive(u), r = trGet(u), MAX = CFG.tradeMax || 3;
+  const u = TR.partner, MAX = CFG.tradeMax || 3, Wme = myWant(), Wu = (ALLCOL[u] || {}).want || {}, wf = W => (a, b) => (W[b] ? 1 : 0) - (W[a] ? 1 : 0);
+  const g = trGive(u).sort(wf(Wu)), r = trGet(u).sort(wf(Wme));
   TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
-  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k), resv(w, k)))(side === "g" ? UID : u)}</span></button>`;
+  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k), resv(w, k)))(side === "g" ? UID : u)}</span>${(side === "g" ? Wu : Wme)[k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}</button>`;
   const gift = TR.gSel.length && !TR.rSel.length;
   const btn = !TR.gSel.length ? `<button class="vt-btn" disabled>${t("tr_pick_one")}</button>`
     : gift ? `<button class="vt-btn" data-vt="send">${ic("gift")}${t("tr_gift_btn", TR.gSel.length, pseudo(u))}</button>` : `<button class="vt-btn" data-vt="send">${t("tr_send")}</button>`;
@@ -1200,7 +1315,7 @@ function trClick(el) {
   const a = el.dataset.vt;
   if (TR.busy && a !== "gotok") return;
   if (a === "sub") Object.assign(TR, { sub: el.dataset.t, partner: null, q: "", gSel: [], rSel: [] });
-  else if (a === "partner") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [], rSel: [] });
+  else if (a === "partner") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [], rSel: (el.dataset.w || "").split(",").filter(Boolean) });
   else if (a === "clear") Object.assign(TR, { partner: null, q: "", gSel: [], rSel: [] });
   else if (a === "zoom") { openModal(el.dataset.k); return; }
   else if (a === "tog") {
@@ -1228,12 +1343,15 @@ function notifs() {
   const lim = now() - 14 * 864e5;
   trList().filter(x => x.from === UID && (x.status === "ok" || x.status === "ko") && (x.doneAt || 0) > lim)
     .forEach(x => L.push({ id: "d" + x.id, kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
+  if (goldLive() && !goldGot()) L.push({ id: "g" + GOLD.wk, kind: "gold", go: "home", ts: GOLD.from, txt: t("gold_t") });
+  { const w = ACC && ACC.week; if (w && w.at > now() - 7 * 864e5) { const sm = [["own", "wk_own"], ["qp", "wk_qp"], ["tr", "wk_tr"], ["pk", "wk_pk"]].filter(([k]) => w[k] > 0).map(([k, l]) => t(l, w[k])).join(" · "); if (sm) L.push({ id: "w" + w.wk, kind: "week", go: "home", ts: w.at, txt: t("nt_week", sm) }); } }
+  { const c = lastCup(); if (c && c.at > now() - 4 * 864e5 && SECS[c.sec]) L.push({ id: "c" + c.wk, kind: "cup", go: "rank", ts: c.at, txt: t("nt_cup", loc(SECS[c.sec].name)) }); }
   ALL.filter(c => myC()[c.k] && hasQuiz(c.k) && QUIZ[c.k].at && !QS[c.k] && !(ACC && ACC.card === c.k)).forEach(c => L.push({ id: "q" + c.k, kind: "quiz", go: "quiz", ts: QUIZ[c.k].at, txt: t("nt_quiz", c.n) }));
   return L.sort((a, b) => b.ts - a.ts).slice(0, 20);
 }
 function bellHTML(L) {
   const un = L.filter(isNew).length;
-  return `<div class="menu-h nt-h"><b>${t("notif_title")}</b>${un ? `<button class="nt-all" data-nt-all>${ic("check")}${t("notif_read_all")}</button>` : ""}</div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${isNew(n) ? " new" : ""}" data-go="${n.go}" data-nt="${esc(n.id)}"><span class="nt-ic">${ic(n.kind === "pack" ? "pack" : n.kind === "quiz" ? "quiz" : n.kind === "offer" ? "trade" : n.ok ? "check" : "x")}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
+  return `<div class="menu-h nt-h"><b>${t("notif_title")}</b>${un ? `<button class="nt-all" data-nt-all>${ic("check")}${t("notif_read_all")}</button>` : ""}</div>` + (L.length ? L.map(n => `<button role="menuitem" class="nt nt-${n.kind}${isNew(n) ? " new" : ""}" data-go="${n.go}" data-nt="${esc(n.id)}"><span class="nt-ic">${ic({ pack: "pack", quiz: "quiz", offer: "trade", gold: "star", week: "album", cup: "rank" }[n.kind] || (n.ok ? "check" : "x"))}</span><span class="nt-t"><b>${esc(n.txt)}</b><small>${n.kind === "pack" ? t("open_pack") : n.kind === "gold" ? t("gold_sub", fmtHM(GOLD.to)) : ago(n.ts)}</small></span></button>`).join("") : `<p class="nt-none">${t("notif_none")}</p>`)
     + (pushOn() ? "" : `<div class="nt-push">${pushSwitch()}</div>`);
 }
 function openBell() { $("#bell-menu").innerHTML = bellHTML(notifs()); }
@@ -1286,8 +1404,17 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 
 /* ═════════ CLASSEMENTS ═════════ */
 let RK = "col";
+const rankSeg = () => `<div class="seg three" role="tablist">${[["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
 const THEMES = ["light", "dark"];
+function rankSvcHTML() {
+  const B = cupBoard(), lc = lastCup(), mine = (PLAYERS[UID] || {}).sec, wins = {};
+  Object.values(CUP || {}).forEach(x => { if (x && x.sec) wins[x.sec] = (wins[x.sec] || 0) + 1; });
+  return `<p class="hint left cup-i">${t("cup_intro")}</p>${lc && SECS[lc.sec] ? `<div class="v3-box cup-last">${ic("rank")}<span>${t("cup_last", esc(loc(SECS[lc.sec].name)), num1(lc.avg || 0))}</span></div>` : ""}
+    ${B.length ? `<div class="rk-list">${B.map((x, i) => `<div class="rk-row${x.s === mine ? " me" : ""}"><span class="rk-pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span><span class="vt-av cup-av">${ic("people")}</span><span class="rk-n"><b>${esc(loc(SECS[x.s].name))}${wins[x.s] ? ` <em class="cup-w">${t("cup_wins", wins[x.s])}</em>` : ""}</b><small>${t("cup_sub", x.n, x.pct)}</small></span><span class="rk-v">+${num1(x.avg)}<small>${t("cup_unit")}</small></span></div>`).join("")}</div>` : `<div class="empty">${t("rk_empty")}</div>`}
+    ${mine ? "" : `<p class="hint">${t("cup_none")}</p>`}`;
+}
 function renderRank() {
+  if (RK === "svc") { $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}${rankSeg()}${rankSvcHTML()}`; return; }
   const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p).map(([u, p]) => ({ u, ...p }));
   const tot = ALL.length || 1;
   const conf = {
@@ -1298,7 +1425,7 @@ function renderRank() {
   const list = L.filter(conf.on).sort(conf.sort), meI = list.findIndex(p => p.u === UID);
   const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span><span class="vt-av">${esc(ini(p.p))}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
-    <div class="seg" role="tablist">${[["col", t("rk_col")], ["quiz", t("rk_quiz")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>
+    ${rankSeg()}
     ${list.length ? `<div class="rk-list">${list.slice(0, 50).map(row).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : `<div class="empty">${t("rk_empty")}</div>`}`;
 }
 
@@ -1517,7 +1644,7 @@ function renderHelp() {
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>`;
-  const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
+  const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "📅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
   D.forEach((d, i) => { const sm = d.querySelector("summary"); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
     d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });
 }
@@ -1606,6 +1733,8 @@ async function adCardSheet(k) {
       <label>${t("ad_role_en")}<input name="role_en" maxlength="60" value="${esc((c.role || {}).en || "")}"></label>
       <label>${t("ad_role_de")}<input name="role_de" maxlength="60" value="${esc((c.role || {}).de || "")}"></label>
       <div class="row"><label>${t("ad_year")}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
+      <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
+      <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evList().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
       <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${t("ad_rar_forced")} : ${RL(r)}</option>`).join("")}</select></label>
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>
@@ -1625,6 +1754,7 @@ async function adCardSheet(k) {
   let newPh; // undefined = inchangée, null = supprimée, string = nouvelle
   const prev = () => { const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e"; $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : t("ad_rar_auto_c"); };
   f.addEventListener("input", prev); prev();
+  f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
     const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e";
@@ -1644,7 +1774,7 @@ async function adCardSheet(k) {
     const forced = f.rar.value || null, r = forced || (fam === "e" ? rarOf(f.yr.value) : "C");
     const card = { sec: f.sec.value, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
       facts: [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, since: okSince(f.since.value) ? f.since.value : null, ev: f.cev.value || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card };
@@ -1695,6 +1825,8 @@ function adSecSheet(id) {
     try { await db.ref(`sections/${id}`).remove(); closeSheet(); renderAdmin(); } catch (er) { toast(t("err_generic")); }
   });
 }
+const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
+  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
@@ -1714,7 +1846,18 @@ function adCfg() {
     <div class="row wrap">${RARS.slice().reverse().map(r => `<label>${RL(r)}<input name="w_${r}" type="number" step="0.001" min="0" value="${W[r]}"></label>`).join("")}</div>
     <h4 class="grp">${t("cfg_sen")}</h4><p class="hint left">${t("cfg_sen_hint")}</p>
     <div class="row wrap">${["R", "E", "L", "M"].map(r => `<label>${RL(r)} ≥ <input name="s_${r}" type="number" min="0" max="60" value="${S[r]}"></label>`).join("")}</div>
-    <button class="cta">${t("save")}</button></form>`;
+    <button class="cta">${t("save")}</button></form>
+    <form id="f-ev" class="panel form"><h3>${t("ad_ev")}</h3><p class="hint left">${t("ad_ev_h")}</p>
+      <div id="ev-rows">${evList().sort((a, b) => String(a.from || "").localeCompare(String(b.from || ""))).map(evRow).join("")}</div>
+      <div class="row"><button type="button" class="cta ghost small" id="ev-add">${ic("plus")}${t("ad_ev_add")}</button><button class="cta">${t("save")}</button></div></form>`;
+  $("#ev-add").addEventListener("click", () => $("#ev-rows").insertAdjacentHTML("beforeend", evRow({ id: "ev" + Date.now().toString(36), packs: 1 })));
+  $("#ev-rows").addEventListener("click", e => { const x = e.target.closest("[data-evdel]"); if (x) x.closest(".ev-row").remove(); });
+  $("#f-ev").addEventListener("submit", async e => {
+    e.preventDefault(); const v = {};
+    document.querySelectorAll("#ev-rows .ev-row").forEach(r => { const q = n => r.querySelector(`[name="${n}"]`).value.trim(); if (!q("name") || !q("from")) return;
+      v[r.dataset.id] = { name: { fr: q("name"), en: q("name_en") || q("name"), de: q("name_de") || q("name") }, from: q("from"), to: q("to") || q("from"), packs: Math.max(0, Math.min(10, +q("packs") || 0)) }; });
+    try { await db.ref("config/events").set(Object.keys(v).length ? v : null); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
+  });
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
     const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
@@ -1737,6 +1880,13 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-nt-all]")) { e.stopPropagation(); markRead(); return; }
   { const n = e.target.closest("[data-nt]"); if (n) markRead(n.dataset.nt); }
   const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
+  { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
+  { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
+  { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, [g1.dataset.gk1]); return; } }
+  { const w = e.target.closest("[data-want]"); if (w) { toggleWant(w.dataset.want); return; } }
+  { const wg = e.target.closest("[data-wantgo]"); if (wg) { closeSheet(); Object.assign(TR, { sub: "swap", partner: wg.dataset.wantgo, q: "", gSel: [], rSel: [wg.dataset.k] }); go("trades"); return; } }
+  { const mk = e.target.closest("#view .gempty[data-mk], #view .stk-empty[data-mk]"); if (mk && !swiped) { wantSheet(mk.dataset.mk); return; } }
+  { const rg = e.target.closest("[data-rkgo]"); if (rg) RK = rg.dataset.rkgo; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
   const a = e.target.closest("[data-act]");
@@ -1752,7 +1902,7 @@ document.addEventListener("click", e => {
   const qz = e.target.closest("[data-quiz]"); if (qz) { openQuiz(qz.dataset.quiz); return; }
   const qa = e.target.closest("[data-qa]"); if (qa && !qa.disabled) { answerQuiz(qa.dataset.qk, +qa.dataset.qa, qa); return; }
   if (e.target.closest("[data-qnext]")) { const nx = quizPending()[0]; if (nx) openQuiz(nx.k); return; }
-  const rk = e.target.closest("[data-rk]"); if (rk) { RK = rk.dataset.rk; renderRank(); return; }
+  const rk = e.target.closest("[data-rk]"); if (rk && TAB === "rank") { RK = rk.dataset.rk; renderRank(); return; }
   const ad = e.target.closest("[data-ad]"); if (ad) { AD = ad.dataset.ad; renderAdmin(); return; }
   const au = e.target.closest("[data-au]"); if (au) { adUserSheet(au.closest("[data-u]").dataset.u); return; }
   const adc = e.target.closest("[data-adc]");
@@ -1826,7 +1976,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ACCOUNTS = {}; ACC = null; COVER = null;
+  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -1845,6 +1995,9 @@ auth.onAuthStateChanged(async u => {
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
   watch("ach", `ach/${UID}`, v => { ACHS = v || {}; });
+  watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
+  watch("cup", "cup", v => { CUP = v || {}; });
+  watch("events", "config/events", v => { EVENTS = v || {}; });
   shell(); renderAll(); refreshPush();
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}

@@ -75,6 +75,12 @@
           "$k": {
             ".validate": "newData.isBoolean()"
           }
+        },
+        "want": {
+          ".write": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".validate": "newData.isBoolean() && $k.length < 80"
+          }
         }
       }
     },
@@ -84,6 +90,14 @@
       }
     },
     "ach": {
+      ".read": "auth != null"
+    },
+    "golden": {
+      "live": {
+        ".read": "auth != null"
+      }
+    },
+    "cup": {
       ".read": "auth != null"
     },
     "trades": {

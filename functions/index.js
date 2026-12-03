@@ -13,7 +13,7 @@ const TZ = "Europe/Luxembourg";
 const DEF = {
   packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false,
   weights: { C: 1, R: 0.84, E: 0.45, L: 0.17, M: 0.063 },
-  start: "", end: "", tradeMax: 3, tradeTtlH: 72,
+  start: "", end: "", tradeMax: 3, tradeTtlH: 72, shiny: 0.025,
 };
 // Hauts faits : seuil -> paquets « Nouveauté » offerts (1 carte nouvelle garantie)
 const ACH = [
@@ -82,17 +82,23 @@ function credit(pk, cfg, today, ms) {
   return p;
 }
 
+/* Paquets événement : config/events/{id} = { name, from, to, packs } ; chacun reçoit les paquets offerts une seule fois pendant l'événement */
+const evOn = (e, today) => !!e && (!e.from || today >= dateDay(e.from)) && (!e.to || today <= dateDay(e.to));
+const evPending = (col, events, today) => Object.entries(events || {}).filter(([id, e]) => evOn(e, today) && (e.packs | 0) > 0 && !((col && col.ev) || {})[id]);
+
 /* ───────── statistiques publiques et hauts faits ───────── */
 async function refreshStats(uid, cards) {
   cards = cards || await getCards();
-  const [c, acc, pk] = await Promise.all([
+  const [c, acc, pk, card] = await Promise.all([
     db.ref(`col/${uid}/c`).once("value").then(s => s.val() || {}),
     db.ref(`accounts/${uid}/pseudo`).once("value").then(s => s.val()),
     db.ref(`col/${uid}/pk/opened`).once("value").then(s => s.val() || 0),
+    db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()),
   ]);
   const own = cards.filter(x => c[x.id] > 0);
   const upd = { own: own.length, tot: cards.length, lg: own.filter(x => x.r === "L" || x.r === "M").length, pk, at: Date.now() };
   if (acc) upd.p = acc;
+  const mc = card && cards.find(x => x.id === card); upd.sec = mc ? mc.sec : null; // service du joueur (Coupe des services)
   await db.ref(`players/${uid}`).update(upd);
   return { c, cards };
 }
@@ -121,7 +127,8 @@ async function checkAch(uid, ctx) {
 exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
-  const [cfg, pool, mine] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val())]);
+  const [cfg, all, mine, events] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => s.val() || {})]);
+  const today0 = dayNum(), pool = all.filter(c => !c.ev || evOn(events[c.ev], today0)); // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -137,17 +144,21 @@ exports.openPack = onCall(async req => {
     out = null;
     col = col || {};
     const pk = credit(col.pk, cfg, today, Date.now());
+    const ev = Object.assign({}, col.ev || {});
+    evPending(col, events, today).forEach(([id, e]) => { pk.bonus = (pk.bonus || 0) + (e.packs | 0); ev[id] = true; });
     const bonus = false; // les paquets gagnés avec les hauts faits sont des paquets ordinaires
     if (pk.stock >= 1) pk.stock -= 1;
     else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;
     else { out = { err: "empty" }; return; }
-    const c = Object.assign({}, col.c || {}), drawn = [];
+    const c = Object.assign({}, col.c || {}), sh = Object.assign({}, col.sh || {}), drawn = [], pS = cfg.shiny == null ? DEF.shiny : +cfg.shiny;
     for (let i = 0; i < size; i++) {
       let card = null;
       if (bonus && i === size - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
       if (!card) card = pick(pool, cfg.weights);
-      drawn.push({ id: card.id, isNew: !c[card.id] });
+      const shiny = Math.random() < pS; // carte brillante : rare, se garde en priorité lors des échanges
+      drawn.push({ id: card.id, isNew: !c[card.id], sh: shiny });
       c[card.id] = (c[card.id] || 0) + 1;
+      if (shiny) sh[card.id] = (sh[card.id] || 0) + 1;
     }
     pk.opened = (pk.opened || 0) + 1;
     // série de jours : un paquet ouvert chaque jour ouvré ; tous les 5 jours d'affilée = 1 paquet bonus
@@ -158,10 +169,10 @@ exports.openPack = onCall(async req => {
       if (pk.sn % 5 === 0) { pk.bonus = (pk.bonus || 0) + 1; streak = true; }
     }
     out = { drawn, bonus, streak };
-    return { ...col, c, pk };
+    return { ...col, c, pk, sh, ev };
   });
   if (!res.committed || !out || out.err) throw new HttpsError("failed-precondition", (out && out.err) || "retry");
-  const ctx = await refreshStats(uid, pool);
+  const ctx = await refreshStats(uid, all);
   const ach = await checkAch(uid, ctx);
   return { cards: out.drawn, bonus: out.bonus, streak: out.streak, ach };
 });
@@ -193,6 +204,48 @@ exports.answerQuiz = onCall(async req => {
   });
   const ach = await checkAch(uid);
   return { ok, lie: key, ach };
+});
+
+/* ───────── LA QUESTION DU JOUR : une info d'un collègue, 4 visages, une seule réponse par jour ───────── */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function dailyGet(day) {
+  const cur = (await db.ref(`dailyq/${day}`).once("value")).val();
+  if (cur) return cur;
+  const people = (await getCards()).filter(c => (c.fam || "e") === "e");
+  const withF = people.filter(c => (Array.isArray(c.facts) ? c.facts : Object.values(c.facts || {})).some(f => f && f.k && f.k !== "plate" && f.a && (f.a.fr || f.a.en || f.a.de)));
+  if (people.length < 4 || !withF.length) return null;
+  const recent = Object.values((await db.ref("dailyq").orderByKey().limitToLast(10).once("value")).val() || {}).map(q => q && q.card);
+  const fresh = withF.filter(c => !recent.includes(c.id)), ans = shuffle(fresh.length ? fresh : withF)[0];
+  const f = shuffle((Array.isArray(ans.facts) ? ans.facts : Object.values(ans.facts)).filter(f => f && f.k && f.k !== "plate" && f.a && (f.a.fr || f.a.en || f.a.de)))[0];
+  const same = c => (Array.isArray(c.facts) ? c.facts : Object.values(c.facts || {})).some(x => x && x.k === f.k && x.a && (x.a.fr || "") === (f.a.fr || ""));
+  const others = shuffle(people.filter(c => c.id !== ans.id && !same(c))).slice(0, 3);
+  const q = { k: f.k, a: f.a, opts: shuffle([ans.id, ...others.map(c => c.id)]), card: ans.id, at: Date.now() };
+  const tx = await db.ref(`dailyq/${day}`).transaction(v => v || q);
+  return tx.snapshot.val();
+}
+exports.dailyQ = onCall(async req => {
+  const uid = need(req), d = req.data || {}, day = dayNum();
+  const q = await dailyGet(day);
+  if (!q) return { none: true };
+  if (d.a == null) return { day, ...q, card: undefined };
+  const a = String(d.a);
+  if (!q.opts.includes(a)) throw new HttpsError("invalid-argument", "bad");
+  const ok = a === q.card;
+  const tx = await db.ref(`accounts/${uid}/dq/${day}`).transaction(v => (v ? undefined : { a, ok, ans: q.card, at: Date.now() }));
+  if (!tx.committed) throw new HttpsError("already-exists", "answered");
+  await db.ref(`players/${uid}`).transaction(p => { p = p || {}; p.qn = (p.qn || 0) + 1; if (ok) p.qp = (p.qp || 0) + 1; p.dq = (p.dq || 0) + (ok ? 1 : 0); return p; });
+  const ach = ok ? await checkAch(uid) : [];
+  return { ok, ans: q.card, ach };
+});
+
+/* ───────── L'HEURE DORÉE : une heure surprise par semaine (ouverte par l'Action « Heure dorée »), 1 paquet offert à ceux qui passent ───────── */
+exports.claimGolden = onCall(async req => {
+  const uid = need(req), g = (await db.ref("golden/live").once("value")).val(), t = Date.now();
+  if (!g || t < g.from || t > g.to) throw new HttpsError("failed-precondition", "golden-over");
+  const tx = await db.ref(`accounts/${uid}/gold`).transaction(v => (v === g.wk ? undefined : g.wk));
+  if (!tx.committed) throw new HttpsError("already-exists", "golden-got");
+  await db.ref(`col/${uid}/pk/bonus`).transaction(b => (b || 0) + 1);
+  return { ok: true };
 });
 
 /* ───────── MA FICHE : chacun remplit ses infos et son quiz ───────── */
@@ -291,6 +344,10 @@ async function moveCards(uid, minus, plus) {
     ok = true;
     return c;
   });
+  if (ok && minus.length) { // on donne d'abord les exemplaires ordinaires : les brillantes ne partent que s'il n'en reste plus d'autres
+    const c = (await db.ref(`col/${uid}/c`).once("value")).val() || {};
+    await db.ref(`col/${uid}/sh`).transaction(sh => { if (!sh) return sh; minus.forEach(k => { if (sh[k] > (c[k] || 0)) sh[k] = c[k] || null; }); return sh; });
+  }
   return ok;
 }
 exports.respondTrade = onCall(async req => {
