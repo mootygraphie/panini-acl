@@ -424,3 +424,14 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .ob-ddo{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:none;background:none;color:#000;text-align:left;font:inherit;font-weight:700;font-size:min(4cqw,16px);padding:10px 12px;border-radius:10px;min-height:44px;cursor:pointer}
 .ob-ddo:hover{background:#F1F2F4}.ob-ddo.on{background:#FCD900;font-weight:900}.ob-ddo.on::after{content:"✓";font-weight:900}
 .ob-ddo:disabled{color:#b4b7bd;cursor:default}.ob-ddo em{font-style:normal;font-size:12px;font-weight:700}
+/* Ma fiche : menu déroulant maison (même style que la première connexion) */
+.me-dd{position:relative;min-width:0}
+.me-ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:2px solid #000;border-radius:12px;background:#FCD900;color:#000;padding:8px 8px 8px 12px;box-shadow:0 3px 0 #000;font:inherit;font-weight:900;font-style:italic;font-size:15px;cursor:pointer;min-height:44px}
+.me-ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-ddb i{flex:none;width:26px;height:26px;border-radius:50%;background:#000;position:relative}
+.me-ddb i::after{content:"";position:absolute;left:50%;top:44%;width:6px;height:6px;border:solid #FCD900;border-width:0 2px 2px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.me-ddl{position:absolute;left:0;top:calc(100% + 6px);min-width:100%;width:max-content;max-width:min(320px,86vw);max-height:280px;overflow-y:auto;background:#fff;border:2px solid #000;border-radius:14px;box-shadow:0 6px 0 #000,0 14px 30px rgba(0,0,0,.2);padding:5px;z-index:40}
+.me-ddl[hidden]{display:none}
+.me-ddo{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:none;background:none;color:#000;text-align:left;font:inherit;font-weight:700;font-size:15px;padding:10px 12px;border-radius:10px;min-height:44px;cursor:pointer}
+.me-ddo:hover{background:#F1F2F4}.me-ddo.on{background:#FCD900;font-weight:900}.me-ddo.on::after{content:"✓";font-weight:900}
+.me-ddo em{display:none;font-style:normal;font-size:12px;font-weight:700}.me-ddo:disabled{color:#b4b7bd;cursor:default}.me-ddo:disabled em{display:inline}

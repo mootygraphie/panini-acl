@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.24 · 03/12/2026";
+const VERSION = "V3.25 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1343,7 +1343,7 @@ function renderAccount() {
 
 /* Ma fiche : infos du verso + quiz « 2 vérités 1 mensonge » */
 let ME_INFO = null;
-const meRow = (grp, k, v) => `<div class="me-row" data-grp="${grp}"><select class="me-sel" aria-label="${t("me_pick_q")}">${(grp === "gift" ? ME_GIFT : ME_KNOW).map(x => `<option value="${x}"${x === k ? " selected" : ""}>${t("fact_" + x)}</option>`).join("")}</select><input class="me-val" maxlength="60" value="${esc(v || "")}" placeholder="${esc(t("me_ph_" + k))}"><button type="button" class="me-del" aria-label="${t("me_remove")}">✕</button></div>`;
+const meRow = (grp, k, v) => `<div class="me-row" data-grp="${grp}"><div class="me-dd"><input type="hidden" class="me-sel" value="${k}"><button type="button" class="me-ddb" aria-haspopup="listbox" aria-label="${t("me_pick_q")}"><span>${t("fact_" + k)}</span><i></i></button><div class="me-ddl" role="listbox" hidden>${(grp === "gift" ? ME_GIFT : ME_KNOW).map(x => `<button type="button" role="option" class="me-ddo${x === k ? " on" : ""}" data-v="${x}">${t("fact_" + x)}<em>${t("ob_taken")}</em></button>`).join("")}</div></div><input class="me-val" maxlength="60" value="${esc(v || "")}" placeholder="${esc(t("me_ph_" + k))}"><button type="button" class="me-del" aria-label="${t("me_remove")}">✕</button></div>`;
 function meForm(c) {
   const F = Object.fromEntries((CARDS[c.k].facts || []).filter(f => f && f.k).map(f => [f.k, loc(f.a)]));
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
@@ -1365,13 +1365,19 @@ function bindMe(c) {
   const rows = grp => [...f.querySelectorAll(`.me-row[data-grp="${grp}"]`)];
   const sync = () => { // une question ne peut être choisie qu'une fois ; boutons « ajouter » masqués quand tout est pris
     ["know", "gift"].forEach(grp => { const R = rows(grp), used = R.map(r => r.querySelector(".me-sel").value), all = grp === "gift" ? ME_GIFT : ME_KNOW;
-      R.forEach(r => { const me = r.querySelector(".me-sel").value; [...r.querySelectorAll("option")].forEach(o => { o.disabled = o.value !== me && used.includes(o.value); }); });
+      R.forEach(r => { const me = r.querySelector(".me-sel").value; [...r.querySelectorAll(".me-ddo")].forEach(o => { o.disabled = o.dataset.v !== me && used.includes(o.dataset.v); o.classList.toggle("on", o.dataset.v === me); o.setAttribute("aria-selected", o.dataset.v === me); }); });
       const add = f.querySelector(`[data-meadd="${grp}"]`); if (add) add.hidden = R.length >= all.length; });
     const n = [...f.querySelectorAll(".me-val")].filter(i => i.value.trim()).length, el = $("#me-n"); el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3);
   };
   f.addEventListener("input", sync);
   f.addEventListener("change", e => { const sel = e.target.closest(".me-sel"); if (sel) { sel.parentNode.querySelector(".me-val").placeholder = t("me_ph_" + sel.value); sync(); } });
+  const closeDd = keep => f.querySelectorAll(".me-ddl").forEach(l => { if (l !== keep) l.hidden = true; });
   f.addEventListener("click", e => {
+    const ddb = e.target.closest(".me-ddb");
+    if (ddb) { const l = ddb.nextElementSibling; closeDd(l); l.hidden = !l.hidden; if (!l.hidden) { const on = l.querySelector(".on"); if (on) l.scrollTop = on.offsetTop - l.clientHeight / 2 + on.offsetHeight / 2; } return; }
+    const ddo = e.target.closest(".me-ddo");
+    if (ddo) { if (ddo.disabled) return; const r = ddo.closest(".me-row"), k = ddo.dataset.v; r.querySelector(".me-sel").value = k; r.querySelector(".me-ddb span").textContent = t("fact_" + k); r.querySelector(".me-val").placeholder = t("me_ph_" + k); closeDd(); sync(); r.querySelector(".me-val").focus(); return; }
+    if (!e.target.closest(".me-dd")) closeDd();
     const add = e.target.closest("[data-meadd]"), del = e.target.closest(".me-del");
     if (add) { const grp = add.dataset.meadd, used = rows(grp).map(r => r.querySelector(".me-sel").value), k = (grp === "gift" ? ME_GIFT : ME_KNOW).find(x => !used.includes(x)); if (k) { f.querySelector(grp === "gift" ? "#me-gift" : "#me-know").insertAdjacentHTML("beforeend", meRow(grp, k, "")); sync(); const inp = f.querySelector(`.me-row[data-grp="${grp}"]:last-child .me-val`); if (inp) inp.focus(); } }
     if (del) { del.closest(".me-row").remove(); sync(); }
@@ -1490,7 +1496,7 @@ function renderHelp() {
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>`;
-  const EMO = ["🎯", "🎁", "📒", "❓", "🔄", "🏆", "🏅", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
+  const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
   D.forEach((d, i) => { const sm = d.querySelector("summary"); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
     d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });
 }
