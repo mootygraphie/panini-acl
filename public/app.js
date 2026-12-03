@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.29 · 03/12/2026";
+const VERSION = "V3.30 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -114,19 +114,40 @@ const ownedN = () => ALL.filter(c => myC()[c.k]).length;
 const hasQuiz = k => !!(QUIZ[k] && QUIZ[k].s && (QUIZ[k].s.fr || QUIZ[k].s.en || QUIZ[k].s.de));
 const quizPending = () => ALL.filter(c => myC()[c.k] && hasQuiz(c.k) && !QS[c.k] && ACC && ACC.card !== c.k);
 
-/* Crédit des paquets (même calcul que le serveur, pour l'affichage) */
-function credit(pk, cfg, today) {
-  const start = dateDay(cfg.start), end = dateDay(cfg.end), open = start == null || today >= start;
+/* Crédit des paquets (même calcul que le serveur) : packsPerDay par jour ouvré, étalés sur la journée (2 par jour = un à minuit, un à midi), plafonné à cap.
+   « tp » = numéro du créneau (jour × paquets par jour + rang du paquet dans la journée). */
+const hourNow = ms => Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
+const tpNow = (ppd, ms) => dayNum(ms) * ppd + Math.floor(hourNow(ms) * ppd / 24);
+function credit(pk, cfg, today, ms) {
+  const ppd = Math.max(1, cfg.packsPerDay | 0), start = dateDay(cfg.start), end = dateDay(cfg.end);
+  const open = start == null || today >= start;
   const p = Object.assign({ stock: 0, day: today, bonus: 0, opened: 0, welcome: false }, pk || {});
-  if (!pk) p.day = today;
+  let cur = tpNow(ppd, ms); if (end != null && dayNum(ms) > end) cur = end * ppd + ppd - 1;
+  if (!pk) { p.day = today; p.tp = cur; }
+  if (p.tp == null || p.tpp !== ppd) p.tp = p.tp != null && p.tpp ? Math.floor(p.tp / p.tpp) * ppd + ppd - 1 : p.day * ppd + ppd - 1; // ancien format : la journée p.day est déjà créditée
+  p.tpp = ppd;
   if (open && !p.welcome) { p.stock += cfg.welcome; p.welcome = true; }
-  const last = end != null ? Math.min(today, end) : today;
   let add = 0;
-  for (let d = Math.max(p.day + 1, last - 40); d <= last; d++) { if (start != null && d < start) continue; if (cfg.weekends || isWork(d)) add += cfg.packsPerDay; }
+  for (let x = Math.max(p.tp + 1, cur - 40 * ppd); x <= cur; x++) {
+    const d = Math.floor(x / ppd);
+    if (start != null && d < start) continue;
+    if (cfg.weekends || isWork(d)) add++;
+  }
   if (add) p.stock = Math.max(p.stock, Math.min(cfg.cap, p.stock + add));
+  p.tp = Math.max(p.tp, cur); p.day = Math.max(p.day, today);
   return p;
 }
-const packInfo = () => credit(COL().pk, CFG, dayNum());
+const packInfo = () => credit(COL().pk, CFG, dayNum(), now());
+function nextPackTxt() { // prochain paquet : « +1 paquet à 12 h », « +1 paquet demain », « +1 paquet lundi 8 décembre »
+  const ppd = Math.max(1, CFG.packsPerDay | 0), start = dateDay(CFG.start), end = dateDay(CFG.end), today = dayNum();
+  for (let x = tpNow(ppd, now()) + 1, i = 0; i < 20 * ppd; x++, i++) {
+    const d = Math.floor(x / ppd), h = Math.floor((x % ppd) * 24 / ppd);
+    if (end != null && d > end) return t("game_over");
+    if ((start != null && d < start) || !(CFG.weekends || isWork(d))) continue;
+    return t("next_pack1", d === today ? t("at_hour", h) : (d === today + 1 ? t("tomorrow") : fmtDay(d)) + (h ? " " + t("at_hour", h) : ""));
+  }
+  return t("game_over");
+}
 function nextCreditDay() {
   const start = dateDay(CFG.start), end = dateDay(CFG.end); let d = dayNum() + 1;
   for (let i = 0; i < 10; i++, d++) { if (end != null && d > end) return null; if ((start == null || d >= start) && (CFG.weekends || isWork(d))) return d; }
@@ -470,7 +491,7 @@ function renderHome() {
   const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0), owned = ownedN(), tot = ALL.length || 1, pct = Math.round(owned / tot * 100);
   const qn = quizPending().length, tn = trPending().length, nd = nextCreditDay(), rk = myRank();
   const achN = ACH_DEFS.filter(a => ACHS[a.id]).length;
-  const nextTxt = nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
+  const nextTxt = nextPackTxt();
   const mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
   const xp = myXP(), L = lvlOf(xp), st = streakInfo(), Q = questsToday(), qd = Q.filter(q => q.done).length;
   const on = st.n ? ((st.n - 1) % 5) + 1 : 0;
@@ -619,7 +640,7 @@ async function revealCard(s, c, nw) {
 /* ═════════ PAQUETS ═════════ */
 function stockLine(pk) {
   const st = pk.stock || 0, bn = pk.bonus || 0, nd = nextCreditDay();
-  const next = st >= CFG.cap ? t("reserve_full", CFG.cap) : nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over");
+  const next = st >= CFG.cap ? t("reserve_full", CFG.cap) : nextPackTxt();
   return `<div class="vg-stock"><span class="vg-stock-n">${st}</span>
     <span><b>${t("packs_available", st)}</b>${bn ? ` · <b class="y">${t("bonus_packs", bn)}</b>` : ""}</span><span class="small">${next}</span></div>`;
 }
@@ -630,7 +651,7 @@ function renderPacks() {
     v.innerHTML = `<div class="vg-bar">${progHTML()}</div><div class="vg-pause"><span>${ic("clock")}</span><b>${t("soon_title")}</b><p>${t("soon_text", fmtDay(start))}</p></div>`; return;
   }
   if (!ALL.length) { v.innerHTML = `<div class="vg-pause"><span>${ic("box")}</span><b>${t("no_cards_title")}</b><p>${t("no_cards_text")}</p></div>`; return; }
-  const nd = nextCreditDay(), next = pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : (nd != null ? t("next_packs", CFG.packsPerDay, nd === dayNum() + 1 ? t("tomorrow") : fmtDay(nd)) : t("game_over"));
+  const nd = nextCreditDay(), next = pk.stock >= CFG.cap ? t("reserve_full", CFG.cap) : nextPackTxt();
   v.innerHTML = `${pageHead(n ? t("home_packs", n) : t("no_pack_today"))}
     <section class="stage pk3" id="vg-stage"><p class="pk-sub">${n ? t("pk_tap") : next}</p>
     <button class="pack3${n < 1 ? " none" : ""}" id="vg-pack" aria-label="${t("open_pack")}"${n < 1 ? " disabled" : ""}>${packSVG()}</button>

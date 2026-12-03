@@ -58,22 +58,27 @@ function pick(pool, W) {
   for (const c of pool) { x -= W[c.r] || 0; if (x < 0) return c; }
   return pool[pool.length - 1];
 }
-/* Crédit des paquets : packsPerDay par jour ouvré (ou tous les jours), plafonné à cap.
-   Le même calcul tourne dans le navigateur pour l'affichage (app.js, credit()). */
-function credit(pk, cfg, today) {
-  const start = dateDay(cfg.start), end = dateDay(cfg.end);
+/* Crédit des paquets : packsPerDay par jour ouvré, étalés sur la journée (2 par jour = un à minuit, un à midi), plafonné à cap.
+   « tp » = numéro du créneau (jour × paquets par jour + rang du paquet dans la journée). */
+const hourNow = ms => Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
+const tpNow = (ppd, ms) => dayNum(ms) * ppd + Math.floor(hourNow(ms) * ppd / 24);
+function credit(pk, cfg, today, ms) {
+  const ppd = Math.max(1, cfg.packsPerDay | 0), start = dateDay(cfg.start), end = dateDay(cfg.end);
   const open = start == null || today >= start;
   const p = Object.assign({ stock: 0, day: today, bonus: 0, opened: 0, welcome: false }, pk || {});
-  if (!pk) p.day = today;
+  let cur = tpNow(ppd, ms); if (end != null && dayNum(ms) > end) cur = end * ppd + ppd - 1;
+  if (!pk) { p.day = today; p.tp = cur; }
+  if (p.tp == null || p.tpp !== ppd) p.tp = p.tp != null && p.tpp ? Math.floor(p.tp / p.tpp) * ppd + ppd - 1 : p.day * ppd + ppd - 1; // ancien format : la journée p.day est déjà créditée
+  p.tpp = ppd;
   if (open && !p.welcome) { p.stock += cfg.welcome; p.welcome = true; }
-  const last = end != null ? Math.min(today, end) : today;
   let add = 0;
-  for (let d = Math.max(p.day + 1, last - 40); d <= last; d++) {
+  for (let x = Math.max(p.tp + 1, cur - 40 * ppd); x <= cur; x++) {
+    const d = Math.floor(x / ppd);
     if (start != null && d < start) continue;
-    if (cfg.weekends || isWork(d)) add += cfg.packsPerDay;
+    if (cfg.weekends || isWork(d)) add++;
   }
   if (add) p.stock = Math.max(p.stock, Math.min(cfg.cap, p.stock + add));
-  p.day = Math.max(p.day, today);
+  p.tp = Math.max(p.tp, cur); p.day = Math.max(p.day, today);
   return p;
 }
 
@@ -131,7 +136,7 @@ exports.openPack = onCall(async req => {
   const res = await db.ref(`col/${uid}`).transaction(col => {
     out = null;
     col = col || {};
-    const pk = credit(col.pk, cfg, today);
+    const pk = credit(col.pk, cfg, today, Date.now());
     const bonus = false; // les paquets gagnés avec les hauts faits sont des paquets ordinaires
     if (pk.stock >= 1) pk.stock -= 1;
     else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;

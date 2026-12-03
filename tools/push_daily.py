@@ -3,15 +3,17 @@ import json, os, datetime, firebase_admin
 from zoneinfo import ZoneInfo
 from firebase_admin import credentials, db, messaging
 firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ["SA"])), {"databaseURL": "https://panini-acl-default-rtdb.europe-west1.firebasedatabase.app"})
-today = datetime.datetime.now(ZoneInfo("Europe/Luxembourg")).date()
+now = datetime.datetime.now(ZoneInfo("Europe/Luxembourg")); today = now.date(); noon = now.hour >= 12
 cfg = db.reference("config/game").get() or {}
 if not cfg.get("weekends") and today.weekday() >= 5: raise SystemExit("week-end : rien à envoyer")
 if cfg.get("start") and str(today) < cfg["start"]: raise SystemExit("saison pas commencée")
 if cfg.get("end") and str(today) > cfg["end"]: raise SystemExit("saison terminée")
 n = cfg.get("packsPerDay", 2)
-TXT = {"fr": ("Tes paquets du jour sont arrivés", f"{n} nouveaux paquets t'attendent. Qui vas-tu trouver ?"),
-       "en": ("Your daily packs are here", f"{n} new packs are waiting for you. Who will you find?"),
-       "de": ("Deine Päckchen sind da", f"{n} neue Päckchen warten auf dich. Wen findest du heute?")}
+# les paquets sont étalés : un à minuit, un à midi (avec 2 par jour) ; rappel le matin et juste après midi
+TXT = {"fr": ("Ton paquet de midi est arrivé" if noon else "Ton paquet du matin est arrivé", "Un nouveau paquet t'attend. Qui vas-tu trouver ?"),
+       "en": ("Your noon pack is here" if noon else "Your morning pack is here", "A new pack is waiting for you. Who will you find?"),
+       "de": ("Dein Mittagspäckchen ist da" if noon else "Dein Morgenpäckchen ist da", "Ein neues Päckchen wartet auf dich. Wen findest du heute?")}
+if noon and n < 2: raise SystemExit("un seul paquet par jour : pas de rappel à midi")
 push = db.reference("push").get() or {}
 acc = db.reference("accounts").get() or {}
 sent = dead = 0
