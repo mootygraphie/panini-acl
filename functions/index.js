@@ -13,7 +13,7 @@ const TZ = "Europe/Luxembourg";
 const DEF = {
   packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false,
   weights: { C: 1, R: 0.84, E: 0.45, L: 0.17, M: 0.063 },
-  start: "", end: "", tradeMax: 3, tradeTtlH: 72, shiny: 0.025,
+  start: "", end: "", tradeMax: 3, tradeTtlH: 72,
 };
 // Hauts faits : seuil -> paquets « Nouveauté » offerts (1 carte nouvelle garantie)
 const ACH = [
@@ -150,15 +150,13 @@ exports.openPack = onCall(async req => {
     if (pk.stock >= 1) pk.stock -= 1;
     else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;
     else { out = { err: "empty" }; return; }
-    const c = Object.assign({}, col.c || {}), sh = Object.assign({}, col.sh || {}), drawn = [], pS = cfg.shiny == null ? DEF.shiny : +cfg.shiny;
+    const c = Object.assign({}, col.c || {}), drawn = [];
     for (let i = 0; i < size; i++) {
       let card = null;
       if (bonus && i === size - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
       if (!card) card = pick(pool, cfg.weights);
-      const shiny = Math.random() < pS; // carte brillante : rare, se garde en priorité lors des échanges
-      drawn.push({ id: card.id, isNew: !c[card.id], sh: shiny });
+      drawn.push({ id: card.id, isNew: !c[card.id] });
       c[card.id] = (c[card.id] || 0) + 1;
-      if (shiny) sh[card.id] = (sh[card.id] || 0) + 1;
     }
     pk.opened = (pk.opened || 0) + 1;
     // série de jours : un paquet ouvert chaque jour ouvré ; tous les 5 jours d'affilée = 1 paquet bonus
@@ -169,7 +167,7 @@ exports.openPack = onCall(async req => {
       if (pk.sn % 5 === 0) { pk.bonus = (pk.bonus || 0) + 1; streak = true; }
     }
     out = { drawn, bonus, streak };
-    return { ...col, c, pk, sh, ev };
+    return { ...col, c, pk, ev };
   });
   if (!res.committed || !out || out.err) throw new HttpsError("failed-precondition", (out && out.err) || "retry");
   const ctx = await refreshStats(uid, all);
@@ -344,10 +342,6 @@ async function moveCards(uid, minus, plus) {
     ok = true;
     return c;
   });
-  if (ok && minus.length) { // on donne d'abord les exemplaires ordinaires : les brillantes ne partent que s'il n'en reste plus d'autres
-    const c = (await db.ref(`col/${uid}/c`).once("value")).val() || {};
-    await db.ref(`col/${uid}/sh`).transaction(sh => { if (!sh) return sh; minus.forEach(k => { if (sh[k] > (c[k] || 0)) sh[k] = c[k] || null; }); return sh; });
-  }
   return ok;
 }
 exports.respondTrade = onCall(async req => {

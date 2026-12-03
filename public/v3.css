@@ -453,23 +453,12 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .gfil .gfx[hidden] { display: none; }
 #app .gfil .gfx svg { width: 16px; height: 16px; }
 
-/* ═════ V3.31 : cartes brillantes ═════ */
-#app .card.shiny .face.front { box-shadow: 0 0 0 2px #FCD900, 0 0 14px rgba(252,217,0,.7); }
-#app .card.shiny .face.front::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 45%, rgba(252,217,0,.45) 50%, rgba(255,255,255,.75) 55%, transparent 70%) no-repeat;
-  background-size: 260% 100%; mix-blend-mode: overlay; animation: shSweep 3.2s ease-in-out infinite; }
-#app .card.shiny .face.front::before { content: "✦"; position: absolute; top: 4%; left: 6%; z-index: 7; font-size: 15px; line-height: 1; color: #FCD900; text-shadow: 0 0 2px #000, 0 0 6px #fff; pointer-events: none; animation: shTw 1.6s ease-in-out infinite; }
-@keyframes shSweep { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
-@keyframes shTw { 50% { transform: scale(.7) rotate(45deg); opacity: .7; } }
-.slot .olt.shx { background: #fff; }
-@media (prefers-reduced-motion: reduce) { #app .card.shiny .face.front::after, #app .card.shiny .face.front::before { animation: none; } }
-
 /* ═════ sections complètes ═════ */
-.sec-rb { display: inline-flex; align-items: center; gap: 4px; background: #FCD900; color: #000; border: 2px solid #000; border-radius: 999px; padding: 2px 9px 2px 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; vertical-align: middle; margin-left: 8px; white-space: nowrap; }
-.sec-rb .ico { width: 13px; height: 13px; }
-.sec-head .sec-rb { margin: 6px 0 0; }
-#app .page.sec-full { box-shadow: inset 0 0 0 5px #FCD900, inset 0 0 0 7px #000; }
-#app .gsec.sec-full { box-shadow: 0 5px 0 #000, inset 0 0 0 4px #FCD900 !important; }
+.sec-ok { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #000; color: #FCD900; border: 2px solid #FCD900; vertical-align: middle; margin-left: 8px; flex: none; animation: secOk .5s cubic-bezier(.2,.9,.3,1.6) both; }
+.sec-ok .ico { width: 13px; height: 13px; stroke-width: 3.2; }
+.sec-head h2 .sec-ok { width: 26px; height: 26px; margin-left: 10px; vertical-align: 3px; } .sec-head h2 .sec-ok .ico { width: 15px; height: 15px; }
+.gsec-h span .sec-ok { margin-left: 6px; vertical-align: -5px; }
+@keyframes secOk { from { transform: scale(0) rotate(-30deg); } }
 .toc-row .tc-ok { width: 15px; height: 15px; vertical-align: -3px; margin-right: 3px; }
 
 /* ═════ bourse aux doubles ═════ */
@@ -528,3 +517,71 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .ev-row { border: 2px solid #F1F2F4; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
 .ev-row .mini-btn { align-self: flex-end; }
 .vt-av.cup-av { background: #000; color: #FCD900; } .vt-av.cup-av .ico { width: 20px; height: 20px; }
+#app .page.sec-full { box-shadow: inset 0 0 0 5px #FCD900, inset 0 0 0 7px #000; }
+#app .gsec.sec-full { box-shadow: 0 5px 0 #000, inset 0 0 0 4px #FCD900 !important; }
+
+/* ═════ V3.32 : défis du jour + question du jour côte à côte ═════ */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; align-items: stretch; }
+.duo.one { grid-template-columns: 1fr; }
+.duo > .v3-box { margin: 0; padding: 14px 14px 12px; min-width: 0; }
+.duo .v3-h { font-size: 14px; line-height: 1.1; }
+.duo .v3-row { align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.v3-quest { width: 100%; border: none; background: none; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.v3-quest .qt { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.duo .v3-quest { gap: 9px; padding: 9px 0; }
+.duo .v3-quest .ck { width: 22px; height: 22px; border-radius: 7px; } .duo .v3-quest .ck svg { width: 13px; height: 13px; }
+.duo .v3-quest .qt { flex-direction: column; align-items: flex-start; gap: 2px; }
+.duo .v3-quest b { font-size: 13px; line-height: 1.2; }
+.duo .v3-quest .rw { background: none; color: inherit; padding: 0; font-size: 10.5px; opacity: .55; }
+.dqt { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 6px; cursor: pointer; font: inherit; background: #000 !important; color: #fff !important; }
+.dqt .v3-h { color: #FCD900; }
+.dqt-k { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; opacity: .7; margin-top: 4px; }
+.dqt-v { font-weight: 800; font-size: 15px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.dqt-go { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; background: #FCD900; color: #000; border-radius: 999px; padding: 7px 10px 7px 14px; font-weight: 900; font-size: 13px; }
+.dqt-go .ico { width: 15px; height: 15px; }
+.dqt-r { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.dqt-r .fc-av { width: 34px; height: 34px; border-color: #FCD900; }
+.dqt-r em { font-style: normal; font-weight: 900; font-size: 13px; }
+.dqt.ok .dqt-r em { color: #FCD900; }
+.dq-sh .dq-q { font-size: 18px; margin: 12px 0 18px; }
+.dq-sh .dq-opts { grid-template-columns: 1fr 1fr; gap: 12px; }
+.dq-sh .dq-o { padding: 12px 4px; border: 2px solid #F1F2F4; }
+.dq-sh .dq-o .fc-av { width: 84px; height: 84px; }
+.dq-sh .dq-o b { font-size: 15px; }
+.dq-sh .dq-o.right, .dq-sh .dq-o.wrong { border-color: #000; }
+.dq-sh .dq-res { font-size: 15px; }
+
+/* ═════ liste de recherche ═════ */
+.wl h3 { margin: 0 0 6px; font-size: 24px; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.wl-n { font-weight: 900; margin: 6px 0 4px; }
+.wl-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wl-c { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; aspect-ratio: 5 / 6; padding: 22px 4px 8px; border: 2px dashed #000; border-radius: 12px; background: #F1F2F4; color: #000; cursor: pointer; font: inherit; }
+.wl-c.on { background: #FCD900; border-style: solid; }
+.wl-c .ck { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #000; background: #fff; display: grid; place-items: center; }
+.wl-c.on .ck { background: #000; color: #FCD900; }
+.wl-c .ck .ico { width: 12px; height: 12px; }
+.wl-c small { font-size: 10px; font-weight: 800; opacity: .6; }
+.wl-c b { font-size: 12px; line-height: 1.2; }
+.wl-c em { font-style: normal; font-size: 10.5px; font-weight: 700; opacity: .7; }
+.wl-go { width: 100%; margin-top: 18px; }
+.wl-all { display: block; margin: 16px auto 0; font-weight: 800; }
+.wl-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: none; border: none; padding: 4px 2px; font: inherit; font-weight: 800; font-size: 13px; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wl-link .ico { width: 16px; height: 16px; }
+.vt-pl.wl-row { background: #FCD900 !important; color: #000; margin-bottom: 12px; }
+.vt-av.wl-ic { background: #000; color: #FCD900; } .vt-av.wl-ic .ico { width: 18px; height: 18px; }
+:root[data-theme="dark"] .wl-c:not(.on) { background: #262626; color: #fff; border-color: #888; }
+
+/* ═════ habillage d'événement : Noël ═════ */
+.brand .lg-w { position: relative; display: inline-flex; }
+.brand .xhat { display: none; position: absolute; width: 30px; left: -11px; top: -15px; transform: rotate(-16deg); pointer-events: none; }
+body.th-noel .brand .xhat { display: block; }
+.snow { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+body.th-noel .snow { display: block; }
+.snow i { position: absolute; top: -24px; width: 14px; height: 14px; transform: scale(var(--s)); opacity: .9; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.35));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M0-8V8M-6.9-4L6.9 4M-6.9 4L6.9-4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  animation: snowFall var(--d) linear var(--w) infinite; }
+@keyframes snowFall { from { translate: 0 0; rotate: 0deg; } 50% { translate: var(--x) 55vh; } to { translate: 0 108vh; rotate: 180deg; } }
+@media (prefers-reduced-motion: reduce) { body.th-noel .snow { display: none; } }
+.v3-box.evb.th-noel { background: #E5252A; color: #fff; }
+.dq-sh .v3-row { padding-right: 44px; }
+#app .gempty .wtag, #app .stk-empty .wtag { font-size: 9.5px !important; font-weight: 900 !important; display: inline-block; width: auto; line-height: 1.5; letter-spacing: .04em; opacity: 1; margin: 0; }
