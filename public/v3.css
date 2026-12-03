@@ -654,3 +654,7 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .dqt-ok svg { background: #FCD900; color: #000; }
 .dqt-ko svg { background: #000; color: #FCD900; box-shadow: 0 0 0 1.5px #FCD900; }
 .dqt-ok em { order: -1; font-style: normal; font-weight: 900; font-size: 10.5px; background: #FCD900; color: #000; border-radius: 999px; padding: 2px 6px; }
+/* V3.38 : espaces réguliers entre les cases de l'accueil */
+.home > .hi { margin-bottom: 18px; }
+.home > .hfill { margin-top: 0; margin-bottom: 18px; }
+.home > .duo { gap: 32px; }
