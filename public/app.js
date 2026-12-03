@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.36 · 03/12/2026";
+const VERSION = "V3.37 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -694,11 +694,15 @@ function renderHome() {
       <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
       <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
       ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
-    <div class="duo${dqOk() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
-      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">+${q.xp} XP</span></span></button>`).join("")}</div>${dqTile()}</div>
     <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
       <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
+    <div class="duo${dqOk() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">+${q.xp} XP</span></span></button>`).join("")}</div>${dqTile()}</div>
+    <div class="hcard hlist">
+      ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
+      ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
+    </div>
   </div>`;
   loadDQ();
   const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }
