@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.35 · 03/12/2026";
+const VERSION = "V3.36 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -99,11 +99,13 @@ const evPendingN = col => evList().filter(e => evOn(e) && (e.packs | 0) > 0 && !
 const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
 /* habillages saisonniers : activés tout seuls selon la date (J-3 → J+3), ou par un événement admin ; ?skin=xxx pour prévisualiser */
 const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
+const skYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); }; // l'année qui commence
 const SK_ACC = {
   hat: `<path d="M8 40C14 18 30 6 50 8c-6 6-8 14-6 24z" fill="#E5252A" ${SK_K}/><circle cx="57" cy="29" r="6" fill="#fff" ${SK_K}/><path d="M50 8c6 4 9 10 8 18" fill="none" ${SK_K}/><rect x="2" y="36" width="50" height="13" rx="6.5" fill="#fff" ${SK_K} transform="rotate(-8 27 42)"/>`,
   sparkler: `<path d="M10 50L40 18" stroke="#777" stroke-width="4" stroke-linecap="round"/><g class="sk-tw" stroke="#FCD900" stroke-width="3" stroke-linecap="round" style="transform-origin:42px 16px"><path d="M44 14l8-8M46 18l12-2M40 10l2-10M48 22l8 6M36 8l-6-6"/></g><circle cx="42" cy="16" r="5" fill="#fff" ${SK_K}/>`,
   ears: `<path d="M20 46C8 30 8 4 18 4s12 26 10 42z" fill="#fff" ${SK_K}/><path d="M19 38c-5-10-5-24 0-26s5 16 3 26" fill="#E4EBFE"/><path d="M40 46c-2-16 0-42 10-42s10 26-2 42z" fill="#fff" ${SK_K}/><path d="M43 38c-2-10-2-24 3-26s3 16-1 26" fill="#E4EBFE"/>`,
   sun: `<g class="sk-spin" style="transform-origin:32px 26px">${Array.from({ length: 12 }, (_, i) => `<path d="M32 26L${(32 + 30 * Math.cos(i * Math.PI / 6)).toFixed(1)} ${(26 + 30 * Math.sin(i * Math.PI / 6)).toFixed(1)}" stroke="#FCD900" stroke-width="5" stroke-linecap="round"/>`).join("")}</g><circle cx="32" cy="26" r="14" fill="#FFB400" ${SK_K}/>`,
+  get glasses() { const y = String(skYear()); return `<g ${SK_K}><rect x="2" y="16" width="27" height="20" rx="6" fill="#FCD900"/><rect x="35" y="16" width="27" height="20" rx="6" fill="#FCD900"/><path d="M29 24h6" fill="none"/></g><text x="15.5" y="31" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-size="12">${y.slice(0, 2)}</text><text x="48.5" y="31" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-size="12">${y.slice(2)}</text>`; },
   flag: `<path d="M8 50V4" stroke="#000" stroke-width="4" stroke-linecap="round"/><g class="sk-sway"><path d="M10 6h40v8H10z" fill="#EF3340"/><path d="M10 14h40v8H10z" fill="#fff"/><path d="M10 22h40v8H10z" fill="#00A3E0"/><path d="M10 6h40v24H10z" fill="none" ${SK_K}/></g>`
 };
 const skFlake = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M0 -${r}V${r}M-${r * .87} -${r / 2}L${r * .87} ${r / 2}M-${r * .87} ${r / 2}L${r * .87} -${r / 2}"/></g>`;
@@ -112,7 +114,7 @@ const skEgg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><
 /* pk : paquet (dégradé, décor, accessoire [nom, x, y, largeur, rotation], lettres blanches…) ; hd : accessoire de l'en-tête [nom, largeur, x, y, rotation] ; fx : effet de fond */
 const SKINS = {
   noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 6, 46, 58, -14] }, hd: ["hat", 40, -14, -22, -16], fx: "snow" },
-  nyear: { pk: { g: ["#111", "#000"], deco: skBurst(40, 50, 30, "#FCD900") + skBurst(160, 40, 24, "#fff") + skBurst(150, 250, 30, "#FCD900") + skBurst(40, 240, 22, "#fff"), white: true, txt: "#fff", band: "#fff", pill: ["#FCD900", "#000"] }, hd: ["sparkler", 34, 26, -22, 8], fx: "fireworks", dark: true },
+  nyear: { get pk() { const y = skYear(); return { g: ["#FCD900", "#FFF3A6", "#FCD900"], deco: `<text x="100" y="292" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="96" fill="none" stroke="#000" stroke-width="2" opacity=".35">${y}</text>`, acc: ["glasses", 58, 84, 80, 0] }; }, hd: ["sparkler", 34, 26, -22, 8], fx: "fireworks", dark: true },
   paques: { pk: { g: ["#E4EBFE", "#fff", "#E4EBFE"], deco: [[30, 40], [170, 36], [24, 200], [176, 200], [60, 270], [140, 272]].map(([x, y], i) => skEgg(x, y, 1.1, ["#FCD900", "#fff"][i % 2])).join(""), acc: ["ears", 12, 8, 56, -8] }, hd: ["ears", 34, 0, -19, -8], fx: "eggs" },
   ete: { pk: { g: ["#FFB400", "#FCD900", "#FFE14D"], deco: `<g opacity=".35">${Array.from({ length: 18 }, (_, i) => `<path d="M100 150L${(100 + 400 * Math.cos(i * Math.PI / 9)).toFixed(0)} ${(150 + 400 * Math.sin(i * Math.PI / 9)).toFixed(0)}" stroke="#fff" stroke-width="12"/>`).join("")}</g>`, acc: ["sun", 136, 30, 58, 0] }, hd: ["sun", 34, 42, -16, 0], fx: "heat" },
   fetenat: { pk: { g: ["#fff", "#fff"], deco: `<rect y="0" width="200" height="100" fill="#EF3340"/><rect y="200" width="200" height="100" fill="#00A3E0"/>`, acc: ["flag", 150, 34, 52, 6] }, hd: ["flag", 26, 44, -15, 6], fx: "bunting" }
@@ -587,13 +589,14 @@ function loadDQ() {
   fns.httpsCallable("dailyQ")({}).then(r => { DQ = r.data && r.data.none ? { day: d, none: true } : r.data; refresh(); }).catch(() => {});
 }
 const dqOk = () => !!DQ && !DQ.none && DQ.day === dayNum() && !!DQ.opts && DQ.opts.filter(k => BYK[k]).length >= 2;
-function dqTile() { // tuile de l'accueil (à côté des défis du jour) : ouvre la question en grand
+function dqTile() { // case de l'accueil : on répond directement dedans (jaune avant, noire après)
   if (!dqOk()) return "";
-  const me = ((ACC && ACC.dq) || {})[DQ.day], ans = me && BYK[me.ans];
+  const me = ((ACC && ACC.dq) || {})[DQ.day];
   const opts = DQ.opts.map(k => BYK[k]).filter(Boolean), first = c => esc(String(c.n).split(/\s+/)[0]);
-  return `<div class="v3-box dqt${me ? (me.ok ? " ok" : " ko") : ""}"><b class="v3-h">${t("dq_t")}</b><small class="dqt-k">${esc(t("fact_" + DQ.k))}</small><span class="dqt-v">${esc(t("dq_val", loc(DQ.a)))}</span>
-    <div class="dqt-o">${opts.map(c => `<button class="dqt-b${me ? (c.k === me.ans ? " right" : c.k === me.a ? " wrong" : " off") : ""}" data-dq="${esc(c.k)}"${me ? " disabled" : ""} aria-label="${esc(c.n)}">${face(c)}<b>${first(c)}</b></button>`).join("")}</div>
-    ${me ? `<span class="dqt-res">${me.ok ? t("dq_ok_pill") + " · +1 pt" : t("dq_ko_pill")}</span>` : ""}</div>`;
+  const badge = c => !me ? "" : c.k === me.a ? (me.ok ? `<i class="dqt-ok">${ic("check")}<em>+1 pt</em></i>` : `<i class="dqt-ko">${ic("x")}</i>`) : "";
+  const cls = c => !me ? "" : c.k === me.a ? (me.ok ? " right" : " wrong") : c.k === me.ans ? " sol" : " off";
+  return `<div class="v3-box dqt${me ? " done" : ""}"><b class="v3-h">${t("dq_t")}</b><small class="dqt-k">${esc(t("fact_" + DQ.k))}</small><span class="dqt-v">${esc(t("dq_val", loc(DQ.a)))}</span>
+    <div class="dqt-o">${opts.map(c => `<button class="dqt-b${cls(c)}" data-dq="${esc(c.k)}"${me ? " disabled" : ""} aria-label="${esc(c.n)}">${badge(c)}${face(c)}<b>${first(c)}</b></button>`).join("")}</div></div>`;
 }
 function dqSheet() { if (dqOk()) openSheet(`<div class="dq-sh">${dqHTML()}</div>`); }
 function dqHTML() {
@@ -696,14 +699,6 @@ function renderHome() {
     <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
       <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
-    <div class="hcard hlist">
-      ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
-      ${hrow("quiz", "quiz", t("tab_quiz"), qn ? t("home_quiz", qn) : t("home_quiz_none"), qn)}
-      ${hrow("trades", "trade", t("tab_trades"), tn ? t("home_trades", tn) : t("home_trades_none"), tn)}
-      ${hrow("ach", "ach", t("tab_ach"), t("home_ach", achN, ACH_DEFS.length))}
-      ${hrow("rank", "rank", t("tab_rank"), rk ? t("home_rank", rk) : t("rk_empty"))}
-      ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
-    </div>
   </div>`;
   loadDQ();
   const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }

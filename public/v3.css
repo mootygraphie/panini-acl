@@ -632,3 +632,25 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .wl-r.on b { font-weight: 900; }
 .wl-r em { font-style: normal; font-size: 11px; font-weight: 900; background: #FCD900; color: #000; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 :root[data-theme="dark"] .wl-r { border-color: #333; } :root[data-theme="dark"] .wl-r .ck { background: #1b1b1b; border-color: #fff; }
+
+/* V3.36 : défis du jour et question du jour chacun sur sa ligne ; question jaune avant réponse, noire après */
+.duo { grid-template-columns: 1fr; }
+.dqt { background: #FCD900 !important; color: #000 !important; }
+.dqt .v3-h { color: #000; }
+.dqt.done { background: #000 !important; color: #fff !important; }
+.dqt.done .v3-h { color: #FCD900; }
+.dqt-v { -webkit-line-clamp: 2; }
+.dqt-o { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+.dqt-b { position: relative; background: #fff; border: 2px solid #000; color: #000; padding: 8px 2px 6px; }
+.dqt-b .fc-av { border-color: #000; }
+.dqt-b:not(:disabled):active, .dqt-b.picked { background: #000; color: #fff; }
+.dqt.done .dqt-b { background: #1d1d1d; border: 2px solid #333; color: #fff; opacity: 1; }
+.dqt.done .dqt-b .fc-av { border-color: #fff; }
+.dqt.done .dqt-b.right { border-color: #FCD900; }
+.dqt.done .dqt-b.sol { border: 2px dotted #FCD900; }
+.dqt.done .dqt-b.off { opacity: .35; }
+.dqt-ok, .dqt-ko { position: absolute; top: -9px; right: -7px; display: flex; align-items: center; gap: 3px; font-style: normal; }
+.dqt-ok svg, .dqt-ko svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; box-sizing: border-box; }
+.dqt-ok svg { background: #FCD900; color: #000; }
+.dqt-ko svg { background: #000; color: #FCD900; box-shadow: 0 0 0 1.5px #FCD900; }
+.dqt-ok em { order: -1; font-style: normal; font-weight: 900; font-size: 10.5px; background: #FCD900; color: #000; border-radius: 999px; padding: 2px 6px; }
