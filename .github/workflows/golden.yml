@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/10 7-15 * * 1-5"   # toutes les 10 minutes en journée (jours ouvrés)
   workflow_dispatch:
+    inputs:
+      replan:
+        description: "oui = tirer un nouveau moment pour cette semaine"
+        required: false
+        default: ""
 concurrency: { group: golden, cancel-in-progress: false }
 jobs:
   golden:
@@ -10,5 +15,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q firebase-admin
-      - run: python tools/golden.py
+      - run: python tools/golden.py ${{ github.event.inputs.replan == 'oui' && 'replan' || '' }}
         env: { SA: "${{ secrets.FIREBASE_SA }}" }

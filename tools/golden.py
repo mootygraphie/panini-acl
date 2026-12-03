@@ -5,6 +5,8 @@ from fcm import stop, db, NOW, DAY, WK, CFG, in_season, send
 if not in_season(): stop("hors saison")
 if not CFG.get("weekends") and NOW.weekday() >= 5: stop("week-end")
 mins = NOW.hour * 60 + NOW.minute
+import sys
+if "replan" in sys.argv[1:] and not (db.reference("golden/live").get() or {}).get("wk") == WK: db.reference(f"golden/plan/{WK}").delete()  # nouveau tirage (si l'heure de la semaine n'est pas encore passée)
 plan = db.reference(f"golden/plan/{WK}").get()
 if not plan:
     monday = DAY - (DAY + 3) % 7
@@ -14,7 +16,7 @@ if not plan:
     m = random.randrange(max(9 * 60, mins + 20) if d == DAY else 9 * 60, 16 * 60 + 1, 10)
     plan = {"d": d, "m": m}
     db.reference(f"golden/plan/{WK}").set(plan)
-    print("heure dorée prévue :", plan)
+    print("heure dorée prévue (moment gardé secret)")
 live = db.reference("golden/live").get() or {}
 if live.get("wk") == WK: stop("déjà ouverte cette semaine")
 if DAY < plan["d"] or (DAY == plan["d"] and mins < plan["m"]): stop("pas encore")
