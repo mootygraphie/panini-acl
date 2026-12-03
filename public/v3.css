@@ -437,3 +437,11 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .me-ddo:hover{background:#F1F2F4}.me-ddo.on{background:#FCD900;font-weight:900}.me-ddo.on::after{content:"✓";font-weight:900}
 .me-ddo em{display:none;font-style:normal;font-size:12px;font-weight:700}.me-ddo:disabled{color:#b4b7bd;cursor:default}.me-ddo:disabled em{display:inline}
 .gfil button .qdot { position: static; display: inline-block; vertical-align: -1px; margin-right: 6px; }
+/* téléphone : un peu plus d'air dans la case de complétion (texte à droite de la carte) */
+@media (max-width: 760px) {
+  .hfill.has-me, .afill:not([style*="padding-right:18px"]) { padding-left: 162px !important; padding-top: 22px !important; padding-bottom: 24px !important; min-height: 172px; }
+  .hfill .hbig, .afill .big { margin: 10px 0 6px !important; }
+  .hfill .hnx, .afill .nx { margin-top: 16px !important; white-space: nowrap; font-size: 12px; align-self: flex-start; }
+  .hfill.has-me { display: flex; flex-direction: column; align-items: flex-start; }
+  .hfill .hof, .afill .of { line-height: 1.35; }
+}
