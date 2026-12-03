@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.26 · 03/12/2026";
+const VERSION = "V3.27 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -838,13 +838,13 @@ let AMODE = (() => { try { return localStorage.getItem("acl_amode") || "book"; }
 const modeSwitch = () => `<div class="amode" role="tablist"><button role="tab" data-amode="book" aria-selected="${AMODE === "book"}">${ic("album")}${t("mode_book")}</button><button role="tab" data-amode="grid" aria-selected="${AMODE === "grid"}">${ic("layers")}${t("mode_grid")}</button></div>`;
 function gridItems() {
   const q = trNorm(AQ.trim()), C = myC();
-  return ALL.filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : !!C[c.k])));
+  return ALL.filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
 }
 function renderGrid() {
   const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => c.sec === s.id) })).filter(x => x.its.length);
-  const f = [["all", t("f_all")], ["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")]];
+  const f = [["all", t("f_all")], ["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
-    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}">${l}</button>`).join("")}</div></div>
+    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}">${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>` : ""}${l}</button>`).join("")}</div></div>
     ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; return `<section class="gsec" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
       <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty" data-mk="${esc(c.k)}"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
