@@ -585,3 +585,9 @@ body.th-noel .snow { display: block; }
 .v3-box.evb.th-noel { background: #E5252A; color: #fff; }
 .dq-sh .v3-row { padding-right: 44px; }
 #app .gempty .wtag, #app .stk-empty .wtag { font-size: 9.5px !important; font-weight: 900 !important; display: inline-block; width: auto; line-height: 1.5; letter-spacing: .04em; opacity: 1; margin: 0; }
+/* logo noir (lettres blanches) sur les pages à fond jaune */
+.acl-logo.hd-k { display: none; }
+body[data-tab="album"] .acl-logo.hd-y, body[data-tab="quiz"] .acl-logo.hd-y, body[data-tab="account"] .acl-logo.hd-y { display: none; }
+body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, body[data-tab="account"] .acl-logo.hd-k { display: block; }
+#app .cup-i { margin: 4px 0 26px; line-height: 1.55; }
+#app .v3-box.cup-last { margin-bottom: 22px; }

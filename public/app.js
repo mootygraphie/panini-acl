@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.32 · 03/12/2026";
+const VERSION = "V3.33 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -384,7 +384,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd" src="logo.png" alt="ACL">${HAT}</span><span>/ Sticker Album</span></button>
+    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt="">${HAT}</span><span>/ Sticker Album</span></button>
       <div class="top-r"><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
