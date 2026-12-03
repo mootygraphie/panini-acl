@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.23 · 03/12/2026";
+const VERSION = "V3.24 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -284,7 +284,9 @@ function scrib(pct, col) {
 function packSVG() {
   const W = 200, H = 300; let B = "M0 7"; for (let x = 0; x < W; x += 10) B += ` L${x+5} 0 L${x+10} 7`; B += ` L${W} ${H-7}`; for (let x = W; x > 0; x -= 10) B += ` L${x-5} ${H} L${x-10} ${H-7}`; B += "Z";
   const bands = `<g opacity=".22"><path d="${Array.from({length:50},(_,i)=>`M${i*4+1} 2V24M${i*4+1} ${H-24}V${H-2}`).join("")}" stroke="#000" stroke-width="1.6"/><path d="M0 24H${W}M0 ${H-24}H${W}" stroke="#000" stroke-width="1.5"/></g>`;
-  const back = (x, rot, k) => `<g class="cdk k${k}"><g transform="rotate(${rot} ${x+40} 140)"><rect x="${x}" y="40" width="80" height="112" rx="7" fill="#0c0c0c" stroke="#FCD900" stroke-width="2"/><image href="logo.png" x="${x+14}" y="84" width="52" height="23"/></g></g>`;
+  const N = packN(), big = N > 3, back = i => { // autant de dos de cartes que de cartes dans le paquet (3 ou 5), en éventail
+    const c = i - (N - 1) / 2, x = 60 + c * (big ? 22 : 30), rot = c * (big ? 6 : 8);
+    return `<g class="cdk" style="--oy:${-140 + Math.abs(c) * (big ? 10 : 20)}px;--or:${c * (big ? 8 : 10)}deg;--ey:${-170 + Math.abs(c) * 5}vh;--er:${c * (big ? 13 : 24)}deg;--ed:${i * .06}s"><g transform="rotate(${rot} ${x+40} 140)"><rect x="${x}" y="40" width="80" height="112" rx="7" fill="#0c0c0c" stroke="#FCD900" stroke-width="2"/><image href="logo.png" x="${x+14}" y="84" width="52" height="23"/></g></g>`; };
   const art = `<path d="${B}" fill="url(#pkY)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
     <image href="acl-letters.png" x="14" y="70" width="172" height="64"/><text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19">STICKER ALBUM</text>
     <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="#000"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="#FCD900">${esc(t("pk_cards", packN())).toUpperCase()}</text></g>
@@ -293,7 +295,7 @@ function packSVG() {
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="pkC"><path d="${B}"/></clipPath><linearGradient id="pkS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="pkY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCD900"/><stop offset=".35" stop-color="#FFF3A6"/><stop offset=".55" stop-color="#FCD900"/><stop offset=".8" stop-color="#FFEB70"/><stop offset="1" stop-color="#FCD900"/></linearGradient>
     <clipPath id="pkLow"><rect x="-20" y="34" width="240" height="300"/></clipPath><clipPath id="pkUp"><rect x="-20" y="-20" width="240" height="54"/></clipPath><g id="pkArt">${art}</g></defs>
-    ${back(30,-8,1)}${back(60,0,2)}${back(90,8,3)}<use href="#pkArt" clip-path="url(#pkLow)"/><g class="tp"><use href="#pkArt" clip-path="url(#pkUp)"/></g><path d="M0 34H${W}" stroke="#000" stroke-width="1" stroke-dasharray="2 3" opacity=".35"/></svg>`;
+    ${Array.from({ length: N }, (_, i) => back(i)).join("")}<use href="#pkArt" clip-path="url(#pkLow)"/><g class="tp"><use href="#pkArt" clip-path="url(#pkUp)"/></g><path d="M0 34H${W}" stroke="#000" stroke-width="1" stroke-dasharray="2 3" opacity=".35"/></svg>`;
 }
 /* progression : XP et niveau (calculés à partir des statistiques), série de jours, défis du jour */
 const FIRE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.2 1.6 1 2.6 2 2.9C10.6 8.8 11 5.6 12 3z" fill="currentColor"/></svg>`;
@@ -652,7 +654,7 @@ async function openPack() {
   if (reduced()) { go2(); }
   else {
     setTimeout(() => pack.classList.add("exit"), 1150);
-    setTimeout(sweep, 1500);
+    setTimeout(() => sweep(cards.length), 1500);
     setTimeout(go2, 1950);
   }
   if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
@@ -707,9 +709,9 @@ function showReveal(cards, isNew) {
   });
 }
 const XPR = { M: 100, L: 60, E: 20, R: 10, C: 10 };
-function sweep() { // écran de transition : de grandes cartes passent devant l'écran, de bas en haut
-  const w = document.createElement("div"); w.className = "sweep";
-  w.innerHTML = [0, 1, 2].map(i => `<div class="sw-k" style="--i:${i};--x:${(i - 1) * 26}vw;--r:${(i - 1) * 9}deg"><div class="card"><div class="card-in"><div class="face cover-face">${coverHTML()}</div></div></div></div>`).join("");
+function sweep(n) { // écran de transition : autant de grandes cartes que dans le paquet passent devant l'écran, de bas en haut
+  n = n || 3; const big = n > 3, w = document.createElement("div"); w.className = "sweep";
+  w.innerHTML = Array.from({ length: n }, (_, i) => i).map(i => `<div class="sw-k" style="--i:${i};--x:${(i - (n - 1) / 2) * (big ? 18 : 26)}vw;--r:${(i - (n - 1) / 2) * (big ? 6 : 9)}deg"><div class="card"><div class="card-in"><div class="face cover-face">${coverHTML()}</div></div></div></div>`).join("");
   fxRoot().appendChild(w); setTimeout(() => w.remove(), 1500);
 }
 async function flyOut(pack, n) { // les cartes sortent du paquet et passent devant l'écran

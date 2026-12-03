@@ -157,9 +157,7 @@ body[data-tab="album"] .scr-sub, body[data-tab="quiz"] .scr-sub, body[data-tab="
 .pack3 .cdk { transition: transform .7s cubic-bezier(.2,.9,.3,1.2) .3s; transform-box: fill-box; transform-origin: 50% 100%; }
 .pack3.open { animation: none; }
 .pack3.open .tp { transform: translate(70px,-90px) rotate(32deg); opacity: 0; }
-.pack3.open .cdk.k1 { transform: translateY(-120px) rotate(-10deg); }
-.pack3.open .cdk.k2 { transform: translateY(-140px); }
-.pack3.open .cdk.k3 { transform: translateY(-120px) rotate(10deg); }
+.pack3.open .cdk { transform: translateY(var(--oy)) rotate(var(--or)); }
 .pack3 .sheen { animation: v3sheen 3.6s ease-in-out infinite; }
 @keyframes v3sheen { 0%,35% { transform: translateX(-260px); } 75%,100% { transform: translateX(260px); } }
 .pk3 .pk-txt { text-align: center; } .pk3 .pk-txt p { margin: 4px 0 0; color: var(--text2); font-size: 14px; }
@@ -232,9 +230,7 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 #app .fc.picked .f { animation: none !important; }
 /* ouverture : les 3 cartes montent et sortent de l'écran */
 .pack3.exit .cdk { transition: transform .5s cubic-bezier(.5,0,.9,.5) !important; }
-.pack3.exit .cdk.k1 { transform: translateY(-160vh) rotate(-24deg) !important; }
-.pack3.exit .cdk.k2 { transform: translateY(-170vh) !important; transition-delay: .06s !important; }
-.pack3.exit .cdk.k3 { transform: translateY(-160vh) rotate(24deg) !important; transition-delay: .12s !important; }
+.pack3.exit .cdk { transform: translateY(var(--ey)) rotate(var(--er)) !important; transition-delay: var(--ed) !important; }
 /* écran de transition : les cartes passent en très grand devant l'écran */
 .sweep { position: fixed; inset: 0; z-index: 1600; pointer-events: none; overflow: hidden; }
 .sw-k { position: absolute; left: 50%; top: 0; width: min(92vw, 560px); margin-left: calc(min(92vw, 560px) / -2); animation: v3sweep .9s cubic-bezier(.3,.2,.7,.8) both; animation-delay: calc(var(--i) * .1s); }
