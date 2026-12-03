@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.34 · 03/12/2026";
+const VERSION = "V3.35 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -43,9 +43,10 @@ function setLang(l) {
 
 /* ═════════ mode sombre ═════════ */
 let THEME = (() => { try { return localStorage.getItem("acl_theme") === "dark" ? "dark" : "light"; } catch (e) { return "light"; } })();
+let SKIN_DARK = false; // l'habillage du Nouvel An passe l'appli en fond sombre
 function applyTheme() {
-  document.documentElement.dataset.theme = THEME;
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME === "dark" ? "#111111" : "#E9EBF3";
+  const dk = THEME === "dark" || SKIN_DARK; document.documentElement.dataset.theme = dk ? "dark" : "light";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = dk ? "#111111" : "#E9EBF3";
 }
 function setTheme(th) { THEME = th === "dark" ? "dark" : "light"; try { localStorage.setItem("acl_theme", THEME); } catch (e) {} applyTheme(); if (UID) renderChrome(); if (TAB === "account") renderAll(); }
 applyTheme();
@@ -96,7 +97,61 @@ const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from ||
 const evActive = () => evList().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
 const evPendingN = col => evList().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
 const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
-const HAT = `<svg class="xhat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40C14 18 30 6 50 8c-6 6-8 14-6 24z" fill="#E5252A" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M50 8c6 4 9 10 8 18" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/><circle cx="57" cy="29" r="6" fill="#fff" stroke="#000" stroke-width="3"/><rect x="2" y="36" width="50" height="13" rx="6.5" fill="#fff" stroke="#000" stroke-width="3" transform="rotate(-8 27 42)"/></svg>`;
+/* habillages saisonniers : activés tout seuls selon la date (J-3 → J+3), ou par un événement admin ; ?skin=xxx pour prévisualiser */
+const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
+const SK_ACC = {
+  hat: `<path d="M8 40C14 18 30 6 50 8c-6 6-8 14-6 24z" fill="#E5252A" ${SK_K}/><circle cx="57" cy="29" r="6" fill="#fff" ${SK_K}/><path d="M50 8c6 4 9 10 8 18" fill="none" ${SK_K}/><rect x="2" y="36" width="50" height="13" rx="6.5" fill="#fff" ${SK_K} transform="rotate(-8 27 42)"/>`,
+  sparkler: `<path d="M10 50L40 18" stroke="#777" stroke-width="4" stroke-linecap="round"/><g class="sk-tw" stroke="#FCD900" stroke-width="3" stroke-linecap="round" style="transform-origin:42px 16px"><path d="M44 14l8-8M46 18l12-2M40 10l2-10M48 22l8 6M36 8l-6-6"/></g><circle cx="42" cy="16" r="5" fill="#fff" ${SK_K}/>`,
+  ears: `<path d="M20 46C8 30 8 4 18 4s12 26 10 42z" fill="#fff" ${SK_K}/><path d="M19 38c-5-10-5-24 0-26s5 16 3 26" fill="#E4EBFE"/><path d="M40 46c-2-16 0-42 10-42s10 26-2 42z" fill="#fff" ${SK_K}/><path d="M43 38c-2-10-2-24 3-26s3 16-1 26" fill="#E4EBFE"/>`,
+  sun: `<g class="sk-spin" style="transform-origin:32px 26px">${Array.from({ length: 12 }, (_, i) => `<path d="M32 26L${(32 + 30 * Math.cos(i * Math.PI / 6)).toFixed(1)} ${(26 + 30 * Math.sin(i * Math.PI / 6)).toFixed(1)}" stroke="#FCD900" stroke-width="5" stroke-linecap="round"/>`).join("")}</g><circle cx="32" cy="26" r="14" fill="#FFB400" ${SK_K}/>`,
+  flag: `<path d="M8 50V4" stroke="#000" stroke-width="4" stroke-linecap="round"/><g class="sk-sway"><path d="M10 6h40v8H10z" fill="#EF3340"/><path d="M10 14h40v8H10z" fill="#fff"/><path d="M10 22h40v8H10z" fill="#00A3E0"/><path d="M10 6h40v24H10z" fill="none" ${SK_K}/></g>`
+};
+const skFlake = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M0 -${r}V${r}M-${r * .87} -${r / 2}L${r * .87} ${r / 2}M-${r * .87} ${r / 2}L${r * .87} -${r / 2}"/></g>`;
+const skBurst = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2.4" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(Math.cos(a) * r * .35).toFixed(1)} ${(Math.sin(a) * r * .35).toFixed(1)}L${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}"/>`; }).join("")}</g>`;
+const skEgg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-14c7 0 11 10 11 17S6 12 0 12-11 10-11 3-7-14 0-14z" fill="${c}" stroke="#000" stroke-width="2"/><path d="M-10 0l5-4 5 4 5-4 5 4" fill="none" stroke="#000" stroke-width="2"/></g>`;
+/* pk : paquet (dégradé, décor, accessoire [nom, x, y, largeur, rotation], lettres blanches…) ; hd : accessoire de l'en-tête [nom, largeur, x, y, rotation] ; fx : effet de fond */
+const SKINS = {
+  noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 6, 46, 58, -14] }, hd: ["hat", 40, -14, -22, -16], fx: "snow" },
+  nyear: { pk: { g: ["#111", "#000"], deco: skBurst(40, 50, 30, "#FCD900") + skBurst(160, 40, 24, "#fff") + skBurst(150, 250, 30, "#FCD900") + skBurst(40, 240, 22, "#fff"), white: true, txt: "#fff", band: "#fff", pill: ["#FCD900", "#000"] }, hd: ["sparkler", 34, 26, -22, 8], fx: "fireworks", dark: true },
+  paques: { pk: { g: ["#E4EBFE", "#fff", "#E4EBFE"], deco: [[30, 40], [170, 36], [24, 200], [176, 200], [60, 270], [140, 272]].map(([x, y], i) => skEgg(x, y, 1.1, ["#FCD900", "#fff"][i % 2])).join(""), acc: ["ears", 12, 8, 56, -8] }, hd: ["ears", 34, 0, -19, -8], fx: "eggs" },
+  ete: { pk: { g: ["#FFB400", "#FCD900", "#FFE14D"], deco: `<g opacity=".35">${Array.from({ length: 18 }, (_, i) => `<path d="M100 150L${(100 + 400 * Math.cos(i * Math.PI / 9)).toFixed(0)} ${(150 + 400 * Math.sin(i * Math.PI / 9)).toFixed(0)}" stroke="#fff" stroke-width="12"/>`).join("")}</g>`, acc: ["sun", 136, 30, 58, 0] }, hd: ["sun", 34, 42, -16, 0], fx: "heat" },
+  fetenat: { pk: { g: ["#fff", "#fff"], deco: `<rect y="0" width="200" height="100" fill="#EF3340"/><rect y="200" width="200" height="100" fill="#00A3E0"/>`, acc: ["flag", 150, 34, 52, 6] }, hd: ["flag", 26, 44, -15, 6], fx: "bunting" }
+};
+function easterDay(y) { // dimanche de Pâques (calendrier grégorien)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+function skinOfDate(now) {
+  const y = now.getFullYear(), md = (now.getMonth() + 1) * 100 + now.getDate(), d0 = new Date(y, now.getMonth(), now.getDate());
+  if (md >= 1222 && md <= 1228) return "noel";
+  if (md >= 1229 || md <= 104) return "nyear";
+  if (Math.abs(Math.round((d0 - easterDay(y)) / 864e5)) <= 3) return "paques";
+  if (md === 623) return "fetenat";
+  if (md >= 618 && md <= 624) return "ete";
+  return "";
+}
+const SKIN_PREV = (() => { try { const q = new URLSearchParams(location.search).get("skin"); if (q !== null) sessionStorage.setItem("acl_skin", q); return sessionStorage.getItem("acl_skin") || ""; } catch (e) { return ""; } })();
+const skin = () => { const s = SKIN_PREV === "off" ? "" : SKIN_PREV || evTheme() || skinOfDate(new Date()); return SKINS[s] ? s : ""; };
+const skinAcc = () => { const s = SKINS[skin()]; if (!s) return ""; const [n, w, x, y, r] = s.hd; return `<svg class="xacc" viewBox="0 0 64 52" style="width:${w}px;left:${x}px;top:${y}px;transform:rotate(${r}deg)" aria-hidden="true">${SK_ACC[n]}</svg>`; };
+function skinFx(s) {
+  const n = 30, sp = (i, inner) => `<i class="sk-fall" style="left:${(i * 37 % 100) + (i % 3) * .7}%;--d:${7 + (i * 13 % 9)}s;--w:${-(i * 1.7 % 12)}s;--s:${.6 + (i * 7 % 10) / 20};--x:${(i % 2 ? 1 : -1) * (14 + i * 5 % 30)}px">${inner}</i>`;
+  if (s === "snow") return Array.from({ length: 34 }, (_, i) => sp(i, `<svg viewBox="-10 -10 20 20" width="14"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M0-8V8M-6.9-4L6.9 4M-6.9 4L6.9-4"/></g></svg>`)).join("");
+  if (s === "eggs") return Array.from({ length: 16 }, (_, i) => sp(i, `<svg viewBox="-12 -15 24 28" width="22">${skEgg(0, 0, .9, ["#FCD900", "#E4EBFE", "#fff"][i % 3])}</svg>`)).join("");
+  if (s === "fireworks") return Array.from({ length: 6 }, (_, i) => `<i class="sk-boom" style="left:${4 + i * 16}%;top:${12 + (i * 29 % 60)}%;--w:${i * .55}s"><svg viewBox="-40 -40 80 80" width="${90 + i % 3 * 20}">${skBurst(0, 0, 36, ["#FCD900", "#fff", "#FCD900"][i % 3])}</svg></i>`).join("");
+  if (s === "heat") return `<i class="sk-sun"><svg viewBox="-100 -100 200 200" width="230"><g class="sk-spin">${Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<path d="M0 0L${(100 * Math.cos(a - .08)).toFixed(1)} ${(100 * Math.sin(a - .08)).toFixed(1)}L${(100 * Math.cos(a + .08)).toFixed(1)} ${(100 * Math.sin(a + .08)).toFixed(1)}z" fill="#FCD900" opacity=".55"/>`; }).join("")}</g><circle r="30" fill="#FFB400" stroke="#000" stroke-width="3"/></svg></i>`
+    + Array.from({ length: 14 }, (_, i) => `<i class="sk-tw" style="left:${(i * 41 % 92) + 2}%;top:${14 + (i * 53 % 80)}%;--w:${-(i * .37 % 2)}s"><svg viewBox="-10 -10 20 20" width="${12 + i % 3 * 5}"><path d="M0-9L2.5-2.5L9 0L2.5 2.5L0 9L-2.5 2.5L-9 0L-2.5-2.5z" fill="#FFB400" stroke="#000" stroke-width="1.2"/></svg></i>`).join("");
+  if (s === "bunting") return `<i class="sk-bunt"><svg width="100%" height="34" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 4Q150 26 300 4" fill="none" stroke="#000" stroke-width="2"/>${Array.from({ length: 12 }, (_, i) => { const x = i * 25 + 4, y = 4 + 21 * Math.sin(Math.PI * (x + 10) / 300); return `<path d="M${x} ${y.toFixed(1)}h20l-10 16z" fill="${SK_LU[i % 3]}" stroke="#000" stroke-width="1.5"/>`; }).join("")}</svg></i>`;
+  return "";
+}
+let SKIN_ON = null;
+function applySkin() {
+  const s = skin(); if (s === SKIN_ON) return; SKIN_ON = s;
+  Object.keys(SKINS).forEach(k => document.body.classList.toggle("sk-" + k, k === s));
+  document.body.classList.toggle("th-noel", s === "noel");
+  const a = $("#xacc-w"); if (a) a.innerHTML = skinAcc();
+  const f = $("#skfx"); if (f) { f.className = "skfx" + (s ? " fx-" + SKINS[s].fx : ""); f.innerHTML = s ? skinFx(SKINS[s].fx) : ""; }
+  SKIN_DARK = !!(s && SKINS[s].dark); applyTheme();
+}
 const goldLive = () => !!GOLD && now() >= GOLD.from && now() <= GOLD.to;
 const goldGot = () => !!GOLD && !!ACC && ACC.gold === GOLD.wk;
 const weekNo = () => Math.floor((dayNum() + 3) / 7);
@@ -316,20 +371,19 @@ function scrib(pct, col) {
 /* paquet booster aux couleurs de l'appli : alu jaune, gros ACL, bords sertis, se déchire */
 function packSVG() {
   const W = 200, H = 300; let B = "M0 7"; for (let x = 0; x < W; x += 10) B += ` L${x+5} 0 L${x+10} 7`; B += ` L${W} ${H-7}`; for (let x = W; x > 0; x -= 10) B += ` L${x-5} ${H} L${x-10} ${H-7}`; B += "Z";
-  const bands = `<g opacity=".22"><path d="${Array.from({length:50},(_,i)=>`M${i*4+1} 2V24M${i*4+1} ${H-24}V${H-2}`).join("")}" stroke="#000" stroke-width="1.6"/><path d="M0 24H${W}M0 ${H-24}H${W}" stroke="#000" stroke-width="1.5"/></g>`;
+  const bands = `<g opacity=".22"><path d="${Array.from({length:50},(_,i)=>`M${i*4+1} 2V24M${i*4+1} ${H-24}V${H-2}`).join("")}" stroke="${(((SKINS[skin()] || {}).pk) || {}).band || "#000"}" stroke-width="1.6"/><path d="M0 24H${W}M0 ${H-24}H${W}" stroke="#000" stroke-width="1.5"/></g>`;
   const N = packN(), big = N > 3, back = i => { // autant de dos de cartes que de cartes dans le paquet (3 ou 5), en éventail
     const c = i - (N - 1) / 2, x = 60 + c * (big ? 22 : 30), rot = c * (big ? 6 : 8);
     return `<g class="cdk" style="--oy:${-140 + Math.abs(c) * (big ? 10 : 20)}px;--or:${c * (big ? 8 : 10)}deg;--ey:${-170 + Math.abs(c) * 5}vh;--er:${c * (big ? 13 : 24)}deg;--ed:${i * .06}s"><g transform="rotate(${rot} ${x+40} 140)"><rect x="${x}" y="40" width="80" height="112" rx="7" fill="#0c0c0c" stroke="#FCD900" stroke-width="2"/><image href="logo.png" x="${x+14}" y="84" width="52" height="23"/></g></g>`; };
-  const xm = evTheme() === "noel", flake = (x, y, r) => `<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"><path d="M0 -${r}V${r}M-${r * .87} -${r / 2}L${r * .87} ${r / 2}M-${r * .87} ${r / 2}L${r * .87} -${r / 2}"/></g>`;
-  const deco = xm ? [[26, 52, 6], [170, 60, 5], [40, 196, 5], [168, 190, 7], [100, 262, 6], [22, 250, 4], [180, 252, 4], [140, 44, 4]].map(a => flake(...a)).join("") : "";
-  const hatOn = xm ? `<g transform="translate(6 46) rotate(-14)">${HAT.replace('<svg class="xhat" viewBox="0 0 64 52" aria-hidden="true">', '<svg width="58" height="47" viewBox="0 0 64 52">')}</g>` : "";
-  const art = `<path d="${B}" fill="url(#pkY)"/>${deco}<g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
-    <image href="acl-letters.png" x="14" y="70" width="172" height="64"/>${hatOn}<text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19"${xm ? ' fill="#fff"' : ""}>STICKER ALBUM</text>
-    <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="#000"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="#FCD900">${esc(t("pk_cards", packN())).toUpperCase()}</text></g>
+  const SP = (SKINS[skin()] || {}).pk || {}, deco = SP.deco || "";
+  const accOn = SP.acc ? (([n, x, y, w, r]) => `<svg x="${x}" y="${y}" width="${w}" height="${w * 52 / 64}" viewBox="0 0 64 52" overflow="visible"><g transform="rotate(${r} 32 26)">${SK_ACC[n]}</g></svg>`)(SP.acc) : "";
+  const art = `<path d="${B}" fill="url(#pkY)"/><g clip-path="url(#pkC)">${deco}</g><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
+    <image href="acl-letters.png" x="14" y="70" width="172" height="64"${SP.white ? ' style="filter:invert(1)"' : ""}/>${accOn}<text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19"${SP.txt ? ` fill="${SP.txt}"` : ""}>STICKER ALBUM</text>
+    <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="${SP.pill ? SP.pill[0] : "#000"}"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="${SP.pill ? SP.pill[1] : "#FCD900"}">${esc(t("pk_cards", packN())).toUpperCase()}</text></g>
     <path d="${B}" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M${W} 32l-8 4 8 4" fill="#F1F2F4" stroke="#000" stroke-width="1.2"/><text x="${W-14}" y="38.5" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".08em" font-family="Albert Sans">${esc(t("pk_open_here")).toUpperCase()}</text>
     <g clip-path="url(#pkC)"><rect class="sheen" x="-60" y="-40" width="60" height="400" fill="url(#pkS)" opacity=".55" transform="rotate(18 100 150)"/></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><clipPath id="pkC"><path d="${B}"/></clipPath><linearGradient id="pkS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="pkY" x1="0" y1="0" x2="1" y2="1">${xm ? `<stop offset="0" stop-color="#E5252A"/><stop offset=".35" stop-color="#FF5A5E"/><stop offset=".55" stop-color="#E5252A"/><stop offset=".8" stop-color="#F2464A"/><stop offset="1" stop-color="#C91C21"/>` : `<stop offset="0" stop-color="#FCD900"/><stop offset=".35" stop-color="#FFF3A6"/><stop offset=".55" stop-color="#FCD900"/><stop offset=".8" stop-color="#FFEB70"/><stop offset="1" stop-color="#FCD900"/>`}</linearGradient>
+    <linearGradient id="pkY" x1="0" y1="0" x2="1" y2="1">${(SP.g || ["#FCD900", "#FFF3A6", "#FCD900", "#FFEB70", "#FCD900"]).map((c, i, a) => `<stop offset="${i / (a.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient>
     <clipPath id="pkLow"><rect x="-20" y="34" width="240" height="300"/></clipPath><clipPath id="pkUp"><rect x="-20" y="-20" width="240" height="54"/></clipPath><g id="pkArt">${art}</g></defs>
     ${Array.from({ length: N }, (_, i) => back(i)).join("")}<use href="#pkArt" clip-path="url(#pkLow)"/><g class="tp"><use href="#pkArt" clip-path="url(#pkUp)"/></g><path d="M0 34H${W}" stroke="#000" stroke-width="1" stroke-dasharray="2 3" opacity=".35"/></svg>`;
 }
@@ -384,7 +438,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt="">${HAT}</span><span>/ Sticker Album</span></button>
+    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Sticker Album</span></button>
       <div class="top-r"><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
@@ -393,7 +447,7 @@ function shell() {
     <div class="modal" id="vg-modal" hidden role="dialog" aria-modal="true"><button class="modal-close" id="vg-modal-close" aria-label="×">${ic("x")}</button><div class="m-row"><button class="m-nav" id="vg-mprev" aria-label="‹">${ic("back")}</button><div id="vg-modal-card"></div><button class="m-nav" id="vg-mnext" aria-label="›">${ic("chev")}</button></div><div class="modal-tip" id="vg-modal-tip"></div></div>
     <div class="sheet-bg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="sheet-x" data-sheet-close aria-label="×">${ic("x")}</button><div id="sheet-in"></div></div></div>
     <div id="toast" role="status" aria-live="polite"></div>
-    <div class="snow" aria-hidden="true">${Array.from({ length: 34 }, (_, i) => `<i style="left:${(i * 37 % 100) + (i % 3) * .7}%;--d:${7 + (i * 13 % 9)}s;--w:${-(i * 1.7 % 12)}s;--s:${.5 + (i * 7 % 10) / 10};--x:${(i % 2 ? 1 : -1) * (14 + i * 5 % 30)}px"></i>`).join("")}</div>`;
+    <div class="skfx" id="skfx" aria-hidden="true"></div>`;
   $("#vg-modal-close").addEventListener("click", closeModal);
   $("#vg-mprev").addEventListener("click", e => { e.stopPropagation(); stepModal(-1); });
   $("#vg-mnext").addEventListener("click", e => { e.stopPropagation(); stepModal(1); });
@@ -407,7 +461,7 @@ function shell() {
   document.addEventListener("click", e => { ["#me-menu", "#bell-menu"].forEach(id => { const m = $(id); if (m && !m.hidden && e.target.isConnected && !e.target.closest(id)) m.hidden = true; }); });
 }
 function renderChrome() {
-  document.body.classList.toggle("th-noel", evTheme() === "noel");
+  applySkin();
   const qn = quizPending().length, tn = trPending().length, pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
   const NT = notifs(), un = NT.filter(isNew).length;
   const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && isNew(n)).length };
@@ -1857,7 +1911,7 @@ function adSecSheet(id) {
   });
 }
 const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
-  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", "noel"].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${t("ad_ev_th_" + (x || "none"))}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
+  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${t("ad_ev_th_" + (x || "none"))}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;

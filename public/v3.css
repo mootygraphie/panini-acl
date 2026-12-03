@@ -573,15 +573,30 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 
 /* ═════ habillage d'événement : Noël ═════ */
 .brand .lg-w { position: relative; display: inline-flex; }
-.brand .xhat { display: none; position: absolute; width: 30px; left: -11px; top: -15px; transform: rotate(-16deg); pointer-events: none; }
-body.th-noel .brand .xhat { display: block; }
-.snow { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
-body.th-noel .snow { display: block; }
-.snow i { position: absolute; top: -24px; width: 14px; height: 14px; transform: scale(var(--s)); opacity: .9; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.35));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M0-8V8M-6.9-4L6.9 4M-6.9 4L6.9-4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-  animation: snowFall var(--d) linear var(--w) infinite; }
-@keyframes snowFall { from { translate: 0 0; rotate: 0deg; } 50% { translate: var(--x) 55vh; } to { translate: 0 108vh; rotate: 180deg; } }
-@media (prefers-reduced-motion: reduce) { body.th-noel .snow { display: none; } }
+/* habillages saisonniers (accessoire du logo + effet de fond) */
+.brand .xacc-w { position: absolute; inset: 0; pointer-events: none; }
+.brand .xacc { position: absolute; display: block; height: auto; overflow: visible; }
+.skfx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.skfx i { position: absolute; display: block; }
+.skfx svg { display: block; overflow: visible; }
+.skfx .sk-fall { top: -28px; transform: scale(var(--s)); filter: drop-shadow(0 0 1.5px rgba(0,0,0,.35)); animation: skFall var(--d) linear var(--w) infinite; }
+@keyframes skFall { from { translate: 0 0; rotate: 0deg; } 50% { translate: var(--x) 55vh; } to { translate: 0 108vh; rotate: 200deg; } }
+.skfx.fx-fireworks, .skfx.fx-heat { z-index: -1; }
+.skfx .sk-boom { opacity: 0; translate: -50% -50%; animation: skBoom 2.6s ease-out var(--w) infinite; }
+@keyframes skBoom { 0% { transform: scale(.1); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+.skfx .sk-sun { right: -86px; top: -40px; }
+.skfx .sk-tw, .brand .sk-tw { animation: skTw 1.8s ease-in-out var(--w, 0s) infinite; }
+@keyframes skTw { 50% { transform: scale(.35) rotate(45deg); opacity: .3; } }
+.sk-spin { transform-box: view-box; animation: skSpin 18s linear infinite; }
+.skfx .sk-spin { transform-origin: 0 0; }
+@keyframes skSpin { to { transform: rotate(360deg); } }
+.sk-sway { transform-box: fill-box; transform-origin: 0 50%; animation: skSway 2.4s ease-in-out infinite; }
+@keyframes skSway { 50% { transform: skewY(5deg) scaleX(.94); } }
+.skfx .sk-bunt { left: 0; right: 0; top: 62px; transform-origin: 50% 0; animation: skBunt 3s ease-in-out infinite; }
+@keyframes skBunt { 50% { transform: rotate(.8deg); } }
+body.sk-ete { background: radial-gradient(circle, rgba(0,0,0,.08) 1.4px, transparent 1.6px) 0 0/12px 12px, #FFF8D6; }
+:root[data-theme="dark"] body.sk-ete { background: #111; }
+@media (prefers-reduced-motion: reduce) { .skfx .sk-fall, .skfx .sk-boom, .skfx .sk-tw { display: none; } .sk-spin, .sk-sway, .sk-bunt, .sk-tw { animation: none !important; } }
 .v3-box.evb.th-noel { background: #E5252A; color: #fff; }
 .dq-sh .v3-row { padding-right: 44px; }
 #app .gempty .wtag, #app .stk-empty .wtag { font-size: 9.5px !important; font-weight: 900 !important; display: inline-block; width: auto; line-height: 1.5; letter-spacing: .04em; opacity: 1; margin: 0; }
