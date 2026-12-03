@@ -3,9 +3,9 @@
   recap (lundi)    : Résumé de la semaine — cartes, quiz, échanges et paquets de chacun depuis lundi dernier, puis remise à zéro des compteurs.
   init             : remise à zéro des compteurs de la semaine, sans rien envoyer."""
 import sys, time
-from fcm import db, DAY, WK, NOW, in_season, loc, send
+from fcm import stop, db, DAY, WK, NOW, in_season, loc, send
 mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else ("cup" if NOW.weekday() == 4 else "recap" if NOW.weekday() == 0 else "")
-if not mode: raise SystemExit("rien à faire aujourd'hui")
+if not mode: stop("rien à faire aujourd'hui")
 players = db.reference("players").get() or {}
 acc = db.reference("accounts").get() or {}
 push = db.reference("push").get() or {}
@@ -27,18 +27,18 @@ def snapshot():
     if upd: db.reference("players").update(upd)
     print("compteurs de la semaine remis à zéro :", len(upd) // 4)
 
-if mode == "init": snapshot(); raise SystemExit()
-if not in_season(): raise SystemExit("hors saison")
+if mode == "init": snapshot(); stop("ok")
+if not in_season(): stop("hors saison")
 
 if mode == "cup":
-    if db.reference(f"cup/{WK}").get(): raise SystemExit("coupe déjà attribuée")
+    if db.reference(f"cup/{WK}").get(): stop("coupe déjà attribuée")
     secs = db.reference("sections").get() or {}
     grp = {}
     for u, p in players.items():
         if u in acc and isinstance(p, dict) and p.get("sec") and p.get("p"):
             grp.setdefault(p["sec"], []).append((u, max(0, (p.get("own") or 0) - (p.get("w0") if p.get("w0") is not None else (p.get("own") or 0)))))
     score = {s: sum(x for _, x in m) / len(m) for s, m in grp.items() if m}
-    if not score or max(score.values()) <= 0: raise SystemExit("personne n'a progressé cette semaine")
+    if not score or max(score.values()) <= 0: stop("personne n'a progressé cette semaine")
     win = max(score, key=lambda s: (score[s], len(grp[s])))
     avg = round(score[win], 1)
     db.reference(f"cup/{WK}").set({"sec": win, "avg": avg, "n": len(grp[win]), "at": now_ms, "board": {s: round(v, 1) for s, v in score.items()}})

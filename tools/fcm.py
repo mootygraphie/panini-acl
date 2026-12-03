@@ -10,6 +10,10 @@ DAY = (TODAY - datetime.date(1970, 1, 1)).days      # même numérotation que l'
 WK = (DAY + 3) // 7                                  # semaine du lundi au dimanche (weekKey)
 CFG = db.reference("config/game").get() or {}
 
+def stop(msg):
+    """Fin normale (rien à faire) : message dans le journal, sans marquer l'Action en échec."""
+    print(msg); raise SystemExit(0)
+
 def in_season():
     if CFG.get("start") and str(TODAY) < CFG["start"]: return False
     if CFG.get("end") and str(TODAY) > CFG["end"]: return False
