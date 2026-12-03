@@ -355,3 +355,4 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .me-del { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #000; background: #fff; color: #000; font-weight: 900; cursor: pointer; }
 .me-add { align-self: flex-start; border: 2px dashed #000; background: transparent; color: var(--text); border-radius: 12px; padding: 9px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
 .me-add:hover { background: #FFF6B8; }
+.cfg-h { display: block; font-weight: 500; font-size: 12px; color: var(--text2); margin-top: -2px; }

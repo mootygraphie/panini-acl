@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.21 · 02/12/2026";
+const VERSION = "V3.22 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1582,15 +1582,19 @@ function adSecSheet(id) {
 }
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) };
+  const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
   $("#ad-body").innerHTML = `<form id="f-cfg" class="panel form"><h3>${t("ad_cfg")}</h3>
+    <h4 class="grp">${t("cfg_g_packs")}</h4>
     <div class="row wrap">
-      <label>${t("cfg_ppd")}<input name="packsPerDay" type="number" min="0" max="20" value="${c.packsPerDay}"></label>
-      <label>${t("cfg_size")}<input name="packSize" type="number" min="1" max="10" value="${c.packSize}"></label>
-      <label>${t("cfg_cap")}<input name="cap" type="number" min="1" max="100" value="${c.cap}"></label>
-      <label>${t("cfg_welcome")}<input name="welcome" type="number" min="0" max="50" value="${c.welcome}"></label>
+      ${fl("cfg_ppd", `<input name="packsPerDay" type="number" min="0" max="20" value="${c.packsPerDay}">`)}
+      ${fl("cfg_size", `<input name="packSize" type="number" min="1" max="10" value="${c.packSize}">`)}
+      ${fl("cfg_cap", `<input name="cap" type="number" min="1" max="100" value="${c.cap}">`)}
+      ${fl("cfg_welcome", `<input name="welcome" type="number" min="0" max="50" value="${c.welcome}">`)}
       <label class="chk"><input type="checkbox" name="weekends"${c.weekends ? " checked" : ""}> ${t("cfg_weekends")}</label></div>
-    <div class="row wrap"><label>${t("cfg_start")}<input name="start" type="date" value="${esc(c.start || "")}"></label><label>${t("cfg_end")}<input name="end" type="date" value="${esc(c.end || "")}"></label>
-      <label>${t("cfg_tmax")}<input name="tradeMax" type="number" min="1" max="10" value="${c.tradeMax}"></label><label>${t("cfg_ttl")}<input name="tradeTtlH" type="number" min="1" max="720" value="${c.tradeTtlH}"></label></div>
+    <h4 class="grp">${t("cfg_g_cal")}</h4>
+    <div class="row wrap">${fl("cfg_start", `<input name="start" type="date" value="${esc(c.start || "")}">`)}${fl("cfg_end", `<input name="end" type="date" value="${esc(c.end || "")}">`)}</div>
+    <h4 class="grp">${t("cfg_g_trade")}</h4>
+    <div class="row wrap">${fl("cfg_tmax", `<input name="tradeMax" type="number" min="1" max="10" value="${c.tradeMax}">`)}${fl("cfg_ttl", `<input name="tradeTtlH" type="number" min="1" max="720" value="${c.tradeTtlH}">`)}</div>
     <h4 class="grp">${t("cfg_weights")}</h4><p class="hint left">${t("cfg_weights_hint")}</p>
     <div class="row wrap">${RARS.slice().reverse().map(r => `<label>${RL(r)}<input name="w_${r}" type="number" step="0.001" min="0" value="${W[r]}"></label>`).join("")}</div>
     <h4 class="grp">${t("cfg_sen")}</h4><p class="hint left">${t("cfg_sen_hint")}</p>
