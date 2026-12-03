@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.38 · 03/12/2026";
+const VERSION = "V3.39 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -207,16 +207,23 @@ function credit(pk, cfg, today, ms) {
   return p;
 }
 const packInfo = () => { const p = credit(COL().pk, CFG, dayNum(), now()); p.bonus = (p.bonus || 0) + evPendingN(COL()); return p; }; // + paquets événement pas encore reçus
-function nextPackTxt() { // prochain paquet : « +1 paquet à 12 h », « +1 paquet demain », « +1 paquet lundi 8 décembre »
-  const ppd = Math.max(1, CFG.packsPerDay | 0), start = dateDay(CFG.start), end = dateDay(CFG.end), today = dayNum();
+function nextPackAt() { // instant du prochain paquet (ms), ou null si le jeu est fini
+  const ppd = Math.max(1, CFG.packsPerDay | 0), start = dateDay(CFG.start), end = dateDay(CFG.end);
   for (let x = tpNow(ppd, now()) + 1, i = 0; i < 20 * ppd; x++, i++) {
     const d = Math.floor(x / ppd), h = Math.floor((x % ppd) * 24 / ppd);
-    if (end != null && d > end) return t("game_over");
+    if (end != null && d > end) return null;
     if ((start != null && d < start) || !(CFG.weekends || isWork(d))) continue;
-    return t("next_pack1", d === today ? t("at_hour", h) : (d === today + 1 ? t("tomorrow") : fmtDay(d)) + (h ? " " + t("at_hour", h) : ""));
+    const g = d * 864e5 + h * 36e5, p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(g)).reduce((o, x) => (o[x.type] = x.value, o), {});
+    return g - (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - g); // heure locale (fuseau du jeu) → instant
   }
-  return t("game_over");
+  return null;
 }
+function cdTxt(at) { const m = Math.max(0, Math.ceil((at - now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mn = m % 60; return (d ? d + " j " : "") + String(h).padStart(2, "0") + "h " + String(mn).padStart(2, "0") + "min"; }
+function nextPackTxt() { // « Prochain paquet dans 03h 12min », compte à rebours mis à jour tout seul
+  const at = nextPackAt(); if (at == null) return t("game_over");
+  return `<span data-cd="${at}">${t("cd_next", cdTxt(at))}</span>`;
+}
+setInterval(() => { let due = false; document.querySelectorAll("[data-cd]").forEach(e => { const at = +e.dataset.cd; if (at <= now()) due = true; e.textContent = t("cd_next", cdTxt(at)); }); if (due && typeof renderAll === "function") renderAll(); }, 20000);
 function nextCreditDay() {
   const start = dateDay(CFG.start), end = dateDay(CFG.end); let d = dayNum() + 1;
   for (let i = 0; i < 10; i++, d++) { if (end != null && d > end) return null; if ((start == null || d >= start) && (CFG.weekends || isWork(d))) return d; }

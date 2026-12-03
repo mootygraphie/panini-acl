@@ -658,3 +658,6 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .home > .hi { margin-bottom: 18px; }
 .home > .hfill { margin-top: 0; margin-bottom: 18px; }
 .home > .duo { gap: 32px; }
+/* V3.39 : bouton « Ouvrir » grisé quand il n'y a plus de paquet */
+.v3-open:disabled { background: #F1F2F4; color: rgba(0,0,0,.45); border-color: rgba(0,0,0,.25); box-shadow: none; }
+:root[data-theme="dark"] .v3-open:disabled { background: #1d1d1d; color: rgba(255,255,255,.45); border-color: #333; }
