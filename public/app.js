@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.33 · 03/12/2026";
+const VERSION = "V3.34 · 03/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -536,8 +536,10 @@ const dqOk = () => !!DQ && !DQ.none && DQ.day === dayNum() && !!DQ.opts && DQ.op
 function dqTile() { // tuile de l'accueil (à côté des défis du jour) : ouvre la question en grand
   if (!dqOk()) return "";
   const me = ((ACC && ACC.dq) || {})[DQ.day], ans = me && BYK[me.ans];
-  return `<button class="v3-box dqt${me ? (me.ok ? " ok" : " ko") : ""}" data-dqopen><b class="v3-h">${t("dq_t")}</b><small class="dqt-k">${esc(t("fact_" + DQ.k))}</small><span class="dqt-v">${esc(t("dq_val", loc(DQ.a)))}</span>
-    ${me ? `<span class="dqt-r">${ans ? face(ans) : ""}<em>${me.ok ? t("dq_ok_pill") : t("dq_ko_pill")}</em></span>` : `<span class="dqt-go">${t("dq_who")}${ic("chev")}</span>`}</button>`;
+  const opts = DQ.opts.map(k => BYK[k]).filter(Boolean), first = c => esc(String(c.n).split(/\s+/)[0]);
+  return `<div class="v3-box dqt${me ? (me.ok ? " ok" : " ko") : ""}"><b class="v3-h">${t("dq_t")}</b><small class="dqt-k">${esc(t("fact_" + DQ.k))}</small><span class="dqt-v">${esc(t("dq_val", loc(DQ.a)))}</span>
+    <div class="dqt-o">${opts.map(c => `<button class="dqt-b${me ? (c.k === me.ans ? " right" : c.k === me.a ? " wrong" : " off") : ""}" data-dq="${esc(c.k)}"${me ? " disabled" : ""} aria-label="${esc(c.n)}">${face(c)}<b>${first(c)}</b></button>`).join("")}</div>
+    ${me ? `<span class="dqt-res">${me.ok ? t("dq_ok_pill") + " · +1 pt" : t("dq_ko_pill")}</span>` : ""}</div>`;
 }
 function dqSheet() { if (dqOk()) openSheet(`<div class="dq-sh">${dqHTML()}</div>`); }
 function dqHTML() {
@@ -586,8 +588,8 @@ function wantListSheet() { // toute la liste de recherche : cartes manquantes à
   const secs = visSecs().map(s => ({ s, its: s.items.filter(c => !C[c.k]) })).filter(x => x.its.length), n = wantN();
   const holders = k => Object.keys(PLAYERS).filter(u => u !== UID && PLAYERS[u] && PLAYERS[u].p && avail(u, k) > 0).length;
   openSheet(`<div class="wl"><h3>${t("wl_t")}</h3><p class="hint left">${t("wl_p")}</p><p class="wl-n">${t("wl_n", n)}</p>
-    ${secs.length ? secs.map(({ s, its }) => `<h4 class="grp">${esc(loc(s.name))}</h4><div class="wl-g">${its.map(c => { const on = !!W[c.k], h = holders(c.k);
-      return `<button class="wl-c${on ? " on" : ""}" data-wl="${esc(c.k)}" aria-pressed="${on}"><span class="ck">${on ? ic("check") : ic("plus")}</span><small>N° ${String(c.no).padStart(3, "0")}</small><b>${name2(c)}</b><em>${h ? t("wl_h", h) : RL(c.r)}</em></button>`; }).join("")}</div>`).join("") : `<p class="hint">${t("wl_none")}</p>`}
+    ${secs.length ? secs.map(({ s, its }) => `<h4 class="grp">${esc(loc(s.name))}</h4><div class="wl-l">${its.map(c => { const on = !!W[c.k], h = holders(c.k);
+      return `<button class="wl-r${on ? " on" : ""}" data-wl="${esc(c.k)}" aria-pressed="${on}"><span class="ck">${on ? ic("check") : ""}</span><small>${String(c.no).padStart(3, "0")}</small><b>${esc(pcFlat(c))}</b>${h ? `<em>${t("wl_h", h)}</em>` : ""}</button>`; }).join("")}</div>`).join("") : `<p class="hint">${t("wl_none")}</p>`}
     ${n ? `<button class="cta wl-go" data-wlgo>${t("wl_go")}</button>` : ""}</div>`);
   if (y) { const s2 = $("#sheet .sheet"); if (s2) s2.scrollTop = y; }
 }
