@@ -683,3 +683,13 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .v3-box.evb.th-paques { background: #E4EBFE; color: #000; }
 .v3-box.evb.th-ete { background: #FCD900; color: #000; }
 .v3-box.evb.th-fetenat { background: #fff linear-gradient(#EF3340 0 6px, transparent 6px calc(100% - 6px), #00A3E0 calc(100% - 6px)); color: #000; }
+/* V3.46 : section complète = gros tampon jaune (coche noire) collé sur le cadre, qui déborde */
+#app .gsec { position: relative; overflow: visible; }
+.sec-stamp { position: absolute; z-index: 5; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #FCD900; color: #000; border: 3px solid #000; box-shadow: 0 3px 0 #000; transform: rotate(-12deg); pointer-events: none; animation: secStamp .45s cubic-bezier(.2,1.6,.4,1) both; }
+.sec-stamp .ico { width: 30px; height: 30px; stroke-width: 3.6; }
+.gsec > .sec-stamp { top: -16px; right: -12px; }
+#app .page .sec-head { position: relative; }
+#app .sec-head > .sec-stamp { position: absolute; top: 50%; right: 16px; margin-top: -27px; }
+#app .sec-full .gsec-h > span { margin-right: 36px; }
+@keyframes secStamp { from { transform: rotate(-30deg) scale(1.8); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sec-stamp { animation: none; } }
