@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.47 · 04/12/2026";
+const VERSION = "V3.48 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1047,12 +1047,12 @@ function pageHTML(p, i, side) {
   if (p.kind === "blank") return `<div class="${cls} blank-pg">${foot("")}</div>`;
   const s = p.s, C = myC();
   const full = s.items.every(c => C[c.k]), W = myWant();
-  const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2>${full ? secStamp() : ""}<p>${esc(loc(s.sub))}</p></div>`;
+  const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p></div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
     ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
     : `<div class="stk-empty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0" style="--rc:var(--r${c.r})">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
-  return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
+  return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}${full ? secStamp() : ""}</div>`;
 }
 let _pgH = { key: "", h: 0 };
 function fixBookHeight(b) {
