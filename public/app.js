@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.43 · 04/12/2026";
+const VERSION = "V3.45 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -94,8 +94,24 @@ let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
 const myWant = () => COL().want || {};
 const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
 const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
-const evActive = () => evList().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
-const evPendingN = col => evList().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
+/* fêtes automatiques : habillage + paquets offerts, du J-2 au J+2 (une fois par fête et par an) */
+function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
+function feteEvents(today) {
+  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), D = (y, m, d) => Date.UTC(y, m - 1, d);
+  for (const y of [y0 - 1, y0, y0 + 1]) {
+    const e = easterUTC(y);
+    [["noel", D(y, 12, 23), D(y, 12, 27), 3, { fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }],
+     ["nyear", D(y - 1, 12, 30), D(y, 1, 3), 3, { fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }],
+     ["paques", e - 2 * 864e5, e + 2 * 864e5, 2, { fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }],
+     ["ete", D(y, 6, 19), D(y, 6, 22), 3, { fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }],
+     ["fetenat", D(y, 6, 23), D(y, 6, 23), 3, { fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }]
+    ].forEach(([k, f, t, p, n]) => { out[`fete-${k}-${y}`] = { name: n, from: iso(f), to: iso(t), packs: p, theme: k, auto: true }; });
+  }
+  return out;
+}
+const evAll = () => Object.entries(Object.assign(feteEvents(dayNum()), EVENTS || {})).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e })); // fêtes automatiques + événements de l'admin
+const evActive = () => evAll().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
+const evPendingN = col => evAll().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
 const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
 /* habillages saisonniers : activés tout seuls selon la date (J-2 → J+2), ou par un événement admin ; ?skin=xxx pour prévisualiser */
 const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
@@ -1032,7 +1048,7 @@ function pageHTML(p, i, side) {
   const full = s.items.every(c => C[c.k]), W = myWant();
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}${full ? secOk() : ""}</h2><p>${esc(loc(s.sub))}</p></div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
-    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>`
+    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
     : `<div class="stk-empty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0" style="--rc:var(--r${c.r})">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}</div>`;
@@ -1065,7 +1081,7 @@ function renderGrid() {
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div>
     <button class="wl-link" data-wlopen>${ic("search")}${t("wl_t")} · ${wantN()}</button></div>
     ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const W = myWant(), full = got === s.items.length; return `<section class="gsec${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}${full ? secOk() : ""}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${C[c.k] > 1 ? `<span class="count">×${C[c.k]}</span>` : ""}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -1281,6 +1297,8 @@ const pseudo = u => (PLAYERS[u] && PLAYERS[u].p) || "—";
 const byRar = (a, b) => RO[BYK[a].r] - RO[BYK[b].r] || BYK[a].n.localeCompare(BYK[b].n);
 const cardsOf = u => (ALLCOL[u] && ALLCOL[u].c) || {};
 const nOf = (u, k) => cardsOf(u)[k] || 0;
+const cntBadge = (k, C) => { const r = resv(UID, k), n = (C[k] || 0) - r; // les cartes engagées dans un échange en attente sortent des doubles
+  return (n > 1 ? `<span class="count">×${n}</span>` : "") + (r ? `<span class="xch" title="${esc(t("tr_inx", r))}">${ic("trade")}</span>` : ""); };
 const dupsOf = u => Object.keys(cardsOf(u)).filter(k => BYK[k] && nOf(u, k) >= 2);
 const trList = () => Object.entries(TRADES).map(([id, x]) => ({ id, ...x, give: x.give || [], get: x.get || [] }));
 const trExpired = x => now() > (x.at || 0) + ttl();
@@ -1844,7 +1862,7 @@ async function adCardSheet(k) {
       <label>${t("ad_role_de")}<input name="role_de" maxlength="60" value="${esc((c.role || {}).de || "")}"></label>
       <div class="row"><label>${t("ad_year")}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
       <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
-      <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evList().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
+      <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
       <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${t("ad_rar_forced")} : ${RL(r)}</option>`).join("")}</select></label>
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>

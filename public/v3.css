@@ -675,3 +675,11 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .pa-i svg { width: 20px; height: 20px; }
 .pa-yes { width: 100%; background: #000 !important; color: #FCD900 !important; font-size: 17px; font-weight: 900; padding: 16px; border-radius: 16px; }
 .pa-no { align-self: center; margin-top: 12px; background: none; border: 0; font: inherit; font-weight: 800; font-size: 15px; color: #000; text-decoration: underline; text-underline-offset: 3px; padding: 10px 16px; cursor: pointer; }
+/* V3.44 : carte engagée dans un échange en attente */
+.stk .xch, .gst .xch { position: absolute; left: 6px; bottom: 6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; box-shadow: 0 0 0 2px #FCD900; }
+.stk .xch svg, .gst .xch svg { width: 13px; height: 13px; }
+/* V3.45 : bandeaux des fêtes automatiques */
+.v3-box.evb.th-nyear { background: #000; color: #FCD900; } .v3-box.evb.th-nyear small { color: #fff; }
+.v3-box.evb.th-paques { background: #E4EBFE; color: #000; }
+.v3-box.evb.th-ete { background: #FCD900; color: #000; }
+.v3-box.evb.th-fetenat { background: #fff linear-gradient(#EF3340 0 6px, transparent 6px calc(100% - 6px), #00A3E0 calc(100% - 6px)); color: #000; }

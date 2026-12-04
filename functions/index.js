@@ -82,6 +82,21 @@ function credit(pk, cfg, today, ms) {
   return p;
 }
 
+/* fêtes automatiques : habillage + paquets offerts, du J-2 au J+2 (une fois par fête et par an) */
+function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
+function feteEvents(today) {
+  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), D = (y, m, d) => Date.UTC(y, m - 1, d);
+  for (const y of [y0 - 1, y0, y0 + 1]) {
+    const e = easterUTC(y);
+    [["noel", D(y, 12, 23), D(y, 12, 27), 3, { fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }],
+     ["nyear", D(y - 1, 12, 30), D(y, 1, 3), 3, { fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }],
+     ["paques", e - 2 * 864e5, e + 2 * 864e5, 2, { fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }],
+     ["ete", D(y, 6, 19), D(y, 6, 22), 3, { fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }],
+     ["fetenat", D(y, 6, 23), D(y, 6, 23), 3, { fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }]
+    ].forEach(([k, f, t, p, n]) => { out[`fete-${k}-${y}`] = { name: n, from: iso(f), to: iso(t), packs: p, theme: k, auto: true }; });
+  }
+  return out;
+}
 /* Paquets événement : config/events/{id} = { name, from, to, packs } ; chacun reçoit les paquets offerts une seule fois pendant l'événement */
 const evOn = (e, today) => !!e && (!e.from || today >= dateDay(e.from)) && (!e.to || today <= dateDay(e.to));
 const evPending = (col, events, today) => Object.entries(events || {}).filter(([id, e]) => evOn(e, today) && (e.packs | 0) > 0 && !((col && col.ev) || {})[id]);
@@ -127,7 +142,7 @@ async function checkAch(uid, ctx) {
 exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
-  const [cfg, all, mine, events] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => s.val() || {})]);
+  const [cfg, all, mine, events] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
   const today0 = dayNum(), pool = all.filter(c => !c.ev || evOn(events[c.ev], today0)); // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
@@ -335,7 +350,7 @@ async function moveCards(uid, minus, plus) {
   let ok = false;
   await db.ref(`col/${uid}/c`).transaction(c => {
     ok = false;
-    c = c || {};
+    if (c === null) return null; // 1er passage sans la valeur en cache : Firebase relance avec la vraie valeur (avant, on abandonnait ici → échange « caduc » à tort)
     if (!minus.every(k => (c[k] || 0) >= 2)) return; // abandon : plus en double
     minus.forEach(k => { c[k] -= 1; });
     plus.forEach(k => { c[k] = (c[k] || 0) + 1; });
