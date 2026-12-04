@@ -513,8 +513,19 @@ function renderChrome() {
 const backHome = () => `<button class="back-link" data-go="home">${ic("back")}${t("tab_home")}</button>`;
 const pageHead = (title, sub) => `<div class="scr-h${HD_ART[TAB] ? " has-art" : ""}">${SUBPAGES.includes(TAB) ? `<button class="sq-back" data-go="home" aria-label="${t("tab_home")}">${ic("back")}</button>` : "<span></span>"}<h1>${title}</h1><span></span>${hdArt(TAB)}</div>${sub ? `<p class="scr-sub">${sub}</p>` : ""}`;
 let HOLD = false; // une animation ou un formulaire est en cours : pas de re-rendu automatique
-function go(tab) {
-  if (tab === "admin" && !isAdmin()) tab = "home";
+// URL par page (#/album, #/echanges…) : on retombe sur la même page en actualisant, et le bouton retour marche
+const ROUTES = { home: "", album: "album", packs: "paquets", quiz: "quiz", trades: "echanges", rank: "classement", ach: "succes", account: "compte", help: "aide", admin: "admin" };
+const routeTab = () => { const r = decodeURIComponent(location.hash.replace(/^#\/?/, "")).toLowerCase(); return Object.keys(ROUTES).find(k => ROUTES[k] && ROUTES[k] === r) || "home"; };
+function setRoute(tab, replace) {
+  const url = ROUTES[tab] ? "#/" + ROUTES[tab] : location.pathname + location.search;
+  if ((ROUTES[tab] ? location.hash === url : !location.hash)) return;
+  try { history[replace ? "replaceState" : "pushState"](null, "", url); } catch (e) {}
+}
+addEventListener("popstate", () => { if (UID && routeTab() !== TAB) go(routeTab(), true); });
+function go(tab, fromUrl) {
+  if (tab === "admin" && ACC && !isAdmin()) tab = "home";
+  if (!(tab in ROUTES)) tab = "home";
+  setRoute(tab, fromUrl);
   TAB = tab; HOLD = false; COVER = null;
   const m = $("#me-menu"); if (m) m.hidden = true;
   try { localStorage.setItem("acl_tab", tab); } catch (e) {}
@@ -531,6 +542,7 @@ function renderAll() {
   shell(); renderChrome();
   const v = $("#view");
   if (!["cards", "col", "acc", "secs", "cfg"].every(k => LOADED.has(k))) { v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; return; }
+  if (TAB === "admin" && !isAdmin()) { TAB = "home"; setRoute("home", true); }
   v.dataset.tab = TAB; document.body.dataset.tab = TAB;
   warmUp(TAB);
   ({ home: renderHome, packs: renderPacks, album: renderAlbumView, quiz: renderQuiz, trades: renderTrades, rank: renderRank, ach: renderAch, account: renderAccount, help: renderHelp, admin: renderAdmin }[TAB] || renderHome)();
@@ -2182,7 +2194,7 @@ auth.onAuthStateChanged(async u => {
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
   shell(); renderAll(); refreshPush();
-  { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
+  { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g, true); } else if (routeTab() !== "home") go(routeTab(), true); }
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
 });
