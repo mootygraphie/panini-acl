@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.40 · 04/12/2026";
+const VERSION = "V3.41 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -97,7 +97,7 @@ const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from ||
 const evActive = () => evList().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
 const evPendingN = col => evList().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
 const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
-/* habillages saisonniers : activés tout seuls selon la date (J-3 → J+3), ou par un événement admin ; ?skin=xxx pour prévisualiser */
+/* habillages saisonniers : activés tout seuls selon la date (J-2 → J+2), ou par un événement admin ; ?skin=xxx pour prévisualiser */
 const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
 const skYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); }; // l'année qui commence
 const SK_ACC = {
@@ -125,11 +125,11 @@ function easterDay(y) { // dimanche de Pâques (calendrier grégorien)
 }
 function skinOfDate(now) {
   const y = now.getFullYear(), md = (now.getMonth() + 1) * 100 + now.getDate(), d0 = new Date(y, now.getMonth(), now.getDate());
-  if (md >= 1222 && md <= 1228) return "noel";
-  if (md >= 1229 || md <= 104) return "nyear";
-  if (Math.abs(Math.round((d0 - easterDay(y)) / 864e5)) <= 3) return "paques";
+  if (md >= 1223 && md <= 1227) return "noel";
+  if (md >= 1230 || md <= 103) return "nyear";
+  if (Math.abs(Math.round((d0 - easterDay(y)) / 864e5)) <= 2) return "paques";
   if (md === 623) return "fetenat";
-  if (md >= 618 && md <= 624) return "ete";
+  if (md >= 619 && md <= 623) return "ete";
   return "";
 }
 const SKIN_PREV = (() => { try { const q = new URLSearchParams(location.search).get("skin"); if (q !== null) sessionStorage.setItem("acl_skin", q); return sessionStorage.getItem("acl_skin") || ""; } catch (e) { return ""; } })();
