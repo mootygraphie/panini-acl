@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.55 · 04/12/2026";
+const VERSION = "V3.56 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -90,7 +90,7 @@ const isSuper = () => ACC && ACC.role === "super";
 const COL = () => (ALLCOL[UID] || {});
 const myC = () => COL().c || {};
 /* V3.31 : brillantes, liste de recherche, événements, heure dorée, question du jour, coupe des services */
-let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0, REL = null;
+let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
 const myWant = () => COL().want || {};
 const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
 const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
@@ -487,7 +487,7 @@ function shell() {
   document.addEventListener("click", e => { ["#me-menu", "#bell-menu"].forEach(id => { const m = $(id); if (m && !m.hidden && e.target.isConnected && !e.target.closest(id)) m.hidden = true; }); });
 }
 function renderChrome() {
-  applySkin(); relCheck();
+  applySkin();
   const qn = quizPending().length, tn = trPending().length, pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
   const NT = notifs(), un = NT.filter(isNew).length;
   const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && isNew(n)).length };
@@ -1509,29 +1509,6 @@ async function refreshPush() { // garde le jeton à jour à chaque ouverture
   if (!pushOn() || !MSG) return;
   try { const tk = await pushToken(); if (tk) await db.ref(`push/${UID}/${tokKey(tk)}`).update({ t: tk, at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
 }
-/* grosse mise à jour (config/release.v) : fenêtre « Nouvelle version » sur les anciennes versions, puis confirmation + paquet bonus */
-const verKey = v => { const m = /V(\d+)\.(\d+)/.exec(String(v || "")); return m ? +m[1] * 1000 + +m[2] : 0; };
-function relCheck() {
-  const v = REL && REL.v; if (!v || !UID || !ACC) return;
-  const old = verKey(VERSION) < verKey(v);
-  if (old) {
-    try { if (sessionStorage.getItem("acl_upd_later") === v) return; } catch (e) {}
-    if ($("#upd-sh")) return;
-    document.body.insertAdjacentHTML("beforeend", `<div class="upd" id="upd-sh" role="dialog" aria-modal="true"><div class="upd-dim"></div><div class="upd-sheet"><span class="upd-gift">${ic("gift")}</span><h3>${t("upd_t")}</h3><p>${t("upd_p")}</p><span class="upd-pill">${t("upd_pill")}</span><button class="upd-btn" data-upd="go">${ic("gift")}${t("upd_go")}</button><button class="upd-later" data-upd="later">${t("pa_no")}</button></div></div>`);
-  } else if (ACC.upd !== v && !$("#upd-ok")) {
-    document.body.insertAdjacentHTML("beforeend", `<div class="upd" id="upd-ok" role="dialog" aria-modal="true"><div class="upd-dim"></div><div class="upd-done"><div class="upd-ver">${esc(v)}<i>${ic("check")}</i></div><p>${t("upd_ok")}</p><button class="upd-btn k" data-upd="bonus">${ic("gift")}${t("upd_bonus")}</button></div></div>`);
-  }
-}
-async function updAction(a) {
-  const v = REL && REL.v;
-  if (a === "later") { try { sessionStorage.setItem("acl_upd_later", v); } catch (e) {} const d = $("#upd-sh"); if (d) d.remove(); return; }
-  if (a === "go") { const b = $("#upd-sh .upd-btn"); if (b) b.textContent = t("upd_wait"); location.reload(); return; }
-  if (a === "bonus") {
-    const d = $("#upd-ok");
-    try { await call("claimUpdate", { v }); } catch (e) { if (!/already-exists|update-got/.test(String(e && (e.code || e.message)))) { toast(t("err_generic")); return; } }
-    if (d) d.remove(); go("packs");
-  }
-}
 /* écran « active les notifications » : seulement dans l'appli installée, si on n'a encore ni accepté ni refusé, au plus une fois par semaine */
 const isApp = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
 function pushAsk() {
@@ -2036,7 +2013,6 @@ document.addEventListener("click", e => {
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
   if (e.target.closest("[data-push-tgl]")) { setPush(!pushOn()); return; }
-  { const u = e.target.closest("[data-upd]"); if (u) { updAction(u.dataset.upd); return; } }
   { const pa = e.target.closest("[data-pask]"); if (pa) { pushAnswer(pa.dataset.pask === "1"); return; } }
   if (e.target.closest("[data-nt-all]")) { e.stopPropagation(); markRead(); return; }
   { const n = e.target.closest("[data-nt]"); if (n) markRead(n.dataset.nt); }
@@ -2141,7 +2117,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; REL = null; SECQ = [];
+  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -2163,7 +2139,6 @@ auth.onAuthStateChanged(async u => {
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
-  watch("rel", "config/release", v => { REL = v && v.v ? v : null; relCheck(); });
   shell(); renderAll(); refreshPush();
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
