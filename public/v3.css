@@ -661,3 +661,17 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 /* V3.39 : bouton « Ouvrir » grisé quand il n'y a plus de paquet */
 .v3-open:disabled { background: #F1F2F4; color: rgba(0,0,0,.45); border-color: rgba(0,0,0,.25); box-shadow: none; }
 :root[data-theme="dark"] .v3-open:disabled { background: #1d1d1d; color: rgba(255,255,255,.45); border-color: #333; }
+/* V3.40 : écran « active les notifications » (appli installée) */
+.pask { position: fixed; inset: 0; z-index: 200; background: #FCD900; color: #000; display: flex; align-items: center; justify-content: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; animation: paIn .25s ease-out; }
+@keyframes paIn { from { opacity: 0; transform: translateY(16px); } }
+.pa-in { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: flex-start; }
+.pa-bell { width: 72px; height: 72px; border-radius: 22px; background: #000; color: #FCD900; display: grid; place-items: center; margin-bottom: 22px; transform: rotate(-6deg); }
+.pa-bell svg { width: 38px; height: 38px; }
+.pask h2 { font-size: 38px; line-height: 1; font-weight: 900; font-style: italic; text-transform: uppercase; margin: 0 0 12px; }
+.pask p { margin: 0 0 18px; font-size: 16px; font-weight: 600; }
+.pask ul { list-style: none; margin: 0 0 28px; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.pask li { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid #000; border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+.pa-i { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #FCD900; border: 2px solid #000; display: grid; place-items: center; }
+.pa-i svg { width: 20px; height: 20px; }
+.pa-yes { width: 100%; background: #000 !important; color: #FCD900 !important; font-size: 17px; font-weight: 900; padding: 16px; border-radius: 16px; }
+.pa-no { align-self: center; margin-top: 12px; background: none; border: 0; font: inherit; font-weight: 800; font-size: 15px; color: #000; text-decoration: underline; text-underline-offset: 3px; padding: 10px 16px; cursor: pointer; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.39 · 03/12/2026";
+const VERSION = "V3.40 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1485,6 +1485,25 @@ async function refreshPush() { // garde le jeton à jour à chaque ouverture
   if (!pushOn() || !MSG) return;
   try { const tk = await pushToken(); if (tk) await db.ref(`push/${UID}/${tokKey(tk)}`).update({ t: tk, at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
 }
+/* écran « active les notifications » : seulement dans l'appli installée, si on n'a encore ni accepté ni refusé, au plus une fois par semaine */
+const isApp = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
+function pushAsk() {
+  try {
+    if (!isApp() || !MSG || !("Notification" in window) || pushOn() || Notification.permission === "denied" || $("#pask")) return;
+    if (now() - (+localStorage.getItem("acl_pushask") || 0) < 7 * 864e5) return;
+  } catch (e) { return; }
+  const row = (icn, k) => `<li><span class="pa-i">${ic(icn)}</span><span>${t(k)}</span></li>`;
+  const d = document.createElement("div"); d.id = "pask"; d.className = "pask"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+  d.innerHTML = `<div class="pa-in"><span class="pa-bell">${ic("bell")}</span><h2>${t("pa_t")}</h2><p>${t("pa_p")}</p>
+    <ul>${row("pack", "pa_1")}${row("star", "pa_2")}${row("trade", "pa_3")}${row("quiz", "pa_4")}</ul>
+    <button class="v3-btn pa-yes" data-pask="1">${t("pa_yes")}</button><button class="pa-no" data-pask="0">${t("pa_no")}</button></div>`;
+  document.body.appendChild(d);
+}
+async function pushAnswer(yes) {
+  try { localStorage.setItem("acl_pushask", String(now())); } catch (e) {}
+  const d = $("#pask"); if (d) d.remove();
+  if (yes) await setPush(true);
+}
 if (MSG) MSG.onMessage(p => { const n = (p && p.notification) || {}; if (n.title) toast(n.body ? `${n.title} · ${n.body}` : n.title); });
 
 function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
@@ -1968,6 +1987,7 @@ document.addEventListener("click", e => {
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
   if (e.target.closest("[data-push-tgl]")) { setPush(!pushOn()); return; }
+  { const pa = e.target.closest("[data-pask]"); if (pa) { pushAnswer(pa.dataset.pask === "1"); return; } }
   if (e.target.closest("[data-nt-all]")) { e.stopPropagation(); markRead(); return; }
   { const n = e.target.closest("[data-nt]"); if (n) markRead(n.dataset.nt); }
   const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
@@ -2095,6 +2115,7 @@ auth.onAuthStateChanged(async u => {
   watch("events", "config/events", v => { EVENTS = v || {}; });
   shell(); renderAll(); refreshPush();
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g); } }
+  try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
 });
 })();
