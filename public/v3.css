@@ -731,3 +731,6 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .upd-done p { margin: 0 0 18px; font-weight: 700; font-size: 15px; }
 .upd-btn.k { border-radius: 14px; color: #FCD900; font-weight: 900; }
 @media (prefers-reduced-motion: reduce) { .upd-sheet, .upd-done, .upd-dim { animation: none; } }
+/* V3.55 classement 4 onglets */
+#app .seg.four { grid-template-columns: repeat(4, 1fr); max-width: 640px; }
+#app .seg.four button { font-size: 12.5px; padding: 10px 4px; }

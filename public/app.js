@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.54 · 04/12/2026";
+const VERSION = "V3.55 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -82,7 +82,7 @@ const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(
 
 /* ═════════ données ═════════ */
 const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
-let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ACCOUNTS = {};
+let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ALLACH = {}, ACCOUNTS = {};
 let LOADED = new Set();
 const REFS = [];
 const isAdmin = () => ACC && (ACC.role === "admin" || ACC.role === "super");
@@ -415,11 +415,12 @@ function packSVG() {
 /* progression : XP et niveau (calculés à partir des statistiques), série de jours, défis du jour */
 const FIRE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.6.2 1.6 1 2.6 2 2.9C10.6 8.8 11 5.6 12 3z" fill="currentColor"/></svg>`;
 const LVL_STEP = 150;
-function myXP() {
-  const P = PLAYERS[UID] || {}, pk = COL().pk || {}, C = myC();
-  const own = r => ALL.filter(c => c.r === r && C[c.k]).length;
-  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(ACHS || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100;
+function xpOf(u) {
+  const P = PLAYERS[u] || {}, col = ALLCOL[u] || {}, pk = col.pk || {}, C = col.c || {};
+  const own = r => ALL.filter(c => c.r === r && C[c.k]).length, A = u === UID ? ACHS : (ALLACH[u] || {});
+  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(A || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100;
 }
+const myXP = () => xpOf(UID);
 function lvlOf(xp) { let l = 1; while (xp >= LVL_STEP * l * (l + 1) / 2) l++; const lo = LVL_STEP * (l - 1) * l / 2, hi = LVL_STEP * l * (l + 1) / 2; return { l, lo, hi, pct: Math.round((xp - lo) / (hi - lo) * 100) }; }
 const prevWork = d => { let x = d - 1; while (!CFG.weekends && !isWork(x)) x--; return x; };
 function streakInfo() { const pk = COL().pk || {}, td = dayNum(), alive = pk.sd === td || pk.sd === prevWork(td); return { n: alive ? (pk.sn || 0) : 0, today: pk.sd === td }; }
@@ -1559,8 +1560,8 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 }
 
 /* ═════════ CLASSEMENTS ═════════ */
-let RK = "col";
-const rankSeg = () => `<div class="seg three" role="tablist">${[["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
+let RK = "xp";
+const rankSeg = () => `<div class="seg four" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
 const THEMES = ["light", "dark"];
 function rankSvcHTML() {
   const B = cupBoard(), lc = lastCup(), mine = (PLAYERS[UID] || {}).sec, wins = {};
@@ -1571,9 +1572,10 @@ function rankSvcHTML() {
 }
 function renderRank() {
   if (RK === "svc") { $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}${rankSeg()}${rankSvcHTML()}`; return; }
-  const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p).map(([u, p]) => ({ u, ...p }));
+  const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p).map(([u, p]) => ({ u, ...p, xp: RK === "xp" ? xpOf(u) : 0 }));
   const tot = ALL.length || 1;
   const conf = {
+    xp: { sort: (a, b) => b.xp - a.xp || (b.own || 0) - (a.own || 0), main: p => `${String(p.xp).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f")} XP`, sub: p => { const l = lvlOf(p.xp).l; return t("lvl_n", l, t("lvl_name_" + Math.min(l, 8))); }, on: p => p.xp > 0 },
     col: { sort: (a, b) => (b.own || 0) - (a.own || 0) || (b.lg || 0) - (a.lg || 0), main: p => `${Math.round((p.own || 0) / tot * 100)}%`, sub: p => t("rk_col_sub", p.own || 0, tot, p.lg || 0), on: p => p.own },
     tr: { sort: (a, b) => (b.tr || 0) - (a.tr || 0) || (b.pa || 0) - (a.pa || 0), main: p => p.tr || 0, sub: p => t("rk_tr_sub", p.pa || 0), on: p => p.tr },
     quiz: { sort: (a, b) => (b.qp || 0) - (a.qp || 0) || ((b.qp || 0) / (b.qn || 1)) - ((a.qp || 0) / (a.qn || 1)), main: p => `${p.qp || 0} pt${(p.qp || 0) > 1 ? "s" : ""}`, sub: p => t("rk_q_sub", p.qn || 0, p.qn ? Math.round((p.qp || 0) / p.qn * 100) : 0), on: p => p.qn },
@@ -2139,7 +2141,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; REL = null; SECQ = [];
+  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; REL = null; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -2157,7 +2159,7 @@ auth.onAuthStateChanged(async u => {
   watch("players", "players", v => { PLAYERS = v || {}; });
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
-  watch("ach", `ach/${UID}`, v => { ACHS = v || {}; });
+  watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
