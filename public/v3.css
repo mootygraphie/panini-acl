@@ -793,12 +793,16 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .card .pcf .pc-art::after { inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.55) 45%, rgba(0,0,0,.88)); }
 #app .card .pcf .pc-art .gen { background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--rbg) 62%, #fff), var(--rbg) 78%); color: rgba(255,255,255,.6); }
 /* Recto : nom de la rareté au-dessus des étoiles, centré en bas */
-.pcf .pc-rb { position: absolute; left: 0; right: 0; bottom: 4.5cqw; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; }
-.pcf .pc-rb .pc-r { position: static; font-size: 3.6cqw; }
-.pcf .pc-rb .pc-st { position: static; }
+.pcf .pc-rb { position: absolute; left: 0; right: 0; bottom: 6cqw; z-index: 3; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 2.6cqw; }
+.pcf .pc-rb .pc-st { order: 1; position: static; background: transparent; padding: 0; gap: .5cqw; filter: drop-shadow(0 .3cqw .6cqw rgba(0,0,0,.7)); }
+.pcf .pc-rb .pc-st i { width: 5cqw; height: 5cqw; background: rgba(255,255,255,.38); }
+.pcf .pc-rb .pc-st i.on, #app .card.r-M .pcf .pc-rb .pc-st i.on { background: #FCD900; }
+#app .card.r-M .pcf .pc-rb .pc-st i { background: rgba(255,255,255,.38); }
+.pcf .pc-rb .pc-r { order: 2; position: static; font-size: 3.6cqw; box-shadow: 0 .3cqw .8cqw rgba(0,0,0,.45); }
 #app .card .pcf .pc-rb .pc-r { background: var(--pkbg, var(--pk)); }
 #app .card.r-M .pcf .pc-rb .pc-r { color: #FCD900; border-color: #FCD900; }
-.pcf .pc-nm { bottom: 25cqw; }
+.pcf .pc-nm { bottom: 16cqw; }
+#app .card .pcf .pc-art::after { inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.55) 40%, rgba(0,0,0,.9)); }
 #app .vt-box .vt-dl { margin-top: 4px; }
 #app .vt-box .vt-cards { justify-content: center; flex-wrap: wrap; width: 100%; }
 #app .vt-box .vt-gift { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; font-weight: 700; font-size: 13px; }
