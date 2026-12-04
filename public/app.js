@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.46 · 04/12/2026";
+const VERSION = "V3.47 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1299,7 +1299,7 @@ const byRar = (a, b) => RO[BYK[a].r] - RO[BYK[b].r] || BYK[a].n.localeCompare(BY
 const cardsOf = u => (ALLCOL[u] && ALLCOL[u].c) || {};
 const nOf = (u, k) => cardsOf(u)[k] || 0;
 const cntBadge = (k, C) => { const r = resv(UID, k), n = (C[k] || 0) - r; // les cartes engagées dans un échange en attente sortent des doubles
-  return (n > 1 ? `<span class="count">×${n}</span>` : "") + (r ? `<span class="xch" title="${esc(t("tr_inx", r))}">${ic("trade")}</span>` : ""); };
+  return n > 1 ? `<span class="count">×${n}</span>` : ""; };
 const dupsOf = u => Object.keys(cardsOf(u)).filter(k => BYK[k] && nOf(u, k) >= 2);
 const trList = () => Object.entries(TRADES).map(([id, x]) => ({ id, ...x, give: x.give || [], get: x.get || [] }));
 const trExpired = x => now() > (x.at || 0) + ttl();
@@ -1340,7 +1340,7 @@ function trSwapHTML() {
   const u = TR.partner, MAX = CFG.tradeMax || 3, Wme = myWant(), Wu = (ALLCOL[u] || {}).want || {}, wf = W => (a, b) => (W[b] ? 1 : 0) - (W[a] ? 1 : 0);
   const g = trGive(u).sort(wf(Wu)), r = trGet(u).sort(wf(Wme));
   TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
-  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k), resv(w, k)))(side === "g" ? UID : u)}</span>${(side === "g" ? Wu : Wme)[k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}</button>`;
+  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k)))(side === "g" ? UID : u)}</span>${(side === "g" ? Wu : Wme)[k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}</button>`;
   const gift = TR.gSel.length && !TR.rSel.length;
   const btn = !TR.gSel.length ? `<button class="vt-btn" disabled>${t("tr_pick_one")}</button>`
     : gift ? `<button class="vt-btn" data-vt="send">${ic("gift")}${t("tr_gift_btn", TR.gSel.length, pseudo(u))}</button>` : `<button class="vt-btn" data-vt="send">${t("tr_send")}</button>`;
