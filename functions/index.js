@@ -261,6 +261,16 @@ exports.claimGolden = onCall(async req => {
   return { ok: true };
 });
 
+/* Grosse mise à jour : config/release = { v: "V4.0" } ; 1 paquet offert une fois par version à ceux qui l'ont installée */
+exports.claimUpdate = onCall(async req => {
+  const uid = need(req), rel = (await db.ref("config/release").once("value")).val();
+  if (!rel || !rel.v || String((req.data || {}).v || "") !== rel.v) throw new HttpsError("failed-precondition", "no-update");
+  const tx = await db.ref(`accounts/${uid}/upd`).transaction(v => (v === rel.v ? undefined : rel.v));
+  if (!tx.committed) throw new HttpsError("already-exists", "update-got");
+  await db.ref(`col/${uid}/pk/bonus`).transaction(b => (b || 0) + 1);
+  return { ok: true };
+});
+
 /* ───────── MA FICHE : chacun remplit ses infos et son quiz ───────── */
 const ME_KEYS = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname", "drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"];
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
