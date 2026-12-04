@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.52 · 04/12/2026";
+const VERSION = "V3.53 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1776,7 +1776,8 @@ function renderHelp() {
     <div class="help">${t("help_html", CFG)}
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
-    </div>`;
+    </div>
+    <p class="ver help-ver">ACL Sticker Album · ${VERSION}</p>`;
   const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "📅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
   D.forEach((d, i) => { const sm = d.querySelector("summary"); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
     d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });

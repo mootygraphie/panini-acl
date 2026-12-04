@@ -708,3 +708,4 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .page.sec-full .sec-head .sec-seal { margin-top: 8px; }
 #app .page.sec-full .pg-num { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .sec-stars b, #app .gsec.sec-full.pop .gst { animation: none; } }
+.help-ver { text-align: center; margin: 26px 0 8px; font-weight: 700; }
