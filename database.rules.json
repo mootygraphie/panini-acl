@@ -42,6 +42,10 @@
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
         },
+        "flipped": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isBoolean()"
+        },
         "giftSeen": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isBoolean()"
@@ -75,12 +79,6 @@
           "$k": {
             ".validate": "newData.isBoolean()"
           }
-        },
-        "want": {
-          ".write": "auth != null && auth.uid === $uid",
-          "$k": {
-            ".validate": "newData.isBoolean() && $k.length < 80"
-          }
         }
       }
     },
@@ -102,6 +100,11 @@
     },
     "trades": {
       ".read": "auth != null"
+    },
+    "tradeMsg": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     },
     "push": {
       "$uid": {

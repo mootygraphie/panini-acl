@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.56 · 04/12/2026";
+const VERSION = "V4.0 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -82,6 +82,7 @@ const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(
 
 /* ═════════ données ═════════ */
 const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
+let MSGS = {}; // petits mots reçus avec les dons et échanges (tradeMsg/{uid}, privé)
 let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ALLACH = {}, ACCOUNTS = {};
 let LOADED = new Set();
 const REFS = [];
@@ -91,7 +92,6 @@ const COL = () => (ALLCOL[UID] || {});
 const myC = () => COL().c || {};
 /* V3.31 : brillantes, liste de recherche, événements, heure dorée, question du jour, coupe des services */
 let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
-const myWant = () => COL().want || {};
 const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
 const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
 /* fêtes automatiques : habillage + paquets offerts, du J-2 au J+2 (une fois par fête et par an) */
@@ -285,6 +285,7 @@ const ICONS = {
   flame: '<path class="a" d="M12.8 12c.8 1.5 2.5 2.4 2.5 4.4a2.6 2.6 0 0 1-5.2 0c0-1.3.9-2 1.6-2.6 0 .8.4 1.3 1.1 1.3 0-1.2-.6-2-.0-3.1z"/><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
   people: '<circle class="a" cx="9.8" cy="8.8" r="3.2"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.5 0 4.5 1.5 5.5 4.5"/>',
   puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>', brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -500,7 +501,6 @@ function renderChrome() {
   $("#me-av").textContent = ini(ps);
   $("#me-menu").innerHTML = `<div class="menu-h"><b>${esc(ps)}</b><small>${esc(USER && USER.email)}</small></div>
     <button role="menuitem" data-go="account">${ic("user")}${t("tab_account")}</button>
-    <button role="menuitem" data-wlopen>${ic("search")}${t("wl_t")}</button>
     <button role="menuitem" data-go="rank">${ic("rank")}${t("tab_rank")}</button>
     <button role="menuitem" data-go="ach">${ic("ach")}${t("tab_ach")}</button>
     <button role="menuitem" data-go="help">${ic("help")}${t("tab_help")}</button>
@@ -551,7 +551,7 @@ function refresh() { // données reçues
     build(); renderChrome(); maybeOb(); maybeGift(); checkSecDone();
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
-    if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-q"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-q"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
+    if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-msg"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-msg"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
     if (TAB === "admin" || TAB === "account") { if (!document.activeElement || !document.activeElement.closest("#view form")) keepScroll(renderAll); return; }
     const sig = viewSig(TAB); if (sig && sig === LASTSIG[TAB]) return; // rien de visible n'a changé : on ne redessine pas
     keepScroll(renderAll);
@@ -562,8 +562,8 @@ const LASTSIG = {};
 const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); };
 function viewSig(tab) {
   try {
-    if (tab === "home") { const pk = packInfo(); return JSON.stringify([pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup()]); }
-    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME, myWant()]);
+    if (tab === "home") { const pk = packInfo(), tk = rkTop(HRK); return JSON.stringify([tk.L.slice(0, 3), tk.me, pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup()]); }
+    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
   } catch (e) {}
   return null;
 }
@@ -658,35 +658,6 @@ function cupBoard() {
 const lastCup = () => { const ks = Object.keys(CUP || {}).map(Number).filter(k => CUP[k] && CUP[k].sec).sort((a, b) => b - a); return ks.length ? { wk: ks[0], ...CUP[ks[0]] } : null; };
 const num1 = v => (Math.round(v * 10) / 10).toString().replace(".", LANG === "en" ? "." : ",");
 function cupMine() { const P = PLAYERS[UID] || {}, B = cupBoard(), i = B.findIndex(x => x.s === P.sec); return i < 0 ? null : { r: i + 1, v: num1(B[i].avg) }; }
-/* bourse aux doubles : liste de recherche (col/{uid}/want) */
-function wantSheet(k) {
-  const c = BYK[k]; if (!c || myC()[k]) return;
-  const on = !!myWant()[k], who = Object.keys(PLAYERS).filter(u => u !== UID && PLAYERS[u] && PLAYERS[u].p && avail(u, k) > 0).sort((a, b) => avail(b, k) - avail(a, k));
-  openSheet(`<div class="want"><small class="want-no">N° ${String(c.no).padStart(3, "0")} · ${RL(c.r)} · ${esc(loc((SECS[c.sec] || {}).name))}</small><h3>${esc(c.n)}</h3>
-    <button class="want-tg${on ? " on" : ""}" data-want="${esc(k)}" aria-pressed="${on}"><span class="ck">${on ? ic("check") : ic("plus")}</span><span><b>${on ? t("want_on") : t("want_add")}</b><small>${t("want_add_h")}</small></span></button>
-    <h4 class="grp">${t("want_who")}</h4>
-    ${who.length ? who.map(u => `<div class="want-u">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("want_has", avail(u, k))}</small></span><button class="mini-btn" data-wantgo="${esc(u)}" data-k="${esc(k)}">${t("want_propose")}</button></div>`).join("") : `<p class="hint left">${t("want_nobody")}</p>`}
-    <button class="link wl-all" data-wlopen>${t("wl_all")} (${wantN()})</button></div>`);
-}
-const wantN = () => Object.keys(myWant()).filter(k => BYK[k] && !myC()[k]).length;
-function wantListSheet() { // toute la liste de recherche : cartes manquantes à cocher / décocher
-  const W = myWant(), C = myC(), sh = $("#sheet .sheet"), y = $("#sheet-in .wl") && sh ? sh.scrollTop : 0;
-  const secs = visSecs().map(s => ({ s, its: s.items.filter(c => !C[c.k]) })).filter(x => x.its.length), n = wantN();
-  const holders = k => Object.keys(PLAYERS).filter(u => u !== UID && PLAYERS[u] && PLAYERS[u].p && avail(u, k) > 0).length;
-  openSheet(`<div class="wl"><h3>${t("wl_t")}</h3><p class="hint left">${t("wl_p")}</p><p class="wl-n">${t("wl_n", n)}</p>
-    ${secs.length ? secs.map(({ s, its }) => `<h4 class="grp">${esc(loc(s.name))}</h4><div class="wl-l">${its.map(c => { const on = !!W[c.k], h = holders(c.k);
-      return `<button class="wl-r${on ? " on" : ""}" data-wl="${esc(c.k)}" aria-pressed="${on}"><span class="ck">${on ? ic("check") : ""}</span><small>${String(c.no).padStart(3, "0")}</small><b>${esc(pcFlat(c))}</b>${h ? `<em>${t("wl_h", h)}</em>` : ""}</button>`; }).join("")}</div>`).join("") : `<p class="hint">${t("wl_none")}</p>`}
-    ${n ? `<button class="cta wl-go" data-wlgo>${t("wl_go")}</button>` : ""}</div>`);
-  if (y) { const s2 = $("#sheet .sheet"); if (s2) s2.scrollTop = y; }
-}
-function setWant(k, on) {
-  const col = ALLCOL[UID] = ALLCOL[UID] || {};
-  col.want = { ...(col.want || {}) }; if (on) col.want[k] = true; else delete col.want[k];
-  db.ref(`col/${UID}/want/${k}`).set(on ? true : null).catch(() => toast(t("err_generic")));
-}
-function toggleWant(k) {
-  setWant(k, !myWant()[k]); wantSheet(k);
-}
 /* section complétée : petite fête la première fois */
 let SECQ = [];
 function checkSecDone() {
@@ -704,6 +675,27 @@ function checkSecDone() {
 function myRank() {
   const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p && p.own).sort((a, b) => (b[1].own || 0) - (a[1].own || 0) || (b[1].lg || 0) - (a[1].lg || 0));
   const i = L.findIndex(([u]) => u === UID); return i < 0 ? null : i + 1;
+}
+/* V4 : top 3 des classements sur l'accueil (podium à onglets + ma place) */
+let HRK = (() => { try { return localStorage.getItem("acl_hrk") || "xp"; } catch (e) { return "xp"; } })();
+function rkTop(kind) { // [{ id, name, v }] trié, et l'index de « moi »
+  if (kind === "svc") { const B = cupBoard(), mine = (PLAYERS[UID] || {}).sec; return { L: B.map(x => ({ id: x.s, name: loc(SECS[x.s].name), ini: loc(SECS[x.s].name), v: "+" + num1(x.avg) + " " + t("cup_unit") })), me: B.findIndex(x => x.s === mine) }; }
+  const tot = ALL.length || 1;
+  const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p).map(([u, p]) => ({ u, p, xp: kind === "xp" ? xpOf(u) : 0 }));
+  const f = { xp: [x => x.xp > 0, (a, b) => b.xp - a.xp || (b.p.own || 0) - (a.p.own || 0), x => `${String(x.xp).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f")} XP`],
+    col: [x => x.p.own, (a, b) => (b.p.own || 0) - (a.p.own || 0) || (b.p.lg || 0) - (a.p.lg || 0), x => `${Math.round((x.p.own || 0) / tot * 100)} %`],
+    quiz: [x => x.p.qn, (a, b) => (b.p.qp || 0) - (a.p.qp || 0) || ((b.p.qp || 0) / (b.p.qn || 1)) - ((a.p.qp || 0) / (a.p.qn || 1)), x => `${x.p.qp || 0} pt${(x.p.qp || 0) > 1 ? "s" : ""}`] }[kind];
+  const S = L.filter(f[0]).sort(f[1]);
+  return { L: S.map(x => ({ id: x.u, name: x.p.p, ini: ini(x.p.p), v: f[2](x) })), me: S.findIndex(x => x.u === UID) };
+}
+function topHTML() {
+  const { L, me } = rkTop(HRK), top = L.slice(0, 3), svc = HRK === "svc";
+  const first = n => esc(String(n).split(/\s+/)[0]);
+  const step = (x, i) => !x ? `<div class="pd-s"></div>` : `<div class="pd-s p${i + 1}${i === me ? " me" : ""}"><span class="vt-av pd-av">${svc ? ic("people") : esc(x.ini)}</span><b>${svc ? esc(x.name) : first(x.name)}</b><small>${esc(x.v)}</small><u>${i + 1}</u></div>`;
+  return `<div class="v3-box htop" id="htop"><div class="v3-row"><b class="v3-h">${t("top_t")}</b><button class="link htop-all" data-rkgo="${HRK}" data-go="rank">${t("top_all")} ›</button></div>
+    <div class="seg four htop-seg" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-hrk="${id}" aria-selected="${HRK === id}">${l}</button>`).join("")}</div>
+    ${top.length ? `<div class="podium">${step(top[1], 1)}${step(top[0], 0)}${step(top[2], 2)}</div>` : `<p class="hint">${t("rk_empty")}</p>`}
+    <p class="htop-me">${me >= 0 ? t("top_me", me + 1, esc(L[me].v)) : svc && !(PLAYERS[UID] || {}).sec ? t("cup_none") : t("top_me_none")}</p></div>`;
 }
 function renderHome() {
   const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0), owned = ownedN(), tot = ALL.length || 1, pct = Math.round(owned / tot * 100);
@@ -728,6 +720,7 @@ function renderHome() {
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
     <div class="duo${dqOk() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
       ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">+${q.xp} XP</span></span></button>`).join("")}</div>${dqTile()}</div>
+    ${topHTML()}
     <div class="hcard hlist">
       ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
       ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
@@ -1051,11 +1044,11 @@ function pageHTML(p, i, side) {
     ${visSecs().map(s => { const got = s.items.filter(c => myC()[c.k]).length; return `<button class="toc-row" data-pg="${s.page}" style="--sc:${esc(s.col)}"><span class="i">${ic(s.fam === "v" ? "car" : s.fam === "x" ? "star" : "people")}</span><span><b>${esc(loc(s.name))}</b><small>${esc(loc(s.sub))} · p. ${s.page + 1}</small></span><span class="pr">${got === s.items.length ? ic("check", "tc-ok") : ""}${got} / ${s.items.length}<i><u style="width:${got / s.items.length * 100}%"></u></i></span></button>`; }).join("")}${foot(t("toc"))}</div>`;
   if (p.kind === "blank") return `<div class="${cls} blank-pg">${foot("")}</div>`;
   const s = p.s, C = myC();
-  const full = s.items.every(c => C[c.k]), W = myWant();
+  const full = s.items.every(c => C[c.k]);
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p>${full ? secSeal() : ""}</div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
     ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
-    : `<div class="stk-empty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0" style="--rc:var(--r${c.r})">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
+    : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}${full ? secStars() : ""}</div>`;
 }
@@ -1084,10 +1077,9 @@ function renderGrid() {
   const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => c.sec === s.id) })).filter(x => x.its.length);
   const f = [["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
-    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div>
-    <button class="wl-link" data-wlopen>${ic("search")}${t("wl_t")} · ${wantN()}</button></div>
-    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const W = myWant(), full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b>${full ? secSeal() : `<span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i>`}</div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
+    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b>${full ? secSeal() : `<span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i>`}</div>
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -1176,6 +1168,16 @@ function tilt(card) {
   });
   card.addEventListener("pointerleave", rest);
 }
+/* V4 : « Touche pour voir le verso » tant que la personne n'a jamais retourné de carte (mémorisé sur le compte) */
+const flipSeen = () => { if (ACC && ACC.flipped) return true; try { return localStorage.getItem("acl_flipped") === "1"; } catch (e) { return false; } };
+const flipHint = () => flipSeen() ? "" : `<div class="flip-hint" aria-hidden="true"><span class="fh-ic">↻</span>${t("flip_hint")}</div>`;
+function flipDone() {
+  if (flipSeen()) return;
+  try { localStorage.setItem("acl_flipped", "1"); } catch (e) {}
+  if (ACC) ACC.flipped = true;
+  if (UID) db.ref(`accounts/${UID}/flipped`).set(true).catch(() => {});
+  document.querySelectorAll(".flip-hint").forEach(h => { h.classList.add("bye"); setTimeout(() => h.remove(), 300); });
+}
 let MLIST = [], MI = 0;
 const ownedOrder = () => ALL.filter(c => myC()[c.k]).map(c => c.k);
 function openModal(k, list) {
@@ -1189,7 +1191,7 @@ function openModal(k, list) {
 function showModalCard(dir) {
   const c = BYK[MLIST[MI]]; if (!c) return;
   const box = $("#vg-modal-card");
-  box.innerHTML = cardHTML(c);
+  box.innerHTML = cardHTML(c) + flipHint();
   box.classList.remove("from-l", "from-r"); void box.offsetWidth; if (dir) box.classList.add(dir > 0 ? "from-r" : "from-l");
   const sec = SECS[c.sec] || {};
   $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}</small>`;
@@ -1206,6 +1208,7 @@ function showModalCard(dir) {
     const gift = giftFacts(c).length && !quizOpen(c), idx = gift ? step % 3 : step % 2;
     card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = [frontHTML(c), backHTML(c, "q"), backHTML(c, "gift")][idx];
     card.classList.toggle("flipped", step % 2 === 1); card.querySelector(".card-in").style.transform = "";
+    flipDone();
     hydratePhotos(card);
   });
   tilt(card);
@@ -1297,7 +1300,7 @@ async function answerQuiz(k, a, btn) {
 }
 
 /* ═════════ ÉCHANGES (modèle Happy Monday : doubles, 3 max de chaque côté, dons, expiration) ═════════ */
-const TR = { sub: "swap", q: "", partner: null, gSel: [], rSel: [], busy: false, told: new Set() };
+const TR = { sub: "swap", partner: null, gSel: [], rSel: [], msg: "", busy: false, told: new Set() };
 const ttl = () => (CFG.tradeTtlH || 72) * 36e5;
 const pseudo = u => (PLAYERS[u] && PLAYERS[u].p) || "—";
 const byRar = (a, b) => RO[BYK[a].r] - RO[BYK[b].r] || BYK[a].n.localeCompare(BYK[b].n);
@@ -1321,39 +1324,41 @@ const trLeft = x => { const ms = (x.at || 0) + ttl() - now(), h = Math.ceil(ms /
 const trAv = u => `<span class="vt-av">${esc(ini(pseudo(u)))}</span>`;
 const trMini = k => `<div class="vt-c" data-vt="zoom" data-k="${esc(k)}">${cardHTML(BYK[k])}</div>`;
 const trLabel = k => BYK[k] ? BYK[k].n : "?";
-function trSide(label, keys, empty) { return `<div class="vt-side"><small>${label}</small>${keys.filter(k => BYK[k]).length ? `<div class="vt-cards">${keys.filter(k => BYK[k]).map(trMini).join("")}</div>` : `<div class="vt-gift">${empty}</div>`}</div>`; }
 function trPlRow(u) { const g = trGive(u).length, r = trGet(u).length; return `<button class="vt-pl" data-vt="partner" data-n="${esc(u)}">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("tr_row", r, g)}</small></span><span class="go">›</span></button>`; }
+/* l'échange tout prêt : sa carte la plus rare qui me manque, contre un de mes doubles de rareté proche */
+const RANKN = { C: 0, R: 1, E: 2, L: 3, M: 4 };
+function trDeal(u) {
+  const r = trGet(u), g = trGive(u); if (!r.length || !g.length) return null;
+  const get = r[0], w = RANKN[BYK[get].r], d = k => Math.abs(RANKN[BYK[k].r] - w);
+  const give = g.slice().sort((a, b) => d(a) - d(b) || RANKN[BYK[a].r] - RANKN[BYK[b].r])[0];
+  return { u, get, give, nr: r.length, ng: g.length };
+}
+const trHd = (dir, sub, n) => `<div class="vt-hd ${dir}"><b>${dir === "in" ? "↓ " + t("tr_in") : "↑ " + t("tr_out")}</b><small>${sub}</small>${n != null ? `<em>${n}</em>` : ""}</div>`;
 function trSwapHTML() {
-  const search = `<input class="vt-search" id="vt-q" value="${esc(TR.q)}" placeholder="${t("tr_search")}" autocomplete="off">`;
   const all = trPartners();
   if (!TR.partner) {
-    if (!all.length) return `<div class="empty with-m">${mascot("swap", "m-empty")}<span>${t("tr_nobody")}</span></div>`;
-    const q = trNorm(TR.q.trim());
-    if (q) { const res = all.filter(u => trNorm(pseudo(u)).includes(q)); return search + (res.map(trPlRow).join("") || `<div class="vt-none">${t("tr_notfound")}</div>`); }
-    const best = all.map(u => ({ u, sc: Math.min(trGive(u).length, trGet(u).length), r: trGet(u).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 5);
+    if (!all.length) return `<div class="empty with-m"><span>${t("tr_nobody")}</span></div>`;
+    const deals = all.map(trDeal).filter(Boolean).sort((a, b) => Math.min(b.nr, b.ng) - Math.min(a.nr, a.ng) || RANKN[BYK[b.get].r] - RANKN[BYK[a.get].r] || b.nr - a.nr).slice(0, 5);
     const giv = all.filter(u => !trGet(u).length && trGive(u).length).sort((a, b) => trGive(b).length - trGive(a).length).slice(0, 5);
-    const W = Object.keys(myWant()).filter(k => BYK[k] && !nOf(UID, k)), MAXT = CFG.tradeMax || 3;
-    const hasW = W.length ? all.map(u => ({ u, ks: W.filter(k => avail(u, k) > 0).sort(byRar) })).filter(x => x.ks.length).sort((a, b) => b.ks.length - a.ks.length).slice(0, 5) : [];
-    const wantsMine = all.map(u => ({ u, ks: trGive(u).filter(k => ((ALLCOL[u] || {}).want || {})[k]) })).filter(x => x.ks.length).sort((a, b) => b.ks.length - a.ks.length).slice(0, 5);
-    const wRow = (x, key) => `<button class="vt-pl" data-vt="partner" data-n="${esc(x.u)}" data-w="${key === "tr_want_row" ? esc(x.ks.slice(0, MAXT).join(",")) : ""}">${trAv(x.u)}<span><b>${esc(pseudo(x.u))}</b><small>${esc(t(key, x.ks.map(trLabel).join(", ")))}</small></span><span class="go">›</span></button>`;
-    const wlRow = `<button class="vt-pl wl-row" data-wlopen><span class="vt-av wl-ic">${ic("search")}</span><span><b>${t("wl_t")}</b><small>${t("wl_row", wantN())}</small></span><span class="go">›</span></button>`;
-    return wlRow + search + (hasW.length ? `<div class="vt-sub">${ic("search")}${t("tr_want_sugg")}</div>${hasW.map(x => wRow(x, "tr_want_row")).join("")}` : "")
-      + (wantsMine.length ? `<div class="vt-sub">${ic("star")}${t("tr_wanted_sugg")}</div>${wantsMine.map(x => wRow(x, "tr_wanted_row")).join("")}` : "")
-      + (best.length ? `<div class="vt-sub">${t("tr_suggest")}</div>${best.map(x => trPlRow(x.u)).join("")}` : `<p class="vt-intro">${t("tr_search_hint")}</p>`)
-      + (giv.length ? `<div class="vt-sub">${ic("gift")}${t("tr_gift_sugg")}</div><p class="vt-intro">${t("tr_gift_sugg_p")}</p>${giv.map(trPlRow).join("")}` : "");
+    const deal = x => `<div class="vt-deal"><div class="vt-who">${trAv(x.u)}<span><b>${esc(pseudo(x.u))}</b><small>${t("tr_deal_sub", x.nr, x.ng)}</small></span></div>
+      <div class="vt-dl"><div class="vt-dside">${trHd("in", t("tr_in_s"))}${trMini(x.get)}</div><div class="vt-dside">${trHd("out", t("tr_out_s"))}${trMini(x.give)}</div></div>
+      <div class="vt-acts"><button class="vt-btn ghost" data-vt="partner" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${t("tr_edit")}</button><button class="vt-btn" data-vt="quick" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${t("tr_propose")}</button></div></div>`;
+    return (deals.length ? `<div class="vt-sub">${ic("trade")}${t("tr_deals")}</div>${deals.map(deal).join("")}` : `<p class="vt-intro">${t("tr_no_deal")}</p>`)
+      + (giv.length ? `<div class="vt-sub">${ic("gift")}${t("tr_gift_sugg")}</div><p class="vt-intro">${t("tr_gift_sugg_p")}</p>${giv.map(u => `<button class="vt-pl" data-vt="partner" data-n="${esc(u)}">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("tr_gift_row", trGive(u).length)}</small></span><span class="vt-give">${ic("gift")}${t("tr_offer")}</span></button>`).join("")}` : "");
   }
-  const u = TR.partner, MAX = CFG.tradeMax || 3, Wme = myWant(), Wu = (ALLCOL[u] || {}).want || {}, wf = W => (a, b) => (W[b] ? 1 : 0) - (W[a] ? 1 : 0);
-  const g = trGive(u).sort(wf(Wu)), r = trGet(u).sort(wf(Wme));
+  const u = TR.partner, MAX = CFG.tradeMax || 3;
+  const g = trGive(u), r = trGet(u);
   TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
-  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k)))(side === "g" ? UID : u)}</span>${(side === "g" ? Wu : Wme)[k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}</button>`;
+  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k)))(side === "g" ? UID : u)}</span></button>`;
   const gift = TR.gSel.length && !TR.rSel.length;
   const btn = !TR.gSel.length ? `<button class="vt-btn" disabled>${t("tr_pick_one")}</button>`
-    : gift ? `<button class="vt-btn" data-vt="send">${ic("gift")}${t("tr_gift_btn", TR.gSel.length, pseudo(u))}</button>` : `<button class="vt-btn" data-vt="send">${t("tr_send")}</button>`;
-  return `<div class="vt-partner">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("tr_partner_info", ownedOf(u), ALL.length, dupsOf(u).reduce((a, k) => a + avail(u, k), 0))}</small></span><button class="x" data-vt="clear" aria-label="×">✕</button></div>
-    <div class="vt-pick-h"><b>${t("tr_my_dups")}</b><small class="${TR.gSel.length === MAX ? "full" : ""}">${t("tr_they_miss")} · ${TR.gSel.length} / ${MAX}</small></div>
-    ${g.length ? `<div class="vt-scroll">${g.map(k => opt(k, TR.gSel, "g")).join("")}</div>` : `<div class="vt-none">${t("tr_none_give")}</div>`}
-    <div class="vt-pick-h"><b>${t("tr_my_missing")}</b><small class="${TR.rSel.length === MAX ? "full" : ""}">${t("tr_they_have")} · ${TR.rSel.length} / ${MAX}</small></div>
-    ${r.length ? `<div class="vt-scroll">${r.map(k => opt(k, TR.rSel, "r")).join("")}</div>` : `<div class="vt-none">${t("tr_none_get", pseudo(u))}</div>`}
+    : gift ? `<button class="vt-btn" data-vt="send">${ic("gift")}${t("tr_gift_btn", TR.gSel.length, pseudo(u))}</button>` : `<button class="vt-btn" data-vt="send">${t("tr_send_n", TR.rSel.length, TR.gSel.length)}</button>`;
+  return `<div class="vt-partner">${trAv(u)}<span><b>${esc(t("tr_with", pseudo(u)))}</b><small>${t("tr_partner_info", ownedOf(u), ALL.length, dupsOf(u).reduce((a, k) => a + avail(u, k), 0))}</small></span><button class="x" data-vt="clear" aria-label="×">✕</button></div>
+    <div class="vt-blk">${trHd("in", t("tr_in_s"), `${TR.rSel.length} / ${MAX}`)}
+    ${r.length ? `<div class="vt-scroll">${r.map(k => opt(k, TR.rSel, "r")).join("")}</div>` : `<div class="vt-none">${t("tr_none_get", pseudo(u))}</div>`}</div>
+    <div class="vt-blk">${trHd("out", t("tr_out_s"), `${TR.gSel.length} / ${MAX}`)}
+    ${g.length ? `<div class="vt-scroll">${g.map(k => opt(k, TR.gSel, "g")).join("")}</div>` : `<div class="vt-none">${t("tr_none_give")}</div>`}</div>
+    <label class="vt-msg"><span>${ic("pen")}${t("tr_msg")}</span><textarea id="vt-msg" rows="2" maxlength="120" placeholder="${esc(t("tr_msg_ph"))}">${esc(TR.msg)}</textarea><small id="vt-msg-n">${TR.msg.length} / 120</small></label>
     <div class="vt-sum"><p>${TR.gSel.length ? t("tr_sum", TR.gSel.length, TR.rSel.length, gift, Math.round(ttl() / 864e5)) : t("tr_tap")}</p>${btn}</div>`;
 }
 function trRecvHTML() {
@@ -1362,7 +1367,9 @@ function trRecvHTML() {
   return `<p class="vt-intro">${t("tr_recv_intro", Math.round(ttl() / 864e5))}</p>` + L.map(x => {
     const ok = trValid(x), gift = !x.get.length, left = (x.at || 0) + ttl() - now();
     return `<div class="vt-box${ok ? "" : " dim"}"><div class="vt-who">${trAv(x.from)}<span><b>${esc(pseudo(x.from))}</b><small>${gift ? t("tr_offers") : t("tr_proposes")}</small></span><span class="exp${left < 12 * 36e5 ? " soon" : ""}">${ok ? trLeft(x) : t("tr_void")}</span></div>
-      <div class="vt-swap">${trSide(t("you_get"), x.give, "")}<span class="arrow">${ic(gift ? "gift" : "trade")}</span>${trSide(t("you_give"), x.get, t("nothing"))}</div>
+      ${MSGS[x.id] && MSGS[x.id].t ? `<div class="vt-bubble">${esc(MSGS[x.id].t)}</div>` : ""}
+      <div class="vt-dl"><div class="vt-dside">${trHd("in", t("tr_from_s", pseudo(x.from)))}<div class="vt-cards">${x.give.filter(k => BYK[k]).map(trMini).join("")}</div></div>
+        <div class="vt-dside">${trHd("out", t("tr_mine_s"))}${x.get.filter(k => BYK[k]).length ? `<div class="vt-cards">${x.get.filter(k => BYK[k]).map(trMini).join("")}</div>` : `<div class="vt-gift">${ic("gift")}${t("nothing")}</div>`}</div></div>
       ${ok ? `<div class="vt-acts"><button class="vt-btn ghost" data-vt="refuse" data-id="${x.id}">${t("refuse")}</button><button class="vt-btn" data-vt="accept" data-id="${x.id}">${gift ? t("accept_gift") : t("accept")}</button></div>`
         : `<div class="vt-warn">${t("tr_stale")}</div><div class="vt-acts one"><button class="vt-btn ghost" data-vt="refuse" data-id="${x.id}">${t("remove")}</button></div>`}</div>`;
   }).join("");
@@ -1397,20 +1404,19 @@ function renderTrades() {
     <p class="vt-intro">${t("tr_my", ownedOf(UID), ALL.length, dupsOf(UID).reduce((a, k) => a + avail(UID, k), 0))}</p>
     ${TR.sub === "swap" ? trSwapHTML() : TR.sub === "recu" ? trRecvHTML() : TR.sub === "env" ? trSentHTML() : trDoneHTML()}</div>`;
 }
-function trGot(title, sub, got) {
+function trGot(title, sub, got, msg) {
   const o = document.createElement("div"); o.className = "vt-got"; o.setAttribute("role", "dialog");
   const own = ownedN();
-  o.innerHTML = `<h4>${title}</h4><p>${sub}</p>
+  o.innerHTML = `<h4>${title}</h4><p>${sub}</p>${msg ? `<div class="vt-bubble">${esc(msg)}</div>` : ""}
     <div class="row">${got.filter(([k]) => BYK[k]).map(([k, isNew], i) => `<div class="it${isNew ? "" : " dup"}" style="animation-delay:${.15 + i * .25}s">${cardHTML(BYK[k])}<em>${isNew ? "✓ " + t("new") : t("double")}</em></div>`).join("")}</div>
     <div class="vt-prog"><div><span>${t("my_album")}</span><b>${own} / ${ALL.length}</b></div><u><i style="width:${ALL.length ? own / ALL.length * 100 : 0}%"></i></u></div>
     <button class="vt-btn" data-vt="gotok">${t("great")}</button>`;
   $("#app").appendChild(o);
 }
-async function trSend() {
-  const u = TR.partner, give = [...TR.gSel], get = [...TR.rSel];
+async function trSend(u = TR.partner, give = [...TR.gSel], get = [...TR.rSel], msg = TR.msg.trim()) {
   if (!u || !give.length) return;
   TR.busy = true;
-  try { await call("proposeTrade", { to: u, give, get }); toast(get.length ? t("tr_sent_ok", pseudo(u)) : t("tr_gift_ok", pseudo(u))); Object.assign(TR, { sub: "env", partner: null, q: "", gSel: [], rSel: [] }); }
+  try { await call("proposeTrade", { to: u, give, get, msg }); toast(get.length ? t("tr_sent_ok", pseudo(u)) : t("tr_gift_ok", pseudo(u))); Object.assign(TR, { sub: "env", partner: null, gSel: [], rSel: [], msg: "" }); }
   catch (e) { toast(errMsg(e)); }
   TR.busy = false; renderTrades();
 }
@@ -1420,7 +1426,7 @@ async function trRespond(id, action) {
     const r = await call("respondTrade", { id, action });
     if (action === "accept" && r.got) {
       const gift = !(TRADES[id] && TRADES[id].get && TRADES[id].get.length);
-      trGot(gift ? t("gift_received") : t("trade_done"), t("tr_got_sub", pseudo(r.from), r.got.length, gift), r.got);
+      trGot(gift ? t("gift_received") : t("trade_done"), t("tr_got_sub", pseudo(r.from), r.got.length, gift), r.got, MSGS[id] && MSGS[id].t);
       if (r.ach && r.ach.length) achToast(r.ach);
     }
   } catch (e) { toast(errMsg(e)); }
@@ -1429,9 +1435,11 @@ async function trRespond(id, action) {
 function trClick(el) {
   const a = el.dataset.vt;
   if (TR.busy && a !== "gotok") return;
-  if (a === "sub") Object.assign(TR, { sub: el.dataset.t, partner: null, q: "", gSel: [], rSel: [] });
-  else if (a === "partner") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [], rSel: (el.dataset.w || "").split(",").filter(Boolean) });
-  else if (a === "clear") Object.assign(TR, { partner: null, q: "", gSel: [], rSel: [] });
+  const sp = x => (x || "").split(",").filter(Boolean);
+  if (a === "sub") Object.assign(TR, { sub: el.dataset.t, partner: null, gSel: [], rSel: [], msg: "" });
+  else if (a === "partner") Object.assign(TR, { partner: el.dataset.n, gSel: sp(el.dataset.g), rSel: sp(el.dataset.w), msg: "" });
+  else if (a === "quick") { trSend(el.dataset.n, sp(el.dataset.g), sp(el.dataset.w), ""); return; }
+  else if (a === "clear") Object.assign(TR, { partner: null, gSel: [], rSel: [], msg: "" });
   else if (a === "zoom") { openModal(el.dataset.k); return; }
   else if (a === "tog") {
     const arr = el.dataset.side === "g" ? TR.gSel : TR.rSel, k = el.dataset.k, i = arr.indexOf(k);
@@ -1707,7 +1715,7 @@ function obGo(s) {
   let h;
   if (s === "hello") h = `<div class="ob-scr mid"><h2>${t("ob_hello", ps)}</h2><p class="ob-big">${t("ob_lead")}</p><p class="ob-sub">${t("ob_sub")}</p><button class="ob-btn" data-ob="t0">${t("ob_start")}</button></div>`;
   else if (s[0] === "t") { const i = +s[1]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "t" + (i - 1) : "hello"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}</div><p class="ob-kick">${t("ob_k", i)}</p><h3>${t("ob_q", i)}</h3><textarea class="ob-in" rows="3" maxlength="120" placeholder="${esc(t("ob_ph", i))}">${esc(O.ans[i])}</textarea><button class="ob-idea" data-idea>${t("ob_idea")}</button><div class="ob-grow"></div><button class="ob-btn" data-next${O.ans[i].trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_vq")}</button></div>`; }
-  else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card">${cardHTML(me)}</div><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
+  else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card" data-obflip>${cardHTML(me)}${flipHint()}</div><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
   else if (s === "more") h = `<div class="ob-scr"><h2 class="sm">${t("ob_more_t")}</h2><p class="ob-big">${t("ob_more_p")}</p><p class="ob-sub">${t("ob_more_s")}</p><p class="ob-kick">${t("ob_back_k")}</p><div class="ob-b2"><div class="ob-bh"><b>${esc(me.n)}</b><small>${t("ob_back_s")}</small></div>${[0, 1, 2].map(obLine).join("")}</div><div class="ob-grow"></div><button class="ob-btn ob-prog" data-xval></button><button class="ob-link" data-ob="skip">${t("ob_later")}</button></div>
     <div class="ob-shbg" data-shclose></div><div class="ob-sh"><div class="ob-dd"><button class="ob-ddb" data-dd aria-haspopup="listbox"><small>${t("ob_yourq")}</small><span></span><i></i></button><div class="ob-ddl" role="listbox" hidden></div></div><input class="ob-sin" maxlength="60"><div class="ob-shr"><button class="ob-btn" data-shok>OK</button></div></div>`;
   else if (s === "done") h = `<div class="ob-scr mid"><div class="ob-rays"></div><h2>${t("ob_bravo")}</h2><p class="ob-big">${t("ob_bravo_p", CFG.packSize, CFG.packSize * CFG.packsPerDay)}</p><p class="ob-sub">${t("ob_edit")}</p><button class="ob-btn" data-ob="play">${t("ob_go")}</button></div>`;
@@ -1748,6 +1756,7 @@ function obClick(e) {
   const n = e.target.closest("[data-ob]");
   if (n) { const s = n.dataset.ob; if (s === "play") return obClose(); if (s === "tour") { obClose(); return obTour(); } return obGo(s); }
   const b = e.target.closest("[data-next]"); if (b && !b.disabled) return obNext();
+  const fl = e.target.closest("[data-obflip] .card"); if (fl) { fl.classList.toggle("flipped"); hydratePhotos(fl); return flipDone(); }
   const l = e.target.closest("[data-l]"); if (l) return obOpen(+l.dataset.l);
   if (e.target.closest("[data-dd]")) { const dl = O.pop.querySelector(".ob-ddl"); dl.hidden = !dl.hidden; if (!dl.hidden) { const on = dl.querySelector(".on"); if (on) dl.scrollTop = on.offsetTop - dl.clientHeight / 2 + on.offsetHeight / 2; } return; }
   if (e.target.closest("[data-shclose]")) return O.pop.classList.remove("sh-open");
@@ -1791,9 +1800,48 @@ function renderAdmin() {
   if (!isAdmin()) { go("packs"); return; }
   if (!REFS.some(r => r.key === "accounts")) watch("accounts", "accounts", v => { ACCOUNTS = v || {}; });
   $("#view").innerHTML = `${pageHead(t("tab_admin"))}
-    <div class="seg four" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["cfg", t("ad_cfg")]].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
+    <div class="seg five" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")]].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
     <div id="ad-body"></div>`;
-  ({ users: adUsers, cards: adCards, secs: adSecs, cfg: adCfg }[AD])();
+  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg }[AD])();
+}
+/* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
+let DQK = "dreamcar", DMERGE = {};
+function daAnswers(k) { // [{ c, a, g, how }] : how = "manual" | "auto" | "unk"
+  const M = DMERGE[k] || {};
+  return ALL.filter(c => c.fam === "e").flatMap(c => (c.facts || []).filter(f => f && f.k === k && loc(f.a)).map(f => {
+    const a = loc(f.a), m = M[DATAS.slug(a)];
+    if (m) return { c, a, g: m, how: "manual" };
+    const x = DATAS.auto(k, a) || {};
+    return x.unk ? { c, a, g: t("da_unk"), how: "unk" } : { c, a, g: x.g, how: x.guess ? "auto" : "" };
+  }));
+}
+function adData() {
+  if (!REFS.some(r => r.key === "dmerge")) watch("dmerge", "config/dataMerge", v => { DMERGE = v || {}; });
+  const cnt = k => ALL.filter(c => c.fam === "e").reduce((n, c) => n + (c.facts || []).filter(f => f && f.k === k && loc(f.a)).length, 0);
+  const keys = ME_KEYS.slice().sort((a, b) => cnt(b) - cnt(a));
+  if (!keys.includes(DQK)) DQK = keys[0];
+  const A = daAnswers(DQK), groups = {};
+  A.forEach(x => { (groups[x.g] = groups[x.g] || []).push(x); });
+  const G = Object.entries(groups).sort((a, b) => (a[0] === t("da_unk")) - (b[0] === t("da_unk")) || b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const max = G.length ? Math.max(...G.map(g => g[1].length)) : 1;
+  $("#ad-body").innerHTML = `<p class="hint left">${t("da_intro")}</p>
+    <label class="da-q"><select id="da-k">${keys.map(k => `<option value="${k}"${k === DQK ? " selected" : ""}>${esc(t("fact_" + k))} (${cnt(k)})</option>`).join("")}</select></label>
+    ${A.length ? `<div class="panel da-box"><div class="da-h"><b>${DQK === "movie" ? t("da_genre") : t("da_rank")}</b><small>${t("da_n", A.length)}</small></div>
+      <div class="da-bars">${G.map(([g, L], i) => `<div class="da-bar${i === 0 && g !== t("da_unk") ? " top" : ""}${g === t("da_unk") ? " unk" : ""}"><span class="l">${esc(g)}</span><span class="t"><u style="width:${Math.max(3, L.length / max * 100)}%"></u></span><em>${L.length}</em></div>`).join("")}</div></div>
+    <div class="panel da-box"><div class="da-h"><b>${t("da_raw")}</b><small>${t("da_n", A.length)}</small></div>
+      ${A.slice().sort((a, b) => a.g.localeCompare(b.g) || a.a.localeCompare(b.a)).map(x => `<button class="da-row" data-dam="${esc(x.a)}"><span class="a">« ${esc(x.a)} »<small>${esc(x.c.n)}</small></span><span class="da-g ${x.how}">${esc(x.g)}${x.how === "manual" ? ` · ${t("da_manual")}` : x.how === "auto" ? ` · ${t("da_auto")}` : ""}</span></button>`).join("")}</div>`
+    : `<div class="empty">${t("da_none")}</div>`}`;
+  $("#da-k").addEventListener("change", e => { DQK = e.target.value; adData(); });
+}
+function daMergeSheet(a) {
+  const k = DQK, cur = ((DMERGE[k] || {})[DATAS.slug(a)]) || "", L = [...new Set(daAnswers(k).map(x => x.g).filter(g => g !== t("da_unk")))].sort((x, y) => x.localeCompare(y));
+  openSheet(`<div class="da-sh"><h3>${t("da_merge_t")}</h3><p class="hint left">« ${esc(a)} »</p><p class="hint left">${t("da_merge_p")}</p>
+    <form id="da-f" class="form"><input id="da-in" list="da-dl" maxlength="40" value="${esc(cur)}" placeholder="${esc(t("da_merge_ph"))}" autocomplete="off"><datalist id="da-dl">${L.map(g => `<option value="${esc(g)}">`).join("")}</datalist>
+    <div class="da-chips">${L.slice(0, 14).map(g => `<button type="button" class="chip" data-dapick="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+    <button class="cta">${t("da_merge_ok")}</button>${cur ? `<button type="button" class="link" data-dareset>${t("da_merge_reset")}</button>` : ""}</form></div>`);
+  const save = v => db.ref(`config/dataMerge/${k}/${DATAS.slug(a)}`).set(v || null).then(() => { closeSheet(); if (TAB === "admin" && AD === "data") adData(); }).catch(() => toast(t("err_generic")));
+  $("#da-f").addEventListener("submit", e => { e.preventDefault(); const v = $("#da-in").value.trim(); if (v) save(v); });
+  $("#da-f").addEventListener("click", e => { const p = e.target.closest("[data-dapick]"); if (p) { $("#da-in").value = p.dataset.dapick; return; } if (e.target.closest("[data-dareset]")) save(null); });
 }
 const cardOpts = sel => `<option value="">—</option>` + ALL.filter(c => c.fam === "e").map(c => `<option value="${esc(c.k)}"${sel === c.k ? " selected" : ""}>${esc(c.n)}</option>`).join("");
 function adUsers() {
@@ -2020,13 +2068,8 @@ document.addEventListener("click", e => {
   { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
   { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
   if (e.target.closest("[data-dqopen]")) { dqSheet(); return; }
-  if (e.target.closest("[data-wlopen]")) { $("#me-menu").hidden = true; wantListSheet(); return; }
-  { const wl = e.target.closest("[data-wl]"); if (wl) { setWant(wl.dataset.wl, !myWant()[wl.dataset.wl]); wantListSheet(); if (TAB === "album" || TAB === "trades") keepScroll(renderAll); return; } }
-  if (e.target.closest("[data-wlgo]")) { closeSheet(); Object.assign(TR, { sub: "swap", partner: null, q: "", gSel: [], rSel: [] }); go("trades"); return; }
   { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, [g1.dataset.gk1]); return; } }
-  { const w = e.target.closest("[data-want]"); if (w) { toggleWant(w.dataset.want); return; } }
-  { const wg = e.target.closest("[data-wantgo]"); if (wg) { closeSheet(); Object.assign(TR, { sub: "swap", partner: wg.dataset.wantgo, q: "", gSel: [], rSel: [wg.dataset.k] }); go("trades"); return; } }
-  { const mk = e.target.closest("#view .gempty[data-mk], #view .stk-empty[data-mk]"); if (mk && !swiped) { wantSheet(mk.dataset.mk); return; } }
+  { const hr = e.target.closest("[data-hrk]"); if (hr) { HRK = hr.dataset.hrk; try { localStorage.setItem("acl_hrk", HRK); } catch (er) {} const b = $("#htop"); if (b) b.outerHTML = topHTML(); return; } }
   { const rg = e.target.closest("[data-rkgo]"); if (rg) RK = rg.dataset.rkgo; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }
   const l = e.target.closest("[data-lang]"); if (l) { setLang(l.dataset.lang); return; }
@@ -2045,6 +2088,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-qnext]")) { const nx = quizPending()[0]; if (nx) openQuiz(nx.k); return; }
   const rk = e.target.closest("[data-rk]"); if (rk && TAB === "rank") { RK = rk.dataset.rk; renderRank(); return; }
   const ad = e.target.closest("[data-ad]"); if (ad) { AD = ad.dataset.ad; renderAdmin(); return; }
+  { const dm = e.target.closest("[data-dam]"); if (dm && TAB === "admin") { daMergeSheet(dm.dataset.dam); return; } }
   const au = e.target.closest("[data-au]"); if (au) { adUserSheet(au.closest("[data-u]").dataset.u); return; }
   const adc = e.target.closest("[data-adc]");
   if (adc) { const x = adc.dataset.adc; if (x === "new") adCardSheet(null); else if (x === "edit") adCardSheet(adc.dataset.k); else if (x === "rar") recalcRarities(); else if (x === "stats") call("adminRefreshAll").then(r => toast(t("ad_stats_done", r.n))).catch(er => toast(errMsg(er))); return; }
@@ -2054,10 +2098,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if (e.target.id === "vg-secsel") goPage(+e.target.value); });
 document.addEventListener("input", e => {
   if (e.target.id === "aq") { AQ = e.target.value; const c = e.target.selectionStart; renderGrid(); const el = $("#aq"); if (el) { el.focus(); try { el.setSelectionRange(c, c); } catch (er) {} } return; }
-  if (e.target.id !== "vt-q") return;
-  TR.q = e.target.value; const c = e.target.selectionStart;
-  renderTrades();
-  const el = $("#vt-q"); if (el) { el.focus(); try { el.setSelectionRange(c, c); } catch (er) {} }
+  if (e.target.id === "vt-msg") { TR.msg = e.target.value.slice(0, 120); const n = $("#vt-msg-n"); if (n) n.textContent = `${TR.msg.length} / 120`; }
 });
 let sx = null, swiped = false;
 document.addEventListener("pointerdown", e => { if (e.pointerType !== "touch" && e.target.closest("#vg-book")) { sx = e.clientX; swiped = false; } });
@@ -2117,7 +2158,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; PLAYERS = {}; TRADES = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
+  ALLCOL = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -2134,6 +2175,7 @@ auth.onAuthStateChanged(async u => {
   watch("col", "col", v => { ALLCOL = v || {}; });
   watch("players", "players", v => { PLAYERS = v || {}; });
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
+  watch("msgs", `tradeMsg/${UID}`, v => { MSGS = v || {}; });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });

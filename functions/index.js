@@ -307,12 +307,12 @@ const PUSH_TXT = {
   de: { quiz: p => [`Neues Quiz: ${p}`, "Finde die Lüge im Quiz-Tab."], offer: p => [`${p} schlägt dir einen Tausch vor`, "Öffne die App, um zu antworten."], gift: p => [`${p} möchte dir eine Karte schenken`, "Öffne die App, um sie anzunehmen."],
         accepted: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} angenommen`, g ? "Danke für die nette Geste!" : "Die Karten sind in deinem Album."], refused: (p, g) => [`${p} hat ${g ? "dein Geschenk" : "deinen Tausch"} abgelehnt`, "Versuch es bei jemand anderem."] },
 };
-async function notify(uid, kind, from, gift, name) {
+async function notify(uid, kind, from, gift, name, msg) {
   try {
     const [toks, lang, p] = await Promise.all([db.ref(`push/${uid}`).once("value").then(s => s.val() || {}), db.ref(`accounts/${uid}/lang`).once("value").then(s => s.val()),
       name ? Promise.resolve(name) : db.ref(`players/${from}/p`).once("value").then(s => s.val() || "?")]);
     const keys = Object.keys(toks).filter(k => toks[k] && toks[k].t); if (!keys.length) return;
-    const [title, body] = (PUSH_TXT[lang] || PUSH_TXT.fr)[kind](p, gift);
+    const [title, body0] = (PUSH_TXT[lang] || PUSH_TXT.fr)[kind](p, gift), body = msg ? `« ${msg} »` : body0;
     const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
       webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag: kind }, fcmOptions: { link: APP_URL + (kind === "quiz" ? "?go=quiz" : "?go=trades") } } });
     const dead = {}; res.responses.forEach((r, i) => { if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; });
@@ -342,7 +342,10 @@ exports.proposeTrade = onCall(async req => {
   if (!get.every(k => (B[k] || 0) - 1 - resv(to, k) >= 1)) throw new HttpsError("failed-precondition", "get-stale");
   const ref = db.ref("trades").push();
   await ref.set({ from: uid, to, give, get, at: now, status: "wait" });
-  await notify(to, get.length ? "offer" : "gift", uid, !get.length);
+  // petit mot facultatif : rangé à part, lisible seulement par la personne qui reçoit (trades est lisible par tous)
+  const msg = String(d.msg || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (msg) await db.ref(`tradeMsg/${to}/${ref.key}`).set({ t: msg, from: uid, at: now });
+  await notify(to, get.length ? "offer" : "gift", uid, !get.length, null, msg);
   return { id: ref.key };
 });
 
