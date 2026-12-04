@@ -786,26 +786,24 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .da-g.auto { background: var(--acl-soft); } #app .da-g.manual { background: #000; color: var(--acl); } #app .da-g.unk { background: #fff0f0; color: var(--bad); }
 .da-sh .da-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
 .da-sh .chip { border: 1.5px solid var(--border2); background: var(--surface); border-radius: 99px; padding: 6px 11px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text); }
-/* V4 raretés : la carte prend la couleur de sa rareté (dégradé du bas derrière le nom, fond des cartes sans photo) */
-/* Raretés : une seule palette, celle de la pill (C argent, R bleu, E bronze, L or, M noir) */
-#app .card.r-C { --rbg: #7F848D; --rtint: #E9EBEF; }
-#app .card.r-R { --rbg: #5E80DE; --rtint: #E4EBFE; }
-#app .card.r-E { --rbg: #A8683A; --rtint: #F6E3CF; }
-#app .card.r-L { --rbg: #D9B800; --rtint: #FFF6B8; }
-#app .card.r-M { --rbg: #000; --rtint: #2a2a2e; }
-#app .card .pcf .pc-art::after { inset: 36% 0 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--rbg) 55%, transparent) 38%, var(--rbg) 78%); }
+/* V4 raretés (V2 « Cadre ») : photo intacte, cadre de la carte à la couleur de la pill, verso blanc */
+#app .card.r-C { --rbg: #7F848D; } #app .card.r-R { --rbg: #5E80DE; } #app .card.r-E { --rbg: #A8683A; } #app .card.r-L { --rbg: #D9B800; } #app .card.r-M { --rbg: #000; }
+#app .card.r-E { --pkbg: linear-gradient(135deg, #9C6230, #F0C79A 45%, #C98A4B 60%, #8A5426); }
+#app .card .face, #app .stk .card .face, #app .gst .card .face { border: .32em solid transparent !important; background: var(--pkbg, var(--pk)) border-box !important; }
+#app .card .pcf .pc-art::after { inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.55) 45%, rgba(0,0,0,.88)); }
 #app .card .pcf .pc-art .gen { background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--rbg) 62%, #fff), var(--rbg) 78%); color: rgba(255,255,255,.6); }
-#app .card.r-L .pcf .pc-nm { color: #000; }
-#app .card.r-M .pcf .pc-art::after { background: linear-gradient(180deg, transparent, rgba(0,0,0,.6) 38%, #000 74%); }
+/* Recto : nom de la rareté au-dessus des étoiles, centré en bas */
+.pcf .pc-rb { position: absolute; left: 0; right: 0; bottom: 4.5cqw; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; }
+.pcf .pc-rb .pc-r { position: static; font-size: 3.6cqw; }
+.pcf .pc-rb .pc-st { position: static; }
+#app .card .pcf .pc-rb .pc-r { background: var(--pkbg, var(--pk)); }
+#app .card.r-M .pcf .pc-rb .pc-r { color: #FCD900; border-color: #FCD900; }
+.pcf .pc-nm { bottom: 25cqw; }
 #app .vt-box .vt-dl { margin-top: 4px; }
 #app .vt-box .vt-cards { justify-content: center; flex-wrap: wrap; width: 100%; }
 #app .vt-box .vt-gift { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; font-weight: 700; font-size: 13px; }
 #app .vt-box .vt-gift .ico { width: 26px; height: 26px; }
 
-/* Verso : fond teinté de la couleur de rareté, assorti à la pill */
-#app .card .pcb:not(.gift) { background: var(--rtint, #E4EBFE) !important; }
-#app .card.r-M .pcb:not(.gift) { color: #FCD900; }
-#app .card.r-M .pcb:not(.gift) .pcb-h span, #app .card.r-M .pcb:not(.gift) .pcb-f .big { color: #FCD900; }
-#app .card.r-M .pcb:not(.gift) .pc-st.sm i { background: #555; } #app .card.r-M .pcb:not(.gift) .pc-st.sm i.on { background: #FCD900; }
-#app .card.r-M .pcb .pc-r { border-color: #FCD900; }
-#app .card.r-M .pcb:not(.gift) .pcq-t, #app .card.r-M .pcb:not(.gift) .bk-more { color: #fff; }
+/* Verso : blanc, le cadre porte la couleur */
+#app .card .pcb:not(.gift) { background: #fff !important; }
+#app .card .pcb:not(.gift) .bk-row { background: #F1F2F4; }

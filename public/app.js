@@ -322,7 +322,7 @@ const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)
 function frontHTML(c) {
   const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
     : `<div class="pc-art"><div class="gen">${c.fam === "v" ? ic("car") : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
-  return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}${starsHTML(c.r)}<div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
+  return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<div class="pc-rb"><span class="pc-r">${RL(c.r)}</span>${starsHTML(c.r)}</div><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
 const packN = () => (ACC && ACC.card && CARDS[ACC.card] && myFacts() < 3) ? Math.max(1, CFG.packSize - 2) : CFG.packSize; // 2 cartes de moins tant que la fiche n'a pas 3 infos
