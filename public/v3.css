@@ -517,8 +517,6 @@ body[data-tab="album"] .sq-back, body[data-tab="quiz"] .sq-back, body[data-tab="
 .ev-row { border: 2px solid #F1F2F4; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
 .ev-row .mini-btn { align-self: flex-end; }
 .vt-av.cup-av { background: #000; color: #FCD900; } .vt-av.cup-av .ico { width: 20px; height: 20px; }
-#app .page.sec-full { box-shadow: inset 0 0 0 5px #FCD900, inset 0 0 0 7px #000; }
-#app .gsec.sec-full { box-shadow: 0 5px 0 #000, inset 0 0 0 4px #FCD900 !important; }
 
 /* ═════ V3.32 : défis du jour + question du jour côte à côte ═════ */
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; align-items: stretch; }
@@ -690,3 +688,23 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .sec-head > .sec-stamp { position: absolute; top: 50%; right: 16px; margin-top: -27px; }
 @keyframes secStamp { from { transform: rotate(-30deg) scale(1.8); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sec-stamp { animation: none; } }
+/* V3.52 : section complète = « sceau noir » (case noire, titre jaune, badge Complète, cartes bordées de jaune, étoiles) */
+#app .gsec.sec-full { background: #000 !important; color: #fff; box-shadow: 0 5px 0 #000 !important; }
+#app .gsec.sec-full .gsec-h { align-items: center; }
+#app .gsec.sec-full .gsec-h b { color: #FCD900; }
+.sec-seal { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; justify-self: end; background: #FCD900; color: #000; border-radius: 999px; padding: 3px 11px 3px 4px; font-style: italic; font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; line-height: 1.3; }
+.sec-seal i { width: 19px; height: 19px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; flex: none; }
+.sec-seal .ico { width: 12px; height: 12px; stroke-width: 3.4; }
+#app .gsec.sec-full .gst .card .face, #app .page.sec-full .stk .card .face { border-color: #FCD900 !important; }
+.sec-stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 1; }
+.sec-stars b { position: absolute; width: 12px; height: 12px; background: #FCD900; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: secTw 1.8s ease-in-out var(--d) infinite; }
+@keyframes secTw { 50% { transform: scale(.3) rotate(45deg); opacity: .25; } }
+#app .gsec.sec-full.pop .gst { animation: secPop .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(var(--i, 0) * .08s); }
+@keyframes secPop { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+#app .page.sec-full { background: #000 !important; }
+#app .page.sec-full .sec-head { background: #000; color: #FCD900; border-bottom: 3px solid #FCD900; }
+#app .page.sec-full .sec-head::after { display: none; }
+#app .page.sec-full .sec-head p { color: #fff; }
+#app .page.sec-full .sec-head .sec-seal { margin-top: 8px; }
+#app .page.sec-full .pg-num { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .sec-stars b, #app .gsec.sec-full.pop .gst { animation: none; } }
