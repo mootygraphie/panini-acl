@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V3.49 · 04/12/2026";
+const VERSION = "V3.50 · 04/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1081,8 +1081,8 @@ function renderGrid() {
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div>
     <button class="wl-link" data-wlopen>${ic("search")}${t("wl_t")} · ${wantN()}</button></div>
-    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const W = myWant(), full = got === s.items.length; return `<section class="gsec${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span>${full ? secStamp() : ""}<i><u style="width:${got / s.items.length * 100}%"></u></i></div>
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div></section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const W = myWant(), full = got === s.items.length; return `<section class="gsec${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b><span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i></div>
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty${W[c.k] ? " wanted" : ""}" data-mk="${esc(c.k)}" role="button" tabindex="0">${W[c.k] ? `<span class="wtag">${t("want_tag")}</span>` : ""}<span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStamp() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
