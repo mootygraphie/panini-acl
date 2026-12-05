@@ -813,3 +813,7 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .card .pcb:not(.gift) .bk-row { background: #F1F2F4; }
 /* Section complète : le cadre de rareté reste visible, la complétion devient un liseré jaune extérieur */
 #app .gsec.sec-full .gst .card .face, #app .page.sec-full .stk .card .face { border-color: transparent !important; box-shadow: 0 0 0 .14em #FCD900 !important; }
+/* Recto : uniquement le nom de la rareté, centré (les étoiles restent au verso) */
+#app .card .pcf .pc-rb .pc-st { display: none; }
+#app .card .pcf .pc-rb .pc-r { font-size: 4.2cqw; padding: 1.2cqw 3.4cqw; }
+#app .card .pcf .pc-nm { bottom: 17cqw; }
