@@ -125,7 +125,7 @@ async function checkAch(uid, ctx) {
     db.ref("sections").once("value").then(s => s.val() || {}),
   ]);
   const bySec = {};
-  cards.forEach(x => { (bySec[x.sec] = bySec[x.sec] || []).push(x); });
+  cards.forEach(x => { [...new Set([x.sec, x.sec2, x.sec3].filter(Boolean))].forEach(sc => { (bySec[sc] = bySec[sc] || []).push(x); }); }); // une carte peut être dans 2 ou 3 sections
   const svc = Object.keys(secs).filter(s => bySec[s] && bySec[s].length && bySec[s].every(x => c[x.id] > 0)).length;
   const val = { pk: P.pk || 0, pct: cards.length ? Math.floor((P.own || 0) / cards.length * 100) : 0, lg: P.lg || 0, qp: P.qp || 0, qbest: P.qbest || 0, tr: P.tr || 0, pa: P.pa || 0, svc };
   const fresh = ACH.filter(a => !got[a.id] && val[a.k] >= a.n);

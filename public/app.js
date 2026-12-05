@@ -186,6 +186,8 @@ function rarOf(yr) {
 const surname = n => String(n || "").trim().split(/\s+/).slice(1).join(" ") || String(n || "");
 // personnes : « Prénom NOM » d'office (prénom capitalisé, nom de famille en majuscules)
 const normName = n => { const w = String(n || "").trim().split(/\s+/); if (w.length < 2) return String(n || "").trim(); const cap = x => x.split("-").map(y => y.charAt(0).toUpperCase() + y.slice(1).toLowerCase()).join("-"); return cap(w[0]) + " " + w.slice(1).join(" ").toUpperCase(); };
+// Catégories : une personne peut être dans 2 ou 3 sections (sec = principale, sec2/sec3 = en plus)
+const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]))];
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
@@ -193,7 +195,8 @@ function build() {
     .map(([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? normName(c.name || "?") : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
-  SECLIST.forEach(s => { s.items = ALL.filter(c => c.sec === s.id); });
+  const inSec = (a, b) => (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n);
+  SECLIST.forEach(s => { s.items = ALL.filter(c => secsOf(c).includes(s.id)).sort(inSec); });
 }
 const ownedN = () => ALL.filter(c => myC()[c.k]).length;
 const hasQuiz = k => !!(QUIZ[k] && QUIZ[k].s && (QUIZ[k].s.fr || QUIZ[k].s.en || QUIZ[k].s.de));
@@ -347,7 +350,7 @@ function quizBackHTML(c) {
 function backHTML(c, part) {
   if (part === "gift") return giftBackHTML(c);
   if (part === "q" && quizOpen(c)) return quizBackHTML(c);
-  const sec = SECS[c.sec] || {}, mine = ACC && ACC.card === c.k;
+  const sec = { name: secsOf(c).map(x => loc(SECS[x].name)).join(" · ") }, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
@@ -575,7 +578,7 @@ const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2)
 function viewSig(tab) {
   try {
     if (tab === "home") { const pk = packInfo(), tk = rkTop(HRK); return JSON.stringify([tk.L.slice(0, 3), tk.me, pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup()]); }
-    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
+    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.sec2, c.sec3, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
   } catch (e) {}
   return null;
 }
@@ -1089,7 +1092,7 @@ function gridItems() {
   return ALL.filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
 }
 function renderGrid() {
-  const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => c.sec === s.id) })).filter(x => x.its.length);
+  const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => secsOf(c).includes(s.id)).sort((a, b) => s.items.indexOf(a) - s.items.indexOf(b)) })).filter(x => x.its.length);
   const f = [["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
@@ -1912,7 +1915,7 @@ function adUserSheet(u) {
 function adCards() {
   const all = Object.entries(CARDS).map(([k, c]) => ({ k, ...c }));
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_cards")} · ${all.length}</h3><span class="row"><button class="cta ghost small" data-adc="rar">${ic("refresh")}${t("ad_recalc_rar")}</button><button class="cta ghost small" data-adc="stats">${ic("refresh")}${t("ad_recalc_stats")}</button><button class="cta small" data-adc="new">${ic("plus")}${t("ad_new_card")}</button></span></div>
-    ${SECLIST.map(s => { const cs = all.filter(c => c.sec === s.id).sort((a, b) => (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")); return `<h4 class="grp">${esc(loc(s.name))} · ${cs.length}</h4>
+    ${SECLIST.map(s => { const cs = all.filter(c => c.sec === s.id || c.sec2 === s.id || c.sec3 === s.id).sort((a, b) => (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")); return `<h4 class="grp">${esc(loc(s.name))} · ${cs.length}</h4>
       ${cs.length ? `<div class="ad-cards">${cs.map(c => `<button class="ad-card${c.active === false ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}<small>${t("quiz")} ${hasQuiz(c.k) ? "✓" : "—"}${c.rf ? " · " + t("ad_rar_forced") : ""}</small></button>`).join("")}</div>` : `<p class="hint left">${t("ad_sec_empty")}</p>`}`; }).join("")}
     ${all.filter(c => !SECS[c.sec]).length ? `<h4 class="grp">${t("ad_no_sec")}</h4><div class="ad-cards">${all.filter(c => !SECS[c.sec]).map(c => `<button class="ad-card" data-adc="edit" data-k="${esc(c.k)}"><div class="stk-empty"><span class="nm2">${esc(c.name)}</span></div></button>`).join("")}</div>` : ""}</div>`;
 }
@@ -1928,6 +1931,7 @@ async function adCardSheet(k) {
     <div class="cols"><div>
       <label>${t("ad_name")}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label>
       <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
+      <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
       <label>${t("ad_role_fr")}<input name="role_fr" maxlength="60" value="${esc((c.role || {}).fr || "")}"></label>
       <label>${t("ad_role_en")}<input name="role_en" maxlength="60" value="${esc((c.role || {}).en || "")}"></label>
       <label>${t("ad_role_de")}<input name="role_de" maxlength="60" value="${esc((c.role || {}).de || "")}"></label>
@@ -1971,7 +1975,8 @@ async function adCardSheet(k) {
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || (fam === "e" ? rarOf(f.yr.value) : "C");
-    const card = { sec: f.sec.value, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
+    const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
+    const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
       facts: [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
       ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, since: okSince(f.since.value) ? f.since.value : null, ev: f.cev.value || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
