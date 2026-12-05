@@ -818,3 +818,20 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .card .pcf .pc-rb .pc-r { font-size: 4.2cqw; padding: 1.2cqw 3.4cqw; }
 #app .card .pcf .pc-nm { bottom: 17cqw; }
 #app .card .pcf .pc-nm { left: 6cqw; right: 6cqw; text-align: center; }
+/* V4 sections (grille) : bandeau noir de progression, même principe que « Mon album » */
+#app .gsec { overflow: hidden; }
+#app .gsec.sec-full { background: var(--soft-card) !important; color: inherit; }
+#app .gsec.sec-full .gst .card .face { box-shadow: none !important; }
+#app .gsec.sec-full .sec-stars { display: none; }
+#app .gsec-h.sbd { display: block; position: relative; margin: -16px -16px 16px; height: 54px; background: #fff; border-bottom: 2.5px solid #000; overflow: hidden; }
+#app .sbd .lvl { position: absolute; inset: 0; background: #000; clip-path: polygon(0 0, calc(var(--p) + 14px) 0, calc(var(--p) - 14px) 100%, 0 100%); animation: v3reveal 1.1s cubic-bezier(.3,.9,.3,1) both; }
+#app .sbd .tx, #app .sbd .inv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px; }
+#app .sbd .inv { clip-path: polygon(0 0, calc(var(--p) + 14px) 0, calc(var(--p) - 14px) 100%, 0 100%); animation: v3reveal 1.1s cubic-bezier(.3,.9,.3,1) both; pointer-events: none; }
+#app .sbd.zero .lvl, #app .sbd.zero .inv { display: none; }
+#app .sbd.full .lvl, #app .sbd.full .inv { clip-path: none; animation: none; }
+#app .sbd b { font-size: 17px; font-weight: 900; font-style: italic; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app .sbd .cnt { font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#app .sbd .tx b, #app .sbd .tx .cnt { color: #000; }
+#app .sbd .inv b { color: #FCD900; } #app .sbd .inv .cnt { color: #fff; }
+:root[data-theme="dark"] #app .gsec-h.sbd { background: #1b1b1b; border-bottom-color: #333; }
+:root[data-theme="dark"] #app .sbd .tx b, :root[data-theme="dark"] #app .sbd .tx .cnt { color: #fff; }

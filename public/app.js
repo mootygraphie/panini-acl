@@ -594,6 +594,9 @@ function refreshProg() { const box = document.querySelector("#view .vg-prog"); i
 
 /* ═════════ V3.31 : rendez-vous (question du jour, heure dorée, événements, anniversaires, coupe des services), bourse aux doubles, sections complètes ═════════ */
 const SEC_POP = new Set(); // sections complètes déjà animées pendant cette visite
+// Bandeau de section (vue grille) : se remplit de noir comme « Mon album », texte jaune/blanc sous le noir, entièrement noir + badge une fois complète
+const secBand = (name, got, tot) => { const full = got >= tot && tot > 0, p = tot ? Math.round(got / tot * 100) : 0, r = full ? secSeal() : `<span class="cnt">${got} / ${tot}</span>`, row = `<b>${esc(name)}</b>${r}`;
+  return `<div class="gsec-h sbd${full ? " full" : ""}${got ? "" : " zero"}" style="--p:${p}%"><span class="lvl"></span><div class="tx">${row}</div><div class="inv" aria-hidden="true">${row}</div></div>`; };
 const secSeal = () => `<em class="sec-seal"><i>${ic("check")}</i>${t("sec_done_rb")}</em>`;
 const secStars = () => `<span class="sec-stars" aria-hidden="true">${[[6, 10, 0], [88, 6, .5], [94, 58, 1], [3, 66, 1.4], [52, 3, .8], [72, 92, 1.2], [30, 96, .3]].map(([x, y, d]) => `<b style="left:${x}%;top:${y}%;--d:${d}s"></b>`).join("")}</span>`;
 const secPop = k => { if (SEC_POP.has(k)) return ""; SEC_POP.add(k); return " pop"; };
@@ -1090,7 +1093,7 @@ function renderGrid() {
   const f = [["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
-    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}"><div class="gsec-h"><b>${esc(loc(s.name))}</b>${full ? secSeal() : `<span>${got} / ${s.items.length}</span><i><u style="width:${got / s.items.length * 100}%"></u></i>`}</div>
+    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}">${secBand(loc(s.name), got, s.items.length)}
       <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
