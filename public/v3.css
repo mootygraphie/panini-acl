@@ -1284,7 +1284,7 @@ details.annd > summary::-webkit-details-marker { display: none; }
 details.annd[open] .annd-chev { transform: rotate(-135deg) translate(-2px, -2px); }
 details.annd .annd-n { margin-left: auto; }
 .annd-l { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; }
+details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behavior: contain; padding-right: 12px; margin-right: -6px; scrollbar-gutter: stable; scrollbar-width: thin; -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent); padding-top: 6px; padding-bottom: 6px; }
 .annd-h b { font-size: 20px; }
 /* archives : recherche + onglets admin sur 6 */
 .arch-q { display: flex; align-items: center; gap: 8px; border: 2px solid #000; border-radius: 12px; padding: 4px 12px; margin-bottom: 12px; background: var(--bg2, #fff); }
