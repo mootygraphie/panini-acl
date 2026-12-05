@@ -56,13 +56,27 @@ const FLAGS = {
   de: '<svg class="flag" viewBox="0 0 5 3" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#DD0000" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>',
 };
 /* langues parlées : drapeaux ronds stylisés */
-const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "pl", "ro"];
+const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "kea", "pl", "ro", "el", "hr", "sr", "sq", "tr", "ru", "uk", "cs", "hu", "sv", "da", "fi", "ar", "zh", "ja"];
+const LG_NAT = { lb: "Lëtzebuergesch", fr: "Français", de: "Deutsch", en: "English", pt: "Português", it: "Italiano", es: "Español", nl: "Nederlands", kea: "Kriolu", pl: "Polski", ro: "Română", el: "Ελληνικά", hr: "Hrvatski", sr: "Srpski", sq: "Shqip", tr: "Türkçe", ru: "Русский", uk: "Українська", cs: "Čeština", hu: "Magyar", sv: "Svenska", da: "Dansk", fi: "Suomi", ar: "العربية", zh: "中文", ja: "日本語" };
+const lgLoc = l => { try { return new Intl.DisplayNames([LANG], { type: "language" }).of(l) || ""; } catch (e) { return ""; } }; // pour la recherche (« allemand » trouve Deutsch)
 const LFLAG = (() => { const h = c => c.map((x, i) => `<rect y="${i * 20 / c.length}" width="20" height="${20 / c.length + .1}" fill="${x}"/>`).join(""), v = c => c.map((x, i) => `<rect x="${i * 20 / c.length}" width="${20 / c.length + .1}" height="20" fill="${x}"/>`).join("");
+  const nord = (bg, cr, inn) => `<rect width="20" height="20" fill="${bg}"/><path stroke="${cr}" stroke-width="${inn ? 5 : 3.4}" d="M7.5 0v20M0 10h20"/>${inn ? `<path stroke="${inn}" stroke-width="2.4" d="M7.5 0v20M0 10h20"/>` : ""}`;
   return { lb: h(["#EF3340", "#fff", "#00A3E0"]), fr: v(["#002395", "#fff", "#ED2939"]), de: h(["#000", "#DD0000", "#FFCE00"]), it: v(["#009246", "#fff", "#CE2B37"]), nl: h(["#AE1C28", "#fff", "#21468B"]), pl: h(["#fff", "#DC143C"]), ro: v(["#002B7F", "#FCD116", "#CE1126"]),
+    ru: h(["#fff", "#0039A6", "#D52B1E"]), uk: h(["#0057B7", "#FFD700"]), hu: h(["#CE2939", "#fff", "#477050"]), sr: h(["#C6363C", "#0C4076", "#fff"]),
+    hr: h(["#FF0000", "#fff", "#171796"]) + '<rect x="7.4" y="6" width="5.2" height="6.4" rx="1" fill="#fff" stroke="#FF0000" stroke-width=".6"/><path fill="#FF0000" d="M7.4 6h1.7v1.6H7.4zM10.9 6h1.7v1.6h-1.7zM9.1 7.6h1.8v1.6H9.1zM7.4 9.2h1.7v1.6H7.4zM10.9 9.2h1.7v1.6h-1.7z"/>',
     es: '<rect width="20" height="20" fill="#AA151B"/><rect y="5" width="20" height="10" fill="#F1BF00"/>',
     pt: '<rect width="20" height="20" fill="#DA291C"/><rect width="8" height="20" fill="#046A38"/><circle cx="8" cy="10" r="3.2" fill="#FFE900" stroke="#DA291C" stroke-width=".8"/>',
-    en: '<rect width="20" height="20" fill="#012169"/><path stroke="#fff" stroke-width="4" d="M0 0l20 20M20 0L0 20"/><path stroke="#C8102E" stroke-width="1.4" d="M0 0l20 20M20 0L0 20"/><path stroke="#fff" stroke-width="6" d="M10 0v20M0 10h20"/><path stroke="#C8102E" stroke-width="3.4" d="M10 0v20M0 10h20"/>' }; })();
-const lflag = l => LFLAG[l] ? `<span class="lfl" title="${esc(t("lg_" + l))}"><svg viewBox="0 0 20 20" aria-hidden="true">${LFLAG[l]}</svg></span>` : "";
+    en: '<rect width="20" height="20" fill="#012169"/><path stroke="#fff" stroke-width="4" d="M0 0l20 20M20 0L0 20"/><path stroke="#C8102E" stroke-width="1.4" d="M0 0l20 20M20 0L0 20"/><path stroke="#fff" stroke-width="6" d="M10 0v20M0 10h20"/><path stroke="#C8102E" stroke-width="3.4" d="M10 0v20M0 10h20"/>',
+    kea: '<rect width="20" height="20" fill="#003893"/><rect y="11" width="20" height="4" fill="#fff"/><rect y="12.3" width="20" height="1.4" fill="#CF2027"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle cx="${(7.5 + 4 * Math.cos(i * .628)).toFixed(2)}" cy="${(13 + 4 * Math.sin(i * .628)).toFixed(2)}" r=".75" fill="#F7D116"/>`).join(""),
+    el: '<rect width="20" height="20" fill="#0D5EAF"/>' + [1, 3, 5, 7].map(i => `<rect y="${i * 2.22}" width="20" height="2.22" fill="#fff"/>`).join("") + '<rect width="11.1" height="11.1" fill="#0D5EAF"/><path stroke="#fff" stroke-width="2.22" d="M5.55 0v11.1M0 5.55h11.1"/>',
+    sq: '<rect width="20" height="20" fill="#E41E20"/><path fill="#000" d="M10 4.5l1.6 2.2 2.8-1.4-.6 3 2.4 1.2-2.6 1.3.8 2.8-2.9-.8L10 15.5l-1.5-2.7-2.9.8.8-2.8L3.8 9.5l2.4-1.2-.6-3 2.8 1.4z"/>',
+    tr: '<rect width="20" height="20" fill="#E30A17"/><circle cx="8.2" cy="10" r="4.6" fill="#fff"/><circle cx="9.3" cy="10" r="3.7" fill="#E30A17"/><path fill="#fff" d="M13.6 10l-2.2.7 1.4-1.9v2.4l-1.4-1.9z"/>',
+    cs: h(["#fff", "#D7141A"]) + '<path fill="#11457E" d="M0 0l10 10L0 20z"/>',
+    sv: nord("#006AA7", "#FECC00"), da: nord("#C8102E", "#fff"), fi: nord("#fff", "#003580"),
+    ar: '<rect width="20" height="20" fill="#0F7A4A"/><text x="10" y="14.3" font-size="10" text-anchor="middle" fill="#fff" font-family="serif" font-weight="700">ع</text>',
+    zh: '<rect width="20" height="20" fill="#DE2910"/><path fill="#FFDE00" d="M6 3.5l1 3 3.1.1-2.5 1.9.9 3-2.5-1.8-2.6 1.8.9-3-2.5-1.9 3.1-.1z"/>',
+    ja: '<rect width="20" height="20" fill="#fff"/><circle cx="10" cy="10" r="4.6" fill="#BC002D"/>' }; })();
+const lflag = l => LFLAG[l] ? `<span class="lfl" title="${esc(LG_NAT[l] || l)}"><svg viewBox="0 0 20 20" aria-hidden="true">${LFLAG[l]}</svg></span>` : "";
 const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch" };
 const pushOn = () => { try { return localStorage.getItem("acl_push") === "1" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
 const pushSwitch = () => `<button class="tgl" data-push-tgl role="switch" aria-checked="${pushOn()}"><span>${t("notif_push")}</span><i><b></b></i></button>`;
@@ -641,13 +655,26 @@ const fmtBd = (md, y) => new Intl.DateTimeFormat(LANG, { day: "numeric", month: 
 function annivToday() { // anniversaires du jour : perso (date de naissance publique) puis pro (entrée à l'ACL)
   const iso = new Date(dayNum() * 864e5).toISOString(), y = +iso.slice(0, 4), md = iso.slice(5, 10), leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
   const isDay = d => d === md || (!leap && md === "02-28" && d === "02-29");
-  const perso = ALL.filter(c => c.fam === "e" && isDay(c.bd)).map(c => ({ c, p: true }));
+  const perso = ALL.filter(c => c.fam === "e" && isDay(c.bd)).map(c => ({ c, p: true, n: +c.by ? y - +c.by : 0 }));
   return perso.concat(ALL.filter(c => c.fam === "e" && okSince(c.since) && isDay(c.since.slice(5)) && +c.since.slice(0, 4) < y).map(c => ({ c, n: y - +c.since.slice(0, 4) })));
 }
 const face = c => `<span class="fc-av">${c.ph ? photo(c) : `<b>${esc(ini(c.n))}</b>`}</span>`;
+let ANNV = +new URLSearchParams(location.search).get("annv") || 1; // variante de présentation (maquettes)
+const annIc = p => p ? `<span class="aic p">${ic("cake")}</span>` : `<span class="aic w">ACL</span>`;
+const annSub = (p, n) => p ? (n ? t("annd_age", n) : t("annd_p")) : t("annd_yrs", n);
+const annNum = (p, n) => n ? `<span class="anum"><b>${n}</b><small>${t("annd_ans", n)}</small></span>` : "";
 function annivHTML() {
   const L = annivToday(); if (!L.length) return "";
-  return `<div class="v3-box annd"><div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b></div>${L.map(({ c, n, p }) => `<div class="annd-r"${myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : ""}>${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${p ? t("annd_p") : t("annd_w", n)}</small></span><span class="annd-tag ${p ? "p" : "w"}">${p ? t("annd_tag_p") : t("annd_tag_w")}</span></div>`).join("")}</div>`;
+  const tap = c => myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : "", sec = c => esc(loc((SECS[c.sec] || {}).name));
+  const head = `<div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b></div>`;
+  const V = {
+    1: () => L.map(({ c, n, p }) => `<div class="annd-r"${tap(c)}>${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${annSub(p, n)}</small></span>${annIc(p)}</div>`).join(""),
+    2: () => L.map(({ c, n, p }) => `<div class="annd-r"${tap(c)}><span class="av-ph">${face(c)}${annIc(p)}</span><span class="ann-t"><b>${esc(c.n)}</b><small>${sec(c)}</small></span>${annNum(p, n) || `<span class="anum c">${ic("gift")}</span>`}</div>`).join(""),
+    3: () => `<div class="av3-l">${L.map(({ c, n, p }) => `<div class="av3-c ${p ? "p" : "w"}"${tap(c)}>${annIc(p)}<span class="av3-ph">${face(c)}</span><b>${esc(c.n.split(" ")[0])}</b>${n ? `<span class="av3-n">${n} <small>${t("annd_ans", n)}</small></span>` : `<span class="av3-n s">${t("annd_p")}</span>`}</div>`).join("")}</div>`,
+    4: () => L.map(({ c, n, p }) => `<div class="av4-t ${p ? "p" : "w"}"${tap(c)}><span class="av4-s">${annIc(p)}${n ? `<b>${n}</b><small>${t("annd_ans", n)}</small>` : ""}</span><span class="av4-b">${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${p ? t("annd_p") : sec(c)}</small></span></span></div>`).join(""),
+    5: () => `<div class="av5-g">${L.map(({ c, n, p }) => `<div class="av5-c ${p ? "p" : "w"}"${tap(c)}><span class="av5-ph">${face(c)}${annIc(p)}</span><b>${esc(c.n.split(" ")[0])}</b><span class="av5-n">${n ? `${n} ${t("annd_ans", n)}` : t("annd_p_s")}</span></div>`).join("")}</div>`,
+  };
+  return `<div class="v3-box annd av${ANNV}">${head}${(V[ANNV] || V[1])()}</div>`;
 }
 function eventsHTML() {
   return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
@@ -1944,17 +1971,28 @@ const profFromCard = c => ({ bd: c.bd ? `${c.by || 2000}-${c.bd}` : "", bdv: c.b
 const profFields = p => `<label>${t("bd")}<input name="bd" type="date" min="1920-01-01" max="${new Date().getFullYear() - 14}-12-31" value="${esc(p.guess ? "" : p.bd || "")}"></label>
   <div class="pf-l">${t("bd_show")}</div><div class="pf-seg" role="radiogroup">${["full", "dm", "none"].map(v => `<label class="pf-o"><input type="radio" name="bdv" value="${v}"${(p.bdv || "full") === v ? " checked" : ""}><span>${t("bdv_" + v)}</span></label>`).join("")}</div>
   <p class="hint left pf-prev" data-bdprev></p>
-  <div class="pf-l">${t("langs")}</div><div class="pf-lgs">${SPOKEN.map(l => `<button type="button" class="lgc" data-lgc="${l}" aria-pressed="${(p.lg || []).includes(l)}">${lflag(l)}<span>${t("lg_" + l)}</span></button>`).join("")}</div>
+  <div class="pf-l">${t("langs")}</div><div class="lgdd"><button type="button" class="lgdd-b" data-lgdd aria-haspopup="listbox" aria-expanded="false"><span class="lgdd-v"></span><i></i></button>
+    <div class="lgdd-p" hidden><div class="lgdd-s">${ic("search")}<input type="search" data-lgq placeholder="${esc(t("lg_search"))}" autocomplete="off"></div>
+    <div class="lgdd-l" role="listbox" aria-multiselectable="true">${SPOKEN.map(l => `<button type="button" role="option" class="lgo" data-lgc="${l}" data-q="${esc((LG_NAT[l] + " " + lgLoc(l) + " " + l).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())}" aria-pressed="${(p.lg || []).includes(l)}" aria-selected="${(p.lg || []).includes(l)}"><span class="lgo-c"></span>${lflag(l)}<span class="lgo-n">${esc(LG_NAT[l])}</span></button>`).join("")}<p class="lgdd-0" hidden>${t("lg_none")}</p></div>
+    <div class="lgdd-f"><button type="button" class="cta small" data-lgok>OK</button></div></div></div>
   <button type="button" class="tgl pf-tgl" data-lgv role="switch" aria-checked="${p.lgv !== false}"><span>${t("lgv")}</span><i><b></b></i></button>`;
 const profRead = f => ({ bd: /^\d{4}-\d\d-\d\d$/.test(f.bd.value) ? f.bd.value : "", bdv: (f.querySelector('input[name="bdv"]:checked') || {}).value || "full", lg: [...f.querySelectorAll('[data-lgc][aria-pressed="true"]')].map(b => b.dataset.lgc), lgv: f.querySelector("[data-lgv]").getAttribute("aria-checked") === "true" });
 function profBind(f, onChange) {
   const prev = () => { const p = profRead(f), el = f.querySelector("[data-bdprev]"); if (el) el.textContent = !p.bd ? t("bd_prev_empty") : p.bdv === "none" ? t("bd_prev_none") : t("bd_prev", fmtBd(p.bd.slice(5), p.bdv === "full" ? +p.bd.slice(0, 4) : 0)); if (onChange) onChange(); };
-  f.addEventListener("click", e => { const b = e.target.closest("[data-lgc]"); if (b) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); prev(); }
+  const dd = f.querySelector(".lgdd"), pan = dd.querySelector(".lgdd-p"), btn = dd.querySelector("[data-lgdd]"), q = dd.querySelector("[data-lgq]");
+  const showV = () => { const L = profRead(f).lg; dd.querySelector(".lgdd-v").innerHTML = L.length ? `<span class="lgdd-fl">${L.slice(0, 5).map(lflag).join("")}</span><span class="lgdd-t">${esc(L.map(l => LG_NAT[l]).join(", "))}</span>` : `<span class="lgdd-ph">${t("lg_pick")}</span>`; };
+  const openDd = o => { pan.hidden = !o; btn.setAttribute("aria-expanded", o); if (o) { q.value = ""; filt(); setTimeout(() => q.focus(), 30); } };
+  const filt = () => { const v = q.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); let n = 0; dd.querySelectorAll(".lgo").forEach(o => { const ok = !v || o.dataset.q.includes(v); o.hidden = !ok; n += ok; }); dd.querySelector(".lgdd-0").hidden = n > 0; };
+  q.addEventListener("input", filt); q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const o = dd.querySelector(".lgo:not([hidden])"); if (o) o.click(); } if (e.key === "Escape") openDd(false); });
+  document.addEventListener("click", e => { if (!dd.isConnected) return; if (!pan.hidden && !dd.contains(e.target)) openDd(false); });
+  showV();
+  f.addEventListener("click", e => { if (e.target.closest("[data-lgdd]")) { openDd(pan.hidden); return; } if (e.target.closest("[data-lgok]")) { openDd(false); return; }
+    const b = e.target.closest("[data-lgc]"); if (b) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); b.setAttribute("aria-selected", on); showV(); prev(); }
     const g = e.target.closest("[data-lgv]"); if (g) { g.setAttribute("aria-checked", g.getAttribute("aria-checked") !== "true"); prev(); } });
   f.addEventListener("input", e => { if (e.target.name === "bd" || e.target.name === "bdv") prev(); }); f.addEventListener("change", e => { if (e.target.name === "bdv") prev(); });
   prev();
 }
-const profSum = p => [p.bd ? fmtBd(p.bd.slice(5), p.bdv === "full" ? +p.bd.slice(0, 4) : 0) + (p.bdv === "none" ? " (" + t("bdv_none").toLowerCase() + ")" : "") : "", p.lg.length ? p.lg.map(l => t("lg_" + l)).join(", ") : ""].filter(Boolean).join(" · ");
+const profSum = p => [p.bd ? fmtBd(p.bd.slice(5), p.bdv === "full" ? +p.bd.slice(0, 4) : 0) + (p.bdv === "none" ? " (" + t("bd_hidden") + ")" : "") : "", p.lg.length ? p.lg.map(l => LG_NAT[l]).join(", ") : ""].filter(Boolean).join(" · ");
 
 /* Ma fiche : infos du verso + quiz « 2 vérités 1 mensonge » */
 let ME_INFO = null;

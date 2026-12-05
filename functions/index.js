@@ -268,7 +268,7 @@ async function quizPlayed(card) {
   const all = (await db.ref("qs").once("value")).val() || {};
   return Object.values(all).filter(q => q && q[card]).length;
 }
-const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "pl", "ro"];
+const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "kea", "pl", "ro", "el", "hr", "sr", "sq", "tr", "ru", "uk", "cs", "hu", "sv", "da", "fi", "ar", "zh", "ja"];
 exports.myCard = onCall(async req => {
   const uid = need(req), d = req.data || {};
   const card = (await db.ref(`accounts/${uid}/card`).once("value")).val();
