@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.8 · 05/12/2026";
+const VERSION = "V4.9 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -394,21 +394,10 @@ function backHTML(c, part) {
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
-let GV = +new URLSearchParams(location.search).get("gv") || 0; // variante du verso Secret Santa (maquettes)
-const GT = new URLSearchParams(location.search).get("gt") === "1" ? " tint" : ""; // teinte selon la rareté (maquettes)
 function giftBackHTML(c) {
   const foot = `<div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div>`;
-  const F = giftFacts(c);
-  if (GV === 1) return `<div class="face-in pcb gift gv1${GT}"><div class="gv1-rib"></div><div class="gv1-rib h"></div><div class="gv1-tag"><span class="gv1-hole"></span><div class="gv1-k">${ic("gift")}${t("gv_for")}</div><b class="gv1-n">${esc(pcFlat(c))}</b>
-    <div class="gv1-l">${F.map(f => `<div class="gv1-r"><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></div>`).join("")}</div></div>${foot}</div>`;
-  if (GV === 2) return `<div class="face-in pcb gift gv2${GT}"><div class="gv2-bow"><i></i><i></i><b></b></div><div class="gv2-lab"><div class="gv2-k">${t("gv_wish")}</div><b class="gv2-n">${esc(pcFlat(c))}</b>
-    <ul class="gv2-l">${F.map(f => `<li><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></li>`).join("")}</ul></div>${foot}</div>`;
-  if (GV === 3) return `<div class="face-in pcb gift gv3${GT}"><div class="gv3-h"><span class="gv3-st">★</span><div><div class="gv3-k">Secret Santa</div><b class="gv3-n">${esc(pcFlat(c))}</b></div></div>
-    <div class="gv3-l">${F.map(f => `<div class="gv3-r"><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></div>`).join("")}</div>${foot}</div>`;
-  return `<div class="face-in pcb gift"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
-    <div class="pcb-gt">${ic("gift")}${t("me_gift_t")}</div>
-    <div class="bk-facts">${factRows(c, "gift")}</div>
-    ${foot}</div>`;
+  return `<div class="face-in pcb gift gv1"><div class="gv1-rib"></div><div class="gv1-rib h"></div><div class="gv1-tag"><span class="gv1-hole"></span><div class="gv1-k">${ic("gift")}${t("gv_for")}</div><b class="gv1-n">${esc(pcFlat(c))}</b>
+    <div class="gv1-l">${giftFacts(c).map(f => `<div class="gv1-r"><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></div>`).join("")}</div></div>${foot}</div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;

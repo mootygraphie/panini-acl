@@ -1294,8 +1294,7 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 #app .seg.six button { font-size: 12px; padding: 9px 2px; }
 @media (max-width: 560px) { #app .seg.six { grid-template-columns: repeat(3, 1fr); } }
 
-/* ═════ verso Secret Santa : 3 variantes ═════ */
-/* 1 · papier cadeau : rayures jaunes et noires, ruban, étiquette blanche */
+/* ═════ verso Secret Santa : papier cadeau ═════ */
 #app .pcb.gv1 { background: repeating-linear-gradient(135deg, #FCD900 0 3.2cqw, #FFE97A 3.2cqw 6.4cqw) !important; position: relative; padding: 7cqw 6cqw 5cqw; }
 .gv1-rib.h { top: 44%; bottom: auto; left: 0; right: 0; width: auto; height: 7cqw; transform: none; border: 0; border-top: .5cqw solid #000; border-bottom: .5cqw solid #000; }
 .gv1-rib { position: absolute; top: 0; bottom: 0; left: 50%; width: 7cqw; transform: translateX(-50%); background: #E4002B; border-left: .5cqw solid #000; border-right: .5cqw solid #000; }
@@ -1307,44 +1306,12 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .gv1-r { border-top: .35cqw dashed rgba(0,0,0,.3); padding-top: 1.4cqw; font-size: 3.6cqw; line-height: 1.25; color: #000; } .gv1-r span { display: block; font-size: 2.9cqw; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #666; }
 #app .pcb.gv1 .pcb-f { margin-top: 3cqw; background: #fff; border: .6cqw solid #000; border-radius: 2.4cqw; padding: 1cqw 3cqw; position: relative; }
 /* 2 · étiquette kraft avec nœud */
-#app .pcb.gv2 { background: #C9A06A radial-gradient(rgba(0,0,0,.08) .3cqw, transparent .4cqw) 0 0 / 2.4cqw 2.4cqw !important; padding: 5cqw 6cqw 5cqw; position: relative; }
-.gv2-bow { position: relative; height: 9cqw; margin-bottom: -3cqw; z-index: 1; }
-.gv2-bow i { position: absolute; top: 0; width: 11cqw; height: 7.5cqw; border: .7cqw solid #000; background: #E4002B; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
-.gv2-bow i:first-child { left: calc(50% - 11.5cqw); transform: rotate(-12deg); } .gv2-bow i:nth-child(2) { left: calc(50% + .5cqw); transform: rotate(12deg); }
-.gv2-bow b { position: absolute; left: 50%; top: 1.6cqw; width: 4.6cqw; height: 4.6cqw; margin-left: -2.3cqw; background: #E4002B; border: .7cqw solid #000; border-radius: 1.2cqw; }
-.gv2-lab { flex: 1; min-height: 0; background: #FFFBF0; border-radius: 2cqw; outline: .5cqw dashed #8A6A3D; outline-offset: -2.2cqw; padding: 6cqw 5.5cqw 4cqw; display: flex; flex-direction: column; gap: 1.2cqw; overflow: hidden; box-shadow: 0 .8cqw 0 rgba(0,0,0,.25); }
-.gv2-k { text-align: center; font-size: 3.1cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #8A6A3D; }
-.gv2-n { text-align: center; font-size: 6.6cqw; font-weight: 900; font-style: italic; line-height: 1; color: #2B1D0E; text-transform: uppercase; }
-.gv2-l { list-style: none; margin: 1.6cqw 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.6cqw; overflow-y: auto; scrollbar-width: none; }
-.gv2-l li { position: relative; padding-left: 5cqw; font-size: 3.7cqw; line-height: 1.25; color: #2B1D0E; } .gv2-l li::before { content: ""; position: absolute; left: 0; top: .8cqw; width: 2.6cqw; height: 2.6cqw; border: .45cqw solid #2B1D0E; border-radius: .6cqw; }
-.gv2-l li span { display: block; font-size: 2.9cqw; font-weight: 700; color: #8A6A3D; } .gv2-l li b { font-style: italic; }
-#app .pcb.gv2 .pcb-f { margin-top: 3cqw; color: #2B1D0E; }
 /* 3 · nuit étoilée */
-#app .pcb.gv3 { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #1B2A4E, #0B1122) !important; color: #fff; padding: 7cqw 6cqw 6cqw; }
-.gv3-h { display: flex; align-items: center; gap: 3cqw; padding-bottom: 3cqw; border-bottom: .5cqw solid #FCD900; }
-.gv3-st { flex: none; width: 10cqw; height: 10cqw; border-radius: 50%; background: #FCD900; color: #0B1122; display: grid; place-items: center; font-size: 6cqw; box-shadow: 0 0 4cqw rgba(252,217,0,.6); }
-.gv3-k { font-size: 3.2cqw; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; color: #FCD900; }
-.gv3-n { display: block; font-size: 6.6cqw; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; }
-.gv3-l { display: flex; flex-direction: column; gap: 2cqw; margin-top: 3cqw; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-.gv3-r { background: #16223F; border: .35cqw solid rgba(255,255,255,.22); border-radius: 2cqw; padding: 2cqw 3cqw; font-size: 3.8cqw; line-height: 1.25; } .gv3-r span { display: block; font-size: 2.8cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #FCD900; }
-#app .pcb.gv3 .pcb-f { color: #fff; margin-top: 3cqw; }
-#app .pcb.gv3 .pc-st i { background: rgba(255,255,255,.3); } #app .pcb.gv3 .pc-st i.on { background: #FCD900; }
-#app .pcb.gv2 .pc-st i { background: rgba(43,29,14,.3); } #app .pcb.gv2 .pc-st i.on { background: #2B1D0E; }
 
-/* verso Secret Santa : teinte selon la rareté */
-#app .card.r-C .pcb.gv1.tint { background: repeating-linear-gradient(135deg, #D5D8DE 0 3.2cqw, #EEF0F3 3.2cqw 6.4cqw) !important; } #app .card.r-C .gv1.tint .gv1-rib { background: #E4002B; } #app .card.r-C .gv1.tint .gv1-k { color: #7F848D; } #app .card.r-C .gv1.tint .gv1-hole { background: #D5D8DE; }
-#app .card.r-C .gv2.tint .gv2-bow i, #app .card.r-C .gv2.tint .gv2-bow b { background: #C9CCD2; }
-#app .card.r-C .pcb.gv3.tint { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #2B3039, #12151A) !important; } #app .card.r-C .gv3.tint .gv3-st { background: #E9EBEF; box-shadow: 0 0 4cqw #E9EBEF99; color: #0B1122; } #app .card.r-C .gv3.tint .gv3-k, #app .card.r-C .gv3.tint .gv3-r span { color: #E9EBEF; } #app .card.r-C .gv3.tint .gv3-h { border-color: #E9EBEF; } #app .card.r-C .gv3.tint .gv3-r { background: #2B3039; } #app .card.r-C .gv3.tint .pc-st i.on { background: #E9EBEF; }
-#app .card.r-R .pcb.gv1.tint { background: repeating-linear-gradient(135deg, #C2D2FB 0 3.2cqw, #E4EBFE 3.2cqw 6.4cqw) !important; } #app .card.r-R .gv1.tint .gv1-rib { background: #E4002B; } #app .card.r-R .gv1.tint .gv1-k { color: #3F63C9; } #app .card.r-R .gv1.tint .gv1-hole { background: #C2D2FB; }
-#app .card.r-R .gv2.tint .gv2-bow i, #app .card.r-R .gv2.tint .gv2-bow b { background: #6F8FE6; }
-#app .card.r-R .pcb.gv3.tint { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #1A2D66, #0A1330) !important; } #app .card.r-R .gv3.tint .gv3-st { background: #9DB4F3; box-shadow: 0 0 4cqw #9DB4F399; color: #0B1122; } #app .card.r-R .gv3.tint .gv3-k, #app .card.r-R .gv3.tint .gv3-r span { color: #9DB4F3; } #app .card.r-R .gv3.tint .gv3-h { border-color: #9DB4F3; } #app .card.r-R .gv3.tint .gv3-r { background: #1A2D66; } #app .card.r-R .gv3.tint .pc-st i.on { background: #9DB4F3; }
-#app .card.r-E .pcb.gv1.tint { background: repeating-linear-gradient(135deg, #F0C79A 0 3.2cqw, #FAE6CF 3.2cqw 6.4cqw) !important; } #app .card.r-E .gv1.tint .gv1-rib { background: #E4002B; } #app .card.r-E .gv1.tint .gv1-k { color: #9C6230; } #app .card.r-E .gv1.tint .gv1-hole { background: #F0C79A; }
-#app .card.r-E .gv2.tint .gv2-bow i, #app .card.r-E .gv2.tint .gv2-bow b { background: #C98A4B; }
-#app .card.r-E .pcb.gv3.tint { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #3B2312, #170C04) !important; } #app .card.r-E .gv3.tint .gv3-st { background: #F0C79A; box-shadow: 0 0 4cqw #F0C79A99; color: #0B1122; } #app .card.r-E .gv3.tint .gv3-k, #app .card.r-E .gv3.tint .gv3-r span { color: #F0C79A; } #app .card.r-E .gv3.tint .gv3-h { border-color: #F0C79A; } #app .card.r-E .gv3.tint .gv3-r { background: #3B2312; } #app .card.r-E .gv3.tint .pc-st i.on { background: #F0C79A; }
-#app .card.r-L .pcb.gv1.tint { background: repeating-linear-gradient(135deg, #FCD900 0 3.2cqw, #FFE97A 3.2cqw 6.4cqw) !important; } #app .card.r-L .gv1.tint .gv1-rib { background: #E4002B; } #app .card.r-L .gv1.tint .gv1-k { color: #E4002B; } #app .card.r-L .gv1.tint .gv1-hole { background: #FCD900; }
-#app .card.r-L .gv2.tint .gv2-bow i, #app .card.r-L .gv2.tint .gv2-bow b { background: #FCD900; }
-#app .card.r-L .pcb.gv3.tint { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #1B2A4E, #0B1122) !important; } #app .card.r-L .gv3.tint .gv3-st { background: #FCD900; box-shadow: 0 0 4cqw #FCD90099; color: #0B1122; } #app .card.r-L .gv3.tint .gv3-k, #app .card.r-L .gv3.tint .gv3-r span { color: #FCD900; } #app .card.r-L .gv3.tint .gv3-h { border-color: #FCD900; } #app .card.r-L .gv3.tint .gv3-r { background: #1B2A4E; } #app .card.r-L .gv3.tint .pc-st i.on { background: #FCD900; }
-#app .card.r-M .pcb.gv1.tint { background: repeating-linear-gradient(135deg, #3A0CA3 0 3.2cqw, #4B1FB8 3.2cqw 6.4cqw) !important; } #app .card.r-M .gv1.tint .gv1-rib { background: #FCD900; } #app .card.r-M .gv1.tint .gv1-k { color: #B5179E; } #app .card.r-M .gv1.tint .gv1-hole { background: #3A0CA3; }
-#app .card.r-M .gv2.tint .gv2-bow i, #app .card.r-M .gv2.tint .gv2-bow b { background: linear-gradient(120deg, #3a0ca3, #b5179e, #f72585); }
-#app .card.r-M .pcb.gv3.tint { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #3A0C7A, #0B0221) !important; } #app .card.r-M .gv3.tint .gv3-st { background: linear-gradient(135deg, #b5179e, #f72585); box-shadow: 0 0 4cqw #F7258599; color: #fff; } #app .card.r-M .gv3.tint .gv3-k, #app .card.r-M .gv3.tint .gv3-r span { color: #F72585; } #app .card.r-M .gv3.tint .gv3-h { border-color: #F72585; } #app .card.r-M .gv3.tint .gv3-r { background: #3A0C7A; } #app .card.r-M .gv3.tint .pc-st i.on { background: #F72585; }
-#app .card.r-M .gv1.tint .gv1-r span { color: #6a4c93; }
+/* papier cadeau : teinte selon la rareté */
+#app .card.r-C .pcb.gv1 { background: repeating-linear-gradient(135deg, #D5D8DE 0 3.2cqw, #EEF0F3 3.2cqw 6.4cqw) !important; } #app .card.r-C .gv1 .gv1-rib { background: #E4002B; } #app .card.r-C .gv1 .gv1-k { color: #7F848D; } #app .card.r-C .gv1 .gv1-hole { background: #D5D8DE; }
+#app .card.r-R .pcb.gv1 { background: repeating-linear-gradient(135deg, #C2D2FB 0 3.2cqw, #E4EBFE 3.2cqw 6.4cqw) !important; } #app .card.r-R .gv1 .gv1-rib { background: #E4002B; } #app .card.r-R .gv1 .gv1-k { color: #3F63C9; } #app .card.r-R .gv1 .gv1-hole { background: #C2D2FB; }
+#app .card.r-E .pcb.gv1 { background: repeating-linear-gradient(135deg, #F0C79A 0 3.2cqw, #FAE6CF 3.2cqw 6.4cqw) !important; } #app .card.r-E .gv1 .gv1-rib { background: #E4002B; } #app .card.r-E .gv1 .gv1-k { color: #9C6230; } #app .card.r-E .gv1 .gv1-hole { background: #F0C79A; }
+#app .card.r-L .pcb.gv1 { background: repeating-linear-gradient(135deg, #FCD900 0 3.2cqw, #FFE97A 3.2cqw 6.4cqw) !important; } #app .card.r-L .gv1 .gv1-rib { background: #E4002B; } #app .card.r-L .gv1 .gv1-k { color: #E4002B; } #app .card.r-L .gv1 .gv1-hole { background: #FCD900; }
+#app .card.r-M .pcb.gv1 { background: repeating-linear-gradient(135deg, #3A0CA3 0 3.2cqw, #4B1FB8 3.2cqw 6.4cqw) !important; } #app .card.r-M .gv1 .gv1-rib { background: #FCD900; } #app .card.r-M .gv1 .gv1-k { color: #B5179E; } #app .card.r-M .gv1 .gv1-hole { background: #3A0CA3; }
+#app .card.r-M .gv1 .gv1-r span { color: #6a4c93; }
