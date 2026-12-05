@@ -1665,6 +1665,17 @@ function renderAccount() {
   });
 }
 
+/* Fiches en accordéon : groupes repliables avec résumé + compteur, traductions FR/EN/DE via un sélecteur de langue */
+const accOpen = (id, ic_, title, open) => `<details class="acc" data-acc="${id}"${open ? " open" : ""}><summary><span class="acc-ic">${ic_}</span><span class="acc-t"><b>${title}</b><small class="acc-sum"></small></span><span class="acc-st"></span><i class="acc-chev" aria-hidden="true"></i></summary><div class="acc-in">`;
+const accClose = `</div></details>`;
+const lgPills = () => `<span class="lgp" role="group">${LANGS.map(l => `<button type="button" data-lgp="${l}" aria-pressed="${l === "fr"}">${l.toUpperCase()}</button>`).join("")}</span>`;
+function accRefresh(f, spec) { // spec : { id: () => [fait, total, résumé] }
+  Object.entries(spec).forEach(([id, fn]) => { const d = f.querySelector(`[data-acc="${id}"]`); if (!d) return; const [a, n, sum] = fn();
+    d.querySelector(".acc-sum").textContent = sum || ""; const b = d.querySelector(".acc-st"); b.className = "acc-st" + (n && a >= n ? " ok" : a ? " part" : ""); b.textContent = n ? (a >= n ? "✓" : `${a}/${n}`) : ""; });
+  f.querySelectorAll(".lgw").forEach(w => w.querySelectorAll("[data-lgp]").forEach(b => { const l = b.dataset.lgp, ins = [...w.querySelectorAll(`[data-l="${l}"] input, input[data-l="${l}"]`)]; b.classList.toggle("miss", l !== "fr" && ins.length > 0 && !ins.some(i => i.value.trim())); }));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-lgp]"); if (!b) return; const w = b.closest(".lgw"); if (!w) return; w.dataset.lg = b.dataset.lgp; w.querySelectorAll("[data-lgp]").forEach(x => x.setAttribute("aria-pressed", x === b)); const i = w.querySelector(`input[data-l="${b.dataset.lgp}"], [data-l="${b.dataset.lgp}"] input`); if (i) i.focus(); });
+
 /* Ma fiche : infos du verso + quiz « 2 vérités 1 mensonge » */
 let ME_INFO = null;
 const meRow = (grp, k, v) => `<div class="me-row" data-grp="${grp}"><div class="me-dd"><input type="hidden" class="me-sel" value="${k}"><button type="button" class="me-ddb" aria-haspopup="listbox" aria-label="${t("me_pick_q")}"><span>${t("fact_" + k)}</span><i></i></button><div class="me-ddl" role="listbox" hidden>${(grp === "gift" ? ME_GIFT : ME_KNOW).map(x => `<button type="button" role="option" class="me-ddo${x === k ? " on" : ""}" data-v="${x}">${t("fact_" + x)}<em>${t("ob_taken")}</em></button>`).join("")}</div></div><input class="me-val" maxlength="60" value="${esc(v || "")}" placeholder="${esc(t("me_ph_" + k))}"><button type="button" class="me-del" aria-label="${t("me_remove")}">✕</button></div>`;
@@ -1673,15 +1684,15 @@ function meForm(c) {
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
-    <div class="me-h"><b>${t("me_facts_t")}</b><span class="me-n" id="me-n"></span></div>
+    ${accOpen("know", ic("user"), t("me_facts_t"), myFacts() < 3)}<span class="me-n" id="me-n" hidden></span>
     <div class="me-rows" id="me-know">${(() => { const done = ME_KNOW.filter(k => F[k]), rest = ME_KNOW.filter(k => !F[k]), rows = done.slice(); while (rows.length < 3 && rest.length) rows.push(rest.shift()); return rows.map(k => meRow("know", k, F[k] || "")).join(""); })()}</div>
-    <button type="button" class="me-add" data-meadd="know">+ ${t("me_add_q")}</button>
-    <div class="me-h gift"><b>${t("me_gift_t")}</b></div><p class="hint left">${t("me_gift_p")}</p>
+    <button type="button" class="me-add" data-meadd="know">+ ${t("me_add_q")}</button>${accClose}
+    ${accOpen("gift", ic("gift"), t("me_gift_t"), false)}<p class="hint left">${t("me_gift_p")}</p>
     <div class="me-rows" id="me-gift">${ME_GIFT.filter(k => F[k]).map(k => meRow("gift", k, F[k])).join("")}</div>
-    <button type="button" class="me-add" data-meadd="gift">+ ${t("me_add_gift")}</button>
-    <div class="me-h"><b>${t("me_quiz_t")}</b></div><p class="hint left">${t("me_quiz_p")}</p>
+    <button type="button" class="me-add" data-meadd="gift">+ ${t("me_add_gift")}</button>${accClose}
+    ${accOpen("quiz", ic("quiz"), t("me_quiz_t"), myFacts() >= 3 && !hasQuiz(c.k))}<p class="hint left">${t("me_quiz_p")}</p>
     <div id="me-lock"></div>
-    ${[0, 1, 2].map(i => `<div class="me-q"><label>${t("me_q", i + 1)}<input name="q_${i}" maxlength="120" value="${esc(Q[i] || "")}"></label><label class="chk"><input type="radio" name="lie" value="${i}"> ${t("me_lie")}</label></div>`).join("")}
+    ${[0, 1, 2].map(i => `<div class="me-q"><label>${t("me_q", i + 1)}<input name="q_${i}" maxlength="120" value="${esc(Q[i] || "")}"></label><label class="chk"><input type="radio" name="lie" value="${i}"> ${t("me_lie")}</label></div>`).join("")}${accClose}
     <button class="cta" id="me-save">${t("save")}</button></form>`;
 }
 function bindMe(c) {
@@ -1691,9 +1702,12 @@ function bindMe(c) {
     ["know", "gift"].forEach(grp => { const R = rows(grp), used = R.map(r => r.querySelector(".me-sel").value), all = grp === "gift" ? ME_GIFT : ME_KNOW;
       R.forEach(r => { const me = r.querySelector(".me-sel").value; [...r.querySelectorAll(".me-ddo")].forEach(o => { o.disabled = o.dataset.v !== me && used.includes(o.dataset.v); o.classList.toggle("on", o.dataset.v === me); o.setAttribute("aria-selected", o.dataset.v === me); }); });
       const add = f.querySelector(`[data-meadd="${grp}"]`); if (add) add.hidden = R.length >= all.length; });
-    const n = [...f.querySelectorAll(".me-val")].filter(i => i.value.trim()).length, el = $("#me-n"); el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3);
+    const n = [...f.querySelectorAll(".me-val")].filter(i => i.value.trim()).length, el = f.querySelector("#me-n"); if (!f.isConnected) return; if (el) { el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3); }
+    const filled = grp => rows(grp).filter(r => r.querySelector(".me-val").value.trim()), labs = grp => filled(grp).map(r => t("fact_" + r.querySelector(".me-sel").value)).join(", ");
+    const qn = [0, 1, 2].filter(i => f["q_" + i] && f["q_" + i].value.trim()).length, lie = !!f.querySelector('input[name="lie"]:checked');
+    accRefresh(f, { know: () => [Math.min(3, filled("know").length), 3, labs("know") || t("acc_none")], gift: () => [filled("gift").length ? 1 : 0, 1, labs("gift") || t("acc_opt")], quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)] });
   };
-  f.addEventListener("input", sync);
+  f.addEventListener("input", sync); setTimeout(sync);
   f.addEventListener("change", e => { const sel = e.target.closest(".me-sel"); if (sel) { sel.parentNode.querySelector(".me-val").placeholder = t("me_ph_" + sel.value); sync(); } });
   const closeDd = keep => f.querySelectorAll(".me-ddl").forEach(l => { if (l !== keep) l.hidden = true; });
   f.addEventListener("click", e => {
@@ -1943,13 +1957,14 @@ async function adCardSheet(k) {
   const ql = l => [0, 1, 2].map(i => `<input name="q_${l}_${i}" value="${esc((q[l] || [])[i] || "")}" placeholder="${t("statement")} ${"ABC"[i]}${l === "fr" ? "" : ` (${l.toUpperCase()})`}">`).join("");
   const curPh = k && CARDS[k].ph ? await db.ref(`cardPhotos/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
   openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3>
-    <div class="cols"><div>
+    ${accOpen("id", ic("user"), t("acc_id"), !k)}
+      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
+      <p class="hint left">${t("ad_photo_hint")}</p>
       <label>${t("ad_name")}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label>
       <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
-      <label>${t("ad_role_fr")}<input name="role_fr" maxlength="60" value="${esc((c.role || {}).fr || "")}"></label>
-      <label>${t("ad_role_en")}<input name="role_en" maxlength="60" value="${esc((c.role || {}).en || "")}"></label>
-      <label>${t("ad_role_de")}<input name="role_de" maxlength="60" value="${esc((c.role || {}).de || "")}"></label>
+      <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_role")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((c.role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
+    ${accClose}${accOpen("card", ic("star"), t("acc_card"), false)}
       <div class="row"><label>${t("ad_year")}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
       <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
       <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
@@ -1957,21 +1972,24 @@ async function adCardSheet(k) {
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>
       <label class="chk"><input type="checkbox" name="looky"${c.look === "y" ? " checked" : ""}> ${t("ad_look_y")}</label>
-    </div><div>
-      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
-      <p class="hint left">${t("ad_photo_hint")}</p>
-      <label>${t("ad_quiz")}</label><p class="hint left">${t("ad_quiz_hint")}</p>
-      <div class="qz">${ql("fr")}</div>
+    ${accClose}${accOpen("quiz", ic("quiz"), t("ad_quiz"), false)}
+      <div class="lgw" data-lg="fr"><div class="lgh"><p class="hint left">${t("ad_quiz_hint")}</p>${lgPills()}</div>${LANGS.map(l => `<div class="qz" data-l="${l}">${ql(l)}</div>`).join("")}</div>
       <label>${t("ad_lie")}</label><div class="row lie">${[0, 1, 2].map(i => `<label class="chk"><input type="radio" name="lie" value="${i}"${key === i ? " checked" : ""}> ${"ABC"[i]}</label>`).join("")}</div>
-      <label>${t("ad_facts")}</label><p class="hint left">${t("ad_facts_hint")}</p>
-      ${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><select name="fk_${i}"><option value="">—</option>${[...new Set((c.fam === "v" ? ["brand", "type"] : c.fam === "x" ? [] : ME_KEYS).concat((c.facts || []).filter(x => x && x.k && x.k !== "plate").map(x => x.k)))].map(k => `<option value="${k}"${fa.k === k ? " selected" : ""}>${t("fact_" + k)}</option>`).join("")}</select><input name="fa_${i}" maxlength="60" value="${esc((fa.a || {}).fr || "")}" placeholder="${t("ad_fact_a")}"></div>`; }).join("")}
-      <details><summary>${t("ad_quiz_tr")}</summary>${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><input name="fa_${i}_en" maxlength="60" value="${esc((fa.a || {}).en || "")}" placeholder="${t("ad_fact_a")} ${i + 1} (EN)"><input name="fa_${i}_de" maxlength="60" value="${esc((fa.a || {}).de || "")}" placeholder="${t("ad_fact_a")} ${i + 1} (DE)"></div>`; }).join("")}<div class="qz">${ql("en")}</div><div class="qz">${ql("de")}</div></details>
-    </div></div>
+    ${accClose}${accOpen("facts", ic("pen"), t("ad_facts"), false)}
+      <div class="lgw" data-lg="fr"><div class="lgh"><p class="hint left">${t("ad_facts_hint")}</p>${lgPills()}</div>
+      ${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><select name="fk_${i}"><option value="">—</option>${[...new Set((c.fam === "v" ? ["brand", "type"] : c.fam === "x" ? [] : ME_KEYS).concat((c.facts || []).filter(x => x && x.k && x.k !== "plate").map(x => x.k)))].map(k => `<option value="${k}"${fa.k === k ? " selected" : ""}>${t("fact_" + k)}</option>`).join("")}</select>${LANGS.map(l => `<input data-l="${l}" name="fa_${i}${l === "fr" ? "" : "_" + l}" maxlength="60" value="${esc((fa.a || {})[l] || "")}" placeholder="${l === "fr" ? t("ad_fact_a") : t("ad_tr_ph", l.toUpperCase())}">`).join("")}</div>`; }).join("")}</div>
+    ${accClose}
     <div class="row"><button class="cta">${t("save")}</button>${k ? `<button type="button" class="cta danger" id="card-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-card");
   let newPh; // undefined = inchangée, null = supprimée, string = nouvelle
   const prev = () => { const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e"; $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : t("ad_rar_auto_c"); };
   f.addEventListener("input", prev); prev();
+  const adAcc = () => { const v = n => (f[n] && f[n].value || "").trim(), qn = [0, 1, 2].filter(i => v(`q_fr_${i}`)).length, lie = !!f.querySelector('input[name="lie"]:checked'), ph = !$("#ph-prev").hidden, fs = [0, 1, 2].filter(i => v(`fk_${i}`) && v(`fa_${i}`));
+    accRefresh(f, { id: () => [[v("cname"), v("sec"), v("role_fr"), ph].filter(Boolean).length, 4, [v("cname"), f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].textContent.trim() : "", v("role_fr")].filter(Boolean).join(" · ")],
+      card: () => [[v("yr"), v("since"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
+      quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
+      facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
+  f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc();
   f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;

@@ -82,6 +82,11 @@
         }
       }
     },
+    "sig": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
     "qs": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super'))"
