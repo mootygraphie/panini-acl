@@ -662,32 +662,23 @@ function annivToday() { // anniversaires du jour : perso (date de naissance publ
   return perso.concat(ALL.filter(c => c.fam === "e" && okSince(c.since) && isDay(c.since.slice(5)) && +c.since.slice(0, 4) < y).map(c => ({ c, n: y - +c.since.slice(0, 4) })));
 }
 const face = c => `<span class="fc-av">${c.ph ? photo(c) : `<b>${esc(ini(c.n))}</b>`}</span>`;
-let ANNV = +new URLSearchParams(location.search).get("annv") || 1; // variante de présentation (maquettes)
+let ANN_OPEN = false; // case des anniversaires ouverte (gardée entre deux rendus)
 const annIc = p => p ? `<span class="aic p">${ic("cake")}</span>` : `<span class="aic w">ACL</span>`;
 const annSub = (p, n) => p ? (n ? t("annd_age", n) : t("annd_p")) : t("annd_yrs", n);
-const annNum = n => n ? `<span class="anum"><b>${n}</b><small>${t("annd_ans", n)}</small></span>` : `<span class="anum c">${ic("gift")}</span>`;
 const andList = a => { try { return new Intl.ListFormat(LANG, { type: "conjunction" }).format(a); } catch (e) { return a.join(", "); } };
 const stackF = (cs, max) => `<span class="stk">${cs.slice(0, max).map(face).join("")}${cs.length > max ? `<span class="fc-av more"><b>+${cs.length - max}</b></span>` : ""}</span>`;
 const tapL = cs => { const o = cs.filter(c => myC()[c.k]); return o.length ? ` data-gk1="${esc(o[0].k)}" data-gkl="${esc(o.map(c => c.k).join(","))}" role="button"` : ""; };
 function annivHTML() {
   const L = annivToday(); if (!L.length) return "";
-  // groupes : un anniversaire perso par ligne, les anniversaires pro regroupés par nombre d'années (arrivées ensemble)
+  // un anniversaire perso par ligne ; les anniversaires pro regroupés par nombre d'années (arrivées ensemble)
   const G = L.filter(x => x.p).map(x => ({ p: true, n: x.n, cs: [x.c] })), W = {};
   L.filter(x => !x.p).forEach(x => { (W[x.n] = W[x.n] || { p: false, n: x.n, cs: [] }).cs.push(x.c); });
   G.push(...Object.values(W).sort((a, b) => b.n - a.n));
-  const who = g => g.cs.length > 1 ? andList(g.cs.map(c => firstN(c.n))) : esc(g.cs[0].n), sec = c => esc(loc((SECS[c.sec] || {}).name));
-  const head = `<div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b>${L.length > 1 ? `<em class="annd-n">${L.length}</em>` : ""}</div>`;
-  const V = {
-    1: () => G.map(g => `<div class="annd-r"${tapL(g.cs)}>${g.cs.length > 1 ? stackF(g.cs, 3) : face(g.cs[0])}<span class="ann-t"><b class="cl2">${who(g)}</b><small>${annSub(g.p, g.n)}</small></span>${annIc(g.p)}</div>`).join(""),
-    2: () => G.map(g => `<div class="annd-r"${tapL(g.cs)}><span class="av-ph">${g.cs.length > 1 ? stackF(g.cs, 3) : face(g.cs[0])}${annIc(g.p)}</span><span class="ann-t"><b class="cl2">${who(g)}</b><small>${g.cs.length > 1 ? t("annd_k", g.cs.length) : sec(g.cs[0])}</small></span>${annNum(g.n)}</div>`).join(""),
-    3: () => `<div class="av3-l">${L.map(({ c, n, p }) => `<div class="av3-c ${p ? "p" : "w"}"${tapL([c])}>${annIc(p)}<span class="av3-ph">${face(c)}</span><b>${firstN(c.n)}</b>${n ? `<span class="av3-n">${n} <small>${t("annd_ans", n)}</small></span>` : `<span class="av3-n s">${t("annd_p")}</span>`}</div>`).join("")}</div>`,
-    4: () => G.map(g => `<div class="av4-t ${g.p ? "p" : "w"}"${tapL(g.cs)}><span class="av4-s">${annIc(g.p)}${g.n ? `<b>${g.n}</b><small>${t("annd_ans", g.n)}</small>` : ""}</span><span class="av4-b${g.cs.length > 1 ? " grp" : ""}">${g.cs.length > 1 ? stackF(g.cs, 4) : face(g.cs[0])}<span class="ann-t"><b class="cl2">${who(g)}</b><small>${g.p ? t("annd_p") : g.cs.length > 1 ? t("annd_k", g.cs.length) : sec(g.cs[0])}</small></span></span></div>`).join(""),
-    5: () => { const M = L.length > 8 ? 7 : 8; return `<div class="av5-g${L.length > 4 ? " sm" : ""}">${L.slice(0, M).map(({ c, n, p }) => `<div class="av5-c ${p ? "p" : "w"}"${tapL([c])}><span class="av5-ph">${face(c)}${annIc(p)}</span><b>${firstN(c.n)}</b><span class="av5-n">${n ? `${n} ${t("annd_ans", n)}` : t("annd_p_s")}</span></div>`).join("")}${L.length > M ? `<div class="av5-c more"${tapL(L.slice(M).map(x => x.c))}><span class="av5-ph"><span class="fc-av"><b>+${L.length - M}</b></span></span><b>${t("annd_more")}</b></div>` : ""}</div>`; },
-  };
-  return `<div class="v3-box annd av${ANNV}">${head}${(V[ANNV] || V[1])()}</div>`;
+  const who = g => g.cs.length > 1 ? andList(g.cs.map(c => firstN(c.n))) : esc(g.cs[0].n);
+  return `<details class="v3-box annd${G.length > 6 ? " scr" : ""}" data-annd${ANN_OPEN ? " open" : ""}><summary class="annd-h">${ic("cake")}<b>${t("annd_t")}</b><em class="annd-n">${L.length}</em><i class="annd-chev" aria-hidden="true"></i></summary>
+    <div class="annd-l">${G.map(g => `<div class="annd-r"${tapL(g.cs)}>${g.cs.length > 1 ? stackF(g.cs, 3) : face(g.cs[0])}<span class="ann-t"><b class="cl2">${who(g)}</b><small>${annSub(g.p, g.n)}</small></span>${annIc(g.p)}</div>`).join("")}</div></details>`;
 }
 /* ═════ ARCHIVES : départs, visibles par les admins ═════ */
-let ARCV = +new URLSearchParams(location.search).get("arcv") || 1; // variante (maquettes)
 const todayIso = () => new Date(dayNum() * 864e5).toISOString().slice(0, 10);
 const archYrs = c => okSince(c.since) && c.arch && okSince(c.arch.d) ? Math.max(0, Math.floor((dateDay(c.arch.d) - dateDay(c.since)) / 365.25)) : null;
 function archAsk(k) {
@@ -700,21 +691,18 @@ function archAsk(k) {
     try { await withBusy(db.ref(`cards/${k}`).update({ active: false, arch: { at: Date.now(), d, by: UID, no: c.no || 0 } })); closeSheet(); closeModal(); toast(t("arch_done", c.n)); } catch (er) { toast(t("err_generic")); } });
 }
 async function archRestore(k) { const c = BYK[k]; try { await withBusy(db.ref(`cards/${k}`).update({ active: true, arch: null })); closeModal(); toast(t("arch_back", c ? c.n : "")); } catch (e) { toast(t("err_generic")); } }
-function archHTML(v = ARCV) {
+function archHTML() {
   if (!isAdmin()) return "";
-  const A = ARCH, n = A.length, open = k => ` data-gk1="${esc(k)}" data-gkl="${esc(A.map(c => c.k).join(","))}" role="button"`;
-  const head = (x = "") => `<div class="arch-h">${ic("lock")}<b>${t("arch_t")}</b><em>${n}</em><small>${t("arch_admin")}</small>${x}</div>`;
-  if (!n) return v === 3 ? "" : `<div class="panel arch arch-empty">${head()}<p class="hint left">${t("arch_none")}</p></div>`;
-  const yrs = c => { const y = archYrs(c); return y == null ? "" : t("annd_yrs", y); };
+  const A = ARCH, n = A.length;
+  const yrs = c => { const y = archYrs(c); return y == null ? "" : " · " + t("annd_yrs", y); };
   const span = c => `${okSince(c.since) ? c.since.slice(0, 4) : "?"} – ${c.arch.d ? c.arch.d.slice(0, 4) : "?"}`;
-  if (v === 1) return `<div class="panel arch a1">${head()}<div class="arch-cards">${A.map(c => `<div class="arch-c"${open(c.k)}>${cardHTML(c)}<span class="arch-st">${t("arch_stamp")}</span></div>`).join("")}</div></div>`;
-  if (v === 2) { const Y = {}; A.forEach(c => { const y = (c.arch.d || "").slice(0, 4) || "?"; (Y[y] = Y[y] || []).push(c); });
-    return `<div class="panel arch a2">${head()}${Object.keys(Y).sort().reverse().map(y => `<div class="arch-y"><b>${esc(y)}</b><span>${t("arch_n", Y[y].length)}</span></div><div class="arch-cards">${Y[y].map(c => `<div class="arch-c"${open(c.k)}>${cardHTML(c)}<small><b>${fmtLong(c.arch.d)}</b>${yrs(c) ? " · " + yrs(c) : ""}</small></div>`).join("")}</div>`).join("")}</div>`; }
-  if (v === 3) return `<div class="panel arch a3">${head()}<div class="tbl">${A.map(c => `<div class="tr-u">${face(c)}<span class="u-n"><b>${esc(c.n)}</b><small>${esc(loc((SECS[c.sec] || {}).name))} · ${span(c)}${yrs(c) ? " · " + yrs(c) : ""}</small></span><span class="u-a"><button class="mini-btn" data-gk1="${esc(c.k)}">${t("arch_see")}</button><button class="mini-btn" data-arch="restore" data-k="${esc(c.k)}">${t("arch_restore")}</button></span></div>`).join("")}</div></div>`;
-  if (v === 4) return `<button class="arch a4" data-arch="binder"><span class="a4-lock">${ic("lock")}</span><span class="a4-t"><b>${t("arch_t")}</b><small>${t("arch_n", n)} · ${t("arch_admin")}</small></span><span class="a4-fan">${A.slice(0, 3).map(c => `<span class="a4-mini">${face(c)}</span>`).join("")}</span></button>`;
-  return `<div class="panel arch a5">${head()}<div class="a5-g">${A.map(c => `<div class="a5-c"${open(c.k)}>${face(c)}<b>${firstN(c.n)}</b><span>${span(c)}</span></div>`).join("")}</div></div>`;
+  const nq = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return `<div class="panel arch a3"><div class="arch-h">${ic("lock")}<b>${t("arch_t")}</b><em>${n}</em><small>${t("arch_admin")}</small></div>
+    ${n ? `<div class="arch-q">${ic("search")}<input type="search" id="arch-q" placeholder="${esc(t("arch_search"))}" autocomplete="off"></div>
+    <div class="tbl" id="arch-l">${A.map(c => `<div class="tr-u" data-q="${esc(nq(c.n + " " + loc((SECS[c.sec] || {}).name)))}">${face(c)}<span class="u-n"><b>${esc(c.n)}</b><small>${esc(loc((SECS[c.sec] || {}).name))} · ${span(c)}${yrs(c)}</small></span><span class="u-a"><button class="mini-btn" data-gk1="${esc(c.k)}" data-gkl="${esc(A.map(x => x.k).join(","))}">${t("arch_see")}</button><button class="mini-btn" data-arch="restore" data-k="${esc(c.k)}">${t("arch_restore")}</button></span></div>`).join("")}</div><p class="hint left" id="arch-0" hidden>${t("arch_nores")}</p>` : `<p class="hint left">${t("arch_none")}</p>`}</div>`;
 }
-function archBinder() { openSheet(`<div class="arch-sheet">${archHTML(1)}</div>`); }
+function bindArch() { const q = $("#arch-q"); if (!q) return; const nq = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  q.addEventListener("input", () => { const v = nq(q.value); let k = 0; document.querySelectorAll("#arch-l .tr-u").forEach(r => { const ok = !v || r.dataset.q.includes(v); r.hidden = !ok; k += ok; }); $("#arch-0").hidden = k > 0; }); }
 
 function eventsHTML() {
   return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
@@ -1445,13 +1433,13 @@ function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
     $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}<div id="agrid"></div>`;
-    $("#view").insertAdjacentHTML("beforeend", ARCV === 3 ? "" : archHTML()); renderGrid(); fillAnim(); return;
+    renderGrid(); fillAnim(); return;
   }
   $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
-    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>${ARCV === 3 ? "" : archHTML()}`;
+    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>`;
   renderBook(); fillAnim();
 }
 function renderBook(opts = {}) {
@@ -2273,9 +2261,9 @@ function renderAdmin() {
   if (!isAdmin()) { go("packs"); return; }
   if (!REFS.some(r => r.key === "accounts")) watch("accounts", "accounts", v => { ACCOUNTS = v || {}; });
   $("#view").innerHTML = `${pageHead(t("tab_admin"))}
-    <div class="seg five" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")], ...(ARCV === 3 ? [["arch", t("arch_t")]] : [])].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
+    <div class="seg six" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")], ["arch", t("arch_t")]].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
     <div id="ad-body"></div>`;
-  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(3) || `<div class="panel"><p class="hint left">${t("arch_none")}</p></div>`; } }[AD] || adUsers)();
+  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(); bindArch(); } }[AD] || adUsers)();
 }
 /* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
 let DQK = "dreamcar", DMERGE = {};
@@ -2541,6 +2529,7 @@ async function recalcRarities() {
 }
 
 /* ═════════ événements ═════════ */
+document.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-annd]")) ANN_OPEN = e.target.open; }, true);
 document.addEventListener("click", e => {
   const vt = e.target.closest("[data-vt]"); if (vt && TAB === "trades" || vt && vt.dataset.vt === "gotok") { trClick(vt); return; }
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
@@ -2553,7 +2542,7 @@ document.addEventListener("click", e => {
   { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
   { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
   if (e.target.closest("[data-dqopen]")) { dqSheet(); return; }
-  { const ar = e.target.closest("[data-arch]"); if (ar) { const a = ar.dataset.arch; if (a === "ask") archAsk(ar.dataset.k); else if (a === "restore") archRestore(ar.dataset.k); else if (a === "binder") archBinder(); return; } }
+  { const ar = e.target.closest("[data-arch]"); if (ar) { const a = ar.dataset.arch; if (a === "ask") archAsk(ar.dataset.k); else if (a === "restore") archRestore(ar.dataset.k); return; } }
   { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, g1.dataset.gkl ? g1.dataset.gkl.split(",") : [g1.dataset.gk1]); return; } }
   { const hr = e.target.closest("[data-hrk]"); if (hr) { HRK = hr.dataset.hrk; try { localStorage.setItem("acl_hrk", HRK); } catch (er) {} const b = $("#htop"); if (b) b.outerHTML = topHTML(); return; } }
   { const rg = e.target.closest("[data-rkgo]"); if (rg) RK = rg.dataset.rkgo; }
