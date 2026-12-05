@@ -277,7 +277,11 @@ exports.myCard = onCall(async req => {
   const upd = {};
   if (d.facts && typeof d.facts === "object") { // infos du verso (facultatives : 3 ou plus = paquets complets)
     const ans = d.facts;
-    upd[`cards/${card}/facts`] = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: { fr: f.v, en: f.v, de: f.v } }));
+    // on garde les infos ajoutées par un admin hors de la liste, et les traductions d'une réponse inchangée
+    const prev = await db.ref(`cards/${card}/facts`).once("value").then(s => s.val() || []), P = (Array.isArray(prev) ? prev : Object.values(prev)).filter(f => f && f.k);
+    const old = Object.fromEntries(P.map(f => [f.k, f.a || {}]));
+    upd[`cards/${card}/facts`] = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: (old[f.k] && old[f.k].fr === f.v) ? old[f.k] : { fr: f.v } }))
+      .concat(P.filter(f => !ME_KEYS.includes(f.k)));
     upd[`cards/${card}/factsAt`] = Date.now();
   }
   const q = d.quiz || {}, lines = [0, 1, 2].map(i => clean((q.s || [])[i], 120)), qlie = Number(q.lie);
