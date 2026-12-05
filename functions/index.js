@@ -485,3 +485,123 @@ exports.adminRefreshAll = onCall(async req => {
   for (const u of uids) await refreshStats(u, cards);
   return { n: uids.length };
 });
+
+/* ───────── RENCONTRES EN VRAI : QR qui change toutes les 15 s, scan, défi de la semaine, dédicaces ─────────
+   Le QR contient un jeton signé par le serveur (uid + créneau de 15 s) : une capture envoyée par Teams ne marche plus 15 s après. */
+const crypto = require("crypto");
+const SLOT = 15000, MEET_XP_WIN = 15 * 60e3;
+let MKEY = null;
+async function meetKey() {
+  if (MKEY) return MKEY;
+  const tx = await db.ref("srv/meetKey").transaction(v => v || crypto.randomBytes(32).toString("hex"));
+  MKEY = tx.snapshot.val(); return MKEY;
+}
+const mac = (k, s) => crypto.createHmac("sha256", k).update(s).digest("base64url").slice(0, 22);
+const pairKey = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
+async function cardOf(uid) {
+  const k = (await db.ref(`accounts/${uid}/card`).once("value")).val();
+  return k && (await db.ref(`cards/${k}/name`).once("value")).exists() ? k : null;
+}
+exports.meetQR = onCall(async req => {
+  const uid = need(req);
+  if (!(await cardOf(uid))) throw new HttpsError("failed-precondition", "meet-nocard");
+  const slot = Math.floor(Date.now() / SLOT), key = await meetKey();
+  return { t: `${uid}.${slot}.${mac(key, uid + "." + slot)}`, exp: (slot + 1) * SLOT, now: Date.now() };
+});
+
+/* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */
+async function weekPairs(wk) {
+  const cur = (await db.ref(`week/${wk}`).once("value")).val();
+  if (cur && cur._done) return cur;
+  const [accs, cards, players, met] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), getCards(), db.ref("players").once("value").then(s => s.val() || {}), db.ref("meet").once("value").then(s => s.val() || {})]);
+  const C = Object.fromEntries(cards.map(c => [c.id, c]));
+  const ppl = Object.entries(accs).filter(([u, a]) => a && a.card && C[a.card] && players[u] && players[u].p && (C[a.card].fam || "e") === "e").map(([u, a]) => ({ u, k: a.card, sec: C[a.card].sec || "" }));
+  // tirage reproductible pour la semaine
+  let seed = wk * 2654435761 % 4294967296; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let i = ppl.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ppl[i], ppl[j]] = [ppl[j], ppl[i]]; }
+  const out = { _done: true, _at: Date.now() }, free = ppl.slice();
+  const score = (a, b) => (a.sec !== b.sec ? 2 : 0) + (met[pairKey(a.u, b.u)] ? 0 : 1);
+  while (free.length > 1) {
+    const a = free.shift(); let bi = 0, bs = -1;
+    free.forEach((b, i) => { const s = score(a, b); if (s > bs) { bs = s; bi = i; } });
+    const b = free.splice(bi, 1)[0];
+    out[a.u] = { u: b.u, k: b.k }; out[b.u] = { u: a.u, k: a.k };
+  }
+  if (free.length && ppl.length > 1) { const a = free[0], b = ppl.find(x => x.u !== a.u && x.sec !== a.sec) || ppl.find(x => x.u !== a.u); out[a.u] = { u: b.u, k: b.k }; } // nombre impair : un trio
+  const tx = await db.ref(`week/${wk}`).transaction(v => (v && v._done ? v : out));
+  return tx.snapshot.val();
+}
+exports.weekPair = onCall(async req => {
+  const uid = need(req), wk = weekKey();
+  let W = await weekPairs(wk);
+  if (W && !W[uid] && (await cardOf(uid))) { // arrivé après le tirage : binôme avec un joueur déjà apparié (sans réciprocité)
+    const others = Object.keys(W).filter(u => !u.startsWith("_") && u !== uid);
+    if (others.length) {
+      const o = others[Math.floor(Math.random() * others.length)], k = await cardOf(o);
+      if (k) { await db.ref(`week/${wk}/${uid}`).set({ u: o, k }); W[uid] = { u: o, k }; }
+    }
+  }
+  return { wk, pair: (W && W[uid]) || null };
+});
+
+exports.meet = onCall(async req => {
+  const uid = need(req), tok = String((req.data && req.data.t) || "");
+  const m = /^([\w-]{10,40})\.(\d{6,12})\.([\w-]{22})$/.exec(tok);
+  if (!m) throw new HttpsError("invalid-argument", "bad-qr");
+  const [, other, slotS, sig] = m, slot = Number(slotS), key = await meetKey(), now = Date.now();
+  if (mac(key, other + "." + slot) !== sig) throw new HttpsError("invalid-argument", "bad-qr");
+  if (now - slot * SLOT > SLOT + 6000 || slot * SLOT > now + 5000) throw new HttpsError("deadline-exceeded", "qr-expired");
+  if (other === uid) throw new HttpsError("failed-precondition", "meet-self");
+  const [kMe, kOt] = await Promise.all([cardOf(uid), cardOf(other)]);
+  if (!kMe || !kOt) throw new HttpsError("failed-precondition", "meet-nocard");
+  const pk = pairKey(uid, other);
+  const tx = await db.ref(`meet/${pk}`).transaction(v => (v ? undefined : { at: now, by: uid }));
+  const first = tx.committed;
+  const res = { u: other, k: kOt, first, nw: false, wk: false, xp: 0 }, evt = { at: now, type: "meet", u: uid, k: kMe, first, nw: false, wk: false, xp: 0 };
+  const upd = { [`meetOk/${uid}/${other}`]: now, [`meetOk/${other}/${uid}`]: now };
+  if (first) {
+    const [hasMe, hasOt] = await Promise.all([db.ref(`col/${uid}/c/${kOt}`).once("value").then(s => s.val() || 0), db.ref(`col/${other}/c/${kMe}`).once("value").then(s => s.val() || 0)]);
+    if (!hasMe) { upd[`col/${uid}/c/${kOt}`] = 1; res.nw = true; }
+    if (!hasOt) { upd[`col/${other}/c/${kMe}`] = 1; evt.nw = true; }
+    res.xp = evt.xp = 50;
+  }
+  // défi de la semaine : un des deux est le binôme de l'autre → +1 paquet chacun (une fois par semaine et par joueur)
+  const wk = weekKey(), W = (await db.ref(`week/${wk}`).once("value")).val() || {};
+  const isPair = (W[uid] && W[uid].u === other) || (W[other] && W[other].u === uid);
+  if (isPair) {
+    for (const [x, r] of [[uid, res], [other, evt]]) {
+      if (!W[x]) continue;
+      const t2 = await db.ref(`week/${wk}/${x}/done`).transaction(v => (v ? undefined : now));
+      if (t2.committed) { r.wk = true; await db.ref(`col/${x}/pk/bonus`).transaction(b => (b || 0) + 1); }
+    }
+  }
+  upd[`meetEvt/${other}`] = evt;
+  await db.ref().update(upd);
+  if (first) {
+    await Promise.all([uid, other].map(x => db.ref(`players/${x}/mt`).transaction(n => (n || 0) + 1)));
+    const cards = await getCards();
+    const [ca, cb] = await Promise.all([refreshStats(uid, cards), refreshStats(other, cards)]);
+    res.ach = await checkAch(uid, ca); await checkAch(other, cb);
+  }
+  return res;
+});
+
+/* dédicace : juste après un scan (les deux sont ensemble), le collègue signe sa carte sur le téléphone de celui qui l'a */
+exports.sign = onCall(async req => {
+  const uid = need(req), d = req.data || {}, other = String(d.u || "");
+  if (!/^[\w-]{10,40}$/.test(other) || other === uid) throw new HttpsError("invalid-argument", "bad");
+  const ok = (await db.ref(`meetOk/${uid}/${other}`).once("value")).val();
+  if (!ok || Date.now() - ok > MEET_XP_WIN) throw new HttpsError("failed-precondition", "sign-late");
+  const k = await cardOf(other);
+  if (!k) throw new HttpsError("failed-precondition", "meet-nocard");
+  if (!((await db.ref(`col/${uid}/c/${k}`).once("value")).val() > 0)) throw new HttpsError("failed-precondition", "sig-notowned");
+  if (d.ask) { await db.ref(`meetEvt/${other}`).set({ at: Date.now(), type: "ask", u: uid }); return { ok: true }; }
+  const s = String(d.s || "");
+  if (s.length > 200000 || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s)) throw new HttpsError("invalid-argument", "bad-sig");
+  const msg = clean(d.m, 80), now = Date.now();
+  const tx = await db.ref(`sig/${uid}/${k}`).transaction(v => (v ? undefined : { s, m: msg, at: now, by: other }));
+  if (!tx.committed) throw new HttpsError("already-exists", "signed");
+  await Promise.all([db.ref(`players/${other}/sg`).transaction(n => (n || 0) + 1), db.ref(`players/${uid}/sgn`).transaction(n => (n || 0) + 1),
+    db.ref(`meetEvt/${other}`).set({ at: now, type: "sig", u: uid, xp: 30 }), db.ref(`meetOk/${uid}/${other}`).remove()]);
+  return { ok: true, k };
+});

@@ -1016,3 +1016,82 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 /* V4.2 : bouton rond sélectionné (Aide) lisible — fond jaune, icône noire, sans pastille */
 .ic-btn[aria-current="true"], :root[data-theme="dark"] .ic-btn[aria-current="true"] { background: #FCD900; color: #000; border-color: #000; }
 .ic-btn[aria-current="true"] .ico .a { fill: none; }
+
+/* V4.3 : rencontres en vrai — défi de la semaine sur l'accueil, écran QR / scanner, dédicace */
+.duo2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; align-items: stretch; }
+.duo2.one { grid-template-columns: 1fr; }
+.duo2 > .v3-box { margin: 0; padding: 14px 14px 12px; min-width: 0; }
+.duo2 .v3-h { font-size: 14px; line-height: 1.1; }
+.duo2 .v3-row { align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+.duo2 .v3-quest { gap: 9px; padding: 9px 0; }
+.duo2 .v3-quest .ck { width: 22px; height: 22px; border-radius: 7px; } .duo2 .v3-quest .ck svg { width: 13px; height: 13px; }
+.duo2 .v3-quest .qt { flex-direction: column; align-items: flex-start; gap: 2px; }
+.duo2 .v3-quest b { font-size: 13px; line-height: 1.2; }
+.duo2 .v3-quest .rw { background: none; color: inherit; padding: 0; font-size: 10.5px; opacity: .55; }
+.home > .dqt { margin: 0 0 18px; }
+.wk { background: #000 !important; color: #fff !important; display: flex; flex-direction: column; gap: 9px; }
+.wk .v3-h { color: #FCD900; }
+.wk .jj { background: #FCD900; color: #000; }
+.wk .wkc { display: flex; gap: 9px; align-items: center; min-width: 0; }
+.wk .wk-mc { width: 48px; flex: none; transform: rotate(-4deg); }
+.wk .wk-mc .card { width: 100%; pointer-events: none; }
+.wk .wkc b { display: block; font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; }
+.wk .wkc small { display: block; font-size: 11px; color: #bbb; margin-top: 2px; }
+.wk .rw { font-size: 11.5px; font-weight: 800; color: #FCD900; }
+.wk-go { margin-top: auto; font: inherit; font-weight: 900; font-size: 13px; background: #FCD900; color: #000; border: 0; border-radius: 99px; padding: 9px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wk-go .ico { width: 17px; height: 17px; }
+.wk-go:disabled { background: #2b2b2b; color: #FCD900; cursor: default; }
+.qr-btn .ico .a { fill: #FCD900; }
+
+#app .meet { position: fixed; inset: 0; z-index: 1500; background: #FCD900; color: #000; display: flex; flex-direction: column; overflow-y: auto; animation: mtIn .28s cubic-bezier(.2,.9,.3,1); padding-bottom: env(safe-area-inset-bottom, 0px); }
+@keyframes mtIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.meet .mt-h { display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 16px) 18px 10px; max-width: 480px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.meet .mt-x { width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #000; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; color: #000; }
+.meet .mt-x .ico { width: 20px; height: 20px; }
+.meet h2 { margin: 0; font-size: 26px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.meet .mt-tabs { display: flex; margin: 4px auto 14px; width: calc(100% - 36px); max-width: 444px; background: #fff; border: 2.5px solid #000; border-radius: 99px; padding: 4px; box-shadow: 0 4px 0 #000; box-sizing: border-box; }
+.meet .mt-tabs button { flex: 1; font: inherit; font-weight: 900; font-size: 15px; border: 0; background: none; border-radius: 99px; padding: 9px; cursor: pointer; color: #000; }
+.meet .mt-tabs button[aria-selected="true"] { background: #000; color: #FCD900; }
+.meet .mt-bd { flex: 1; padding: 0 18px 24px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.meet .mt-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.meet .mt-qrc { width: min(78vw, 300px); aspect-ratio: 1; background: #fff; border: 2.5px solid #000; border-radius: 22px; box-shadow: 0 5px 0 #000; padding: 10px; box-sizing: border-box; display: grid; place-items: center; }
+.meet .mt-qrc svg { width: 100%; height: 100%; display: block; }
+.meet .ring { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#000 calc(var(--f) * 1turn), rgba(0,0,0,.12) 0); font-weight: 900; }
+.meet .ring span { width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 15px; }
+.meet p { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.35; text-align: center; }
+.meet .mt-wk { background: #000; color: #fff; border-radius: 16px; padding: 10px 12px; font-size: 13px; }
+.meet .mt-wk b { color: #FCD900; }
+.meet .cam { position: relative; height: min(62vh, 360px); border-radius: 22px; background: radial-gradient(circle at 50% 40%, #3a3a3a, #111); overflow: hidden; border: 2.5px solid #000; box-shadow: 0 5px 0 #000; }
+.meet .cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.meet .cam .vf { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; transform: translate(-50%, -50%); }
+.meet .cam .vf i { position: absolute; width: 38px; height: 38px; border: 5px solid #FCD900; }
+.meet .cam .vf i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.meet .cam .vf i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.meet .cam .vf i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.meet .cam .vf i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.meet .cam .ln { position: absolute; left: 14%; right: 14%; height: 3px; background: #FCD900; box-shadow: 0 0 14px #FCD900; top: 22%; animation: mtLn 1.8s ease-in-out infinite alternate; }
+@keyframes mtLn { to { top: 78%; } }
+.meet .cam.off .ln, .meet .cam.off .vf { display: none; }
+.meet .cam .lbl { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff; font-weight: 800; font-size: 14px; text-shadow: 0 1px 3px #000; }
+.meet .bbtn { font: inherit; font-weight: 900; font-size: 16px; background: #000; color: #FCD900; border: 0; border-radius: 99px; padding: 14px; cursor: pointer; box-shadow: 0 4px 0 #444; width: 100%; }
+.meet .bbtn.w { background: #fff; color: #000; border: 2.5px solid #000; box-shadow: 0 4px 0 #000; }
+.meet .bbtn:disabled { opacity: .45; cursor: default; }
+.meet .mt-res, .meet .mt-sig { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.meet .mt-kick { font-size: 30px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; }
+.meet h3 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.15; }
+.meet .mt-card { width: min(54vw, 210px); transform: rotate(-3deg); animation: mtPop .5s cubic-bezier(.2,1.4,.4,1); }
+.meet .mt-card .card { width: 100%; pointer-events: none; }
+@keyframes mtPop { from { transform: scale(.6) rotate(-12deg); opacity: 0; } }
+.meet .wkok { background: #000; color: #fff; border-radius: 16px; padding: 10px 12px; font-weight: 800; font-size: 14px; width: 100%; box-sizing: border-box; }
+.meet .mt-pass { width: 86px; height: 86px; border-radius: 50%; background: #fff; border: 2.5px solid #000; box-shadow: 0 5px 0 #000; display: grid; place-items: center; margin-top: 20px; }
+.meet .mt-pass .ico { width: 40px; height: 40px; }
+.meet .padwrap { position: relative; width: min(70vw, 260px); margin: 6px auto 0; }
+.meet .padwrap .mt-card { width: 100%; transform: none; animation: none; }
+.meet .padwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 20; border-radius: 6%; outline: 3px dashed rgba(0,0,0,.35); outline-offset: 4px; }
+.meet input.note { font: inherit; font-weight: 700; font-size: 15px; border: 2.5px solid #000; border-radius: 14px; padding: 11px 12px; width: 100%; box-sizing: border-box; background: #fff; color: #000; }
+.meet .mt-2 { display: flex; gap: 10px; width: 100%; }
+.meet .mt-err { background: #fff; border: 2.5px solid #000; border-radius: 16px; padding: 12px; }
+.meet .mt-wait { flex: 1; display: grid; place-items: center; min-height: 50vh; }
+.meet .mt-spin { width: 38px; height: 38px; border-radius: 50%; border: 4px solid rgba(0,0,0,.15); border-top-color: #000; animation: mtSpin .8s linear infinite; display: block; }
+@keyframes mtSpin { to { transform: rotate(360deg); } }
+@media (max-width: 440px) { #btn-help { display: none; } } /* l'aide reste dans le menu du compte */

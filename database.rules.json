@@ -119,6 +119,18 @@
           ".validate": "newData.hasChildren(['t']) && newData.child('t').isString() && newData.child('t').val().length < 400"
         }
       }
+    },
+    "week": {
+      "$wk": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "meetEvt": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }

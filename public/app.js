@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.2 · 05/12/2026";
+const VERSION = "V4.3 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -291,6 +291,7 @@ const ICONS = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
@@ -435,7 +436,7 @@ const LVL_STEP = 150;
 function xpOf(u) {
   const P = PLAYERS[u] || {}, col = ALLCOL[u] || {}, pk = col.pk || {}, C = col.c || {};
   const own = r => ALL.filter(c => c.r === r && C[c.k]).length, A = u === UID ? ACHS : (ALLACH[u] || {});
-  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(A || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100;
+  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(A || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100 + (P.mt || 0) * 50 + (P.sg || 0) * 30;
 }
 const myXP = () => xpOf(UID);
 function lvlOf(xp) { let l = 1; while (xp >= LVL_STEP * l * (l + 1) / 2) l++; const lo = LVL_STEP * (l - 1) * l / 2, hi = LVL_STEP * l * (l + 1) / 2; return { l, lo, hi, pct: Math.round((xp - lo) / (hi - lo) * 100) }; }
@@ -482,7 +483,7 @@ function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
     <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Sticker Album</span></button>
-      <div class="top-r"><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
+      <div class="top-r"><button class="ic-btn qr-btn" data-meet="qr" aria-label="QR">${ic("qr")}</button><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
     <main class="vg-app" id="view"></main>
@@ -704,6 +705,208 @@ function checkSecDone() {
     setTimeout(() => { toast(t("sec_done_toast", names)); sparks(innerWidth / 2, innerHeight / 3, ["#FCD900", "#fff", "#000"], 46, 200); }, 400);
   }
 }
+/* ═════════ RENCONTRES EN VRAI : mon QR (change toutes les 15 s), scanner, défi de la semaine, dédicace ═════════ */
+let WEEK = null, WEEK_ASKED = 0, MEVT_AT = 0;
+const silent = (name, data) => fns.httpsCallable(name)(data || {}).then(r => r.data);
+const firstN = n => esc(String(n || "").split(/\s+/)[0]);
+const wkNow = () => Math.floor((dayNum() + 3) / 7);
+const wkLeft = () => 6 - ((dayNum() + 3) % 7); // jours restants avant dimanche soir
+function loadWeek() {
+  if (!UID || WEEK || Date.now() - WEEK_ASKED < 60000) return;
+  WEEK_ASKED = Date.now();
+  silent("weekPair").then(r => { if (r && r.pair && !WEEK) { WEEK = r.pair; refresh(); } }).catch(() => {});
+}
+function wkTile() {
+  const c = WEEK && WEEK.u && BYK[WEEK.k]; if (!c) return "";
+  const done = !!WEEK.done, n = wkLeft(), sec = loc((SECS[c.sec] || {}).name);
+  return `<div class="v3-box wk${done ? " done" : ""}"><div class="v3-row"><b class="v3-h">${t("wk_t")}</b><span class="v3-pill jj">${n ? "J-" + n : t("wk_last")}</span></div>
+    <div class="wkc"><span class="wk-mc">${cardHTML(c)}</span><span><b>${esc(c.n)}</b><small>${esc(sec)}</small></span></div>
+    <span class="rw">${done ? t("wk_done") : t("wk_rw")}</span>
+    <button class="wk-go" data-meet="scan"${done ? " disabled" : ""}>${done ? ic("check") + t("wk_ok") : ic("qr") + t("meet_scan")}</button></div>`;
+}
+/* écran plein écran */
+let MEET = null; // { el, tab, timer, stream, raf, busy, u, k }
+function meetClose() {
+  if (!MEET) return;
+  meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.remove(); MEET = null; lockScroll(false);
+}
+function meetOpen(tab) {
+  if (!ACC || !ACC.card) { toast(t("meet_nocard")); return; }
+  if (!MEET) {
+    const el = document.createElement("div"); el.className = "meet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    $("#app").appendChild(el); MEET = { el }; lockScroll(true);
+    el.addEventListener("click", meetClick);
+  }
+  meetTab(tab || "qr");
+}
+function meetFrame(body, tabs) {
+  MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${t("meet_t")}</h2></div>
+    ${tabs ? `<div class="mt-tabs" role="tablist"><button role="tab" data-mt="qr" aria-selected="${MEET.tab === "qr"}">${t("meet_myqr")}</button><button role="tab" data-mt="scan" aria-selected="${MEET.tab === "scan"}">${t("meet_scan")}</button></div>` : ""}
+    <div class="mt-bd">${body}</div>`;
+}
+function meetTab(tab) {
+  meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick);
+  MEET.tab = tab;
+  if (tab === "qr") {
+    meetFrame(`<div class="mt-qr"><div class="mt-qrc" id="mt-qrc"><i class="mt-spin"></i></div><div class="ring" id="mt-ring" style="--f:1"><span>15</span></div><p>${t("meet_qr_hint")}</p></div>${meetWkHint()}`, true);
+    meetQR();
+  } else {
+    meetFrame(`<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div><div class="lbl">${t("meet_aim")}</div></div><p class="mt-tip" id="mt-tip">${t("meet_scan_hint")}</p>${meetWkHint()}`, true);
+    meetCam();
+  }
+}
+const meetWkHint = () => { const c = WEEK && !WEEK.done && BYK[WEEK.k]; return c ? `<p class="mt-wk">${t("meet_wk_hint", firstN(c.n))}</p>` : ""; };
+function meetQR() {
+  const m = MEET; if (!m || m.tab !== "qr") return;
+  Promise.all([silent("meetQR"), loadLib("vendor/qrcode.js", "qrcode")]).then(([r]) => {
+    if (MEET !== m || m.tab !== "qr") return;
+    const q = qrcode(0, "M"); q.addData(location.origin + location.pathname + "?m=" + r.t); q.make();
+    const box = $("#mt-qrc"); if (box) box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    const end = Date.now() + Math.max(1000, r.exp - r.now);
+    clearInterval(m.tick);
+    m.tick = setInterval(() => { const left = Math.max(0, end - Date.now()), ring = $("#mt-ring"); if (ring) { ring.style.setProperty("--f", (left / 15000).toFixed(3)); ring.firstChild.textContent = Math.ceil(left / 1000); } }, 200);
+    m.timer = setTimeout(meetQR, end - Date.now());
+  }).catch(e => { const box = $("#mt-qrc"); if (box) box.innerHTML = `<p class="mt-err">${errMsg(e)}</p>`; m.timer = setTimeout(meetQR, 5000); });
+}
+const LIBS = {};
+function loadLib(src, glob) {
+  if (window[glob]) return Promise.resolve();
+  return LIBS[src] || (LIBS[src] = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { delete LIBS[src]; ko(new Error("lib")); }; document.head.appendChild(s); }));
+}
+async function meetCam() {
+  const m = MEET, tip = () => $("#mt-tip");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nocam");
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    if (MEET !== m || m.tab !== "scan") { stream.getTracks().forEach(x => x.stop()); return; }
+    m.stream = stream;
+    const v = $("#mt-cam video"); v.srcObject = stream; await v.play().catch(() => {});
+    let det = null;
+    try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
+    if (!det) await loadLib("vendor/jsQR.js", "jsQR");
+    const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+    const loop = async () => {
+      if (MEET !== m || !m.stream) return;
+      if (v.readyState >= 2 && !m.busy) {
+        let txt = null;
+        try {
+          if (det) { const r = await det.detect(v); txt = r[0] && r[0].rawValue; }
+          else { const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r && r.data; }
+        } catch (e) {}
+        const tok = meetToken(txt);
+        if (tok) { meetDo(tok); return; }
+        if (txt && tip()) tip().textContent = t("meet_badqr");
+      }
+      m.raf = setTimeout(loop, 160);
+    };
+    loop();
+  } catch (e) {
+    const c = $("#mt-cam"); if (c) c.classList.add("off");
+    if (tip()) tip().innerHTML = t("meet_nocam");
+  }
+}
+function meetStopCam() { if (!MEET) return; clearTimeout(MEET.raf); if (MEET.stream) { MEET.stream.getTracks().forEach(x => x.stop()); MEET.stream = null; } }
+function meetToken(txt) {
+  if (!txt) return null; let s = String(txt).trim();
+  try { if (/^https?:/i.test(s)) s = new URL(s).searchParams.get("m") || ""; } catch (e) { return null; }
+  return /^[\w-]{10,40}\.\d{6,12}\.[\w-]{22}$/.test(s) ? s : null;
+}
+async function meetDo(tok) {
+  if (!MEET) meetOpen("scan");
+  const m = MEET; m.busy = true; meetStopCam();
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  meetFrame(`<div class="mt-wait"><i class="mt-spin"></i></div>`, false);
+  try {
+    const r = await call("meet", { t: tok });
+    if (MEET !== m) return;
+    meetDone({ u: r.u, k: r.k, first: r.first, nw: r.nw, wk: r.wk, me: true });
+    if (r.ach && r.ach.length) achToast(r.ach);
+  } catch (e) {
+    if (MEET !== m) return;
+    meetFrame(`<div class="mt-res"><p class="mt-err">${errMsg(e)}</p><button class="bbtn" data-mt="scan">${t("meet_retry")}</button></div>`, false);
+  } finally { m.busy = false; }
+}
+/* écran de réussite (sur les deux téléphones) */
+function meetDone(o) {
+  if (!MEET) meetOpen("qr");
+  meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick);
+  const c = BYK[o.k], nm = firstN((PLAYERS[o.u] || {}).p || (c && c.n));
+  MEET.u = o.u; MEET.k = o.k; MEET.tab = "done";
+  const title = !o.first ? t("meet_already") : o.nw ? t("meet_unlocked", firstN(c ? c.n : nm)) : t("meet_xp_only");
+  const canSign = c && !SIGS[o.k];
+  meetFrame(`<div class="mt-res">
+      <b class="mt-kick">${o.me ? t("meet_ok") : t("meet_scanned", nm)}</b>
+      ${c ? `<div class="mt-card">${cardHTML(c)}</div>` : ""}
+      <h3>${title}</h3>${o.first ? `<span class="v3-pill">+50 XP</span>` : ""}
+      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : ""}
+      ${canSign ? `<button class="bbtn" data-mt="ask">${t("sig_ask")}</button>` : ""}
+      <button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
+  if (o.first) setTimeout(() => { const el = MEET && MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#000", "#fff", "#FCD900"], 40, 180); } }, 250);
+}
+/* dédicace : le collègue signe SA carte sur MON téléphone */
+function sigPass() {
+  const c = BYK[MEET.k], nm = firstN((PLAYERS[MEET.u] || {}).p || c.n);
+  silent("sign", { u: MEET.u, ask: true }).catch(() => {});
+  meetFrame(`<div class="mt-res"><div class="mt-pass">${ic("pen")}</div><h3>${t("sig_pass", nm)}</h3><p>${t("sig_pass_sub")}</p>
+    <button class="bbtn" data-mt="pad">${t("sig_holder", nm)}</button><button class="bbtn w" data-mt="back">${t("meet_back")}</button></div>`, false);
+}
+function sigPad() {
+  const c = BYK[MEET.k], me = firstN((ACC && ACC.pseudo) || "");
+  meetFrame(`<div class="mt-sig"><h3>${t("sig_sign")}</h3><div class="padwrap"><div class="mt-card">${cardHTML(c)}</div><canvas id="sig-cv"></canvas></div>
+    <input class="note" id="sig-m" maxlength="80" placeholder="${esc(t("sig_note", me))}">
+    <div class="mt-2"><button class="bbtn w" data-mt="clear">${t("sig_clear")}</button><button class="bbtn" data-mt="valid" disabled>${t("sig_valid")}</button></div></div>`, false);
+  const cv = $("#sig-cv"), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(3, r.width / 70);
+  const P = { on: false, box: null, w: r.width, h: r.height }; MEET.pad = P;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const grow = ([x, y]) => { const B = P.box || [x, y, x, y]; P.box = [Math.min(B[0], x), Math.min(B[1], y), Math.max(B[2], x), Math.max(B[3], y)]; };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); P.on = true; const p = pt(e); g.beginPath(); g.moveTo(...p); g.lineTo(p[0] + .1, p[1]); g.stroke(); grow(p); });
+  cv.addEventListener("pointermove", e => { if (!P.on) return; const p = pt(e); g.lineTo(...p); g.stroke(); grow(p); const v = MEET.el.querySelector('[data-mt="valid"]'); if (v) v.disabled = false; });
+  ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => { P.on = false; }));
+}
+function sigPNG() { // recadre sur le tracé (encre noire, fond transparent)
+  const cv = $("#sig-cv"), P = MEET.pad; if (!P || !P.box) return null;
+  const k = cv.width / P.w, pad = 8;
+  const x0 = Math.max(0, (P.box[0] - pad) * k), y0 = Math.max(0, (P.box[1] - pad) * k), x1 = Math.min(cv.width, (P.box[2] + pad) * k), y1 = Math.min(cv.height, (P.box[3] + pad) * k);
+  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0), s = Math.min(1, 600 / w);
+  const o = document.createElement("canvas"); o.width = Math.round(w * s); o.height = Math.round(h * s);
+  o.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, o.width, o.height);
+  return o.toDataURL("image/png");
+}
+async function sigSend() {
+  const s = sigPNG(); if (!s) return;
+  const m = ($("#sig-m") || {}).value || "", u = MEET.u, k = MEET.k;
+  try {
+    await call("sign", { u, s, m });
+    SIGS = { ...SIGS, [k]: { s, m, at: Date.now(), by: u } };
+    meetFrame(`<div class="mt-res"><b class="mt-kick">${t("sig_done")}</b><div class="mt-card sigd">${withSig(cardHTML(BYK[k]), BYK[k])}</div>
+      <button class="bbtn" data-mt="flip">${t("sig_flip")}</button><button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
+    const el = MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#FCD900", "#000", "#fff"], 36, 160); }
+  } catch (e) { toast(errMsg(e)); }
+}
+function meetClick(e) {
+  const b = e.target.closest("[data-mt]"); if (!b || !MEET) return;
+  const a = b.dataset.mt;
+  if (a === "close") meetClose();
+  else if (a === "qr" || a === "scan") meetTab(a);
+  else if (a === "ask") sigPass();
+  else if (a === "back") meetDone({ u: MEET.u, k: MEET.k, first: false, me: true });
+  else if (a === "pad") sigPad();
+  else if (a === "clear") sigPad();
+  else if (a === "valid") { b.disabled = true; sigSend().finally(() => { if (document.contains(b)) b.disabled = false; }); }
+  else if (a === "flip") { const k = MEET.k; meetClose(); go("album"); setTimeout(() => { const el = document.querySelector(`#view [data-k="${CSS.escape(k)}"]`); if (el) el.click(); }, 400); }
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-meet]"); if (b && !b.disabled) { e.preventDefault(); e.stopPropagation(); meetOpen(b.dataset.meet); } }, true);
+/* réaction sur l'autre téléphone */
+function onMeetEvt(v) {
+  if (!v || !v.at || v.at <= Math.max(SINCE - 5000, MEVT_AT)) return;
+  MEVT_AT = v.at;
+  const nm = firstN((PLAYERS[v.u] || {}).p || (BYK[v.k] || {}).n || "");
+  if (v.type === "meet") { if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} meetDone({ u: v.u, k: v.k, first: v.first, nw: v.nw, wk: v.wk, me: false }); }
+  else if (v.type === "ask") toast(t("sig_asked", nm));
+  else if (v.type === "sig") { if (MEET && MEET.tab === "done") meetClose(); toast(t("sig_toast", nm)); }
+}
 /* ═════════ ACCUEIL : tableau de bord ═════════ */
 function myRank() {
   const L = Object.entries(PLAYERS).filter(([, p]) => p && p.p && p.own).sort((a, b) => (b[1].own || 0) - (a[1].own || 0) || (b[1].lg || 0) - (a[1].lg || 0));
@@ -751,15 +954,15 @@ function renderHome() {
     <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
       <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
-    <div class="duo${dqOk() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
-      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div>${dqTile()}</div>
+    <div class="duo2${wkTile() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div>${wkTile()}</div>${dqTile()}
     ${topHTML()}
     <div class="hcard hlist">
       ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
       ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
     </div>
   </div>`;
-  loadDQ();
+  loadDQ(); loadWeek();
   const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }
 }
 
@@ -2269,7 +2472,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
+  ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; WEEK = null; WEEK_ASKED = 0; MEVT_AT = 0; meetClose(); COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -2289,11 +2492,14 @@ auth.onAuthStateChanged(async u => {
   watch("msgs", `tradeMsg/${UID}`, v => { MSGS = v || {}; });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
   watch("sig", `sig/${UID}`, v => { SIGS = v || {}; });
+  watch("week", `week/${wkNow()}/${UID}`, v => { WEEK = v && v.u ? v : null; });
+  watch("mevt", `meetEvt/${UID}`, v => setTimeout(() => onMeetEvt(v), 0));
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
   shell(); renderAll(); refreshPush();
+  { const m = new URLSearchParams(location.search).get("m"); if (m) { history.replaceState(null, "", location.pathname); const tok = meetToken(m); if (tok) setTimeout(() => meetDo(tok), 600); } }
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g, true); } else if (routeTab() !== "home") go(routeTab(), true); }
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
