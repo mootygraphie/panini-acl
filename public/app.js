@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.6 · 05/12/2026";
+const VERSION = "V4.7 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -81,7 +81,7 @@ function toast(msg) {
 const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(/[^\w-]/g, ""); const m = t(k); return m === k ? t("err_generic") : m; };
 
 /* ═════════ données ═════════ */
-const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
+const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, garage: { R: 4, E: 2, L: 1 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
 let MSGS = {}; // petits mots reçus avec les dons et échanges (tradeMsg/{uid}, privé)
 let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ALLACH = {}, ACCOUNTS = {};
 let LOADED = new Set();
@@ -182,6 +182,9 @@ function rarOf(yr) {
   const s = { ...DEF.seniority, ...(CFG.seniority || {}) }, y = new Date().getFullYear() - (+yr || new Date().getFullYear());
   return y >= s.M ? "M" : y >= s.L ? "L" : y >= s.E ? "E" : y >= s.R ? "R" : "C";
 }
+// véhicules : le moins d'exemplaires au garage, le plus rare (seuils = nombre maximum)
+function garRar(q) { q = +q; if (!q) return "C"; const s = { ...DEF.garage, ...(CFG.garage || {}) }; return q <= s.L ? "L" : q <= s.E ? "E" : q <= s.R ? "R" : "C"; }
+const autoRar = (fam, yr, qty) => fam === "e" ? rarOf(yr) : fam === "v" ? garRar(qty) : "C";
 // personnes : ordre alphabétique du nom de famille (tout ce qui suit le prénom)
 const surname = n => String(n || "").trim().split(/\s+/).slice(1).join(" ") || String(n || "");
 // personnes : « Prénom NOM » d'office (prénom capitalisé, nom de famille en majuscules)
@@ -355,7 +358,7 @@ function backHTML(c, part) {
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
-  if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); }
+  if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
   else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since)); rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
@@ -2274,7 +2277,8 @@ async function adCardSheet(k) {
       <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((c.role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
     ${accClose}${accOpen("card", ic("star"), t("acc_card"), false)}
       <div class="row"><label>${t("ad_year")}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
-      <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
+      <label data-fam-only="e">${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
+      <label data-fam-only="v">${t("ad_qty")}<small>${t("ad_qty_h")}</small><input name="qty" type="number" min="0" max="999" value="${esc(c.qty || "")}"></label>
       <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
       <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${t("ad_rar_forced")} : ${RL(r)}</option>`).join("")}</select></label>
       <p class="hint left" id="rar-prev"></p>
@@ -2290,11 +2294,11 @@ async function adCardSheet(k) {
     <div class="row"><button class="cta">${t("save")}</button>${k ? `<button type="button" class="cta danger" id="card-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-card");
   let newPh; // undefined = inchangée, null = supprimée, string = nouvelle
-  const prev = () => { const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e"; $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : t("ad_rar_auto_c"); };
+  const prev = () => { const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e"; f.querySelectorAll("[data-fam-only]").forEach(x => { x.hidden = x.dataset.famOnly !== fam; }); $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : fam === "v" ? t("ad_rar_auto_v", RL(garRar(f.qty.value))) : t("ad_rar_auto_c"); };
   f.addEventListener("input", prev); prev();
-  const adAcc = () => { const v = n => (f[n] && f[n].value || "").trim(), qn = [0, 1, 2].filter(i => v(`q_fr_${i}`)).length, lie = !!f.querySelector('input[name="lie"]:checked'), ph = !$("#ph-prev").hidden, fs = [0, 1, 2].filter(i => v(`fk_${i}`) && v(`fa_${i}`));
+  const adAcc = () => { if (!f.isConnected) return; const v = n => (f[n] && f[n].value || "").trim(), qn = [0, 1, 2].filter(i => v(`q_fr_${i}`)).length, lie = !!f.querySelector('input[name="lie"]:checked'), ph = !$("#ph-prev").hidden, fs = [0, 1, 2].filter(i => v(`fk_${i}`) && v(`fa_${i}`));
     accRefresh(f, { id: () => [[v("cname"), v("sec"), v("role_fr"), ph].filter(Boolean).length, 4, [v("cname"), f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].textContent.trim() : "", v("role_fr")].filter(Boolean).join(" · ")],
-      card: () => [[v("yr"), v("since"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
+      card: () => [[v("yr"), (f.sec.selectedOptions[0] || {}).dataset && f.sec.selectedOptions[0].dataset.fam === "v" ? v("qty") : v("since"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
       quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
       facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
   f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc();
@@ -2315,11 +2319,11 @@ async function adCardSheet(k) {
     const fam = f.sec.selectedOptions[0].dataset.fam || "e", name = fam === "e" ? normName(f.cname.value) : f.cname.value.trim();
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
-    const forced = f.rar.value || null, r = forced || (fam === "e" ? rarOf(f.yr.value) : "C");
+    const forced = f.rar.value || null, r = forced || autoRar(fam, f.yr.value, f.qty.value);
     const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
     const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
       facts: [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, since: okSince(f.since.value) ? f.since.value : null, ev: f.cev.value || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card };
@@ -2373,7 +2377,7 @@ function adSecSheet(id) {
 const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
   <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${t("ad_ev_th_" + (x || "none"))}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
 function adCfg() {
-  const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) };
+  const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) }, G = { ...DEF.garage, ...(c.garage || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
   $("#ad-body").innerHTML = `<form id="f-cfg" class="panel form"><h3>${t("ad_cfg")}</h3>
     <h4 class="grp">${t("cfg_g_packs")}</h4>
@@ -2391,6 +2395,8 @@ function adCfg() {
     <div class="row wrap">${RARS.slice().reverse().map(r => `<label>${RL(r)}<input name="w_${r}" type="number" step="0.001" min="0" value="${W[r]}"></label>`).join("")}</div>
     <h4 class="grp">${t("cfg_sen")}</h4><p class="hint left">${t("cfg_sen_hint")}</p>
     <div class="row wrap">${["R", "E", "L", "M"].map(r => `<label>${RL(r)} ≥ <input name="s_${r}" type="number" min="0" max="60" value="${S[r]}"></label>`).join("")}</div>
+    <h4 class="grp">${t("cfg_gar")}</h4><p class="hint left">${t("cfg_gar_hint")}</p>
+    <div class="row wrap">${["R", "E", "L"].map(r => `<label>${RL(r)} ≤ <input name="g_${r}" type="number" min="0" max="999" value="${G[r]}"></label>`).join("")}</div>
     <button class="cta">${t("save")}</button></form>
     <form id="f-ev" class="panel form"><h3>${t("ad_ev")}</h3><p class="hint left">${t("ad_ev_h")}</p>
       <div id="ev-rows">${evList().sort((a, b) => String(a.from || "").localeCompare(String(b.from || ""))).map(evRow).join("")}</div>
@@ -2406,13 +2412,13 @@ function adCfg() {
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
     const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
-      weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])) };
+      weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])), garage: Object.fromEntries(["R", "E", "L"].map(r => [r, n("g_" + r)])) };
     try { await db.ref("config/game").set(v); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
 }
 async function recalcRarities() {
   const upd = {}; let n = 0;
-  Object.entries(CARDS).forEach(([k, c]) => { if (c.fam === "e" && !c.rf && c.yr) { const r = rarOf(c.yr); if (r !== c.r) { upd[`cards/${k}/r`] = r; n++; } } });
+  Object.entries(CARDS).forEach(([k, c]) => { if (!c.rf && (c.fam === "e" ? c.yr : c.fam === "v")) { const r = autoRar(c.fam, c.yr, c.qty); if (r !== c.r) { upd[`cards/${k}/r`] = r; n++; } } });
   try { if (n) await db.ref().update(upd); toast(t("ad_recalc_done", n)); } catch (e) { toast(t("err_generic")); }
 }
 
