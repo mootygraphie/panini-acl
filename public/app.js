@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.3 · 05/12/2026";
+const VERSION = "V4.4 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -716,13 +716,27 @@ function loadWeek() {
   WEEK_ASKED = Date.now();
   silent("weekPair").then(r => { if (r && r.pair && !WEEK) { WEEK = r.pair; refresh(); } }).catch(() => {});
 }
-function wkTile() {
+function wkTile() { // bandeau noir : carte du binôme (sans le nom imprimé), jours de la semaine, bouton Scanner
   const c = WEEK && WEEK.u && BYK[WEEK.k]; if (!c) return "";
-  const done = !!WEEK.done, n = wkLeft(), sec = loc((SECS[c.sec] || {}).name);
-  return `<div class="v3-box wk${done ? " done" : ""}"><div class="v3-row"><b class="v3-h">${t("wk_t")}</b><span class="v3-pill jj">${n ? "J-" + n : t("wk_last")}</span></div>
-    <div class="wkc"><span class="wk-mc">${cardHTML(c)}</span><span><b>${esc(c.n)}</b><small>${esc(sec)}</small></span></div>
-    <span class="rw">${done ? t("wk_done") : t("wk_rw")}</span>
-    <button class="wk-go" data-meet="scan"${done ? " disabled" : ""}>${done ? ic("check") + t("wk_ok") : ic("qr") + t("meet_scan")}</button></div>`;
+  const done = !!WEEK.done, n = wkLeft(), sec = loc((SECS[c.sec] || {}).name), td = (dayNum() + 3) % 7;
+  const dn = i => new Intl.DateTimeFormat(LANG, { weekday: "narrow", timeZone: "UTC" }).format(new Date((dayNum() - td + i) * 864e5));
+  return `<div class="v3-box wk wkB${done ? " done" : ""}"><span class="wk-big">${cardHTML(c)}</span><div class="wb-t"><b class="v3-h">${t("wk_t")}</b>
+    <span class="wn"><b>${esc(c.n)}</b><small>${esc(sec)}</small></span>
+    <span class="dots">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${i < td ? "p" : ""}${i === td ? " on" : ""}">${esc(dn(i))}</i>`).join("")}</span>
+    <span class="rw">${done ? t("wk_done") : t("wk_rw") + " · " + (n ? "J-" + n : t("wk_last"))}</span>
+    <button class="wk-go" data-meet="scan"${done ? " disabled" : ""}>${done ? ic("check") + t("wk_ok") : ic("qr") + t("meet_scan")}</button></div></div>`;
+}
+/* série : compteur à palettes et prochain paquet gratuit sur un ticket */
+function fmtNext(at) {
+  const hm = new Intl.DateTimeFormat(LANG, { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(at)).replace(":", LANG === "fr" ? "h" : ":");
+  const dd = dayNum(at) - dayNum(); if (dd <= 0) return hm;
+  return (dd === 1 ? t("sk_tomorrow") : new Intl.DateTimeFormat(LANG, { weekday: "short", timeZone: TZ }).format(new Date(at))) + " " + hm;
+}
+function streakBox(st, on) {
+  const digits = String(st.n).padStart(2, "0").split(""), at = nextPackAt();
+  return `<div class="v3-box sx s5"><span class="fl"><i>${FIRE}</i>${t("sk_t")}</span><span class="cn">${digits.map((d, i) => `<i class="${i < digits.length - String(st.n).length ? "z" : ""}">${d}</i>`).join("")}</span>
+    <b>${t("sk_days", st.n)}</b><span class="s-bo">${st.today ? t("sk_bonus", 5 - on || 5) : t("streak_todo")}</span>
+    ${at != null ? `<span class="tk">${t("sk_next")}<b>${fmtNext(at)}</b></span>` : ""}</div>`;
 }
 /* écran plein écran */
 let MEET = null; // { el, tab, timer, stream, raf, busy, u, k }
@@ -740,18 +754,25 @@ function meetOpen(tab) {
   meetTab(tab || "qr");
 }
 function meetFrame(body, tabs) {
+  if (MEET.tab !== "scan" || !tabs) MEET.el.classList.remove("full");
   MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${t("meet_t")}</h2></div>
     ${tabs ? `<div class="mt-tabs" role="tablist"><button role="tab" data-mt="qr" aria-selected="${MEET.tab === "qr"}">${t("meet_myqr")}</button><button role="tab" data-mt="scan" aria-selected="${MEET.tab === "scan"}">${t("meet_scan")}</button></div>` : ""}
     <div class="mt-bd">${body}</div>`;
 }
 function meetTab(tab) {
-  meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick);
+  meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.classList.remove("full");
   MEET.tab = tab;
   if (tab === "qr") {
     meetFrame(`<div class="mt-qr"><div class="mt-qrc" id="mt-qrc"><i class="mt-spin"></i></div><div class="ring" id="mt-ring" style="--f:1"><span>15</span></div><p>${t("meet_qr_hint")}</p></div>${meetWkHint()}`, true);
     meetQR();
   } else {
-    meetFrame(`<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div><div class="lbl">${t("meet_aim")}</div></div><p class="mt-tip" id="mt-tip">${t("meet_scan_hint")}</p>${meetWkHint()}`, true);
+    meetFrame("", true);
+    MEET.el.classList.add("full");
+    MEET.el.insertAdjacentHTML("afterbegin", `<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div></div>`);
+    const c = WEEK && !WEEK.done && BYK[WEEK.k];
+    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span>${c ? `<div class="sD"><span class="ph">${face(c)}</span><div><small>${t("wk_t")} · ${wkLeft() ? "J-" + wkLeft() : t("wk_last")}</small><b>${esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div><em>+1<small>${t("sk_pack_each")}</small></em></div>` : ""}
+      <p class="mt-tip" id="mt-tip">${c ? t("meet_scan_wk", firstN(c.n)) : t("meet_scan_hint")}</p></div>`;
+    hydratePhotos(MEET.el);
     meetCam();
   }
 }
@@ -819,7 +840,7 @@ async function meetDo(tok) {
   try {
     const r = await call("meet", { t: tok });
     if (MEET !== m) return;
-    meetDone({ u: r.u, k: r.k, first: r.first, nw: r.nw, wk: r.wk, me: true });
+    meetDone({ u: r.u, k: r.k, first: r.first, at0: r.at0, nw: r.nw, wk: r.wk, me: true });
     if (r.ach && r.ach.length) achToast(r.ach);
   } catch (e) {
     if (MEET !== m) return;
@@ -830,6 +851,8 @@ async function meetDo(tok) {
 function meetDone(o) {
   if (!MEET) meetOpen("qr");
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick);
+  MEET.last = o;
+  if (!o.first && BYK[o.k]) return meetDup(o);
   const c = BYK[o.k], nm = firstN((PLAYERS[o.u] || {}).p || (c && c.n));
   MEET.u = o.u; MEET.k = o.k; MEET.tab = "done";
   const title = !o.first ? t("meet_already") : o.nw ? t("meet_unlocked", firstN(c ? c.n : nm)) : t("meet_xp_only");
@@ -842,6 +865,17 @@ function meetDone(o) {
       ${canSign ? `<button class="bbtn" data-mt="ask">${t("sig_ask")}</button>` : ""}
       <button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
   if (o.first) setTimeout(() => { const el = MEET && MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#000", "#fff", "#FCD900"], 40, 180); } }, 250);
+}
+function meetDup(o) { // déjà rencontrés : les deux cartes, un rond coché, le récapitulatif
+  const c = BYK[o.k], mine = ACC && ACC.card && BYK[ACC.card], signed = !!SIGS[o.k];
+  MEET.u = o.u; MEET.k = o.k; MEET.tab = "done"; MEET.at0 = o.at0;
+  meetFrame(`<div class="mt-res mt-dup">
+      <div class="ovl2">${mine ? `<span class="cc">${cardHTML(mine)}</span>` : ""}<span class="okb">${ic("check")}</span><span class="cc">${cardHTML(c)}</span></div>
+      <b class="mt-kick">${t("meet_dup_t")}</b>
+      <div class="recap"><span>${ic("clock")}<b>${o.at0 ? fmtDate(o.at0) : "—"}</b><small>${t("meet_dup_date")}</small></span><span>${ic("check")}<b>+50 XP</b><small>${t("meet_dup_xp")}</small></span><span>${ic("pen")}<b>${signed ? t("sig_yes") : t("sig_no")}</b><small>${t("meet_dup_sig")}</small></span></div>
+      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : ""}
+      ${signed ? "" : `<button class="bbtn" data-mt="ask">${t("sig_ask")}</button>`}
+      <button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
 }
 /* dédicace : le collègue signe SA carte sur MON téléphone */
 function sigPass() {
@@ -891,7 +925,7 @@ function meetClick(e) {
   if (a === "close") meetClose();
   else if (a === "qr" || a === "scan") meetTab(a);
   else if (a === "ask") sigPass();
-  else if (a === "back") meetDone({ u: MEET.u, k: MEET.k, first: false, me: true });
+  else if (a === "back") meetDone(MEET.last || { u: MEET.u, k: MEET.k, first: false, me: true });
   else if (a === "pad") sigPad();
   else if (a === "clear") sigPad();
   else if (a === "valid") { b.disabled = true; sigSend().finally(() => { if (document.contains(b)) b.disabled = false; }); }
@@ -903,7 +937,7 @@ function onMeetEvt(v) {
   if (!v || !v.at || v.at <= Math.max(SINCE - 5000, MEVT_AT)) return;
   MEVT_AT = v.at;
   const nm = firstN((PLAYERS[v.u] || {}).p || (BYK[v.k] || {}).n || "");
-  if (v.type === "meet") { if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} meetDone({ u: v.u, k: v.k, first: v.first, nw: v.nw, wk: v.wk, me: false }); }
+  if (v.type === "meet") { if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} meetDone({ u: v.u, k: v.k, first: v.first, at0: v.at0, nw: v.nw, wk: v.wk, me: false }); }
   else if (v.type === "ask") toast(t("sig_asked", nm));
   else if (v.type === "sig") { if (MEET && MEET.tab === "done") meetClose(); toast(t("sig_toast", nm)); }
 }
@@ -952,11 +986,9 @@ function renderHome() {
       <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
       <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
       ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
-    <div class="v3-box"><div class="v3-row"><b class="v3-h">${t("streak_t")}</b><span class="v3-pill">${t("streak_days", st.n)}</span></div>
-      <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
-      <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
-    <div class="duo2${wkTile() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
-      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div>${wkTile()}</div>${dqTile()}
+    ${wkTile()}
+    <div class="duo2 gB">${streakBox(st, on)}<div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div></div>${dqTile()}
     ${topHTML()}
   </div>`;
   loadDQ(); loadWeek();

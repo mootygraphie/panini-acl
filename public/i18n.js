@@ -136,6 +136,8 @@ fr: {
   "err_bad-qr": "Ce QR n'est pas valable.", "err_qr-expired": "Ce QR a expiré : demande à ton collègue de le rafraîchir.", "err_meet-self": "C'est ton propre QR !",
   "err_meet-nocard": "Une des deux cartes n'existe pas encore.", "err_sign-late": "La dédicace doit se faire juste après le scan.", "err_sig-notowned": "Tu n'as pas encore cette carte.",
   err_signed: "Cette carte est déjà dédicacée.", "err_bad-sig": "Signature illisible, recommence.",
+  sk_t: "Série", sk_days: n => `jour${n > 1 ? "s" : ""} d'affilée`, sk_bonus: n => `Encore <b>${n} jour${n > 1 ? "s" : ""}</b> pour un paquet bonus`, sk_next: "Prochain paquet gratuit", sk_tomorrow: "demain", sk_pack_each: "paquet<br>chacun",
+  meet_scan_wk: n => `Scanne ${n}, ou n'importe quel collègue pour une rencontre (+50 XP).`, meet_dup_t: "Binôme déjà validé", meet_dup_date: "Rencontre", meet_dup_xp: "Déjà gagnés", meet_dup_sig: "Dédicace", sig_yes: "Faite", sig_no: "Pas encore",
 },
 en: {
   tab_packs: "Packs", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Trades", tab_rank: "Rankings", tab_ach: "Achievements", tab_account: "My account", tab_help: "Help", tab_admin: "Admin",
@@ -272,6 +274,8 @@ en: {
   "err_bad-qr": "This QR is not valid.", "err_qr-expired": "This QR has expired: ask your colleague to refresh it.", "err_meet-self": "That's your own QR!",
   "err_meet-nocard": "One of the two cards doesn't exist yet.", "err_sign-late": "The autograph must be done right after the scan.", "err_sig-notowned": "You don't have this card yet.",
   err_signed: "This card is already signed.", "err_bad-sig": "Unreadable signature, try again.",
+  sk_t: "Streak", sk_days: n => `day${n > 1 ? "s" : ""} in a row`, sk_bonus: n => `<b>${n} more day${n > 1 ? "s" : ""}</b> for a bonus pack`, sk_next: "Next free pack", sk_tomorrow: "tomorrow", sk_pack_each: "pack<br>each",
+  meet_scan_wk: n => `Scan ${n}, or any colleague for a meeting (+50 XP).`, meet_dup_t: "Pair already met", meet_dup_date: "Met on", meet_dup_xp: "Already earned", meet_dup_sig: "Autograph", sig_yes: "Done", sig_no: "Not yet",
 },
 de: {
   tab_packs: "Päckchen", tab_album: "Album", tab_quiz: "Quiz", tab_trades: "Tauschen", tab_rank: "Rangliste", tab_ach: "Erfolge", tab_account: "Mein Konto", tab_help: "Hilfe", tab_admin: "Admin",
@@ -408,5 +412,7 @@ de: {
   "err_bad-qr": "Dieser QR ist ungültig.", "err_qr-expired": "Dieser QR ist abgelaufen: Bitte deinen Kollegen, ihn zu aktualisieren.", "err_meet-self": "Das ist dein eigener QR!",
   "err_meet-nocard": "Eine der beiden Karten gibt es noch nicht.", "err_sign-late": "Das Autogramm muss direkt nach dem Scan erfolgen.", "err_sig-notowned": "Du hast diese Karte noch nicht.",
   err_signed: "Diese Karte ist schon signiert.", "err_bad-sig": "Unterschrift unleserlich, versuch es nochmal.",
+  sk_t: "Serie", sk_days: n => `Tag${n > 1 ? "e" : ""} in Folge`, sk_bonus: n => `Noch <b>${n} Tag${n > 1 ? "e" : ""}</b> bis zum Bonus-Päckchen`, sk_next: "Nächstes Gratis-Päckchen", sk_tomorrow: "morgen", sk_pack_each: "Päckchen<br>für jeden",
+  meet_scan_wk: n => `Scanne ${n} oder einen beliebigen Kollegen für ein Treffen (+50 XP).`, meet_dup_t: "Schon getroffen", meet_dup_date: "Treffen", meet_dup_xp: "Schon erhalten", meet_dup_sig: "Autogramm", sig_yes: "Erledigt", sig_no: "Noch nicht",
 },
 };

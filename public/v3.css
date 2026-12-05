@@ -1097,3 +1097,65 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 @media (max-width: 440px) { #btn-help { display: none; } } /* l'aide reste dans le menu du compte */
 .home > .hprof { margin: 0 0 18px; border: 2.5px solid #000; box-shadow: 0 4px 0 #000; background: #FCD900; color: #000; } .home > .hprof .hrow small { color: rgba(0,0,0,.7); }
 .home > .hprof .hic { background: #fff; border: 2px solid #000; }
+
+/* V4.4 : accueil 2B (bandeau du défi de la semaine, série en compteur), déjà rencontrés 1B, scanner plein écran 3D */
+.home > .wkB { margin: 0 0 18px; }
+.wkB { flex-direction: row !important; align-items: center; gap: 14px !important; padding: 14px 14px 14px 12px !important; overflow: visible; }
+.wkB .wk-big { width: 112px; flex: none; transform: rotate(-5deg); margin: -22px 0 -6px; }
+.wkB .wk-big .card { width: 100%; pointer-events: none; }
+.wkB .wk-big .pc-nm { display: none !important; }
+.wkB .wb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.wkB .wn b { display: block; font-size: 17px; font-weight: 900; line-height: 1.1; color: #fff; }
+.wkB .wn small { display: block; font-size: 12px; color: #bbb; margin-top: 2px; }
+.wkB .dots { display: flex; gap: 3px; flex-wrap: wrap; }
+.wkB .dots i { width: 21px; height: 21px; border-radius: 50%; background: #2b2b2b; color: #888; font-style: normal; font-size: 10px; font-weight: 900; display: grid; place-items: center; text-transform: uppercase; }
+.wkB .dots i.p { background: #444; color: #ddd; } .wkB .dots i.on { background: #FCD900; color: #000; }
+.wkB .wk-go { align-self: flex-start; padding: 8px 16px; margin-top: 2px; }
+.duo2.gB { grid-template-columns: 1fr 1fr; }
+.sx { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 14px 10px 0 !important; overflow: hidden; }
+.sx > b { font-size: 13px; font-weight: 900; line-height: 1.1; }
+.sx .s-bo { font-size: 11px; font-weight: 700; color: #555; line-height: 1.25; } .sx .s-bo b { color: #000; }
+.s5 .fl { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 900; text-transform: uppercase; font-style: italic; }
+.s5 .fl i { width: 16px; height: 16px; color: #FF7A1A; display: block; } .s5 .fl svg { width: 100%; height: 100%; display: block; }
+.s5 .cn { display: flex; gap: 4px; }
+.s5 .cn i { width: 46px; height: 64px; border-radius: 9px; background: #000; color: #FCD900; font-style: normal; font-size: 46px; font-weight: 900; display: grid; place-items: center; position: relative; box-shadow: 0 3px 0 #444; }
+.s5 .cn i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #2a2a2a; }
+.s5 .cn i.z { color: #555; }
+.s5 .tk { align-self: stretch; margin: auto -10px 0; border-top: 2.5px dashed #000; background: #FCD900; color: #000; padding: 8px 6px 12px; display: flex; flex-direction: column; font-size: 10.5px; font-weight: 800; position: relative; }
+.s5 .tk b { font-size: 18px; font-weight: 900; }
+.s5 .tk::before, .s5 .tk::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg, #F2F2F4); border: 2.5px solid #000; }
+.s5 .tk::before { left: -9px; } .s5 .tk::after { right: -9px; }
+:root[data-theme="dark"] .sx .s-bo { color: #aaa; } :root[data-theme="dark"] .sx .s-bo b { color: #fff; }
+:root[data-theme="dark"] .s5 .tk::before, :root[data-theme="dark"] .s5 .tk::after { background: #111; }
+.s5 .s-bo + .tk { margin-top: auto; }
+.sx > .s-bo:last-child { margin-bottom: 14px; }
+
+.meet .mt-dup { flex: 1; justify-content: center; padding-bottom: 30px; }
+.meet .ovl2 { position: relative; display: flex; justify-content: center; align-items: center; height: 210px; width: 280px; }
+.meet .ovl2 .cc { width: 130px; position: absolute; display: block; } .meet .ovl2 .cc .card { width: 100%; pointer-events: none; }
+.meet .ovl2 .cc:first-child { left: 14px; transform: rotate(-9deg); } .meet .ovl2 .cc:last-child { right: 14px; transform: rotate(8deg); }
+.meet .okb { position: relative; z-index: 5; width: 74px; height: 74px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; border: 4px solid #FCD900; box-shadow: 0 0 0 3px #000; }
+.meet .okb .ico { width: 40px; height: 40px; stroke-width: 3; }
+.meet .recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.meet .recap span { background: #fff; border: 2.5px solid #000; border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.meet .recap .ico { width: 22px; height: 22px; } .meet .recap b { font-size: 15px; font-weight: 900; } .meet .recap small { font-size: 12px; font-weight: 700; color: #555; }
+.meet .recap .ico .a { fill: none; }
+
+#app .meet.full { background: #111; color: #fff; }
+.meet.full .mt-h, .meet.full .mt-tabs { position: relative; z-index: 4; }
+.meet.full h2 { color: #fff; text-shadow: 0 2px 6px #000; }
+.meet.full .cam { position: fixed; inset: 0; height: auto; border: 0; border-radius: 0; box-shadow: none; z-index: 0; }
+.meet.full .cam .vf { top: 40%; width: 220px; height: 220px; }
+.meet.full .cam .ln { top: 30%; } @keyframes mtLnF { to { top: 50%; } } .meet.full .cam .ln { animation-name: mtLnF; }
+.meet.full .mt-bd { padding: 0; }
+.meet .sheetD { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; color: #000; border-radius: 28px 28px 0 0; padding: 10px 18px calc(26px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #000; max-width: 520px; margin: 0 auto; }
+.meet .grab { width: 44px; height: 5px; border-radius: 9px; background: #ccc; align-self: center; }
+.meet .sD { display: flex; align-items: center; gap: 12px; background: #000; color: #fff; border-radius: 20px; padding: 10px 12px; text-align: left; }
+.meet .sD .ph { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 3px solid #FCD900; flex: none; background: #ddd; display: block; }
+.meet .sD .ph .fc-av { width: 100%; height: 100%; display: grid; place-items: center; }
+.meet .sD .ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transform: scale(1.5); transform-origin: 50% 30%; }
+.meet .sD small { display: block; color: #FCD900; font-weight: 900; font-size: 11.5px; } .meet .sD b { display: block; font-size: 18px; font-weight: 900; } .meet .sD span { font-size: 12.5px; color: #bbb; }
+.meet .sD > div { flex: 1; min-width: 0; }
+.meet .sD em { font-style: normal; font-weight: 900; font-size: 30px; color: #FCD900; text-align: center; line-height: .9; } .meet .sD em small { display: block; font-size: 10px; color: #fff; line-height: 1.1; }
+.meet .sheetD p { color: #333; }
+.meet.full .cam.off ~ * .mt-tip { color: #000; }

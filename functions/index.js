@@ -557,7 +557,8 @@ exports.meet = onCall(async req => {
   const pk = pairKey(uid, other);
   const tx = await db.ref(`meet/${pk}`).transaction(v => (v ? undefined : { at: now, by: uid }));
   const first = tx.committed;
-  const res = { u: other, k: kOt, first, nw: false, wk: false, xp: 0 }, evt = { at: now, type: "meet", u: uid, k: kMe, first, nw: false, wk: false, xp: 0 };
+  const at0 = ((tx.snapshot.val() || {}).at) || now;
+  const res = { u: other, k: kOt, first, at0, nw: false, wk: false, xp: 0 }, evt = { at: now, type: "meet", u: uid, k: kMe, first, at0, nw: false, wk: false, xp: 0 };
   const upd = { [`meetOk/${uid}/${other}`]: now, [`meetOk/${other}/${uid}`]: now };
   if (first) {
     const [hasMe, hasOt] = await Promise.all([db.ref(`col/${uid}/c/${kOt}`).once("value").then(s => s.val() || 0), db.ref(`col/${other}/c/${kMe}`).once("value").then(s => s.val() || 0)]);
