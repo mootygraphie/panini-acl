@@ -835,3 +835,11 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .sbd .inv b { color: #FCD900; } #app .sbd .inv .cnt { color: #fff; }
 :root[data-theme="dark"] #app .gsec-h.sbd { background: #1b1b1b; border-bottom-color: #333; }
 :root[data-theme="dark"] #app .sbd .tx b, :root[data-theme="dark"] #app .sbd .tx .cnt { color: #fff; }
+
+/* Mythique « Galaxie » : cadre violet/rose animé, étoiles qui scintillent, halo violet */
+#app .card.r-M { --pkbg: linear-gradient(130deg, #0b0221, #3a0ca3 25%, #b5179e 45%, #f72585 52%, #4361ee 70%, #0b0221); }
+#app .card.r-M .face { background-size: 260% 260% !important; animation: vg-flow 5s linear infinite; box-shadow: 0 0 1.1em rgba(181,23,158,.65), 0 0 .3em rgba(67,97,238,.8) !important; }
+#app .card.r-M .pcf .pc-art::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 78% 12%, #fff, transparent), radial-gradient(1px 1px at 64% 38%, #fff, transparent), radial-gradient(1.6px 1.6px at 28% 62%, #fff, transparent), radial-gradient(1px 1px at 88% 58%, #fff, transparent), radial-gradient(1.3px 1.3px at 45% 8%, #fff, transparent); animation: mythTw 2.4s ease-in-out infinite; }
+@keyframes mythTw { 50% { opacity: .35; } }
+#app .card.r-M .pcf .pc-art::after { background: linear-gradient(180deg, transparent, rgba(30,4,70,.6) 45%, rgba(11,2,33,.94)) !important; }
+#app .card.r-M .pc-r { background: linear-gradient(120deg, #3a0ca3, #b5179e, #f72585) !important; color: #fff !important; border-color: #fff !important; }
