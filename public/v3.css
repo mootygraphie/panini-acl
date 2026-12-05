@@ -817,3 +817,4 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 #app .card .pcf .pc-rb .pc-st { display: none; }
 #app .card .pcf .pc-rb .pc-r { font-size: 4.2cqw; padding: 1.2cqw 3.4cqw; }
 #app .card .pcf .pc-nm { bottom: 17cqw; }
+#app .card .pcf .pc-nm { left: 6cqw; right: 6cqw; text-align: center; }
