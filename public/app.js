@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.4 · 05/12/2026";
+const VERSION = "V4.5 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -716,16 +716,26 @@ function loadWeek() {
   WEEK_ASKED = Date.now();
   silent("weekPair").then(r => { if (r && r.pair && !WEEK) { WEEK = r.pair; refresh(); } }).catch(() => {});
 }
-function wkTile() { // bandeau noir : carte du binôme (sans le nom imprimé), jours de la semaine, bouton Scanner
+function wkTile() { // case compacte : portrait rond (touche = en grand), jours de la semaine, bouton Scanner
   const c = WEEK && WEEK.u && BYK[WEEK.k]; if (!c) return "";
   const done = !!WEEK.done, n = wkLeft(), sec = loc((SECS[c.sec] || {}).name), td = (dayNum() + 3) % 7;
   const dn = i => new Intl.DateTimeFormat(LANG, { weekday: "narrow", timeZone: "UTC" }).format(new Date((dayNum() - td + i) * 864e5));
-  return `<div class="v3-box wk wkB${done ? " done" : ""}"><span class="wk-big">${cardHTML(c)}</span><div class="wb-t"><b class="v3-h">${t("wk_t")}</b>
+  return `<div class="v3-box wk wk3c${done ? " done" : ""}"><b class="v3-h">${t("wk_t")}</b>
+    <button class="wk-ph" data-wkzoom aria-label="${esc(c.n)}">${face(c)}</button>
     <span class="wn"><b>${esc(c.n)}</b><small>${esc(sec)}</small></span>
     <span class="dots">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i class="${i < td ? "p" : ""}${i === td ? " on" : ""}">${esc(dn(i))}</i>`).join("")}</span>
     <span class="rw">${done ? t("wk_done") : t("wk_rw") + " · " + (n ? "J-" + n : t("wk_last"))}</span>
-    <button class="wk-go" data-meet="scan"${done ? " disabled" : ""}>${done ? ic("check") + t("wk_ok") : ic("qr") + t("meet_scan")}</button></div></div>`;
+    <button class="wk-go" data-meet="scan"${done ? " disabled" : ""}>${done ? ic("check") + t("wk_ok") : ic("qr") + t("meet_scan")}</button></div>`;
 }
+function wkZoom() { // le visage du binôme en grand
+  const c = WEEK && BYK[WEEK.k]; if (!c) return;
+  const done = !!WEEK.done, n = wkLeft();
+  openSheet(`<div class="wkz"><b class="v3-h">${t("wk_t")}</b><span class="wkz-ph">${face(c)}</span><b class="wkz-n">${esc(c.n)}</b><small>${esc(loc((SECS[c.sec] || {}).name))}</small>
+    <span class="v3-pill">${done ? t("wk_done") : t("wk_rw") + " · " + (n ? "J-" + n : t("wk_last"))}</span>
+    ${done ? "" : `<button class="cta" data-meet="scan" data-sheet-close>${ic("qr")} ${t("meet_scan")}</button>`}</div>`);
+  hydratePhotos($("#sheet-in"));
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-wkzoom]"); if (b) { e.preventDefault(); wkZoom(); } });
 /* série : compteur à palettes et prochain paquet gratuit sur un ticket */
 function fmtNext(at) {
   const hm = new Intl.DateTimeFormat(LANG, { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(at)).replace(":", LANG === "fr" ? "h" : ":");
@@ -745,6 +755,7 @@ function meetClose() {
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.remove(); MEET = null; lockScroll(false);
 }
 function meetOpen(tab) {
+  if ($("#sheet") && !$("#sheet").hidden) closeSheet();
   if (!ACC || !ACC.card) { toast(t("meet_nocard")); return; }
   if (!MEET) {
     const el = document.createElement("div"); el.className = "meet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
@@ -986,9 +997,9 @@ function renderHome() {
       <span class="lbl">${t("my_album")}</span><span class="hbig">${pct} %</span><span class="hof">${t("home_cards_of", owned, ALL.length)}</span>
       <span class="hnx">${owned >= ALL.length && ALL.length ? t("home_complete") : t("home_left", ALL.length - owned)}</span>
       ${mine ? `<span class="hme" data-mycard role="button" aria-label="${esc(mine.n)}">${cardHTML(mine)}</span>` : ""}</button>
-    ${wkTile()}
     <div class="duo2 gB">${streakBox(st, on)}<div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
-      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div></div>${dqTile()}
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div></div>
+    ${(w => w ? `<div class="duo3">${w}${dqTile()}</div>` : dqTile())(wkTile())}
     ${topHTML()}
   </div>`;
   loadDQ(); loadWeek();

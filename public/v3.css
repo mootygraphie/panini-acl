@@ -1159,3 +1159,41 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .meet .sD em { font-style: normal; font-weight: 900; font-size: 30px; color: #FCD900; text-align: center; line-height: .9; } .meet .sD em small { display: block; font-size: 10px; color: #fff; line-height: 1.1; }
 .meet .sheetD p { color: #333; }
 .meet.full .cam.off ~ * .mt-tip { color: #000; }
+
+/* V4.5 : défi de la semaine compact à côté du collègue mystère (réponses en 2 × 2), défis du jour sur fond noir */
+.duo3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; margin-bottom: 18px; }
+.duo3 > .v3-box { margin: 0 !important; padding: 12px 11px; min-width: 0; }
+.duo3 .v3-h { font-size: 13.5px; line-height: 1.1; }
+.wk3c { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; }
+.wk3c .wk-ph { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 3px solid #FCD900; padding: 0; background: #ddd; cursor: zoom-in; flex: none; transition: transform .15s; }
+.wk3c .wk-ph:active { transform: scale(.95); }
+.wk3c .wk-ph .fc-av, .wkz-ph .fc-av { width: 100%; height: 100%; border: 0; border-radius: 0; display: grid; place-items: center; background: #ddd; color: #000; font-size: 28px; }
+.wk3c .wk-ph img, .wkz-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transform: scale(1.5); transform-origin: 50% 30%; }
+.wk3c .wn b { display: block; font-size: 13.5px; font-weight: 900; line-height: 1.1; color: #fff; }
+.wk3c .wn small { display: block; font-size: 11px; color: #bbb; margin-top: 2px; }
+.wk3c .dots { display: flex; gap: 2px; }
+.wk3c .dots i { width: 17px; height: 17px; border-radius: 50%; background: #2b2b2b; color: #888; font-style: normal; font-size: 9px; font-weight: 900; display: grid; place-items: center; text-transform: uppercase; }
+.wk3c .dots i.p { background: #444; color: #ddd; } .wk3c .dots i.on { background: #FCD900; color: #000; }
+.wk3c .rw { font-size: 11px; font-weight: 800; color: #FCD900; }
+.wk3c .wk-go { width: 100%; margin-top: auto; }
+.duo3 .dqt { align-items: stretch; }
+.duo3 .dqt-v { font-size: 13px; -webkit-line-clamp: 3; }
+.duo3 .dqt-o { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+.duo3 .dqt-b { padding: 6px 2px 5px; }
+.duo3 .dqt-b .fc-av { width: 38px; height: 38px; }
+.duo3 .dqt:not(.done) .dqt-b { background: #fff; border-color: #000; color: #000; }
+.duo3 .dqt:not(.done) .dqt-b .fc-av { border-color: #000; }
+.wkz { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 6px 0 4px; }
+.wkz-ph { width: min(72vw, 280px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid #FCD900; box-shadow: 0 0 0 3px #000, 0 8px 0 #000; display: block; margin: 8px 0 6px; background: #ddd; }
+.wkz-n { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.wkz small { font-size: 14px; font-weight: 700; opacity: .7; }
+.wkz .cta { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.wkz .cta .ico { width: 20px; height: 20px; }
+/* défis du jour en noir */
+.home .qbox { background: #000 !important; color: #fff !important; border-color: #000; }
+.home .qbox .v3-h { color: #FCD900; }
+.home .qbox .v3-pill { background: #FCD900; color: #000; border-color: #FCD900; }
+.home .qbox .v3-quest { border-bottom-color: #2a2a2a; }
+.home .qbox .v3-quest .ck { background: #1d1d1d; border-color: #fff; color: #000; }
+.home .qbox .v3-quest.done .ck { background: #FCD900; border-color: #FCD900; }
+.home .qbox .v3-quest .rw { opacity: .65; color: #fff; }
