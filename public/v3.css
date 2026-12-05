@@ -1293,3 +1293,40 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 #app .seg.six { grid-template-columns: repeat(6, 1fr); max-width: 820px; }
 #app .seg.six button { font-size: 12px; padding: 9px 2px; }
 @media (max-width: 560px) { #app .seg.six { grid-template-columns: repeat(3, 1fr); } }
+
+/* ═════ verso Secret Santa : 3 variantes ═════ */
+/* 1 · papier cadeau : rayures jaunes et noires, ruban, étiquette blanche */
+#app .pcb.gv1 { background: repeating-linear-gradient(135deg, #FCD900 0 3.2cqw, #FFE97A 3.2cqw 6.4cqw) !important; position: relative; padding: 7cqw 6cqw 5cqw; }
+.gv1-rib.h { top: 44%; bottom: auto; left: 0; right: 0; width: auto; height: 7cqw; transform: none; border: 0; border-top: .5cqw solid #000; border-bottom: .5cqw solid #000; }
+.gv1-rib { position: absolute; top: 0; bottom: 0; left: 50%; width: 7cqw; transform: translateX(-50%); background: #E4002B; border-left: .5cqw solid #000; border-right: .5cqw solid #000; }
+.gv1-tag { position: relative; background: #fff; border: .6cqw solid #000; border-radius: 3cqw; padding: 6cqw 4.5cqw 4cqw; box-shadow: 1.2cqw 1.2cqw 0 #000; display: flex; flex-direction: column; gap: 1.6cqw; min-height: 0; flex: 1; overflow: hidden; }
+.gv1-hole { position: absolute; top: 2.2cqw; left: 50%; width: 3cqw; height: 3cqw; margin-left: -1.5cqw; border: .6cqw solid #000; border-radius: 50%; background: #FCD900; }
+.gv1-k { display: flex; align-items: center; justify-content: center; gap: 1.5cqw; font-size: 3.2cqw; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #E4002B; } .gv1-k .ico { width: 4.6cqw; height: 4.6cqw; }
+.gv1-n { text-align: center; font-size: 6.4cqw; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; }
+.gv1-l { display: flex; flex-direction: column; gap: 1.4cqw; overflow-y: auto; scrollbar-width: none; }
+.gv1-r { border-top: .35cqw dashed rgba(0,0,0,.3); padding-top: 1.4cqw; font-size: 3.6cqw; line-height: 1.25; color: #000; } .gv1-r span { display: block; font-size: 2.9cqw; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #666; }
+#app .pcb.gv1 .pcb-f { margin-top: 3cqw; background: #fff; border: .6cqw solid #000; border-radius: 2.4cqw; padding: 1cqw 3cqw; position: relative; }
+/* 2 · étiquette kraft avec nœud */
+#app .pcb.gv2 { background: #C9A06A radial-gradient(rgba(0,0,0,.08) .3cqw, transparent .4cqw) 0 0 / 2.4cqw 2.4cqw !important; padding: 5cqw 6cqw 5cqw; position: relative; }
+.gv2-bow { position: relative; height: 9cqw; margin-bottom: -3cqw; z-index: 1; }
+.gv2-bow i { position: absolute; top: 0; width: 11cqw; height: 7.5cqw; border: .7cqw solid #000; background: #E4002B; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.gv2-bow i:first-child { left: calc(50% - 11.5cqw); transform: rotate(-12deg); } .gv2-bow i:nth-child(2) { left: calc(50% + .5cqw); transform: rotate(12deg); }
+.gv2-bow b { position: absolute; left: 50%; top: 1.6cqw; width: 4.6cqw; height: 4.6cqw; margin-left: -2.3cqw; background: #E4002B; border: .7cqw solid #000; border-radius: 1.2cqw; }
+.gv2-lab { flex: 1; min-height: 0; background: #FFFBF0; border-radius: 2cqw; outline: .5cqw dashed #8A6A3D; outline-offset: -2.2cqw; padding: 6cqw 5.5cqw 4cqw; display: flex; flex-direction: column; gap: 1.2cqw; overflow: hidden; box-shadow: 0 .8cqw 0 rgba(0,0,0,.25); }
+.gv2-k { text-align: center; font-size: 3.1cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #8A6A3D; }
+.gv2-n { text-align: center; font-size: 6.6cqw; font-weight: 900; font-style: italic; line-height: 1; color: #2B1D0E; text-transform: uppercase; }
+.gv2-l { list-style: none; margin: 1.6cqw 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.6cqw; overflow-y: auto; scrollbar-width: none; }
+.gv2-l li { position: relative; padding-left: 5cqw; font-size: 3.7cqw; line-height: 1.25; color: #2B1D0E; } .gv2-l li::before { content: ""; position: absolute; left: 0; top: .8cqw; width: 2.6cqw; height: 2.6cqw; border: .45cqw solid #2B1D0E; border-radius: .6cqw; }
+.gv2-l li span { display: block; font-size: 2.9cqw; font-weight: 700; color: #8A6A3D; } .gv2-l li b { font-style: italic; }
+#app .pcb.gv2 .pcb-f { margin-top: 3cqw; color: #2B1D0E; }
+/* 3 · nuit étoilée */
+#app .pcb.gv3 { background: radial-gradient(rgba(255,255,255,.55) .35cqw, transparent .45cqw) 0 0 / 7cqw 7cqw, radial-gradient(rgba(255,255,255,.3) .25cqw, transparent .35cqw) 3.5cqw 3.5cqw / 7cqw 7cqw, linear-gradient(170deg, #1B2A4E, #0B1122) !important; color: #fff; padding: 7cqw 6cqw 6cqw; }
+.gv3-h { display: flex; align-items: center; gap: 3cqw; padding-bottom: 3cqw; border-bottom: .5cqw solid #FCD900; }
+.gv3-st { flex: none; width: 10cqw; height: 10cqw; border-radius: 50%; background: #FCD900; color: #0B1122; display: grid; place-items: center; font-size: 6cqw; box-shadow: 0 0 4cqw rgba(252,217,0,.6); }
+.gv3-k { font-size: 3.2cqw; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; color: #FCD900; }
+.gv3-n { display: block; font-size: 6.6cqw; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; }
+.gv3-l { display: flex; flex-direction: column; gap: 2cqw; margin-top: 3cqw; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.gv3-r { background: #16223F; border: .35cqw solid rgba(255,255,255,.22); border-radius: 2cqw; padding: 2cqw 3cqw; font-size: 3.8cqw; line-height: 1.25; } .gv3-r span { display: block; font-size: 2.8cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #FCD900; }
+#app .pcb.gv3 .pcb-f { color: #fff; margin-top: 3cqw; }
+#app .pcb.gv3 .pc-st i { background: rgba(255,255,255,.3); } #app .pcb.gv3 .pc-st i.on { background: #FCD900; }
+#app .pcb.gv2 .pc-st i { background: rgba(43,29,14,.3); } #app .pcb.gv2 .pc-st i.on { background: #2B1D0E; }

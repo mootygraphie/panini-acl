@@ -394,11 +394,20 @@ function backHTML(c, part) {
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
+let GV = +new URLSearchParams(location.search).get("gv") || 0; // variante du verso Secret Santa (maquettes)
 function giftBackHTML(c) {
+  const foot = `<div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div>`;
+  const F = giftFacts(c);
+  if (GV === 1) return `<div class="face-in pcb gift gv1"><div class="gv1-rib"></div><div class="gv1-rib h"></div><div class="gv1-tag"><span class="gv1-hole"></span><div class="gv1-k">${ic("gift")}${t("gv_for")}</div><b class="gv1-n">${esc(pcFlat(c))}</b>
+    <div class="gv1-l">${F.map(f => `<div class="gv1-r"><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></div>`).join("")}</div></div>${foot}</div>`;
+  if (GV === 2) return `<div class="face-in pcb gift gv2"><div class="gv2-bow"><i></i><i></i><b></b></div><div class="gv2-lab"><div class="gv2-k">${t("gv_wish")}</div><b class="gv2-n">${esc(pcFlat(c))}</b>
+    <ul class="gv2-l">${F.map(f => `<li><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></li>`).join("")}</ul></div>${foot}</div>`;
+  if (GV === 3) return `<div class="face-in pcb gift gv3"><div class="gv3-h"><span class="gv3-st">★</span><div><div class="gv3-k">Secret Santa</div><b class="gv3-n">${esc(pcFlat(c))}</b></div></div>
+    <div class="gv3-l">${F.map(f => `<div class="gv3-r"><span>${t("fact_" + f.k)}</span><b>${esc(loc(f.a))}</b></div>`).join("")}</div>${foot}</div>`;
   return `<div class="face-in pcb gift"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div>
     <div class="pcb-gt">${ic("gift")}${t("me_gift_t")}</div>
     <div class="bk-facts">${factRows(c, "gift")}</div>
-    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
+    ${foot}</div>`;
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
@@ -2245,7 +2254,7 @@ function renderHelp() {
   const W = CFG.weights || DEF.weights, tw = RARS.reduce((s, r) => s + (W[r] || 0) * ALL.filter(c => c.r === r).length, 0) || 1;
   const odds = RARS.map(r => { const n = ALL.filter(c => c.r === r).length; return `<div class="odd r-${r}"><span class="dot"></span><b>${RL(r)}</b><small>${t("rar_desc_" + r)}</small><em>${n ? (n * (W[r] || 0) / tw * 100).toFixed(1).replace(".", LANG === "en" ? "." : ",") + " %" : "—"}</em></div>`; }).join("");
   $("#view").innerHTML = `<div class="help-h">${pageHead(t("tab_help"), t("help_intro"))}${mascot("detective", "m-help")}</div>
-    <div class="help">${t("help_html", CFG)}
+    <div class="help">${t("help_html", { ...CFG, admin: isAdmin() })}
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>
