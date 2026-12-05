@@ -444,9 +444,9 @@ function streakInfo() { const pk = COL().pk || {}, td = dayNum(), alive = pk.sd 
 function questsToday() {
   const td = dayNum(), pk = COL().pk || {};
   return [
-    { k: "pack", done: pk.sd === td, xp: 50, go: "packs" },
-    { k: "quiz", done: Object.values(QS || {}).some(q => q && q.at && dayNum(q.at) === td), xp: 30, go: "quiz" },
-    { k: "trade", done: trList().some(x => x.from === UID && x.at && dayNum(x.at) === td), xp: 40, go: "trades" }
+    { k: "pack", done: pk.sd === td, rw: "+50 XP", go: "packs" },
+    { k: "quiz", done: Object.values(QS || {}).some(q => q && q.at && dayNum(q.at) === td), rw: t("qrw_quiz"), go: "quiz" },
+    { k: "trade", done: trList().some(x => x.from === UID && x.at && dayNum(x.at) === td), rw: t("qrw_trade"), go: "trades" }
   ];
 }
 function xpFloat(el, txt) { if (!el || reduced()) return; const b = el.getBoundingClientRect(), d = document.createElement("div"); d.className = "v3-xpf"; d.textContent = txt; d.style.left = (b.left + b.width / 2) + "px"; d.style.top = (b.bottom + 6) + "px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
@@ -752,7 +752,7 @@ function renderHome() {
       <div class="v3-streak">${[0, 1, 2, 3, 4].map(i => `<span class="${i < on ? "on" : ""}">${i < on ? FIRE : i + 1}</span>`).join("")}</div>
       <p class="hint left" style="margin:10px 0 0">${st.today ? t("streak_left", 5 - on || 5) : t("streak_todo")}</p></div>
     <div class="duo${dqOk() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
-      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">+${q.xp} XP</span></span></button>`).join("")}</div>${dqTile()}</div>
+      ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div>${dqTile()}</div>
     ${topHTML()}
     <div class="hcard hlist">
       ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
@@ -972,7 +972,7 @@ function showReveal(cards, isNew) {
     busy = false;
   });
 }
-const XPR = { M: 100, L: 60, E: 20, R: 10, C: 10 };
+const XPR = { M: 100, L: 50, E: 20, R: 0, C: 0 }; // = XP réel d'une carte nouvelle (voir xpOf)
 function sweep(n) { // écran de transition : autant de grandes cartes que dans le paquet passent devant l'écran, de bas en haut
   n = n || 3; const big = n > 3, w = document.createElement("div"); w.className = "sweep";
   w.innerHTML = Array.from({ length: n }, (_, i) => i).map(i => `<div class="sw-k" style="--i:${i};--x:${(i - (n - 1) / 2) * (big ? 18 : 26)}vw;--r:${(i - (n - 1) / 2) * (big ? 6 : 9)}deg"><div class="card"><div class="card-in"><div class="face cover-face">${coverHTML()}</div></div></div></div>`).join("");
@@ -997,7 +997,7 @@ async function revealInline(slot, c, nw) { // Oldtimer en place ; Mythic : grand
     if (olt && !reduced()) { slot.classList.add("ol"); slot.insertAdjacentHTML("beforeend", `<span class="olt">${RL("L").toUpperCase()} !</span>`); setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#fff", "#000"], 30, 170); }, 250); }
     else if (nw && (c.r === "E" || c.r === "R")) setTimeout(() => { const [x, y] = center(slot); sparks(x, y, ["#FCD900", "#E4EBFE", "#fff"], c.r === "E" ? 24 : 12, 110); }, 300);
   }
-  setTimeout(() => xpFloat(slot.querySelector(".card"), `+${XPR[c.r] || 10} XP`), 350);
+  if (nw && XPR[c.r]) setTimeout(() => xpFloat(slot.querySelector(".card"), `+${XPR[c.r]} XP`), 350);
 }
 function showRecap(cards, isNew) {
   HOLD = false;
@@ -1581,7 +1581,7 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 
 /* ═════════ CLASSEMENTS ═════════ */
 let RK = "xp";
-const rankSeg = () => `<div class="seg four" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
+const rankSeg = () => `<div class="seg five" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["tr", t("rk_tr")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
 const THEMES = ["light", "dark"];
 function rankSvcHTML() {
   const B = cupBoard(), lc = lastCup(), mine = (PLAYERS[UID] || {}).sec, wins = {};
