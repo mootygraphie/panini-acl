@@ -510,31 +510,37 @@ exports.meetQR = onCall(async req => {
 });
 
 /* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */
+/* défi de la semaine en chaîne (pas en binôme) : A cherche B, B cherche C, C cherche D… et le dernier cherche A.
+   Chacun a une seule cible et est la cible d'une seule personne ; on préfère enchaîner des services différents et des gens jamais rencontrés. */
 async function weekPairs(wk) {
   const cur = (await db.ref(`week/${wk}`).once("value")).val();
-  if (cur && cur._done) return cur;
+  if (cur && cur._done && cur._v === 2) return cur;
+  // semaine tirée avec l'ancienne règle (binômes) : on refait le tirage tant que personne n'a validé son défi
+  if (cur && cur._done && Object.keys(cur).some(u => !u.startsWith("_") && cur[u] && cur[u].done)) return cur;
   const [accs, cards, players, met] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), getCards(), db.ref("players").once("value").then(s => s.val() || {}), db.ref("meet").once("value").then(s => s.val() || {})]);
   const C = Object.fromEntries(cards.map(c => [c.id, c]));
   const ppl = Object.entries(accs).filter(([u, a]) => a && a.card && C[a.card] && players[u] && players[u].p && (C[a.card].fam || "e") === "e").map(([u, a]) => ({ u, k: a.card, sec: C[a.card].sec || "" }));
   // tirage reproductible pour la semaine
   let seed = wk * 2654435761 % 4294967296; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
   for (let i = ppl.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ppl[i], ppl[j]] = [ppl[j], ppl[i]]; }
-  const out = { _done: true, _at: Date.now() }, free = ppl.slice();
-  const score = (a, b) => (a.sec !== b.sec ? 2 : 0) + (met[pairKey(a.u, b.u)] ? 0 : 1);
-  while (free.length > 1) {
-    const a = free.shift(); let bi = 0, bs = -1;
-    free.forEach((b, i) => { const s = score(a, b); if (s > bs) { bs = s; bi = i; } });
-    const b = free.splice(bi, 1)[0];
-    out[a.u] = { u: b.u, k: b.k }; out[b.u] = { u: a.u, k: a.k };
+  const out = { _done: true, _v: 2, _at: Date.now() };
+  if (ppl.length > 1) {
+    const score = (a, b) => (a.sec !== b.sec ? 2 : 0) + (met[pairKey(a.u, b.u)] ? 0 : 1);
+    const chain = [ppl[0]], free = ppl.slice(1);
+    while (free.length) { // à chaque pas, le meilleur suivant (autre service, jamais rencontré)
+      const a = chain[chain.length - 1]; let bi = 0, bs = -1;
+      free.forEach((b, i) => { const sc = score(a, b) + rnd() * .5; if (sc > bs) { bs = sc; bi = i; } });
+      chain.push(free.splice(bi, 1)[0]);
+    }
+    chain.forEach((a, i) => { const b = chain[(i + 1) % chain.length]; out[a.u] = { u: b.u, k: b.k }; });
   }
-  if (free.length && ppl.length > 1) { const a = free[0], b = ppl.find(x => x.u !== a.u && x.sec !== a.sec) || ppl.find(x => x.u !== a.u); out[a.u] = { u: b.u, k: b.k }; } // nombre impair : un trio
-  const tx = await db.ref(`week/${wk}`).transaction(v => (v && v._done ? v : out));
+  const tx = await db.ref(`week/${wk}`).transaction(v => (v && v._done && (v._v === 2 || Object.keys(v).some(u => !u.startsWith("_") && v[u] && v[u].done)) ? v : out));
   return tx.snapshot.val();
 }
 exports.weekPair = onCall(async req => {
   const uid = need(req), wk = weekKey();
   let W = await weekPairs(wk);
-  if (W && !W[uid] && (await cardOf(uid))) { // arrivé après le tirage : binôme avec un joueur déjà apparié (sans réciprocité)
+  if (W && !W[uid] && (await cardOf(uid))) { // arrivé après le tirage : une cible parmi les joueurs déjà tirés
     const others = Object.keys(W).filter(u => !u.startsWith("_") && u !== uid);
     if (others.length) {
       const o = others[Math.floor(Math.random() * others.length)], k = await cardOf(o);
@@ -566,15 +572,14 @@ exports.meet = onCall(async req => {
     if (!hasOt) { upd[`col/${other}/c/${kMe}`] = 1; evt.nw = true; }
     res.xp = evt.xp = 50;
   }
-  // défi de la semaine : un des deux est le binôme de l'autre → +1 paquet chacun (une fois par semaine et par joueur)
+  // défi de la semaine : celui qui trouve sa cible valide son défi ; +1 paquet pour lui et +1 pour la personne trouvée
   const wk = weekKey(), W = (await db.ref(`week/${wk}`).once("value")).val() || {};
-  const isPair = (W[uid] && W[uid].u === other) || (W[other] && W[other].u === uid);
-  if (isPair) {
-    for (const [x, r] of [[uid, res], [other, evt]]) {
-      if (!W[x]) continue;
-      const t2 = await db.ref(`week/${wk}/${x}/done`).transaction(v => (v ? undefined : now));
-      if (t2.committed) { r.wk = true; await db.ref(`col/${x}/pk/bonus`).transaction(b => (b || 0) + 1); }
-    }
+  for (const [seeker, found, rs, rf] of [[uid, other, res, evt], [other, uid, evt, res]]) {
+    if (!(W[seeker] && W[seeker].u === found)) continue;
+    const t2 = await db.ref(`week/${wk}/${seeker}/done`).transaction(v => (v ? undefined : now));
+    if (!t2.committed) continue;
+    rs.wk = true; rf.wkf = true;
+    await Promise.all([seeker, found].map(x => db.ref(`col/${x}/pk/bonus`).transaction(b => (b || 0) + 1)));
   }
   upd[`meetEvt/${other}`] = evt;
   await db.ref().update(upd);

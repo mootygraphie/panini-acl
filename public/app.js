@@ -851,7 +851,7 @@ async function meetDo(tok) {
   try {
     const r = await call("meet", { t: tok });
     if (MEET !== m) return;
-    meetDone({ u: r.u, k: r.k, first: r.first, at0: r.at0, nw: r.nw, wk: r.wk, me: true });
+    meetDone({ u: r.u, k: r.k, first: r.first, at0: r.at0, nw: r.nw, wk: r.wk, wkf: r.wkf, me: true });
     if (r.ach && r.ach.length) achToast(r.ach);
   } catch (e) {
     if (MEET !== m) return;
@@ -872,7 +872,7 @@ function meetDone(o) {
       <b class="mt-kick">${o.me ? t("meet_ok") : t("meet_scanned", nm)}</b>
       ${c ? `<div class="mt-card">${cardHTML(c)}</div>` : ""}
       <h3>${title}</h3>${o.first ? `<span class="v3-pill">+50 XP</span>` : ""}
-      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : ""}
+      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : o.wkf ? `<div class="wkok">${t("meet_wkf", firstN((PLAYERS[o.u] || {}).p || (BYK[o.k] || {}).n))}</div>` : ""}
       ${canSign ? `<button class="bbtn" data-mt="ask">${t("sig_ask")}</button>` : ""}
       <button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
   if (o.first) setTimeout(() => { const el = MEET && MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#000", "#fff", "#FCD900"], 40, 180); } }, 250);
@@ -884,7 +884,7 @@ function meetDup(o) { // déjà rencontrés : les deux cartes, un rond coché, l
       <div class="ovl2">${mine ? `<span class="cc">${cardHTML(mine)}</span>` : ""}<span class="okb">${ic("check")}</span><span class="cc">${cardHTML(c)}</span></div>
       <b class="mt-kick">${t("meet_dup_t")}</b>
       <div class="recap"><span>${ic("clock")}<b>${o.at0 ? fmtDate(o.at0) : "—"}</b><small>${t("meet_dup_date")}</small></span><span>${ic("check")}<b>+50 XP</b><small>${t("meet_dup_xp")}</small></span><span>${ic("pen")}<b>${signed ? t("sig_yes") : t("sig_no")}</b><small>${t("meet_dup_sig")}</small></span></div>
-      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : ""}
+      ${o.wk ? `<div class="wkok">${t("meet_wk_ok")}</div>` : o.wkf ? `<div class="wkok">${t("meet_wkf", firstN((PLAYERS[o.u] || {}).p || (BYK[o.k] || {}).n))}</div>` : ""}
       ${signed ? "" : `<button class="bbtn" data-mt="ask">${t("sig_ask")}</button>`}
       <button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
 }
@@ -948,7 +948,7 @@ function onMeetEvt(v) {
   if (!v || !v.at || v.at <= Math.max(SINCE - 5000, MEVT_AT)) return;
   MEVT_AT = v.at;
   const nm = firstN((PLAYERS[v.u] || {}).p || (BYK[v.k] || {}).n || "");
-  if (v.type === "meet") { if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} meetDone({ u: v.u, k: v.k, first: v.first, at0: v.at0, nw: v.nw, wk: v.wk, me: false }); }
+  if (v.type === "meet") { if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} meetDone({ u: v.u, k: v.k, first: v.first, at0: v.at0, nw: v.nw, wk: v.wk, wkf: v.wkf, me: false }); }
   else if (v.type === "ask") toast(t("sig_asked", nm));
   else if (v.type === "sig") { if (MEET && MEET.tab === "done") meetClose(); toast(t("sig_toast", nm)); }
 }
