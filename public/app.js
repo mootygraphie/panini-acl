@@ -505,12 +505,14 @@ function shell() {
 }
 function renderChrome() {
   applySkin();
-  const qn = quizPending().length, tn = trPending().length, pk = packInfo(), pn = (pk.stock || 0) + (pk.bonus || 0);
-  const NT = notifs(), un = NT.filter(isNew).length;
+  // pas de pastilles tant que les données ne sont pas chargées (sinon « 5 paquets » / « 1 notif » s'affichent une fraction de seconde)
+  const ready = ["cards", "col", "acc", "secs", "cfg", "quiz", "qs", "trades"].every(k => LOADED.has(k));
+  const qn = ready ? quizPending().length : 0, tn = ready ? trPending().length : 0, pk = ready ? packInfo() : {}, pn = (pk.stock || 0) + (pk.bonus || 0);
+  const NT = ready ? notifs() : [], un = NT.filter(isNew).length;
   const bd = { packs: pn, quiz: qn, trades: tn + NT.filter(n => n.kind === "done" && isNew(n)).length };
   const bn = $("#bell-n"); if (bn) { bn.hidden = !un; bn.textContent = un > 9 ? "9+" : un; }
   { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
-  try { if (navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
+  try { if (ready && navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   $("#fbar").innerHTML = BAR.map(([id, icn, k]) => `<button class="${id === "packs" ? "fab" : ""}" data-go="${id}" aria-current="${TAB === id}" aria-label="${k ? t(k) : t("open_pack")}">${ic(icn)}${k ? `<span>${t(k)}</span>` : ""}${bd[id] ? `<em class="dot">${bd[id] > 99 ? "99+" : bd[id]}</em>` : ""}</button>`).join("");
   $("#btn-help").setAttribute("aria-label", t("tab_help")); $("#btn-help").setAttribute("aria-current", TAB === "help");
   const ps = (ACC && ACC.pseudo) || "?";
