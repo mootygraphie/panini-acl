@@ -370,6 +370,19 @@ function giftBackHTML(c) {
 }
 const cardHTML = c => `<div class="card r-${c.r} fam-${c.fam}${c.look ? " lk-" + esc(c.look) : ""}" style="--tc:${esc(c.col)}" data-k="${esc(c.k)}"><div class="card-in">
   <div class="face front">${frontHTML(c)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
+/* dédicaces : sig/{uid}/{carte} = { s: image (traits sur fond transparent), m: petit mot, at } */
+let SIGS = {}, SHOWSIG = (() => { try { return localStorage.getItem("acl_sig") !== "0"; } catch (e) { return true; } })();
+const sigOf = c => { const x = c && SIGS[c.k]; return x && typeof x.s === "string" && /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(x.s) ? x : null; };
+const sigInk = x => `<i style="--sig:url('${x.s}')"></i>`;
+const sigOv = c => { const x = SHOWSIG && sigOf(c); return x ? `<div class="pc-sig" aria-hidden="true">${sigInk(x)}</div>` : ""; };
+const withSig = (html, c) => { const o = sigOv(c); return o ? html.replace('<div class="holo">', o + '<div class="holo">') : html; };
+const ownCard = c => withSig(cardHTML(c), c);
+function sigBackHTML(c) {
+  const x = sigOf(c), to = (pseudo(UID) || "").split(" ")[0];
+  return `<div class="face-in pcb sigf"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${t("sig_face")}</span></div>
+    <div class="sgf-paper">${to && to !== "—" ? `<p class="sgf-to">${t("sig_for", esc(to))}</p>` : ""}${x.m ? `<p class="sgf-msg">${esc(x.m)}</p>` : ""}<div class="sgf-ink">${sigInk(x)}</div><small class="sgf-d">${x.at ? fmtDate(x.at) : ""}</small></div></div>`;
+}
+const sigTog = () => { const n = ALL.filter(c => myC()[c.k] && sigOf(c)).length; return n ? `<label class="sigtog"><input type="checkbox" data-sigtog${SHOWSIG ? " checked" : ""}><span class="sw"></span>${t("sig_tog")} <b>${n}</b></label>` : ""; };
 const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Sticker Album</small></div>`;
 
 /* ═════════ V3 : illustrations d'en-tête, coloriage au feutre, paquet booster, progression ═════════ */
@@ -578,7 +591,7 @@ const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2)
 function viewSig(tab) {
   try {
     if (tab === "home") { const pk = packInfo(), tk = rkTop(HRK); return JSON.stringify([tk.L.slice(0, 3), tk.me, pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup()]); }
-    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.sec2, c.sec3, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME]);
+    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.sec2, c.sec3, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME, Object.keys(SIGS || {}).sort(), SHOWSIG]);
   } catch (e) {}
   return null;
 }
@@ -1065,7 +1078,7 @@ function pageHTML(p, i, side) {
   const full = s.items.every(c => C[c.k]);
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p>${full ? secSeal() : ""}</div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
-    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
+    ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${ownCard(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
     : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}${full ? secStars() : ""}</div>`;
@@ -1097,15 +1110,15 @@ function renderGrid() {
   $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
     <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
     ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}">${secBand(loc(s.name), got, s.items.length)}
-      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${cardHTML(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+      <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${ownCard(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
-    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}${qLegend()}<div id="agrid"></div>`;
+    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}<div id="agrid"></div>`;
     renderGrid(); fillAnim(); return;
   }
-  $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}${modeSwitch()}${qLegend()}
+  $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
@@ -1209,10 +1222,10 @@ function openModal(k, list) {
 function showModalCard(dir) {
   const c = BYK[MLIST[MI]]; if (!c) return;
   const box = $("#vg-modal-card");
-  box.innerHTML = cardHTML(c) + flipHint();
+  box.innerHTML = ownCard(c) + flipHint();
   box.classList.remove("from-l", "from-r"); void box.offsetWidth; if (dir) box.classList.add(dir > 0 ? "from-r" : "from-l");
   const sec = SECS[c.sec] || {};
-  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}</small>`;
+  $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}${sigOf(c) ? " · " + t("sig_tip") : ""}</small>`;
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
@@ -1223,8 +1236,10 @@ function showModalCard(dir) {
     if (q) { e.stopPropagation(); if (!card.dataset.qlock) await modalAnswer(c, +q.dataset.mq, card, q); return; }
     if (card.dataset.qlock) return;
     step++;
-    const gift = giftFacts(c).length && !quizOpen(c), idx = gift ? step % 3 : step % 2;
-    card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = [frontHTML(c), backHTML(c, "q"), backHTML(c, "gift")][idx];
+    const F = [() => withSig(frontHTML(c), c), () => backHTML(c, "q")];
+    if (giftFacts(c).length && !quizOpen(c)) F.push(() => backHTML(c, "gift"));
+    if (sigOf(c)) F.push(() => sigBackHTML(c));
+    card.querySelector(step % 2 ? ".face.back" : ".face.front").innerHTML = F[step % F.length]();
     card.classList.toggle("flipped", step % 2 === 1); card.querySelector(".card-in").style.transform = "";
     flipDone();
     hydratePhotos(card);
@@ -2115,7 +2130,8 @@ document.addEventListener("click", e => {
   const ads = e.target.closest("[data-ads]"); if (ads) { adSecSheet(ads.dataset.ads === "edit" ? ads.dataset.id : null); return; }
   if (swiped) swiped = false;
 });
-document.addEventListener("change", e => { if (e.target.id === "vg-secsel") goPage(+e.target.value); });
+document.addEventListener("change", e => { if (e.target.id === "vg-secsel") goPage(+e.target.value);
+  if (e.target.matches("[data-sigtog]")) { SHOWSIG = e.target.checked; try { localStorage.setItem("acl_sig", SHOWSIG ? "1" : "0"); } catch (er) {} renderAlbumView(); } });
 document.addEventListener("input", e => {
   if (e.target.id === "aq") { AQ = e.target.value; const c = e.target.selectionStart; renderGrid(); const el = $("#aq"); if (el) { el.focus(); try { el.setSelectionRange(c, c); } catch (er) {} } return; }
   if (e.target.id === "vt-msg") { TR.msg = e.target.value.slice(0, 120); const n = $("#vt-msg-n"); if (n) n.textContent = `${TR.msg.length} / 120`; }
@@ -2178,7 +2194,7 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
+  ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
   db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
@@ -2197,6 +2213,7 @@ auth.onAuthStateChanged(async u => {
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
   watch("msgs", `tradeMsg/${UID}`, v => { MSGS = v || {}; });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
+  watch("sig", `sig/${UID}`, v => { SIGS = v || {}; });
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
