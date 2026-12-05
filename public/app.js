@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.5 · 05/12/2026";
+const VERSION = "V4.6 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1929,6 +1929,10 @@ function meForm(c) {
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
+    ${isAdmin() ? `${accOpen("post", ic("tools"), t("me_post_t"), false)}
+      <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((CARDS[c.k].role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
+      <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(CARDS[c.k].since) ? CARDS[c.k].since : "")}"></label>
+      <button type="button" class="cta ghost small" data-mefull>${ic("pen")}${t("me_post_full")}</button>${accClose}` : ""}
     ${accOpen("know", ic("user"), t("me_facts_t"), myFacts() < 3)}<span class="me-n" id="me-n" hidden></span>
     <div class="me-rows" id="me-know">${(() => { const done = ME_KNOW.filter(k => F[k]), rest = ME_KNOW.filter(k => !F[k]), rows = done.slice(); while (rows.length < 3 && rest.length) rows.push(rest.shift()); return rows.map(k => meRow("know", k, F[k] || "")).join(""); })()}</div>
     <button type="button" class="me-add" data-meadd="know">+ ${t("me_add_q")}</button>${accClose}
@@ -1950,7 +1954,8 @@ function bindMe(c) {
     const n = [...f.querySelectorAll(".me-val")].filter(i => i.value.trim()).length, el = f.querySelector("#me-n"); if (!f.isConnected) return; if (el) { el.textContent = t("me_count", n); el.classList.toggle("ok", n >= 3); }
     const filled = grp => rows(grp).filter(r => r.querySelector(".me-val").value.trim()), labs = grp => filled(grp).map(r => t("fact_" + r.querySelector(".me-sel").value)).join(", ");
     const qn = [0, 1, 2].filter(i => f["q_" + i] && f["q_" + i].value.trim()).length, lie = !!f.querySelector('input[name="lie"]:checked');
-    accRefresh(f, { know: () => [Math.min(3, filled("know").length), 3, labs("know") || t("acc_none")], gift: () => [filled("gift").length ? 1 : 0, 1, labs("gift") || t("acc_opt")], quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)] });
+    accRefresh(f, { know: () => [Math.min(3, filled("know").length), 3, labs("know") || t("acc_none")], gift: () => [filled("gift").length ? 1 : 0, 1, labs("gift") || t("acc_opt")], quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
+      ...(f.role_fr ? { post: () => { const r = f.role_fr.value.trim(), d = okSince(f.since.value) ? f.since.value : ""; return [[r, d].filter(Boolean).length, 2, [r, d ? fmtLong(d) : ""].filter(Boolean).join(" · ") || t("acc_none")]; } } : {}) });
   };
   f.addEventListener("input", sync); setTimeout(sync);
   f.addEventListener("change", e => { const sel = e.target.closest(".me-sel"); if (sel) { sel.parentNode.querySelector(".me-val").placeholder = t("me_ph_" + sel.value); sync(); } });
@@ -1961,6 +1966,7 @@ function bindMe(c) {
     const ddo = e.target.closest(".me-ddo");
     if (ddo) { if (ddo.disabled) return; const r = ddo.closest(".me-row"), k = ddo.dataset.v; r.querySelector(".me-sel").value = k; r.querySelector(".me-ddb span").textContent = t("fact_" + k); r.querySelector(".me-val").placeholder = t("me_ph_" + k); closeDd(); sync(); r.querySelector(".me-val").focus(); return; }
     if (!e.target.closest(".me-dd")) closeDd();
+    if (e.target.closest("[data-mefull]") && isAdmin()) { adCardSheet(c.k); return; }
     const add = e.target.closest("[data-meadd]"), del = e.target.closest(".me-del");
     if (add) { const grp = add.dataset.meadd, used = rows(grp).map(r => r.querySelector(".me-sel").value), k = (grp === "gift" ? ME_GIFT : ME_KNOW).find(x => !used.includes(x)); if (k) { f.querySelector(grp === "gift" ? "#me-gift" : "#me-know").insertAdjacentHTML("beforeend", meRow(grp, k, "")); sync(); const inp = f.querySelector(`.me-row[data-grp="${grp}"]:last-child .me-val`); if (inp) inp.focus(); } }
     if (del) { del.closest(".me-row").remove(); sync(); }
@@ -1978,7 +1984,10 @@ function bindMe(c) {
     const s = [0, 1, 2].map(i => f["q_" + i].value.trim()), lie = f.lie.value;
     if (s.some(Boolean) && (!s.every(Boolean) || lie === "")) { toast(t("me_quiz_bad")); return; }
     const b = $("#me-save"); b.disabled = true;
-    try { await call("myCard", { action: "save", facts, quiz: { s, lie: lie === "" ? null : +lie } }); ME_INFO = null; toast(t("saved")); }
+    try { await call("myCard", { action: "save", facts, quiz: { s, lie: lie === "" ? null : +lie } }); ME_INFO = null;
+      if (isAdmin() && f.role_fr) { const cd = CARDS[c.k] || {}, since = okSince(f.since.value) ? f.since.value : null, yr = since ? +since.slice(0, 4) : (cd.yr || null);
+        await db.ref(`cards/${c.k}`).update({ role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, since, yr, ...(cd.rf || (cd.fam || "e") !== "e" ? {} : { r: rarOf(yr) }) }); }
+      toast(t("saved")); }
     catch (er) { toast(/locked/.test(er.message || "") ? t("me_locked", 1) : /min3/.test(er.message || "") ? t("me_min3") : t("err_generic")); }
     b.disabled = false;
   });
@@ -2322,7 +2331,7 @@ async function adCardSheet(k) {
     } else if (fr.some(Boolean)) { toast(t("ad_need_3")); return; }
     else { upd[`quiz/${id}`] = null; upd[`quizKey/${id}`] = null; }
     if (newPh !== undefined) { upd[`cardPhotos/${id}`] = newPh; PH.delete(id); }
-    try { await db.ref().update(upd); toast(t("saved")); closeSheet(); renderAdmin(); } catch (er) { toast(t("err_generic")); }
+    try { await db.ref().update(upd); toast(t("saved")); closeSheet(); TAB === "admin" ? renderAdmin() : renderAll(); } catch (er) { toast(t("err_generic")); }
   });
 }
 function resizeImage(file, max, png) {
