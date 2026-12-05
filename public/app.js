@@ -944,6 +944,7 @@ function renderHome() {
   const hrow = (go, icn, title, sub, badge) => `<button class="hrow" data-go="${go}"><span class="hic">${ic(icn)}</span><span class="ht"><b>${title}</b><small>${sub}</small></span>${badge ? `<em class="hn">${badge}</em>` : ""}${ic("chev", "hch")}</button>`;
   $("#view").innerHTML = `<div class="home">
     <div class="hi"><h1>${t("hello2", esc((ACC && ACC.pseudo) || ""))}</h1><small>${new Intl.DateTimeFormat(LANG, { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</small>${hdArt("home")}</div>
+    ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? `<div class="hcard hlist hprof">${hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!")}</div>` : ""}
     ${goldHTML()}${eventsHTML()}${annivHTML()}
     <div class="v3-box v3-lvl"><span class="v3-gem"><b>${L.l}</b></span><div style="flex:1;min-width:0"><div class="v3-row"><b class="n">${t("lvl_n", L.l, t("lvl_name_" + Math.min(L.l, 8)))}</b><small>${xp} / ${L.hi} XP</small></div><div class="v3-xp"><i style="width:${L.pct}%"></i></div></div></div>
     <button class="v3-open v3-btn" data-go="packs"${n ? "" : " disabled"}>${n ? t("open_my_packs", n) : t("no_pack_today")}<small>${nextTxt}</small></button>
@@ -957,10 +958,6 @@ function renderHome() {
     <div class="duo2${wkTile() ? "" : " one"}"><div class="v3-box qbox"><div class="v3-row"><b class="v3-h">${t("quests_t")}</b><span class="v3-pill">${qd} / 3</span></div>
       ${Q.map(q => `<button class="v3-quest${q.done ? " done" : ""}" data-go="${q.go}"><span class="ck">${q.done ? ic("check") : ""}</span><span class="qt"><b>${t("quest_" + q.k)}</b><span class="rw">${q.rw}</span></span></button>`).join("")}</div>${wkTile()}</div>${dqTile()}
     ${topHTML()}
-    <div class="hcard hlist">
-      ${ACC && ACC.card && CARDS[ACC.card] && (myFacts() < 3 || !hasQuiz(ACC.card)) ? hrow("account", "user", t("me_title"), myFacts() < 3 ? t("me_todo", myFacts()) : t("me_todo_quiz"), "!") : ""}
-      ${(cm => `<button class="hrow" data-go="rank" data-rkgo="svc"><span class="hic">${ic("people")}</span><span class="ht"><b>${t("cup_t")}</b><small>${cm ? t("cup_mine", cm.r, cm.v) : lastCup() ? t("cup_last", esc(loc((SECS[lastCup().sec] || {}).name)), num1(lastCup().avg || 0)) : t("cup_intro")}</small></span>${ic("chev", "hch")}</button>`)(cupMine())}
-    </div>
   </div>`;
   loadDQ(); loadWeek();
   const h = $(".home .hi h1"); if (h) { let fs = 40; while (h.scrollWidth > h.clientWidth + 1 && fs > 24) h.style.fontSize = --fs + "px"; }

@@ -1095,3 +1095,5 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .meet .mt-spin { width: 38px; height: 38px; border-radius: 50%; border: 4px solid rgba(0,0,0,.15); border-top-color: #000; animation: mtSpin .8s linear infinite; display: block; }
 @keyframes mtSpin { to { transform: rotate(360deg); } }
 @media (max-width: 440px) { #btn-help { display: none; } } /* l'aide reste dans le menu du compte */
+.home > .hprof { margin: 0 0 18px; border: 2.5px solid #000; box-shadow: 0 4px 0 #000; background: #FCD900; color: #000; } .home > .hprof .hrow small { color: rgba(0,0,0,.7); }
+.home > .hprof .hic { background: #fff; border: 2px solid #000; }
