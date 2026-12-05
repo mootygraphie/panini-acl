@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.7 · 05/12/2026";
+const VERSION = "V4.8 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -55,6 +55,14 @@ const FLAGS = {
   en: '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#C8102E" stroke-width="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="12" d="M30 0v40M0 20h60"/><path stroke="#C8102E" stroke-width="7" d="M30 0v40M0 20h60"/></svg>',
   de: '<svg class="flag" viewBox="0 0 5 3" aria-hidden="true"><path fill="#000" d="M0 0h5v1H0z"/><path fill="#DD0000" d="M0 1h5v1H0z"/><path fill="#FFCE00" d="M0 2h5v1H0z"/></svg>',
 };
+/* langues parlées : drapeaux ronds stylisés */
+const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "pl", "ro"];
+const LFLAG = (() => { const h = c => c.map((x, i) => `<rect y="${i * 20 / c.length}" width="20" height="${20 / c.length + .1}" fill="${x}"/>`).join(""), v = c => c.map((x, i) => `<rect x="${i * 20 / c.length}" width="${20 / c.length + .1}" height="20" fill="${x}"/>`).join("");
+  return { lb: h(["#EF3340", "#fff", "#00A3E0"]), fr: v(["#002395", "#fff", "#ED2939"]), de: h(["#000", "#DD0000", "#FFCE00"]), it: v(["#009246", "#fff", "#CE2B37"]), nl: h(["#AE1C28", "#fff", "#21468B"]), pl: h(["#fff", "#DC143C"]), ro: v(["#002B7F", "#FCD116", "#CE1126"]),
+    es: '<rect width="20" height="20" fill="#AA151B"/><rect y="5" width="20" height="10" fill="#F1BF00"/>',
+    pt: '<rect width="20" height="20" fill="#DA291C"/><rect width="8" height="20" fill="#046A38"/><circle cx="8" cy="10" r="3.2" fill="#FFE900" stroke="#DA291C" stroke-width=".8"/>',
+    en: '<rect width="20" height="20" fill="#012169"/><path stroke="#fff" stroke-width="4" d="M0 0l20 20M20 0L0 20"/><path stroke="#C8102E" stroke-width="1.4" d="M0 0l20 20M20 0L0 20"/><path stroke="#fff" stroke-width="6" d="M10 0v20M0 10h20"/><path stroke="#C8102E" stroke-width="3.4" d="M10 0v20M0 10h20"/>' }; })();
+const lflag = l => LFLAG[l] ? `<span class="lfl" title="${esc(t("lg_" + l))}"><svg viewBox="0 0 20 20" aria-hidden="true">${LFLAG[l]}</svg></span>` : "";
 const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch" };
 const pushOn = () => { try { return localStorage.getItem("acl_push") === "1" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } };
 const pushSwitch = () => `<button class="tgl" data-push-tgl role="switch" aria-checked="${pushOn()}"><span>${t("notif_push")}</span><i><b></b></i></button>`;
@@ -295,7 +303,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -359,10 +367,13 @@ function backHTML(c, part) {
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
   if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
-  else { if (c.role) rows += row(c.fam === "e" ? t("role") : t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since)); rows += factRows(c); }
+  else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since));
+    if (c.fam === "e" && /^\d\d-\d\d$/.test(c.bd || "")) rows += row(t("bday"), fmtBd(c.bd, c.by));
+    if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls">${c.lg.map(lflag).join("")}</b></div>`;
+    rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
-  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span></div>${banner}
+  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
@@ -626,13 +637,17 @@ const secOk = () => `<span class="sec-ok" role="img" aria-label="${t("sec_done_r
 const fmtLong = iso => { const d = dateDay(iso); return d == null ? "" : new Intl.DateTimeFormat(LANG, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5)); };
 const fmtHM = ms => new Intl.DateTimeFormat(LANG, { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(ms));
 const okSince = v => /^\d{4}-\d\d-\d\d$/.test(v || "");
-function annivToday() { // collègues dont c'est l'anniversaire d'entrée à l'ACL aujourd'hui
-  const iso = new Date(dayNum() * 864e5).toISOString(), y = +iso.slice(0, 4), md = iso.slice(5, 10);
-  return ALL.filter(c => c.fam === "e" && okSince(c.since) && c.since.slice(5) === md && +c.since.slice(0, 4) < y).map(c => ({ c, n: y - +c.since.slice(0, 4) }));
+const fmtBd = (md, y) => new Intl.DateTimeFormat(LANG, { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}), timeZone: "UTC" }).format(new Date(`${y || 2000}-${md}T00:00:00Z`));
+function annivToday() { // anniversaires du jour : perso (date de naissance publique) puis pro (entrée à l'ACL)
+  const iso = new Date(dayNum() * 864e5).toISOString(), y = +iso.slice(0, 4), md = iso.slice(5, 10), leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const isDay = d => d === md || (!leap && md === "02-28" && d === "02-29");
+  const perso = ALL.filter(c => c.fam === "e" && isDay(c.bd)).map(c => ({ c, p: true }));
+  return perso.concat(ALL.filter(c => c.fam === "e" && okSince(c.since) && isDay(c.since.slice(5)) && +c.since.slice(0, 4) < y).map(c => ({ c, n: y - +c.since.slice(0, 4) })));
 }
 const face = c => `<span class="fc-av">${c.ph ? photo(c) : `<b>${esc(ini(c.n))}</b>`}</span>`;
 function annivHTML() {
-  return annivToday().map(({ c, n }) => `<div class="v3-box ann"${myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : ""}>${face(c)}<span class="ann-t"><b>${esc(t("ann_t", c.n, n))}</b><small>${t("ann_sub")}</small></span></div>`).join("");
+  const L = annivToday(); if (!L.length) return "";
+  return `<div class="v3-box annd"><div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b></div>${L.map(({ c, n, p }) => `<div class="annd-r"${myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : ""}>${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${p ? t("annd_p") : t("annd_w", n)}</small></span><span class="annd-tag ${p ? "p" : "w"}">${p ? t("annd_tag_p") : t("annd_tag_w")}</span></div>`).join("")}</div>`;
 }
 function eventsHTML() {
   return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
@@ -1923,6 +1938,24 @@ function accRefresh(f, spec) { // spec : { id: () => [fait, total, résumé] }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-lgp]"); if (!b) return; const w = b.closest(".lgw"); if (!w) return; w.dataset.lg = b.dataset.lgp; w.querySelectorAll("[data-lgp]").forEach(x => x.setAttribute("aria-pressed", x === b)); const i = w.querySelector(`input[data-l="${b.dataset.lgp}"], [data-l="${b.dataset.lgp}"] input`); if (i) i.focus(); });
 
+/* Anniversaire et langues : la date complète et les choix restent privés (cardPriv), la carte ne reçoit que ce qui est public */
+const profPub = p => ({ bd: p.bd && p.bdv !== "none" ? p.bd.slice(5) : null, by: p.bd && p.bdv === "full" ? +p.bd.slice(0, 4) : null, lg: p.lgv && p.lg.length ? p.lg : null });
+const profFromCard = c => ({ bd: c.bd ? `${c.by || 2000}-${c.bd}` : "", bdv: c.bd ? (c.by ? "full" : "dm") : "full", lg: c.lg || [], lgv: true, guess: !c.by });
+const profFields = p => `<label>${t("bd")}<input name="bd" type="date" min="1920-01-01" max="${new Date().getFullYear() - 14}-12-31" value="${esc(p.guess ? "" : p.bd || "")}"></label>
+  <div class="pf-l">${t("bd_show")}</div><div class="pf-seg" role="radiogroup">${["full", "dm", "none"].map(v => `<label class="pf-o"><input type="radio" name="bdv" value="${v}"${(p.bdv || "full") === v ? " checked" : ""}><span>${t("bdv_" + v)}</span></label>`).join("")}</div>
+  <p class="hint left pf-prev" data-bdprev></p>
+  <div class="pf-l">${t("langs")}</div><div class="pf-lgs">${SPOKEN.map(l => `<button type="button" class="lgc" data-lgc="${l}" aria-pressed="${(p.lg || []).includes(l)}">${lflag(l)}<span>${t("lg_" + l)}</span></button>`).join("")}</div>
+  <button type="button" class="tgl pf-tgl" data-lgv role="switch" aria-checked="${p.lgv !== false}"><span>${t("lgv")}</span><i><b></b></i></button>`;
+const profRead = f => ({ bd: /^\d{4}-\d\d-\d\d$/.test(f.bd.value) ? f.bd.value : "", bdv: (f.querySelector('input[name="bdv"]:checked') || {}).value || "full", lg: [...f.querySelectorAll('[data-lgc][aria-pressed="true"]')].map(b => b.dataset.lgc), lgv: f.querySelector("[data-lgv]").getAttribute("aria-checked") === "true" });
+function profBind(f, onChange) {
+  const prev = () => { const p = profRead(f), el = f.querySelector("[data-bdprev]"); if (el) el.textContent = !p.bd ? t("bd_prev_empty") : p.bdv === "none" ? t("bd_prev_none") : t("bd_prev", fmtBd(p.bd.slice(5), p.bdv === "full" ? +p.bd.slice(0, 4) : 0)); if (onChange) onChange(); };
+  f.addEventListener("click", e => { const b = e.target.closest("[data-lgc]"); if (b) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); prev(); }
+    const g = e.target.closest("[data-lgv]"); if (g) { g.setAttribute("aria-checked", g.getAttribute("aria-checked") !== "true"); prev(); } });
+  f.addEventListener("input", e => { if (e.target.name === "bd" || e.target.name === "bdv") prev(); }); f.addEventListener("change", e => { if (e.target.name === "bdv") prev(); });
+  prev();
+}
+const profSum = p => [p.bd ? fmtBd(p.bd.slice(5), p.bdv === "full" ? +p.bd.slice(0, 4) : 0) + (p.bdv === "none" ? " (" + t("bdv_none").toLowerCase() + ")" : "") : "", p.lg.length ? p.lg.map(l => t("lg_" + l)).join(", ") : ""].filter(Boolean).join(" · ");
+
 /* Ma fiche : infos du verso + quiz « 2 vérités 1 mensonge » */
 let ME_INFO = null;
 const meRow = (grp, k, v) => `<div class="me-row" data-grp="${grp}"><div class="me-dd"><input type="hidden" class="me-sel" value="${k}"><button type="button" class="me-ddb" aria-haspopup="listbox" aria-label="${t("me_pick_q")}"><span>${t("fact_" + k)}</span><i></i></button><div class="me-ddl" role="listbox" hidden>${(grp === "gift" ? ME_GIFT : ME_KNOW).map(x => `<button type="button" role="option" class="me-ddo${x === k ? " on" : ""}" data-v="${x}">${t("fact_" + x)}<em>${t("ob_taken")}</em></button>`).join("")}</div></div><input class="me-val" maxlength="60" value="${esc(v || "")}" placeholder="${esc(t("me_ph_" + k))}"><button type="button" class="me-del" aria-label="${t("me_remove")}">✕</button></div>`;
@@ -1935,6 +1968,7 @@ function meForm(c) {
       <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((CARDS[c.k].role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
       <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(CARDS[c.k].since) ? CARDS[c.k].since : "")}"></label>
       <button type="button" class="cta ghost small" data-mefull>${ic("pen")}${t("me_post_full")}</button>${accClose}` : ""}
+    ${accOpen("prof", ic("cake"), t("prof_t"), false)}<div id="me-prof">${profFields(profFromCard(CARDS[c.k]))}</div>${accClose}
     ${accOpen("know", ic("user"), t("me_facts_t"), myFacts() < 3)}<span class="me-n" id="me-n" hidden></span>
     <div class="me-rows" id="me-know">${(() => { const done = ME_KNOW.filter(k => F[k]), rest = ME_KNOW.filter(k => !F[k]), rows = done.slice(); while (rows.length < 3 && rest.length) rows.push(rest.shift()); return rows.map(k => meRow("know", k, F[k] || "")).join(""); })()}</div>
     <button type="button" class="me-add" data-meadd="know">+ ${t("me_add_q")}</button>${accClose}
@@ -1957,9 +1991,10 @@ function bindMe(c) {
     const filled = grp => rows(grp).filter(r => r.querySelector(".me-val").value.trim()), labs = grp => filled(grp).map(r => t("fact_" + r.querySelector(".me-sel").value)).join(", ");
     const qn = [0, 1, 2].filter(i => f["q_" + i] && f["q_" + i].value.trim()).length, lie = !!f.querySelector('input[name="lie"]:checked');
     accRefresh(f, { know: () => [Math.min(3, filled("know").length), 3, labs("know") || t("acc_none")], gift: () => [filled("gift").length ? 1 : 0, 1, labs("gift") || t("acc_opt")], quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
+      prof: () => { const p = profRead(f); return [(p.bd ? 1 : 0) + (p.lg.length ? 1 : 0), 2, profSum(p) || t("acc_opt")]; },
       ...(f.role_fr ? { post: () => { const r = f.role_fr.value.trim(), d = okSince(f.since.value) ? f.since.value : ""; return [[r, d].filter(Boolean).length, 2, [r, d ? fmtLong(d) : ""].filter(Boolean).join(" · ") || t("acc_none")]; } } : {}) });
   };
-  f.addEventListener("input", sync); setTimeout(sync);
+  f.addEventListener("input", sync); setTimeout(sync); profBind(f, () => setTimeout(sync));
   f.addEventListener("change", e => { const sel = e.target.closest(".me-sel"); if (sel) { sel.parentNode.querySelector(".me-val").placeholder = t("me_ph_" + sel.value); sync(); } });
   const closeDd = keep => f.querySelectorAll(".me-ddl").forEach(l => { if (l !== keep) l.hidden = true; });
   f.addEventListener("click", e => {
@@ -1975,6 +2010,7 @@ function bindMe(c) {
   });
   sync();
   const apply = r => {
+    if (r.prof) { $("#me-prof").innerHTML = profFields({ bd: "", bdv: "full", lg: [], lgv: true, ...r.prof }); profBind(f, () => setTimeout(sync)); sync(); }
     if (r.lie != null && f.lie[r.lie]) f.lie[r.lie].checked = true;
     if (r.played) { $("#me-lock").innerHTML = `<p class="hint left me-lock">${t("me_locked", r.played)}</p>`; f.querySelectorAll(".me-q input").forEach(i => { i.disabled = true; }); }
   };
@@ -1986,7 +2022,7 @@ function bindMe(c) {
     const s = [0, 1, 2].map(i => f["q_" + i].value.trim()), lie = f.lie.value;
     if (s.some(Boolean) && (!s.every(Boolean) || lie === "")) { toast(t("me_quiz_bad")); return; }
     const b = $("#me-save"); b.disabled = true;
-    try { await call("myCard", { action: "save", facts, quiz: { s, lie: lie === "" ? null : +lie } }); ME_INFO = null;
+    try { await call("myCard", { action: "save", facts, quiz: { s, lie: lie === "" ? null : +lie }, prof: profRead(f) }); ME_INFO = null;
       if (isAdmin() && f.role_fr) { const cd = CARDS[c.k] || {}, since = okSince(f.since.value) ? f.since.value : null, yr = since ? +since.slice(0, 4) : (cd.yr || null);
         await db.ref(`cards/${c.k}`).update({ role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, since, yr, ...(cd.rf || (cd.fam || "e") !== "e" ? {} : { r: rarOf(yr) }) }); }
       toast(t("saved")); }
@@ -2266,6 +2302,8 @@ async function adCardSheet(k) {
   let key = null;
   if (k) { try { key = (await db.ref(`quizKey/${k}`).once("value")).val(); } catch (e) {} }
   const ql = l => [0, 1, 2].map(i => `<input name="q_${l}_${i}" value="${esc((q[l] || [])[i] || "")}" placeholder="${t("statement")} ${"ABC"[i]}${l === "fr" ? "" : ` (${l.toUpperCase()})`}">`).join("");
+  const priv = k ? await db.ref(`cardPriv/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
+  const prof = { bd: "", bdv: "full", lg: [], lgv: true, ...(priv || (k ? profFromCard(CARDS[k]) : {})) };
   const curPh = k && CARDS[k].ph ? await db.ref(`cardPhotos/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
   openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3>
     ${accOpen("id", ic("user"), t("acc_id"), !k)}
@@ -2284,7 +2322,7 @@ async function adCardSheet(k) {
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>
       <label class="chk"><input type="checkbox" name="looky"${c.look === "y" ? " checked" : ""}> ${t("ad_look_y")}</label>
-    ${accClose}${accOpen("quiz", ic("quiz"), t("ad_quiz"), false)}
+    ${accClose}<div data-fam-only="e">${accOpen("prof", ic("cake"), t("prof_t"), false)}${profFields(prof)}${accClose}</div>${accOpen("quiz", ic("quiz"), t("ad_quiz"), false)}
       <div class="lgw" data-lg="fr"><div class="lgh"><p class="hint left">${t("ad_quiz_hint")}</p>${lgPills()}</div>${LANGS.map(l => `<div class="qz" data-l="${l}">${ql(l)}</div>`).join("")}</div>
       <label>${t("ad_lie")}</label><div class="row lie">${[0, 1, 2].map(i => `<label class="chk"><input type="radio" name="lie" value="${i}"${key === i ? " checked" : ""}> ${"ABC"[i]}</label>`).join("")}</div>
     ${accClose}${accOpen("facts", ic("pen"), t("ad_facts"), false)}
@@ -2301,7 +2339,7 @@ async function adCardSheet(k) {
       card: () => [[v("yr"), (f.sec.selectedOptions[0] || {}).dataset && f.sec.selectedOptions[0].dataset.fam === "v" ? v("qty") : v("since"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
       quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
       facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
-  f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc();
+  f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc(); profBind(f);
   f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -2323,10 +2361,11 @@ async function adCardSheet(k) {
     const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
     const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
       facts: [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
-    const upd = { [`cards/${id}`]: card };
+    const upd = { [`cards/${id}`]: card }, pr = profRead(f);
+    upd[`cardPriv/${id}`] = fam === "e" && (pr.bd || pr.lg.length) ? pr : null;
     if (fr.every(Boolean)) {
       if (lie === "") { toast(t("ad_need_lie")); return; }
       upd[`quiz/${id}`] = { s: { fr, ...(en.every(Boolean) ? { en } : {}), ...(de.every(Boolean) ? { de } : {}) }, at: (QUIZ[id] && QUIZ[id].at) || Date.now() };

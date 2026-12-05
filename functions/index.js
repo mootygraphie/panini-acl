@@ -268,13 +268,22 @@ async function quizPlayed(card) {
   const all = (await db.ref("qs").once("value")).val() || {};
   return Object.values(all).filter(q => q && q[card]).length;
 }
+const SPOKEN = ["lb", "fr", "de", "en", "pt", "it", "es", "nl", "pl", "ro"];
 exports.myCard = onCall(async req => {
   const uid = need(req), d = req.data || {};
   const card = (await db.ref(`accounts/${uid}/card`).once("value")).val();
   if (!card || !(await db.ref(`cards/${card}/name`).once("value")).exists()) throw new HttpsError("failed-precondition", "no-card");
   const [lie, cur, played, qat] = await Promise.all([db.ref(`quizKey/${card}`).once("value").then(s => s.val()), db.ref(`quiz/${card}/s/fr`).once("value").then(s => s.val()), quizPlayed(card), db.ref(`quiz/${card}/at`).once("value").then(s => s.val())]);
-  if (d.action !== "save") return { card, lie: lie == null ? null : lie, played };
+  if (d.action !== "save") return { card, lie: lie == null ? null : lie, played, prof: (await db.ref(`cardPriv/${card}`).once("value")).val() };
   const upd = {};
+  if (d.prof && typeof d.prof === "object") { // anniversaire + langues : complet en privé, seulement la part publique sur la carte
+    const p = d.prof, y = new Date().getFullYear(), bd = /^\d{4}-\d\d-\d\d$/.test(p.bd || "") && +p.bd.slice(0, 4) >= 1920 && +p.bd.slice(0, 4) <= y - 14 ? p.bd : "";
+    const bdv = ["full", "dm", "none"].includes(p.bdv) ? p.bdv : "full", lg = [...new Set((Array.isArray(p.lg) ? p.lg : []).filter(l => SPOKEN.includes(l)))], lgv = p.lgv !== false;
+    upd[`cardPriv/${card}`] = bd || lg.length ? { bd, bdv, lg, lgv } : null;
+    upd[`cards/${card}/bd`] = bd && bdv !== "none" ? bd.slice(5) : null;
+    upd[`cards/${card}/by`] = bd && bdv === "full" ? +bd.slice(0, 4) : null;
+    upd[`cards/${card}/lg`] = lgv && lg.length ? lg : null;
+  }
   if (d.facts && typeof d.facts === "object") { // infos du verso (facultatives : 3 ou plus = paquets complets)
     const ans = d.facts;
     // on garde les infos ajoutées par un admin hors de la liste, et les traductions d'une réponse inchangée
