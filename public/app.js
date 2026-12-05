@@ -199,7 +199,7 @@ const weekNo = () => Math.floor((dayNum() + 3) / 7);
 const RO = { M: -1, L: 0, E: 1, R: 2, C: 3 };
 const RARS = ["M", "L", "E", "R", "C"];
 const RL = r => t("rar_" + r);
-let ALL = [], BYK = {}, SECLIST = [];
+let ALL = [], BYK = {}, SECLIST = [], ARCH = [];
 function rarOf(yr) {
   const s = { ...DEF.seniority, ...(CFG.seniority || {}) }, y = new Date().getFullYear() - (+yr || new Date().getFullYear());
   return y >= s.M ? "M" : y >= s.L ? "L" : y >= s.E ? "E" : y >= s.R ? "R" : "C";
@@ -216,10 +216,13 @@ const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
-  ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec])
-    .map(([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? normName(c.name || "?") : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" }))
+  const mapC = ([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? normName(c.name || "?") : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
+  ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec]).map(mapC)
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
+  // archives (départs) : hors album et hors paquets, visibles par les admins seulement
+  ARCH = isAdmin() ? Object.entries(CARDS).filter(([, c]) => c && c.arch && c.r && SECS[c.sec]).map(mapC).map(c => ({ ...c, no: c.arch.no || 0 })).sort((a, b) => String(b.arch.d || "").localeCompare(String(a.arch.d || ""))) : [];
+  ARCH.forEach(c => { BYK[c.k] = c; });
   const inSec = (a, b) => (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n);
   SECLIST.forEach(s => { s.items = ALL.filter(c => secsOf(c).includes(s.id)).sort(inSec); });
 }
@@ -383,7 +386,7 @@ function backHTML(c, part) {
   if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
   else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since));
     if (c.fam === "e" && /^\d\d-\d\d$/.test(c.bd || "")) rows += row(t("bday"), fmtBd(c.bd, c.by));
-    if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls">${c.lg.map(lflag).join("")}</b></div>`;
+    if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
@@ -662,20 +665,57 @@ const face = c => `<span class="fc-av">${c.ph ? photo(c) : `<b>${esc(ini(c.n))}<
 let ANNV = +new URLSearchParams(location.search).get("annv") || 1; // variante de présentation (maquettes)
 const annIc = p => p ? `<span class="aic p">${ic("cake")}</span>` : `<span class="aic w">ACL</span>`;
 const annSub = (p, n) => p ? (n ? t("annd_age", n) : t("annd_p")) : t("annd_yrs", n);
-const annNum = (p, n) => n ? `<span class="anum"><b>${n}</b><small>${t("annd_ans", n)}</small></span>` : "";
+const annNum = n => n ? `<span class="anum"><b>${n}</b><small>${t("annd_ans", n)}</small></span>` : `<span class="anum c">${ic("gift")}</span>`;
+const andList = a => { try { return new Intl.ListFormat(LANG, { type: "conjunction" }).format(a); } catch (e) { return a.join(", "); } };
+const stackF = (cs, max) => `<span class="stk">${cs.slice(0, max).map(face).join("")}${cs.length > max ? `<span class="fc-av more"><b>+${cs.length - max}</b></span>` : ""}</span>`;
+const tapL = cs => { const o = cs.filter(c => myC()[c.k]); return o.length ? ` data-gk1="${esc(o[0].k)}" data-gkl="${esc(o.map(c => c.k).join(","))}" role="button"` : ""; };
 function annivHTML() {
   const L = annivToday(); if (!L.length) return "";
-  const tap = c => myC()[c.k] ? ` data-gk1="${esc(c.k)}" role="button"` : "", sec = c => esc(loc((SECS[c.sec] || {}).name));
-  const head = `<div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b></div>`;
+  // groupes : un anniversaire perso par ligne, les anniversaires pro regroupés par nombre d'années (arrivées ensemble)
+  const G = L.filter(x => x.p).map(x => ({ p: true, n: x.n, cs: [x.c] })), W = {};
+  L.filter(x => !x.p).forEach(x => { (W[x.n] = W[x.n] || { p: false, n: x.n, cs: [] }).cs.push(x.c); });
+  G.push(...Object.values(W).sort((a, b) => b.n - a.n));
+  const who = g => g.cs.length > 1 ? andList(g.cs.map(c => firstN(c.n))) : esc(g.cs[0].n), sec = c => esc(loc((SECS[c.sec] || {}).name));
+  const head = `<div class="annd-h">${ic("cake")}<b>${t("annd_t")}</b>${L.length > 1 ? `<em class="annd-n">${L.length}</em>` : ""}</div>`;
   const V = {
-    1: () => L.map(({ c, n, p }) => `<div class="annd-r"${tap(c)}>${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${annSub(p, n)}</small></span>${annIc(p)}</div>`).join(""),
-    2: () => L.map(({ c, n, p }) => `<div class="annd-r"${tap(c)}><span class="av-ph">${face(c)}${annIc(p)}</span><span class="ann-t"><b>${esc(c.n)}</b><small>${sec(c)}</small></span>${annNum(p, n) || `<span class="anum c">${ic("gift")}</span>`}</div>`).join(""),
-    3: () => `<div class="av3-l">${L.map(({ c, n, p }) => `<div class="av3-c ${p ? "p" : "w"}"${tap(c)}>${annIc(p)}<span class="av3-ph">${face(c)}</span><b>${esc(c.n.split(" ")[0])}</b>${n ? `<span class="av3-n">${n} <small>${t("annd_ans", n)}</small></span>` : `<span class="av3-n s">${t("annd_p")}</span>`}</div>`).join("")}</div>`,
-    4: () => L.map(({ c, n, p }) => `<div class="av4-t ${p ? "p" : "w"}"${tap(c)}><span class="av4-s">${annIc(p)}${n ? `<b>${n}</b><small>${t("annd_ans", n)}</small>` : ""}</span><span class="av4-b">${face(c)}<span class="ann-t"><b>${esc(c.n)}</b><small>${p ? t("annd_p") : sec(c)}</small></span></span></div>`).join(""),
-    5: () => `<div class="av5-g">${L.map(({ c, n, p }) => `<div class="av5-c ${p ? "p" : "w"}"${tap(c)}><span class="av5-ph">${face(c)}${annIc(p)}</span><b>${esc(c.n.split(" ")[0])}</b><span class="av5-n">${n ? `${n} ${t("annd_ans", n)}` : t("annd_p_s")}</span></div>`).join("")}</div>`,
+    1: () => G.map(g => `<div class="annd-r"${tapL(g.cs)}>${g.cs.length > 1 ? stackF(g.cs, 3) : face(g.cs[0])}<span class="ann-t"><b class="cl2">${who(g)}</b><small>${annSub(g.p, g.n)}</small></span>${annIc(g.p)}</div>`).join(""),
+    2: () => G.map(g => `<div class="annd-r"${tapL(g.cs)}><span class="av-ph">${g.cs.length > 1 ? stackF(g.cs, 3) : face(g.cs[0])}${annIc(g.p)}</span><span class="ann-t"><b class="cl2">${who(g)}</b><small>${g.cs.length > 1 ? t("annd_k", g.cs.length) : sec(g.cs[0])}</small></span>${annNum(g.n)}</div>`).join(""),
+    3: () => `<div class="av3-l">${L.map(({ c, n, p }) => `<div class="av3-c ${p ? "p" : "w"}"${tapL([c])}>${annIc(p)}<span class="av3-ph">${face(c)}</span><b>${firstN(c.n)}</b>${n ? `<span class="av3-n">${n} <small>${t("annd_ans", n)}</small></span>` : `<span class="av3-n s">${t("annd_p")}</span>`}</div>`).join("")}</div>`,
+    4: () => G.map(g => `<div class="av4-t ${g.p ? "p" : "w"}"${tapL(g.cs)}><span class="av4-s">${annIc(g.p)}${g.n ? `<b>${g.n}</b><small>${t("annd_ans", g.n)}</small>` : ""}</span><span class="av4-b${g.cs.length > 1 ? " grp" : ""}">${g.cs.length > 1 ? stackF(g.cs, 4) : face(g.cs[0])}<span class="ann-t"><b class="cl2">${who(g)}</b><small>${g.p ? t("annd_p") : g.cs.length > 1 ? t("annd_k", g.cs.length) : sec(g.cs[0])}</small></span></span></div>`).join(""),
+    5: () => { const M = L.length > 8 ? 7 : 8; return `<div class="av5-g${L.length > 4 ? " sm" : ""}">${L.slice(0, M).map(({ c, n, p }) => `<div class="av5-c ${p ? "p" : "w"}"${tapL([c])}><span class="av5-ph">${face(c)}${annIc(p)}</span><b>${firstN(c.n)}</b><span class="av5-n">${n ? `${n} ${t("annd_ans", n)}` : t("annd_p_s")}</span></div>`).join("")}${L.length > M ? `<div class="av5-c more"${tapL(L.slice(M).map(x => x.c))}><span class="av5-ph"><span class="fc-av"><b>+${L.length - M}</b></span></span><b>${t("annd_more")}</b></div>` : ""}</div>`; },
   };
   return `<div class="v3-box annd av${ANNV}">${head}${(V[ANNV] || V[1])()}</div>`;
 }
+/* ═════ ARCHIVES : départs, visibles par les admins ═════ */
+let ARCV = +new URLSearchParams(location.search).get("arcv") || 1; // variante (maquettes)
+const todayIso = () => new Date(dayNum() * 864e5).toISOString().slice(0, 10);
+const archYrs = c => okSince(c.since) && c.arch && okSince(c.arch.d) ? Math.max(0, Math.floor((dateDay(c.arch.d) - dateDay(c.since)) / 365.25)) : null;
+function archAsk(k) {
+  const c = BYK[k]; if (!c) return;
+  openSheet(`<form id="f-arch" class="form arch-sh"><div class="arch-top">${face(c)}<span><h3>${esc(t("arch_q", c.n))}</h3><p class="muted">${esc(loc((SECS[c.sec] || {}).name))}</p></span></div>
+    <p class="hint left">${t("arch_p")}</p>
+    <label>${t("arch_d")}<input type="date" name="d" value="${todayIso()}" required></label>
+    <div class="row"><button class="cta danger">${ic("lock")}${t("arch_btn")}</button><button type="button" class="cta ghost" data-sheet-close>${t("mv_cancel")}</button></div></form>`);
+  $("#f-arch").addEventListener("submit", async e => { e.preventDefault(); const d = okSince(e.target.d.value) ? e.target.d.value : todayIso();
+    try { await withBusy(db.ref(`cards/${k}`).update({ active: false, arch: { at: Date.now(), d, by: UID, no: c.no || 0 } })); closeSheet(); closeModal(); toast(t("arch_done", c.n)); } catch (er) { toast(t("err_generic")); } });
+}
+async function archRestore(k) { const c = BYK[k]; try { await withBusy(db.ref(`cards/${k}`).update({ active: true, arch: null })); closeModal(); toast(t("arch_back", c ? c.n : "")); } catch (e) { toast(t("err_generic")); } }
+function archHTML(v = ARCV) {
+  if (!isAdmin()) return "";
+  const A = ARCH, n = A.length, open = k => ` data-gk1="${esc(k)}" data-gkl="${esc(A.map(c => c.k).join(","))}" role="button"`;
+  const head = (x = "") => `<div class="arch-h">${ic("lock")}<b>${t("arch_t")}</b><em>${n}</em><small>${t("arch_admin")}</small>${x}</div>`;
+  if (!n) return v === 3 ? "" : `<div class="panel arch arch-empty">${head()}<p class="hint left">${t("arch_none")}</p></div>`;
+  const yrs = c => { const y = archYrs(c); return y == null ? "" : t("annd_yrs", y); };
+  const span = c => `${okSince(c.since) ? c.since.slice(0, 4) : "?"} – ${c.arch.d ? c.arch.d.slice(0, 4) : "?"}`;
+  if (v === 1) return `<div class="panel arch a1">${head()}<div class="arch-cards">${A.map(c => `<div class="arch-c"${open(c.k)}>${cardHTML(c)}<span class="arch-st">${t("arch_stamp")}</span></div>`).join("")}</div></div>`;
+  if (v === 2) { const Y = {}; A.forEach(c => { const y = (c.arch.d || "").slice(0, 4) || "?"; (Y[y] = Y[y] || []).push(c); });
+    return `<div class="panel arch a2">${head()}${Object.keys(Y).sort().reverse().map(y => `<div class="arch-y"><b>${esc(y)}</b><span>${t("arch_n", Y[y].length)}</span></div><div class="arch-cards">${Y[y].map(c => `<div class="arch-c"${open(c.k)}>${cardHTML(c)}<small><b>${fmtLong(c.arch.d)}</b>${yrs(c) ? " · " + yrs(c) : ""}</small></div>`).join("")}</div>`).join("")}</div>`; }
+  if (v === 3) return `<div class="panel arch a3">${head()}<div class="tbl">${A.map(c => `<div class="tr-u">${face(c)}<span class="u-n"><b>${esc(c.n)}</b><small>${esc(loc((SECS[c.sec] || {}).name))} · ${span(c)}${yrs(c) ? " · " + yrs(c) : ""}</small></span><span class="u-a"><button class="mini-btn" data-gk1="${esc(c.k)}">${t("arch_see")}</button><button class="mini-btn" data-arch="restore" data-k="${esc(c.k)}">${t("arch_restore")}</button></span></div>`).join("")}</div></div>`;
+  if (v === 4) return `<button class="arch a4" data-arch="binder"><span class="a4-lock">${ic("lock")}</span><span class="a4-t"><b>${t("arch_t")}</b><small>${t("arch_n", n)} · ${t("arch_admin")}</small></span><span class="a4-fan">${A.slice(0, 3).map(c => `<span class="a4-mini">${face(c)}</span>`).join("")}</span></button>`;
+  return `<div class="panel arch a5">${head()}<div class="a5-g">${A.map(c => `<div class="a5-c"${open(c.k)}>${face(c)}<b>${firstN(c.n)}</b><span>${span(c)}</span></div>`).join("")}</div></div>`;
+}
+function archBinder() { openSheet(`<div class="arch-sheet">${archHTML(1)}</div>`); }
+
 function eventsHTML() {
   return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
     return `<div class="v3-box evb${e.theme ? " th-" + esc(e.theme) : ""}">${ic("gift")}<span class="ann-t"><b>${esc(loc(e.name) || t("ev_ltd"))}</b><small>${pend ? t("ev_packs", e.packs | 0) : e.to ? t("ev_until", fmtLong(e.to)) : ""}</small></span></div>`; }).join("");
@@ -1405,13 +1445,13 @@ function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
     $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}<div id="agrid"></div>`;
-    renderGrid(); fillAnim(); return;
+    $("#view").insertAdjacentHTML("beforeend", ARCV === 3 ? "" : archHTML()); renderGrid(); fillAnim(); return;
   }
   $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
-    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>`;
+    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>${ARCV === 3 ? "" : archHTML()}`;
   renderBook(); fillAnim();
 }
 function renderBook(opts = {}) {
@@ -1515,6 +1555,7 @@ function showModalCard(dir) {
   box.classList.remove("from-l", "from-r"); void box.offsetWidth; if (dir) box.classList.add(dir > 0 ? "from-r" : "from-l");
   const sec = SECS[c.sec] || {};
   $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}${sigOf(c) ? " · " + t("sig_tip") : ""}</small>`;
+  if (isAdmin()) $("#vg-modal-tip").insertAdjacentHTML("beforeend", c.arch ? `<span class="arb on">${ic("lock")}${t("arch_on", fmtLong(c.arch.d))}</span><button class="arb-btn" data-arch="restore" data-k="${esc(c.k)}">${ic("refresh")}${t("arch_restore")}</button>` : `<button class="arb-btn" data-arch="ask" data-k="${esc(c.k)}">${ic("lock")}${t("arch_btn")}</button>`);
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
@@ -2232,9 +2273,9 @@ function renderAdmin() {
   if (!isAdmin()) { go("packs"); return; }
   if (!REFS.some(r => r.key === "accounts")) watch("accounts", "accounts", v => { ACCOUNTS = v || {}; });
   $("#view").innerHTML = `${pageHead(t("tab_admin"))}
-    <div class="seg five" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")]].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
+    <div class="seg five" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")], ...(ARCV === 3 ? [["arch", t("arch_t")]] : [])].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
     <div id="ad-body"></div>`;
-  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg }[AD])();
+  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(3) || `<div class="panel"><p class="hint left">${t("arch_none")}</p></div>`; } }[AD] || adUsers)();
 }
 /* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
 let DQK = "dreamcar", DMERGE = {};
@@ -2512,7 +2553,8 @@ document.addEventListener("click", e => {
   { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
   { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
   if (e.target.closest("[data-dqopen]")) { dqSheet(); return; }
-  { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, [g1.dataset.gk1]); return; } }
+  { const ar = e.target.closest("[data-arch]"); if (ar) { const a = ar.dataset.arch; if (a === "ask") archAsk(ar.dataset.k); else if (a === "restore") archRestore(ar.dataset.k); else if (a === "binder") archBinder(); return; } }
+  { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, g1.dataset.gkl ? g1.dataset.gkl.split(",") : [g1.dataset.gk1]); return; } }
   { const hr = e.target.closest("[data-hrk]"); if (hr) { HRK = hr.dataset.hrk; try { localStorage.setItem("acl_hrk", HRK); } catch (er) {} const b = $("#htop"); if (b) b.outerHTML = topHTML(); return; } }
   { const rg = e.target.closest("[data-rkgo]"); if (rg) RK = rg.dataset.rkgo; }
   const g = e.target.closest("[data-go]"); if (g) { closeSheet(); go(g.dataset.go); return; }

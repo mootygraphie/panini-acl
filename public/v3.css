@@ -1279,3 +1279,54 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .av5-ph .aic { position: absolute; right: -8px; top: -6px; width: 28px; height: 28px; box-shadow: none; } .av5-ph .aic .ico { width: 16px; height: 16px; } .av5-ph .aic.w { font-size: 8.5px; background: #fff; }
 .av5-c b { font-size: 14.5px; margin-top: 6px; }
 .av5-n { font-size: 12.5px; font-weight: 900; text-transform: uppercase; background: #000; color: #FCD900; padding: 2px 8px; border-radius: 999px; }
+#app .pcb .lfls.many { flex-wrap: nowrap; gap: 0; }
+#app .pcb .lfls.many .lfl + .lfl { margin-left: -1.7cqw; }
+#app .pcb .lfl.more { background: #000; color: #FCD900; font-size: 2.5cqw; font-weight: 900; align-items: center; justify-content: center; }
+#app .pcb .lfl.more::after { display: none; }
+.annd-n { margin-left: auto; font-style: normal; font-weight: 900; font-size: 14px; background: #000; color: #FCD900; border-radius: 999px; min-width: 28px; height: 28px; display: grid; place-items: center; padding: 0 8px; }
+.cl2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.stk { display: flex; flex: none; }
+.stk .fc-av { width: 40px; height: 40px; }
+.stk .fc-av + .fc-av { margin-left: -16px; }
+.stk .fc-av.more { background: #000; color: #FCD900; display: grid; place-items: center; font-size: 13px; }
+.av4-b .stk .fc-av { width: 36px; height: 36px; } .av4-b .stk .fc-av + .fc-av { margin-left: -15px; }
+.av5-g.sm { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; }
+.av5-g.sm .av5-ph .fc-av { width: 54px; height: 54px; border-width: 2.5px; }
+.av5-g.sm .av5-c.p .av5-ph .fc-av { box-shadow: 0 0 0 3px #FF8FB8, 0 0 0 5px #000; } .av5-g.sm .av5-c.w .av5-ph .fc-av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000; }
+.av5-g.sm .av5-ph .aic { width: 22px; height: 22px; right: -6px; top: -5px; } .av5-g.sm .av5-ph .aic .ico { width: 13px; height: 13px; } .av5-g.sm .av5-ph .aic.w { font-size: 7px; }
+.av5-g.sm .av5-c b { font-size: 13px; } .av5-g.sm .av5-n { font-size: 11px; padding: 2px 6px; }
+.av5-c.more .fc-av { background: #000; color: #FCD900; display: grid; place-items: center; font-size: 17px; box-shadow: none !important; }
+.stk .fc-av.more b, .av5-c.more .fc-av b { color: #FCD900; background: none; }
+.av4-b.grp { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+/* ═════ archives (admins) ═════ */
+.arb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 9px 16px; min-height: 42px; border: 2px solid #000; border-radius: 999px; background: #fff; color: #000; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 3px 3px 0 #000; }
+.arb-btn .ico { width: 18px; height: 18px; }
+.arb { display: inline-flex !important; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px !important; font-weight: 800; background: #000; color: #FCD900 !important; padding: 4px 10px; border-radius: 999px; }
+.arb .ico { width: 14px; height: 14px; }
+.arch-sh .arch-top { display: flex; align-items: center; gap: 12px; } .arch-sh h3 { margin: 0; } .arch-sh .arch-top p { margin: 2px 0 0; }
+.arch { margin-top: 18px; }
+.arch-h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.arch-h .ico { width: 22px; height: 22px; }
+.arch-h b { font-size: 20px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.arch-h em { font-style: normal; font-weight: 900; font-size: 13px; background: #000; color: #FCD900; border-radius: 999px; padding: 2px 9px; }
+.arch-h small { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .65; }
+.arch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+.arch-c { position: relative; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.arch-c .card { filter: grayscale(1) contrast(.95); opacity: .9; }
+.arch-st { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-14deg); border: 2.5px solid #C8102E; color: #C8102E; background: rgba(255,255,255,.85); font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; }
+.arch-c small { font-size: 11.5px; line-height: 1.3; text-align: center; }
+.arch-y { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 8px; padding-top: 10px; border-top: 2px solid #000; }
+.arch-y b { font-size: 26px; font-weight: 900; font-style: italic; } .arch-y span { font-size: 13px; font-weight: 700; opacity: .7; }
+.a3 .tr-u .fc-av { width: 40px; height: 40px; }
+.a3 .u-a { display: flex; gap: 6px; }
+.arch.a4 { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; border: 2.5px solid #000; border-radius: 18px; background: #111 repeating-linear-gradient(135deg, transparent 0 14px, rgba(255,255,255,.04) 14px 28px); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 5px 5px 0 #000; }
+.a4-lock { width: 46px; height: 46px; border-radius: 12px; background: #FCD900; color: #000; display: grid; place-items: center; flex: none; border: 2px solid #000; } .a4-lock .ico { width: 24px; height: 24px; }
+.a4-t { flex: 1; } .a4-t b { display: block; font-size: 20px; font-weight: 900; font-style: italic; text-transform: uppercase; } .a4-t small { font-size: 12.5px; opacity: .75; }
+.a4-fan { display: flex; } .a4-mini .fc-av { width: 38px; height: 38px; filter: grayscale(1); border-color: #FCD900; } .a4-mini + .a4-mini { margin-left: -14px; }
+.a5-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 16px 8px; }
+.a5-c { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; }
+.a5-c .fc-av { width: 64px; height: 64px; filter: grayscale(1); }
+.a5-c b { font-size: 14px; margin-top: 4px; } .a5-c span { font-size: 11.5px; font-weight: 800; background: #000; color: #FCD900; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.arch-sheet .arch { margin-top: 0; box-shadow: none; border: 0; padding: 0; }
+.arch-sheet .arch-h small { display: none; }
