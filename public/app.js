@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.0 · 04/12/2026";
+const VERSION = "V4.1 · 05/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1827,6 +1827,61 @@ function obTour() { // montre où se trouve « Mon compte » : doigt sur l'avata
 }
 
 /* ═════════ AIDE ═════════ */
+/* ═════════ aide illustrée : mini-téléphone animé qui montre où aller et où toucher ═════════ */
+// repères en % de l'écran du mini-téléphone (162 × 294 px)
+const HDX = { av: [90.7, 5.8], bell: [63.6, 5.8], home: [13, 91.2], album: [31.5, 91.2], fab: [50, 89], quiz: [68.5, 91.2], trade: [87, 91.2],
+  m0: [65.4, 22.8], m1: [65.4, 29.6], m2: [65.4, 36.4], row0: [50, 26.2], card0: [20.4, 29.3], pack: [50, 44.2], qbox: [50, 70.7], face3: [66, 48.3], prop: [71.6, 57.4] };
+const hdLn = (w, cls = "") => `<i class="hx-ln ${cls}" style="width:${w}%"></i>`;
+const hdTitle = txt => `<b class="hx-tt">${esc(txt)}</b>`;
+const hdMini = (cls = "") => `<span class="hx-mc ${cls}"></span>`;
+const HDS = {
+  home: (lvl = "") => `${hdTitle(t("hello2", "").replace(/<br>/g, " ").replace(/\s+!/, " !"))}
+    <div class="hx-bx" style="top:22px;height:24px"><em class="hx-gem">5</em><i class="hx-bar${lvl}"><u></u></i></div>
+    <div class="hx-bx y" style="top:54px;height:24px">${hdLn(46, "k c")}</div>
+    <div class="hx-bx" style="top:86px;height:50px">${hdMini("big")}<span class="hx-col">${hdLn(40, "k")}${hdLn(64)}${hdLn(52, "y")}</span></div>
+    <div class="hx-bx b" style="top:144px;height:52px"><span class="hx-ic">${ic("quiz")}</span><span class="hx-col">${hdLn(70, "k")}${hdLn(50)}</span></div>`,
+  menu: on => `<div class="hx-dim"></div><div class="hx-menu"><b>${esc((ACC && ACC.pseudo) || "Camille")}</b>${[["user", "tab_account"], ["rank", "tab_rank"], ["ach", "tab_ach"], ["help", "tab_help"]].map(([i, k], j) => `<span class="${j === on ? "on" : ""}">${ic(i)}${t(k)}</span>`).join("")}</div>`,
+  notif: () => `<div class="hx-menu nt">${[["pack", 60], ["quiz", 72], ["trade", 54]].map(([i, w]) => `<span>${ic(i)}<span class="hx-col">${hdLn(w, "k")}${hdLn(w - 20)}</span></span>`).join("")}</div>`,
+  grid: () => `${hdTitle(t("tab_album"))}<div class="hx-grid">${[1, 1, 0, 1, 0, 1].map(o => hdMini(o ? "" : "e")).join("")}</div>`,
+  big: () => `<div class="hx-dim k"></div><div class="hx-big"><div class="hx-fl"><span class="f"><em>ACL</em><b>BM</b></span><span class="b">${hdLn(60, "k")}${hdLn(80)}${hdLn(70)}${hdLn(50, "k")}${hdLn(76)}</span></div></div>`,
+  qlist: () => `${hdTitle(t("tab_quiz"))}${[0, 1, 2].map(i => `<div class="hx-row" style="top:${22 + i * 40}px">${hdMini("sm")}<span class="hx-col">${hdLn(66, "k")}${hdLn(40)}</span><i class="hx-dot"></i></div>`).join("")}`,
+  qplay: () => `<div class="hx-sheet">${hdMini("sm c")}${hdLn(56, "k c")}${[0, 1, 2].map(i => `<span class="hx-opt${i === 1 ? " pick" : ""}">${"ABC"[i]}${hdLn(60 - i * 8)}</span>`).join("")}</div>`,
+  trades: () => `<b class="hx-lb" style="top:4px">${ic("trade")}${t("tr_deals")}</b><div class="hx-deal"><div class="hx-dh"><span class="hx-av">BM</span><span class="hx-col">${hdLn(56, "k")}${hdLn(74)}</span></div>
+    <div class="hx-dl"><span><small>${t("tr_in_s")}</small>${hdMini("sm")}</span><span><small>${t("tr_out_s")}</small>${hdMini("sm")}</span></div><div class="hx-da"><i class="g">${t("tr_edit")}</i><i class="k">${t("tr_propose")}</i></div></div>`,
+  tsent: () => `${HDS.trades()}<span class="hx-toast">${ic("check")}${esc(t("tr_sent_ok", "BM"))}</span>`,
+  pack: () => `<div class="hx-dim k"></div><div class="hx-pack"><em>ACL</em></div>`,
+  fan: () => `<div class="hx-dim k"></div><div class="hx-fan">${hdMini("a")}${hdMini("b")}${hdMini("c")}</div>`,
+  acc: kind => `${hdTitle(t("tab_account"))}<div class="hx-acc">${hdMini("sm")}<span class="hx-col">${hdLn(60, "k")}${hdLn(40)}</span></div>
+    ${kind === "quiz" ? [0, 1, 2].map(i => `<span class="hx-in${i === 2 ? " lie" : ""}" style="top:${86 + i * 32}px">${hdLn(64 - i * 10)}</span>`).join("")
+      : kind === "fiche" ? [0, 1].map(i => `<span class="hx-sel" style="top:${80 + i * 56}px">${hdLn(56, "k")}</span><span class="hx-in" style="top:${104 + i * 56}px">${hdLn(48)}</span>`).join("")
+      : `<span class="hx-in" style="top:86px">${hdLn(40)}</span><span class="hx-flags" style="top:124px"><i class="on"></i><i></i><i></i></span><span class="hx-in" style="top:160px">${hdLn(30)}</span>`}`,
+  rank: () => `${hdTitle(t("tab_rank"))}${[0, 1, 2, 3].map(i => `<div class="hx-row${i === 3 ? " me" : ""}" style="top:${22 + i * 40}px"><i class="hx-pos p${i + 1}">${i + 1}</i><span class="hx-av">${["BM", "LS", "OK", "CM"][i]}</span><span class="hx-col">${hdLn(56, "k")}${hdLn(40)}</span></div>`).join("")}`,
+  ach: () => `${hdTitle(t("tab_ach"))}<div class="hx-badges">${[1, 1, 0, 1, 0, 0, 1, 0, 0].map(o => `<span class="${o ? "on" : ""}">${ic(o ? "star" : "lock")}</span>`).join("")}</div>`,
+  faces: on => `<div class="hx-bx b" style="top:4px;height:30px"><span class="hx-ic">${ic("quiz")}</span><span class="hx-col">${hdLn(70, "k")}${hdLn(46)}</span></div><div class="hx-faces">${["BM", "LS", "OK", "CW"].map((x, i) => `<span class="${on && i === 3 ? "on" : ""}">${x}</span>`).join("")}</div>${on ? `<em class="hx-pt">+1</em>` : ""}`
+};
+// chaque rubrique de l'aide, dans l'ordre : écran de départ, 1er toucher → écran 2, 2e toucher → écran 3
+const hdDemos = () => [
+  { a: "av", l2: HDS.home() + HDS.menu(0), b: "m0", l3: HDS.acc("quiz") },   // le principe : écrire son quiz
+  { a: "fab", l2: HDS.pack(), b: "pack", l3: HDS.fan() },                     // les paquets
+  { a: "av", l2: HDS.home() + HDS.menu(0), b: "m0", l3: HDS.acc("fiche") },  // ta carte et ta fiche
+  { a: "album", l2: HDS.grid(), b: "card0", l3: HDS.grid() + HDS.big() },     // l'album : agrandir puis retourner
+  { a: "quiz", l2: HDS.qlist(), b: "row0", l3: HDS.qlist() + HDS.qplay() },   // les quiz
+  { a: "trade", l2: HDS.trades(), b: "prop", l3: HDS.tsent() },               // les échanges
+  { a: "home", l2: HDS.home(" fill") },                                       // niveau et défis
+  { a: "av", l2: HDS.home() + HDS.menu(1), b: "m1", l3: HDS.rank() },        // les classements
+  { a: "av", l2: HDS.home() + HDS.menu(2), b: "m2", l3: HDS.ach() },         // les hauts faits
+  { a: "qbox", l2: HDS.faces(false), b: "face3", l3: HDS.faces(true) },       // les rendez-vous : la question du jour
+  { a: "bell", l2: HDS.home() + HDS.notif() },                                // les notifications
+  { a: "av", l2: HDS.home() + HDS.menu(0), b: "m0", l3: HDS.acc("me") }      // mon compte
+];
+function hdPhone(d) {
+  const [x1, y1] = HDX[d.a], [x2, y2] = HDX[d.b || d.a], bar = ["home", "album", "pack", "quiz", "trade"];
+  return `<div class="hx-w"><div class="hx${d.b ? "" : " one"}" aria-hidden="true" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%">
+    <div class="hx-top"><img src="logo.png" alt=""><span class="hb">${ic("bell")}</span><span class="hb">${ic("help")}</span><span class="hb av">${esc(ini((ACC && ACC.pseudo) || "C"))}</span></div>
+    <div class="hx-l l1">${HDS.home()}</div><div class="hx-l l2">${d.l2}</div>${d.b ? `<div class="hx-l l3">${d.l3}</div>` : ""}
+    <div class="hx-nav">${bar.map(n => `<span class="${n === "pack" ? "fab" : ""}">${ic(n)}</span>`).join("")}</div>
+    <span class="hx-f"></span></div><small class="hx-cap">${t("hd_tap")}</small></div>`;
+}
 function renderHelp() {
   const W = CFG.weights || DEF.weights, tw = RARS.reduce((s, r) => s + (W[r] || 0) * ALL.filter(c => c.r === r).length, 0) || 1;
   const odds = RARS.map(r => { const n = ALL.filter(c => c.r === r).length; return `<div class="odd r-${r}"><span class="dot"></span><b>${RL(r)}</b><small>${t("rar_desc_" + r)}</small><em>${n ? (n * (W[r] || 0) / tw * 100).toFixed(1).replace(".", LANG === "en" ? "." : ",") + " %" : "—"}</em></div>`; }).join("");
@@ -1836,8 +1891,8 @@ function renderHelp() {
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>
     <p class="ver help-ver">ACL Sticker Album · ${VERSION}</p>`;
-  const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "📅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")];
-  D.forEach((d, i) => { const sm = d.querySelector("summary"); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
+  const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "📅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")], DM = hdDemos();
+  D.forEach((d, i) => { const sm = d.querySelector("summary"); if (DM[i] && i < 12) sm.insertAdjacentHTML("afterend", hdPhone(DM[i])); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
     d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });
 }
 

@@ -904,3 +904,112 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 :root[data-theme="dark"] .acc[open] > summary { border-color: #333; }
 :root[data-theme="dark"] .acc .acc-chev { border-color: #fff; }
 :root[data-theme="dark"] .lgp button { background: #111; color: #fff; border-color: #888; }
+/* V3.57 : aide illustrée — mini-téléphone animé (doigt + écrans successifs) */
+#app .hx-w { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 2px 0 16px; }
+#app .hx-cap { font-size: 12px; font-weight: 700; opacity: .6; }
+#app .hx { position: relative; width: 168px; height: 300px; box-sizing: border-box; border: 3px solid #000; border-radius: 24px; background: #F1F2F4; box-shadow: 0 4px 0 #000; overflow: hidden; color: #000; font-size: 8px; line-height: 1.15; --d: 5.6s; }
+#app .hx .ico { width: 11px; height: 11px; flex: none; }
+#app .hx-top { position: absolute; left: 0; right: 0; top: 0; height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: #E9EBF3; z-index: 3; }
+#app .hx-top img { height: 11px; margin-right: auto; }
+#app .hx-top .hb { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #000; background: #fff; display: grid; place-items: center; box-sizing: border-box; }
+#app .hx-top .hb .ico { width: 10px; height: 10px; }
+#app .hx-top .av { background: #000; color: #FCD900; font-weight: 900; font-size: 8px; }
+#app .hx-nav { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 40px; background: #fff; border: 1.5px solid #000; border-radius: 14px; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; z-index: 3; }
+#app .hx-nav .fab { width: 30px; height: 30px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; margin-top: -12px; border: 2px solid #F1F2F4; }
+#app .hx-l { position: absolute; left: 0; right: 0; top: 38px; bottom: 50px; background: #F1F2F4; }
+#app .hx-l > * { position: absolute; }
+#app .hx-tt { left: 10px; top: 4px; font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 10px; letter-spacing: -.01em; }
+#app .hx-bx { left: 8px; right: 8px; background: #fff; border: 1.5px solid #000; border-radius: 8px; box-shadow: 0 2px 0 #000; display: flex; align-items: center; gap: 6px; padding: 0 7px; box-sizing: border-box; }
+#app .hx-bx.y { background: #FCD900; justify-content: center; }
+#app .hx-bx.b { background: #E4EBFE; }
+#app .hx-col { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+#app .hx-ln { display: block; height: 4px; border-radius: 4px; background: #c9ccd4; }
+#app .hx-ln.k { background: #000; } #app .hx-ln.y { background: #FCD900; } #app .hx-ln.c { margin: 0 auto; }
+#app .hx-gem { width: 16px; height: 14px; background: #FCD900; border: 1.5px solid #000; transform: skewX(-10deg); display: grid; place-items: center; font-weight: 900; font-style: normal; font-size: 8px; }
+#app .hx-bar { flex: 1; height: 6px; border: 1.5px solid #000; border-radius: 6px; overflow: hidden; background: #fff; }
+#app .hx-bar u { display: block; height: 100%; width: 55%; background: #FCD900; }
+#app .hx-bar.fill u { animation: hxFill var(--d) infinite; }
+@keyframes hxFill { 0%, 30% { width: 55%; } 55%, 92% { width: 92%; } 100% { width: 55%; } }
+#app .hx-mc { display: block; width: 40px; height: 52px; border-radius: 5px; background: linear-gradient(160deg, #3a3a3a, #000); border: 1.5px solid #000; box-sizing: border-box; position: relative; }
+#app .hx-mc::before { content: ""; position: absolute; left: 4px; top: 4px; width: 11px; height: 5px; background: #FCD900; transform: skewX(-10deg); }
+#app .hx-mc.e { background: #fff; border: 1.5px dashed #9a9a9a; } #app .hx-mc.e::before { display: none; }
+#app .hx-mc.big { width: 30px; height: 40px; transform: rotate(-6deg); }
+#app .hx-mc.sm { width: 24px; height: 32px; }
+#app .hx-mc.c { margin: 0 auto 6px; }
+#app .hx-mc.ck::after { content: "✓"; position: absolute; right: -5px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #FCD900; border: 1.5px solid #000; font-size: 7px; font-weight: 900; display: grid; place-items: center; color: #000; }
+#app .hx-ic { width: 20px; height: 20px; border-radius: 50%; background: #FCD900; border: 1.5px solid #000; display: grid; place-items: center; flex: none; }
+#app .hx-dim { inset: 0; background: rgba(0,0,0,.25); } #app .hx-dim.k { background: rgba(0,0,0,.72); }
+#app .hx-menu { top: 2px; right: 6px; width: 100px; background: #fff; border: 1.5px solid #000; border-radius: 9px; box-shadow: 0 3px 0 #000; padding: 3px; box-sizing: border-box; display: flex; flex-direction: column; }
+#app .hx-menu b { height: 16px; display: flex; align-items: center; padding: 0 5px; font-size: 8px; font-weight: 900; }
+#app .hx-menu span { height: 20px; display: flex; align-items: center; gap: 5px; padding: 0 5px; border-radius: 6px; font-weight: 700; font-size: 8px; white-space: nowrap; overflow: hidden; }
+#app .hx-menu span.on { background: #FCD900; }
+#app .hx-menu.nt { right: 28px; width: 112px; gap: 2px; }
+#app .hx-menu.nt > span { height: 30px; }
+#app .hx-grid { left: 13px; right: 13px; top: 22px; display: grid; grid-template-columns: repeat(3, 40px); justify-content: space-between; row-gap: 8px; }
+#app .hx-big { left: 50%; top: 26px; width: 92px; height: 128px; margin-left: -46px; perspective: 400px; }
+#app .hx-fl { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: hxFlip var(--d) infinite; }
+#app .hx-fl > span { position: absolute; inset: 0; border-radius: 8px; border: 2px solid #000; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-sizing: border-box; }
+#app .hx-fl .f { background: linear-gradient(160deg, #444, #000); color: #fff; display: grid; place-items: center; }
+#app .hx-fl .f em { position: absolute; left: 6px; top: 6px; background: #FCD900; color: #000; font-weight: 900; font-style: italic; font-size: 7px; padding: 0 3px; transform: skewX(-10deg); }
+#app .hx-fl .f b { font-size: 34px; font-weight: 900; font-style: italic; }
+#app .hx-fl .b { background: #fff; transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 12px; }
+@keyframes hxFlip { 0%, 66% { transform: rotateY(0); } 76%, 92% { transform: rotateY(180deg); } 100% { transform: rotateY(0); } }
+#app .hx-row { left: 8px; right: 8px; height: 34px; background: #fff; border: 1.5px solid #000; border-radius: 8px; display: flex; align-items: center; gap: 6px; padding: 0 6px; box-sizing: border-box; }
+#app .hx-row.me { background: #FFF6BF; }
+#app .hx-dot { width: 7px; height: 7px; border-radius: 50%; background: #E5252A; flex: none; }
+#app .hx-go { font-style: normal; font-weight: 900; font-size: 12px; }
+#app .hx-av { width: 20px; height: 20px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; font-weight: 900; font-size: 7px; flex: none; }
+#app .hx-pos { width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 7px; flex: none; }
+#app .hx-pos.p1 { background: #FCD900; border: 1.5px solid #000; }
+#app .hx-lb { left: 10px; display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 8px; text-transform: uppercase; }
+#app .hx-sheet { left: 0; right: 0; bottom: 0; top: 30px; background: #fff; border-top: 2px solid #000; border-radius: 14px 14px 0 0; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 7px; }
+#app .hx-opt { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 7px; border: 1.5px solid #000; border-radius: 7px; font-weight: 900; font-size: 8px; }
+#app .hx-opt.pick { animation: hxPick var(--d) infinite; }
+@keyframes hxPick { 0%, 74% { background: #fff; } 78%, 92% { background: #FCD900; } 100% { background: #fff; } }
+#app .hx-strip { left: 10px; right: 10px; display: flex; gap: 10px; }
+#app .hx-btn { left: 10px; right: 10px; bottom: 6px; height: 22px; border-radius: 99px; background: #000; color: #FCD900; display: grid; place-items: center; }
+#app .hx-pack { left: 50%; top: 40px; width: 84px; height: 104px; margin-left: -42px; background: #FCD900; border: 2px solid #000; border-radius: 8px; box-shadow: 0 3px 0 #000; display: grid; place-items: center; transform: rotate(-4deg); }
+#app .hx-pack em { background: #000; color: #FCD900; font-weight: 900; font-style: italic; font-size: 14px; padding: 2px 6px; transform: skewX(-10deg); }
+#app .hx-fan { left: 50%; top: 46px; width: 0; height: 0; }
+#app .hx-fan .hx-mc { position: absolute; width: 52px; height: 70px; left: -26px; top: 0; transform-origin: 50% 120%; animation: hxPop .5s both; }
+#app .hx-fan .a { transform: rotate(-16deg); } #app .hx-fan .b { transform: translateY(-8px); z-index: 1; } #app .hx-fan .c { transform: rotate(16deg); }
+@keyframes hxPop { from { opacity: 0; } }
+#app .hx-acc { left: 10px; right: 10px; top: 22px; display: flex; gap: 8px; align-items: center; }
+#app .hx-in { left: 10px; right: 10px; height: 20px; background: #fff; border: 1.5px solid #c9ccd4; border-radius: 6px; display: flex; align-items: center; padding: 0 6px; box-sizing: border-box; }
+#app .hx-in.lie { border-color: #000; background: #FFF6BF; }
+#app .hx-sel { left: 10px; right: 10px; height: 18px; background: #FCD900; border: 1.5px solid #000; border-radius: 6px; display: flex; align-items: center; padding: 0 6px; box-sizing: border-box; }
+#app .hx-flags { left: 10px; display: flex; gap: 6px; } #app .hx-flags i { width: 30px; height: 16px; border-radius: 99px; background: #fff; border: 1.5px solid #000; } #app .hx-flags i.on { background: #000; }
+#app .hx-badges { left: 14px; right: 14px; top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; justify-items: center; }
+#app .hx-badges span { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #000; background: #fff; display: grid; place-items: center; opacity: .45; }
+#app .hx-badges span.on { background: #FCD900; opacity: 1; box-shadow: 0 2px 0 #000; }
+#app .hx-faces { left: 0; right: 0; top: 34px; display: grid; grid-template-columns: 40px 40px; justify-content: center; gap: 10px 12px; }
+#app .hx-faces span { width: 40px; height: 40px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; font-weight: 900; font-size: 10px; border: 2px solid #000; box-sizing: border-box; }
+#app .hx-faces span.on { background: #FCD900; color: #000; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000; }
+#app .hx-pt { left: 50%; top: 150px; transform: translateX(-50%); background: #000; color: #FCD900; font-weight: 900; font-style: italic; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+/* enchaînement des écrans */
+#app .hx .l2 { animation: hxL2 var(--d) infinite; } #app .hx .l3 { animation: hxL3 var(--d) infinite; }
+@keyframes hxL2 { 0%, 24% { opacity: 0; } 27%, 93% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hxL3 { 0%, 52% { opacity: 0; } 55%, 93% { opacity: 1; } 100% { opacity: 0; } }
+/* le doigt : arrive, touche (onde), va à l'étape suivante, touche */
+#app .hx-f { position: absolute; z-index: 5; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgba(252,217,0,.9); border: 2px solid #000; box-sizing: border-box; animation: hxF var(--d) infinite ease-in-out; pointer-events: none; }
+#app .hx-f::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #000; opacity: 0; animation: hxRing var(--d) infinite; }
+@keyframes hxF { 0% { left: 50%; top: 112%; opacity: 0; transform: scale(1); } 6% { opacity: 1; } 18% { left: var(--x1); top: var(--y1); transform: scale(1); } 22% { transform: scale(.7); } 26% { left: var(--x1); top: var(--y1); transform: scale(1); } 44% { left: var(--x2); top: var(--y2); transform: scale(1); } 49% { transform: scale(.7); } 53% { transform: scale(1); } 84% { left: var(--x2); top: var(--y2); opacity: 1; } 92%, 100% { left: var(--x2); top: var(--y2); opacity: 0; } }
+@keyframes hxRing { 0%, 21% { opacity: 0; transform: scale(.6); } 22% { opacity: .9; transform: scale(.6); } 32% { opacity: 0; transform: scale(2.4); } 48% { opacity: 0; transform: scale(.6); } 49% { opacity: .9; transform: scale(.6); } 59%, 100% { opacity: 0; transform: scale(2.4); } }
+#app .hx.one .hx-f { animation-name: hxF1; } #app .hx.one .hx-f::after { animation-name: hxRing1; }
+@keyframes hxF1 { 0% { left: 50%; top: 112%; opacity: 0; transform: scale(1); } 6% { opacity: 1; } 18% { left: var(--x1); top: var(--y1); transform: scale(1); } 22% { transform: scale(.7); } 26% { transform: scale(1); } 50% { left: var(--x1); top: var(--y1); opacity: 1; } 60%, 100% { left: var(--x1); top: var(--y1); opacity: 0; } }
+@keyframes hxRing1 { 0%, 21% { opacity: 0; transform: scale(.6); } 22% { opacity: .9; transform: scale(.6); } 32%, 100% { opacity: 0; transform: scale(2.4); } }
+@media (prefers-reduced-motion: reduce) {
+  #app .hx *, #app .hx-f, #app .hx-f::after { animation: none !important; }
+  #app .hx-f { left: var(--x1); top: var(--y1); }
+  #app .hx .l2, #app .hx .l3 { opacity: 0; }
+}
+#app .hx-deal { left: 8px; right: 8px; top: 22px; height: 128px; background: #fff; border: 1.5px solid #000; border-radius: 9px; box-shadow: 0 2px 0 #000; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; }
+#app .hx-dh { height: 22px; display: flex; align-items: center; gap: 6px; }
+#app .hx-dl { height: 62px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#app .hx-dl > span { background: #F1F2F4; border-radius: 6px; padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+#app .hx-dl small { font-size: 6px; font-weight: 800; text-align: center; line-height: 1.1; }
+#app .hx-da { height: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#app .hx-da i { font-style: normal; font-weight: 900; font-size: 7px; border-radius: 99px; display: grid; place-items: center; border: 1.5px solid #000; }
+#app .hx-da .k { background: #000; color: #FCD900; }
+#app .hx-toast { left: 10px; right: 10px; bottom: 8px; height: 22px; border-radius: 99px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; font-size: 7px; }
+#app .hx-toast .ico { color: #FCD900; }
