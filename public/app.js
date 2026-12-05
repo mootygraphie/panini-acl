@@ -483,7 +483,7 @@ function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
     <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Sticker Album</span></button>
-      <div class="top-r"><button class="ic-btn qr-btn" data-meet="qr" aria-label="QR">${ic("qr")}</button><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button><button class="ic-btn" data-go="help" id="btn-help" aria-label="">${ic("help")}</button>
+      <div class="top-r"><button class="ic-btn qr-btn" data-meet="qr" aria-label="QR">${ic("qr")}</button><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
     <main class="vg-app" id="view"></main>
@@ -515,7 +515,6 @@ function renderChrome() {
   { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
   try { if (ready && navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   $("#fbar").innerHTML = BAR.map(([id, icn, k]) => `<button class="${id === "packs" ? "fab" : ""}" data-go="${id}" aria-current="${TAB === id}" aria-label="${k ? t(k) : t("open_pack")}">${ic(icn)}${k ? `<span>${t(k)}</span>` : ""}${bd[id] ? `<em class="dot">${bd[id] > 99 ? "99+" : bd[id]}</em>` : ""}</button>`).join("");
-  $("#btn-help").setAttribute("aria-label", t("tab_help")); $("#btn-help").setAttribute("aria-current", TAB === "help");
   const ps = (ACC && ACC.pseudo) || "?";
   $("#me-av").textContent = ini(ps);
   $("#me-menu").innerHTML = `<div class="menu-h"><b>${esc(ps)}</b><small>${esc(USER && USER.email)}</small></div>
