@@ -1,5 +1,8 @@
 name: Coupe des services et résumé de la semaine
-on:  # programmé désormais dans les fonctions Firebase (Cloud Scheduler) ; ici : lancement à la main
+on:
+  schedule:
+    - cron: "0 15 * * 5"    # vendredi 16 h (hiver) / 17 h (été) : Coupe des services
+    - cron: "30 5 * * 1"    # lundi 6 h 30 (hiver) / 7 h 30 (été) : résumé de la semaine
   workflow_dispatch:
     inputs:
       mode:
