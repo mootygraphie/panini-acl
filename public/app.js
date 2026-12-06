@@ -385,13 +385,13 @@ function backHTML(c, part) {
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
   if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); (c.facts || []).filter(f => f && f.k === "motor" && loc(f.a)).forEach(f => { rows += row(t("fact_motor"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
-  else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since)); if (c.fam === "l" && +c.yr) rows += row(t("fact_open"), esc(c.yr));
+  else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "l" && +c.yr) rows += row(t("fact_open"), esc(c.yr));
     if (c.fam === "e" && /^\d\d-\d\d$/.test(c.bd || "")) rows += row(t("bday"), fmtBd(c.bd, c.by));
     if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
-  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${banner}
+  return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${c.fam === "e" && okSince(c.since) ? `<div class="pcb-since"><span>${t("since_acl")}</span><b>${fmtLong(c.since)}</b></div>` : ""}${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }

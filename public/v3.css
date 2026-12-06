@@ -1338,3 +1338,9 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .lgw .lgh { display: contents; }
 .lgw .lgp { order: 99; align-items: center; flex-wrap: wrap; margin-top: 2px; }
 .lgp-h { font-size: 11.5px; color: #777; margin-left: 4px; }
+
+/* verso : équipe un peu plus grande, poste plus petit et plus serré, « Chez ACL depuis » à part */
+#app .pcb .pcb-h span { font-size: 3.9cqw; }
+#app .pcb .pcb-h .pcb-po { font-size: 3.1cqw; letter-spacing: .03em; }
+.pcb-since { align-self: center; display: inline-flex; align-items: baseline; gap: 1.6cqw; margin: 0 auto 2.4cqw; padding: .9cqw 3.2cqw; border: .5cqw solid #000; border-radius: 99px; background: #FCD900; color: #000; font-size: 3.1cqw; line-height: 1.2; }
+.pcb-since span { font-weight: 600; } .pcb-since b { font-weight: 900; }
