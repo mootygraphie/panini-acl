@@ -620,3 +620,111 @@ exports.sign = onCall(async req => {
     db.ref(`meetEvt/${other}`).set({ at: now, type: "sig", u: uid, xp: 30 }), db.ref(`meetOk/${uid}/${other}`).remove()]);
   return { ok: true, k };
 });
+
+/* ───────── RENDEZ-VOUS PROGRAMMÉS (Cloud Scheduler) ─────────
+   Avant : Actions GitHub programmées (tools/push_daily.py, golden.py, weekly.py), déclenchées avec des heures de retard.
+   Les scripts restent lançables à la main depuis GitHub ; ici, l'heure est tenue. */
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const locL = (o, l) => (o && typeof o === "object") ? (o[l] || o.fr || o.en || o.de || "") : (o || "");
+const lxNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { mins: +p.hour * 60 + +p.minute, hour: +p.hour, wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday), iso: `${p.year}-${p.month}-${p.day}` }; };
+async function season() { const cfg = await getCfg(), n = lxNow();
+  const ok = (!cfg.start || n.iso >= cfg.start) && (!cfg.end || n.iso <= cfg.end) && (cfg.weekends || n.wd < 5); return { cfg, n, ok }; }
+async function pushSend(uid, toks, title, body, go = "", tag = "acl") {
+  const keys = Object.keys(toks || {}).filter(k => toks[k] && toks[k].t); if (!keys.length) return 0;
+  const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
+    webpush: { headers: { Urgency: "high" }, notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag }, fcmOptions: { link: APP_URL + (go ? `?go=${go}` : "") } } });
+  const dead = {}; let ok = 0;
+  res.responses.forEach((r, i) => { if (r.success) ok++; else if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; else console.warn("push", uid, r.error && r.error.code); });
+  if (Object.keys(dead).length) await db.ref().update(dead);
+  return ok;
+}
+const pushAll = async (txt, go, tag) => { // txt(lang, uid) -> [titre, texte] ou null
+  const [push, acc] = await Promise.all([db.ref("push").once("value").then(s => s.val() || {}), db.ref("accounts").once("value").then(s => s.val() || {})]);
+  let n = 0; for (const [u, toks] of Object.entries(push)) { if (!acc[u]) continue; const m = txt(acc[u].lang || "fr", u); if (m) n += await pushSend(u, toks, m[0], m[1], go, tag); }
+  return n;
+};
+const SCH = (schedule, fn) => onSchedule({ schedule, timeZone: TZ, retryCount: 0 }, fn);
+
+/* paquets du jour : 7 h 45 et 12 h 05 (jours ouvrés, pendant la saison) */
+async function packsPush(noon) {
+  const { cfg, n, ok } = await season(); if (!ok) return console.log("hors saison / week-end");
+  if (noon && (cfg.packsPerDay || 2) < 2) return console.log("un seul paquet par jour");
+  const TXT = { fr: [noon ? "Ton paquet de midi est arrivé" : "Ton paquet du matin est arrivé", "Un nouveau paquet t'attend. Qui vas-tu trouver ?"],
+    en: [noon ? "Your noon pack is here" : "Your morning pack is here", "A new pack is waiting for you. Who will you find?"],
+    de: [noon ? "Dein Mittagspäckchen ist da" : "Dein Morgenpäckchen ist da", "Ein neues Päckchen wartet auf dich. Wen findest du heute?"] };
+  const ann = []; if (!noon) { const y = +n.iso.slice(0, 4); Object.values((await db.ref("cards").once("value")).val() || {}).forEach(c => { const sc = (c && c.since) || ""; if (c && c.active !== false && sc.length === 10 && sc.slice(5) === n.iso.slice(5) && +sc.slice(0, 4) < y) ann.push([c.name || "?", y - +sc.slice(0, 4)]); }); }
+  const annT = l => { if (!ann.length) return null; const [nm, y] = ann[0], more = ann.length - 1;
+    return { fr: `Aujourd'hui, ${nm} fête ses ${y} an${y > 1 ? "s" : ""} chez ACL${more ? ` (et ${more} autre${more > 1 ? "s" : ""})` : ""}. Ton paquet du matin t'attend !`,
+      en: `Today ${nm} celebrates ${y} year${y > 1 ? "s" : ""} at ACL${more ? ` (and ${more} more)` : ""}. Your morning pack is waiting!`,
+      de: `Heute feiert ${nm} ${y} Jahr${y > 1 ? "e" : ""} bei ACL${more ? ` (und ${more} weitere)` : ""}. Dein Morgenpäckchen wartet!` }[l]; };
+  const sent = await pushAll(l => { const t = TXT[l] || TXT.fr; return [t[0], annT(l) || t[1]]; }, "packs", "packs");
+  console.log("notifications envoyées :", sent);
+}
+exports.packsMorning = SCH("45 7 * * 1-5", () => packsPush(false));
+exports.packsNoon = SCH("5 12 * * 1-5", () => packsPush(true));
+
+/* heure dorée : une heure surprise par semaine, un jour ouvré entre 9 h et 16 h */
+exports.goldenHour = SCH("*/10 8-17 * * 1-5", async () => {
+  const { ok, n } = await season(); if (!ok) return;
+  const DAY = dayNum(), WK = weekKey(), mins = n.mins;
+  let plan = (await db.ref(`golden/plan/${WK}`).once("value")).val();
+  if (!plan) {
+    const monday = DAY - (DAY + 3) % 7, days = []; for (let d = DAY; d < monday + 5; d++) if (d > DAY || mins < 15 * 60) days.push(d);
+    if (!days.length) return;
+    const d = days[Math.floor(Math.random() * days.length)], lo = d === DAY ? Math.max(9 * 60, mins + 20) : 9 * 60, steps = Math.floor((16 * 60 - lo) / 10) + 1;
+    if (steps < 1) return;
+    plan = { d, m: lo + 10 * Math.floor(Math.random() * steps) }; await db.ref(`golden/plan/${WK}`).set(plan);
+  }
+  const live = (await db.ref("golden/live").once("value")).val() || {};
+  if (live.wk === WK || DAY < plan.d || (DAY === plan.d && mins < plan.m) || mins > 17 * 60 + 30) return;
+  const t = Date.now(); await db.ref("golden/live").set({ wk: WK, from: t, to: t + 3600e3 });
+  const TXT = { fr: ["L'heure dorée a commencé !", "Un paquet offert pour tous ceux qui passent dans l'heure."], en: ["Golden hour has started!", "A free pack for everyone who drops by within the hour."],
+    de: ["Die goldene Stunde hat begonnen!", "Ein Gratis-Päckchen für alle, die in der nächsten Stunde vorbeischauen."] };
+  console.log("heure dorée ouverte · notifications :", await pushAll(l => TXT[l] || TXT.fr, "home", "golden"));
+});
+
+/* rendez-vous de la semaine : coupe des services (vendredi 16 h) et résumé (lundi 6 h 30) */
+async function weekly(mode) {
+  const [players, acc, cards] = await Promise.all(["players", "accounts", "cards"].map(p => db.ref(p).once("value").then(s => s.val() || {})));
+  const secOf = u => { const k = (acc[u] || {}).card, c = k && cards[k]; return c && typeof c === "object" ? c.sec || null : null; };
+  const fix = {}; for (const [u, p] of Object.entries(players)) if (p && typeof p === "object" && acc[u] && (p.sec || null) !== secOf(u)) { p.sec = secOf(u); fix[`players/${u}/sec`] = p.sec; }
+  if (Object.keys(fix).length) await db.ref().update(fix);
+  const snapshot = async () => { const upd = {}; for (const [u, p] of Object.entries(players)) { if (!acc[u] || !p || typeof p !== "object") continue; for (const [k, w] of [["own", "w0"], ["qp", "wq"], ["tr", "wt"], ["pk", "wp"]]) upd[`${u}/${w}`] = p[k] || 0; } if (Object.keys(upd).length) await db.ref("players").update(upd); };
+  { const cfg = await getCfg(), iso = lxNow().iso; if ((cfg.start && iso < cfg.start) || (cfg.end && iso > cfg.end)) return console.log("hors saison"); }
+  const WK = weekKey(), now = Date.now();
+  if (mode === "cup") {
+    if ((await db.ref(`cup/${WK}`).once("value")).val()) return;
+    const secs = (await db.ref("sections").once("value")).val() || {}, grp = {};
+    for (const [u, p] of Object.entries(players)) if (acc[u] && p && typeof p === "object" && p.sec && p.p) (grp[p.sec] = grp[p.sec] || []).push([u, Math.max(0, (p.own || 0) - (p.w0 != null ? p.w0 : (p.own || 0)))]);
+    const score = Object.fromEntries(Object.entries(grp).filter(([, m]) => m.length).map(([s, m]) => [s, m.reduce((a, [, x]) => a + x, 0) / m.length]));
+    const ss = Object.keys(score); if (!ss.length || Math.max(...Object.values(score)) <= 0) return console.log("personne n'a progressé");
+    const win = ss.sort((a, b) => score[b] - score[a] || grp[b].length - grp[a].length)[0], avg = Math.round(score[win] * 10) / 10;
+    await db.ref(`cup/${WK}`).set({ sec: win, avg, n: grp[win].length, at: now, board: Object.fromEntries(ss.map(s => [s, Math.round(score[s] * 10) / 10])) });
+    const members = new Set(grp[win].map(([u]) => u));
+    await Promise.all([...members].map(u => db.ref(`col/${u}/pk/bonus`).transaction(b => (b || 0) + 1)));
+    const n = await pushAll((L, u) => { const name = locL((secs[win] || {}).name, L), me = members.has(u), a = String(avg).replace(".", ",");
+      return ({ fr: [`Coupe des services : ${name} gagne la semaine !`, me ? "Ton service gagne : un paquet t'attend." : `${a} nouvelles cartes par personne. Revanche lundi !`],
+        en: [`Department Cup: ${name} wins the week!`, me ? "Your department wins: a pack is waiting for you." : `${avg} new cards per person. Rematch on Monday!`],
+        de: [`Abteilungs-Cup: ${name} gewinnt die Woche!`, me ? "Deine Abteilung gewinnt: ein Päckchen wartet auf dich." : `${a} neue Karten pro Person. Revanche am Montag!`] })[L] || null; }, "rank", "cup");
+    return console.log(`coupe : ${win} (${avg}) · notifications : ${n}`);
+  }
+  if (mode === "recap") {
+    const push = (await db.ref("push").once("value")).val() || {}; let n = 0;
+    for (const [u, p] of Object.entries(players)) {
+      if (!acc[u] || !p || typeof p !== "object" || p.w0 == null) continue;
+      const d = Object.fromEntries([["own", "w0"], ["qp", "wq"], ["tr", "wt"], ["pk", "wp"]].map(([k, w]) => [k, Math.max(0, (p[k] || 0) - (p[w] || 0))]));
+      await db.ref(`accounts/${u}/week`).set({ wk: WK - 1, at: now, ...d });
+      if (!Object.values(d).some(Boolean) || !push[u]) continue;
+      const L = acc[u].lang || "fr", s = (x, a, b) => x > 1 || (L === "en" && x !== 1) ? b : a;
+      const parts = { fr: [`+${d.own} ${s(d.own, "carte", "cartes")}`, `${d.qp} ${s(d.qp, "quiz réussi", "quiz réussis")}`, `${d.tr} ${s(d.tr, "échange", "échanges")}`, `${d.pk} ${s(d.pk, "paquet ouvert", "paquets ouverts")}`],
+        en: [`+${d.own} ${s(d.own, "card", "cards")}`, `${d.qp} ${s(d.qp, "quiz", "quizzes")} right`, `${d.tr} ${s(d.tr, "trade", "trades")}`, `${d.pk} ${s(d.pk, "pack", "packs")} opened`],
+        de: [`+${d.own} ${d.own !== 1 ? "Karten" : "Karte"}`, `${d.qp} Quiz richtig`, `${d.tr} ${d.tr !== 1 ? "Tausche" : "Tausch"}`, `${d.pk} Päckchen geöffnet`] }[L] || [];
+      const title = { fr: "Ta semaine en bref", en: "Your week at a glance", de: "Deine Woche im Überblick" }[L] || "Ta semaine en bref";
+      n += await pushSend(u, push[u], title, parts.filter((x, i) => [d.own, d.qp, d.tr, d.pk][i]).join(" · "), "home", "week");
+    }
+    await snapshot(); console.log("résumés envoyés :", n);
+  }
+}
+exports.weeklyCup = SCH("0 16 * * 5", () => weekly("cup"));
+exports.weeklyRecap = SCH("30 6 * * 1", () => weekly("recap"));

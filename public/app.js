@@ -1872,7 +1872,7 @@ async function refreshPush() { // garde le jeton à jour à chaque ouverture
 const isApp = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
 function pushAsk() {
   try {
-    if (!isApp() || !MSG || !("Notification" in window) || pushOn() || Notification.permission === "denied" || $("#pask")) return;
+    if (!MSG || !("Notification" in window) || pushOn() || Notification.permission === "denied" || $("#pask")) return;
     if (now() - (+localStorage.getItem("acl_pushask") || 0) < 7 * 864e5) return;
   } catch (e) { return; }
   const row = (icn, k) => `<li><span class="pa-i">${ic(icn)}</span><span>${t(k)}</span></li>`;
