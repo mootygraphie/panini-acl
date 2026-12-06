@@ -644,7 +644,7 @@ const pushAll = async (txt, go, tag) => { // txt(lang, uid) -> [titre, texte] ou
   let n = 0; for (const [u, toks] of Object.entries(push)) { if (!acc[u]) continue; const m = txt(acc[u].lang || "fr", u); if (m) n += await pushSend(u, toks, m[0], m[1], go, tag); }
   return n;
 };
-const SCH = (schedule, fn) => onSchedule({ schedule, timeZone: TZ, retryCount: 0 }, fn);
+const SCH = (schedule, fn) => onSchedule({ schedule, timeZone: TZ, retryCount: 0, timeoutSeconds: 300 }, fn);
 
 /* paquets du jour : 7 h 45 et 12 h 05 (jours ouvrés, pendant la saison) */
 async function packsPush(noon) {

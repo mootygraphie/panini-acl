@@ -1,7 +1,5 @@
 name: Heure dorée
-on:
-  schedule:
-    - cron: "*/10 7-15 * * 1-5"   # toutes les 10 minutes en journée (jours ouvrés)
+on:  # programmé désormais dans les fonctions Firebase (Cloud Scheduler) ; ici : lancement à la main
   workflow_dispatch:
     inputs:
       replan:

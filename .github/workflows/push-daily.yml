@@ -1,8 +1,5 @@
 name: Notification des paquets du jour
-on:
-  schedule:
-    - cron: "45 6 * * 1-5"   # 7 h 45 (hiver) / 8 h 45 (été), heure du Luxembourg
-    - cron: "5 11 * * 1-5"   # 12 h 05 (hiver) / 13 h 05 (été) : paquet de midi
+on:  # programmé désormais dans les fonctions Firebase (Cloud Scheduler) ; ici : lancement à la main
   workflow_dispatch:
 jobs:
   push:

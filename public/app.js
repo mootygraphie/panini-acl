@@ -1818,7 +1818,7 @@ function notifs() {
   trList().filter(x => x.from === UID && (x.status === "ok" || x.status === "ko") && (x.doneAt || 0) > lim)
     .forEach(x => L.push({ id: "d" + x.id, kind: "done", go: "trades", ts: x.doneAt || 0, ok: x.status === "ok", txt: x.status === "ok" ? t("tr_accepted_by", pseudo(x.to), !x.get.length) : t("nt_refused", pseudo(x.to), !x.get.length) }));
   if (goldLive() && !goldGot()) L.push({ id: "g" + GOLD.wk, kind: "gold", go: "home", ts: GOLD.from, txt: t("gold_t") });
-  { const w = ACC && ACC.week; if (w && w.at > now() - 7 * 864e5) { const sm = [["own", "wk_own"], ["qp", "wk_qp"], ["tr", "wk_tr"], ["pk", "wk_pk"]].filter(([k]) => w[k] > 0).map(([k, l]) => t(l, w[k])).join(" · "); if (sm) L.push({ id: "w" + w.wk, kind: "week", go: "home", ts: w.at, txt: t("nt_week", sm) }); } }
+  { const w = ACC && ACC.week; if (w && dayNum(w.at) === dayNum()) { /* résumé : visible seulement le jour de son envoi (lundi) */ const sm = [["own", "wk_own"], ["qp", "wk_qp"], ["tr", "wk_tr"], ["pk", "wk_pk"]].filter(([k]) => w[k] > 0).map(([k, l]) => t(l, w[k])).join(" · "); if (sm) L.push({ id: "w" + w.wk, kind: "week", go: "home", ts: w.at, txt: t("nt_week", sm) }); } }
   { const c = lastCup(); if (c && c.at > now() - 4 * 864e5 && SECS[c.sec]) L.push({ id: "c" + c.wk, kind: "cup", go: "rank", ts: c.at, txt: t("nt_cup", loc(SECS[c.sec].name)) }); }
   ALL.filter(c => myC()[c.k] && hasQuiz(c.k) && QUIZ[c.k].at && !QS[c.k] && !(ACC && ACC.card === c.k)).forEach(c => L.push({ id: "q" + c.k, kind: "quiz", go: "quiz", ts: QUIZ[c.k].at, txt: t("nt_quiz", c.n) }));
   return L.sort((a, b) => b.ts - a.ts).slice(0, 20);
