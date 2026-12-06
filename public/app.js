@@ -295,6 +295,7 @@ new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhot
 
 /* ═════════ icônes au trait (design system ACL : trait 2px arrondi, pas d'emoji) ═════════ */
 const ICONS = {
+  pin: '<circle class="a" cx="12.8" cy="10.8" r="2.6"/><path d="M12 21.5s6.5-5.8 6.5-11.3a6.5 6.5 0 1 0-13 0c0 5.5 6.5 11.3 6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/>',
   bell: '<path class="a" d="M10 19.5h5a2.5 2.5 0 0 1-5 0z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   home: '<path class="a" d="M10.6 21.5v-5.2h4.6v5.2z"/><path d="M3.5 10.6L12 4l8.5 6.6V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.8 21v-5.6h4.4V21"/>',
   album: '<rect class="a" x="11.6" y="8" width="5" height="6.4" rx=".8"/><rect x="4" y="3" width="15.5" height="18" rx="2"/><path d="M8 3v18"/><rect x="10.8" y="7.2" width="5" height="6.4" rx=".8"/>',
@@ -353,7 +354,7 @@ const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${
 const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
 function frontHTML(c) {
   const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
-    : `<div class="pc-art"><div class="gen">${c.fam === "v" ? ic("car") : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
+    : `<div class="pc-art"><div class="gen">${c.fam === "v" || c.fam === "l" ? ic(famIc(c.fam)) : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
   return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<div class="pc-rb"><span class="pc-r">${RL(c.r)}</span>${starsHTML(c.r)}</div><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
@@ -383,8 +384,8 @@ function backHTML(c, part) {
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
   let rows = "";
-  if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
-  else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since));
+  if (c.fam === "v") { const m = vbm(c); rows += (m.brand ? row(t("fact_brand"), esc(m.brand)) : "") + row(t("fact_model"), esc(m.model)); (c.facts || []).filter(f => f && f.k === "type" && loc(f.a)).forEach(f => { rows += row(t("fact_type"), esc(loc(f.a))); }); (c.facts || []).filter(f => f && f.k === "motor" && loc(f.a)).forEach(f => { rows += row(t("fact_motor"), esc(loc(f.a))); }); if (+c.qty > 0) rows += row(t("fact_qty"), t("garage_n", +c.qty)); }
+  else { if (c.role && c.fam !== "e") rows += row(t("about"), esc(c.role)); if (c.fam === "e" && okSince(c.since)) rows += row(t("since_acl"), fmtLong(c.since)); if (c.fam === "l" && +c.yr) rows += row(t("fact_open"), esc(c.yr));
     if (c.fam === "e" && /^\d\d-\d\d$/.test(c.bd || "")) rows += row(t("bday"), fmtBd(c.bd, c.by));
     if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
@@ -1388,14 +1389,14 @@ function pageHTML(p, i, side) {
   if (!p) return `<div class="${cls} blank-pg"></div>`;
   if (p.kind === "cover") return `<div class="${cls} cover-pg">${coverInner()}</div>`;
   if (p.kind === "toc") return `<div class="${cls} toc"><h3>${t("toc")}</h3><p>${t("toc_hint")}</p>
-    ${visSecs().map(s => { const got = s.items.filter(c => myC()[c.k]).length; return `<button class="toc-row" data-pg="${s.page}" style="--sc:${esc(s.col)}"><span class="i">${ic(s.fam === "v" ? "car" : s.fam === "x" ? "star" : "people")}</span><span><b>${esc(loc(s.name))}</b><small>${esc(loc(s.sub))} · p. ${s.page + 1}</small></span><span class="pr">${got === s.items.length ? ic("check", "tc-ok") : ""}${got} / ${s.items.length}<i><u style="width:${got / s.items.length * 100}%"></u></i></span></button>`; }).join("")}${foot(t("toc"))}</div>`;
+    ${visSecs().map(s => { const got = s.items.filter(c => myC()[c.k]).length; return `<button class="toc-row" data-pg="${s.page}" style="--sc:${esc(s.col)}"><span class="i">${ic(famIc(s.fam))}</span><span><b>${esc(loc(s.name))}</b><small>${esc(loc(s.sub))} · p. ${s.page + 1}</small></span><span class="pr">${got === s.items.length ? ic("check", "tc-ok") : ""}${got} / ${s.items.length}<i><u style="width:${got / s.items.length * 100}%"></u></i></span></button>`; }).join("")}${foot(t("toc"))}</div>`;
   if (p.kind === "blank") return `<div class="${cls} blank-pg">${foot("")}</div>`;
   const s = p.s, C = myC();
   const full = s.items.every(c => C[c.k]);
   const head = `<div class="sec-head"><small>${p.first ? t("section") : t("section_more")}</small><h2>${esc(loc(s.name))}</h2><p>${esc(loc(s.sub))}</p>${full ? secSeal() : ""}</div>`;
   const slots = p.items.map(c => C[c.k] && (PASTED.has(c.k) || !hideNew)
     ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${esc(c.k)}" aria-label="${t("sticker")} ${c.no} : ${esc(c.n)}">${ownCard(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>`
-    : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "v" ? "car" : c.fam === "x" ? "star" : "user")}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
+    : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${ic(c.fam === "e" ? "user" : famIc(c.fam))}</span><span class="no">N° ${String(c.no).padStart(3, "0")}</span><span class="nm2">${name2(c)}</span><span class="rt">${RL(c.r)}</span></div>`).join("");
   const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
   return `<div class="${cls}${full ? " sec-full" : ""}" style="--sc:${esc(s.col)}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(loc(s.name))}${full ? secStars() : ""}</div>`;
 }
@@ -2362,6 +2363,38 @@ function adCards() {
     ${all.filter(c => !SECS[c.sec]).length ? `<h4 class="grp">${t("ad_no_sec")}</h4><div class="ad-cards">${all.filter(c => !SECS[c.sec]).map(c => `<button class="ad-card" data-adc="edit" data-k="${esc(c.k)}"><div class="stk-empty"><span class="nm2">${esc(c.name)}</span></div></button>`).join("")}</div>` : ""}</div>`;
 }
 const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+/* type de carte : sélecteur (4 présentations à l'essai : ?ts=1..4) et champs propres à chaque type */
+const famIc = f => ({ v: "car", l: "pin", x: "star" })[f] || "people";
+const TYPES = ["e", "v", "l", "x"];
+const TS = Math.min(4, Math.max(1, +new URLSearchParams(location.search).get("ts") || 1));
+const KINDS = { v: ["tow", "patrol", "moto", "van", "car", "flat", "other"], motor: ["elec", "hyb", "petrol", "diesel"], l: ["hq", "agency", "tech", "ctrl", "track", "other"], x: ["logo", "mascot", "object", "event", "archive", "other"] };
+const kindLbl = (g, k, l) => (I18N[l] && I18N[l]["kd_" + g + "_" + k]) || I18N.fr["kd_" + g + "_" + k] || k;
+const factOf = (c, k) => ((c.facts || []).find(f => f && f.k === k) || {}).a || {};
+function kindChips(name, g, cur) { // cur = libellé FR enregistré
+  const ks = KINDS[g], hit = ks.find(k => kindLbl(g, k, "fr") === cur), extra = cur && !hit ? `<label class="kc"><input type="radio" name="${name}" value="=${esc(cur)}" checked><span>${esc(cur)}</span></label>` : "";
+  return `<div class="kchips">${ks.map(k => `<label class="kc"><input type="radio" name="${name}" value="${k}"${hit === k ? " checked" : ""}><span>${t("kd_" + g + "_" + k)}</span></label>`).join("")}${extra}</div>`;
+}
+const kindFact = (f, name, g, fk) => { const r = f.querySelector(`input[name="${name}"]:checked`); if (!r) return null; const v = r.value;
+  return { k: fk, a: v[0] === "=" ? { fr: v.slice(1), en: "", de: "" } : { fr: kindLbl(g, v, "fr"), en: kindLbl(g, v, "en"), de: kindLbl(g, v, "de") } }; };
+function typeSel(fam) {
+  const L = f => t("ty_" + f), H = f => t("ty_" + f + "_h");
+  if (TS === 2) return `<div class="tsel ts2" role="radiogroup" aria-label="${t("ty_t")}"><div class="ts-k">${t("ty_t")}</div><div class="ts2-g">${TYPES.map(f => `<button type="button" role="radio" data-ty="${f}" aria-checked="${f === fam}"><span class="ts-i">${ic(famIc(f))}</span><b>${L(f)}</b><small>${H(f)}</small></button>`).join("")}</div></div>`;
+  if (TS === 3) return `<div class="tsel ts3" role="radiogroup" aria-label="${t("ty_t")}"><div class="ts-k">${t("ty_t")}</div><div class="ts3-g">${TYPES.map(f => `<button type="button" role="radio" data-ty="${f}" aria-checked="${f === fam}" class="ty-${f}"><span class="ts3-c"><span class="ts3-art">${ic(famIc(f))}</span><span class="ts3-nm"></span><span class="ts3-st"><i></i><i></i><i></i></span></span><b>${L(f)}</b></button>`).join("")}</div></div>`;
+  if (TS === 4) return `<div class="tsel ts4"><div class="ts-k">${t("ty_t")}</div><div class="ts4-dd"><button type="button" class="lgdd-b ts4-b" aria-expanded="false"><span class="ts-i">${ic(famIc(fam))}</span><span class="ts4-v"><b>${L(fam)}</b><small>${H(fam)}</small></span><i></i></button>
+    <div class="ts4-p" hidden><div role="listbox">${TYPES.map(f => `<button type="button" role="option" class="lgo ts4-o" data-ty="${f}" aria-selected="${f === fam}"><span class="ts-i">${ic(famIc(f))}</span><span class="ts4-v"><b>${L(f)}</b><small>${H(f)}</small></span></button>`).join("")}</div></div></div></div>`;
+  return `<div class="tsel ts1"><div class="ts-k">${t("ty_t")}</div><div class="ts1-g" role="radiogroup" aria-label="${t("ty_t")}">${TYPES.map(f => `<button type="button" role="radio" data-ty="${f}" aria-checked="${f === fam}">${ic(famIc(f))}<span>${L(f)}</span></button>`).join("")}</div></div>`;
+}
+function typeBind(f, onChange) {
+  const box = f.querySelector(".tsel"), p4 = box.querySelector(".ts4-p"), b4 = box.querySelector(".ts4-b");
+  const set = fam => { f.fam.value = fam;
+    box.querySelectorAll("[data-ty]").forEach(b => b.setAttribute(b.getAttribute("role") === "option" ? "aria-selected" : "aria-checked", b.dataset.ty === fam));
+    if (b4) { b4.querySelector(".ts-i").innerHTML = ic(famIc(fam)); b4.querySelector(".ts4-v").innerHTML = `<b>${t("ty_" + fam)}</b><small>${t("ty_" + fam + "_h")}</small>`; }
+    const so = f.sec.selectedOptions[0]; if (!so || so.dataset.fam !== fam) { const o = [...f.sec.options].find(x => x.dataset.fam === fam); if (o) f.sec.value = o.value; }
+    onChange(); };
+  box.addEventListener("click", e => {
+    if (e.target.closest(".ts4-b")) { const op = p4.hidden; p4.hidden = !op; b4.setAttribute("aria-expanded", op); return; }
+    const b = e.target.closest("[data-ty]"); if (!b) return; set(b.dataset.ty); if (p4) { p4.hidden = true; b4.setAttribute("aria-expanded", "false"); } });
+}
 async function adCardSheet(k) {
   const c = k ? { k, ...CARDS[k] } : { sec: (SECLIST[0] || {}).id, fam: (SECLIST[0] || {}).fam || "e", yr: new Date().getFullYear(), active: true, rf: false, role: {} };
   const q = (k && QUIZ[k] && QUIZ[k].s) || {};
@@ -2371,45 +2404,49 @@ async function adCardSheet(k) {
   const priv = k ? await db.ref(`cardPriv/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
   const prof = { bd: "", bdv: "full", lg: [], lgv: true, ...(priv || (k ? profFromCard(CARDS[k]) : {})) };
   const curPh = k && CARDS[k].ph ? await db.ref(`cardPhotos/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
-  openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3>
+  const fam0 = c.fam || (SECS[c.sec] || {}).fam || "e", FO = (fs, h) => `<span data-fam-only="${fs}">${h}</span>`;
+  openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3><input type="hidden" name="fam" value="${fam0}">${typeSel(fam0)}
     ${accOpen("id", ic("user"), t("acc_id"), !k)}
       <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
-      <p class="hint left">${t("ad_photo_hint")}</p>
-      <label>${t("ad_name")}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label>
+      <p class="hint left">${FO("e v l", t("ad_photo_hint"))}${FO("x", t("ty_ph_x"))}</p>
+      <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label>${FO("e", t("ty_n_e"))}${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label></div>
       <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
-      <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((c.role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
+      <div data-fam-only="v"><label>${t("fact_type")}</label>${kindChips("vkind", "v", factOf(c, "type").fr)}<label>${t("fact_motor")}</label>${kindChips("vmotor", "motor", factOf(c, "motor").fr)}</div>
+      <div data-fam-only="l"><label>${t("fact_place")}</label>${kindChips("lkind", "l", factOf(c, "place").fr)}<label>${t("fact_city")}<input name="lcity" maxlength="60" value="${esc(factOf(c, "city").fr || "")}" placeholder="${t("ty_city_ph")}"></label></div>
+      <div data-fam-only="x"><label>${t("fact_cat")}</label>${kindChips("xcat", "x", factOf(c, "cat").fr)}</div>
+      <div class="lgw" data-lg="fr" data-fam-only="e l x"><label class="lgh">${FO("e", t("role"))}${FO("l x", t("ty_desc"))}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc((c.role || {})[l] || "")}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
     ${accClose}${accOpen("card", ic("star"), t("acc_card"), false)}
-      <div class="row"><label>${t("ad_year")}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
+      <div class="row"><label>${FO("e", t("ty_y_e"))}${FO("v", t("ty_y_v"))}${FO("l", t("ty_y_l"))}${FO("x", t("ty_y_x"))}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
       <label data-fam-only="e">${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
       <label data-fam-only="v">${t("ad_qty")}<small>${t("ad_qty_h")}</small><input name="qty" type="number" min="0" max="999" value="${esc(c.qty || "")}"></label>
       <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
       <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${t("ad_rar_forced")} : ${RL(r)}</option>`).join("")}</select></label>
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>
-      <label class="chk"><input type="checkbox" name="looky"${c.look === "y" ? " checked" : ""}> ${t("ad_look_y")}</label>
+      <label class="chk" data-fam-only="x"><input type="checkbox" name="looky"${c.look === "y" ? " checked" : ""}> ${t("ad_look_y")}</label>
     ${accClose}<div data-fam-only="e">${accOpen("prof", ic("cake"), t("prof_t"), false)}${profFields(prof)}${accClose}</div>${accOpen("quiz", ic("quiz"), t("ad_quiz"), false)}
       <div class="lgw" data-lg="fr"><div class="lgh"><p class="hint left">${t("ad_quiz_hint")}</p>${lgPills()}</div>${LANGS.map(l => `<div class="qz" data-l="${l}">${ql(l)}</div>`).join("")}</div>
       <label>${t("ad_lie")}</label><div class="row lie">${[0, 1, 2].map(i => `<label class="chk"><input type="radio" name="lie" value="${i}"${key === i ? " checked" : ""}> ${"ABC"[i]}</label>`).join("")}</div>
-    ${accClose}${accOpen("facts", ic("pen"), t("ad_facts"), false)}
+    ${accClose}<div data-fam-only="e">${accOpen("facts", ic("pen"), t("ad_facts"), false)}
       <div class="lgw" data-lg="fr"><div class="lgh"><p class="hint left">${t("ad_facts_hint")}</p>${lgPills()}</div>
       ${[0, 1, 2].map(i => { const fa = (c.facts || [])[i] || {}; return `<div class="row fact-ed"><select name="fk_${i}"><option value="">—</option>${[...new Set((c.fam === "v" ? ["brand", "type"] : c.fam === "x" ? [] : ME_KEYS).concat((c.facts || []).filter(x => x && x.k && x.k !== "plate").map(x => x.k)))].map(k => `<option value="${k}"${fa.k === k ? " selected" : ""}>${t("fact_" + k)}</option>`).join("")}</select>${LANGS.map(l => `<input data-l="${l}" name="fa_${i}${l === "fr" ? "" : "_" + l}" maxlength="60" value="${esc((fa.a || {})[l] || "")}" placeholder="${l === "fr" ? t("ad_fact_a") : t("ad_tr_ph", l.toUpperCase())}">`).join("")}</div>`; }).join("")}</div>
-    ${accClose}
+    ${accClose}</div>
     <div class="row"><button class="cta">${t("save")}</button>${k ? `<button type="button" class="cta danger" id="card-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-card");
   let newPh; // undefined = inchangée, null = supprimée, string = nouvelle
-  const prev = () => { const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e"; f.querySelectorAll("[data-fam-only]").forEach(x => { x.hidden = x.dataset.famOnly !== fam; }); $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : fam === "v" ? t("ad_rar_auto_v", RL(garRar(f.qty.value))) : t("ad_rar_auto_c"); };
-  f.addEventListener("input", prev); prev();
+  const prev = () => { const fam = f.fam.value; f.querySelectorAll("[data-fam-only]").forEach(x => { x.hidden = !x.dataset.famOnly.split(" ").includes(fam); }); $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : fam === "v" ? t("ad_rar_auto_v", RL(garRar(f.qty.value))) : fam === "l" ? t("ad_rar_auto_l") : t("ad_rar_auto_c"); };
+  f.addEventListener("input", prev); prev(); typeBind(f, () => { prev(); adAcc(); });
   const adAcc = () => { if (!f.isConnected) return; const v = n => (f[n] && f[n].value || "").trim(), qn = [0, 1, 2].filter(i => v(`q_fr_${i}`)).length, lie = !!f.querySelector('input[name="lie"]:checked'), ph = !$("#ph-prev").hidden, fs = [0, 1, 2].filter(i => v(`fk_${i}`) && v(`fa_${i}`));
-    accRefresh(f, { id: () => [[v("cname"), v("sec"), v("role_fr"), ph].filter(Boolean).length, 4, [v("cname"), f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].textContent.trim() : "", v("role_fr")].filter(Boolean).join(" · ")],
-      card: () => [[v("yr"), (f.sec.selectedOptions[0] || {}).dataset && f.sec.selectedOptions[0].dataset.fam === "v" ? v("qty") : v("since"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
+    accRefresh(f, { id: () => [[v("cname"), v("sec"), f.fam.value === "v" ? v("vbrand") : v("role_fr"), ph].filter(Boolean).length, 4, [v("cname"), f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].textContent.trim() : "", v("role_fr")].filter(Boolean).join(" · ")],
+      card: () => [[v("yr"), f.fam.value === "v" ? v("qty") : f.fam.value === "e" ? v("since") : v("cname"), f.active.checked].filter(Boolean).length, 3, [v("yr"), f.rar.value ? RL(f.rar.value) : t("ad_rar_auto"), f.active.checked ? t("acc_active") : t("inactive")].filter(Boolean).join(" · ")],
       quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
       facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
   f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc(); profBind(f);
   f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
-    const fam = f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].dataset.fam : "e";
+    const fam = f.fam.value;
     newPh = await resizeImage(file, fam === "x" ? 640 : 720, fam === "x");
     $("#ph-prev").src = newPh; $("#ph-prev").hidden = false; $("#ph-del").hidden = false;
   });
@@ -2420,13 +2457,15 @@ async function adCardSheet(k) {
   });
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const fam = f.sec.selectedOptions[0].dataset.fam || "e", name = fam === "e" ? normName(f.cname.value) : f.cname.value.trim();
+    const fam = f.fam.value || "e", name = fam === "e" ? normName(f.cname.value) : f.cname.value.trim();
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || autoRar(fam, f.yr.value, f.qty.value);
     const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
     const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, role: { fr: f.role_fr.value.trim(), en: f.role_en.value.trim(), de: f.role_de.value.trim() }, yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
-      facts: [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
+      facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: { fr: f.vbrand.value.trim(), en: "", de: "" } } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
+        : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: { fr: f.lcity.value.trim(), en: "", de: "" } } : null].filter(Boolean)
+        : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: { fr: f["fa_" + i].value.trim(), en: f["fa_" + i + "_en"].value.trim(), de: f["fa_" + i + "_de"].value.trim() } } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
       ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
@@ -2457,12 +2496,12 @@ function resizeImage(file, max, png) {
 function adSecs() {
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_secs")}</h3><button class="cta small" data-ads="new">${ic("plus")}${t("ad_new_sec")}</button></div>
     <p class="hint left">${t("ad_secs_hint")}</p>
-    <div class="tbl">${SECLIST.map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(s.fam === "v" ? "car" : s.fam === "x" ? "star" : "people")}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${t("fam_" + (s.fam || "e"))} · ${t("ad_order")} ${s.ord || 0} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
+    <div class="tbl">${SECLIST.map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${t("fam_" + (s.fam || "e"))} · ${t("ad_order")} ${s.ord || 0} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
 }
 function adSecSheet(id) {
   const s = id ? SECS[id] : { fam: "e", ord: SECLIST.length + 1, ic: "", col: "#FCD900", name: {}, sub: {} };
   openSheet(`<form id="f-sec" class="form"><h3>${id ? esc(loc(s.name)) : t("ad_new_sec")}</h3>
-    <label>${t("ad_fam")}<select name="fam">${["e", "v", "x"].map(f => `<option value="${f}"${s.fam === f ? " selected" : ""}>${t("fam_" + f)}</option>`).join("")}</select></label>
+    <label>${t("ad_fam")}<select name="fam">${["e", "v", "l", "x"].map(f => `<option value="${f}"${s.fam === f ? " selected" : ""}>${t("fam_" + f)}</option>`).join("")}</select></label>
     ${LANGS.map(l => `<label>${t("ad_sec_name")} (${l.toUpperCase()})<input name="name_${l}" maxlength="40" value="${esc((s.name || {})[l] || "")}"${l === "fr" ? " required" : ""}></label><label>${t("ad_sec_sub")} (${l.toUpperCase()})<input name="sub_${l}" maxlength="80" value="${esc((s.sub || {})[l] || "")}"></label>`).join("")}
     <div class="row"><label>${t("ad_icon")}<input name="ic" maxlength="4" value="${esc(s.ic || "")}"></label><label>${t("ad_color")}<input name="col" type="color" value="${esc(s.col || "#8fd3ff")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(s.ord || 0)}"></label></div>
     <div class="row"><button class="cta">${t("save")}</button>${id ? `<button type="button" class="cta danger" id="sec-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
