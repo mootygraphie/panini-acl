@@ -1254,28 +1254,19 @@ async function quickOpen() {
   showCarousel(cards, isNew); renderChrome(); refreshProg();
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
 }
-/* haut fait débloqué : 5 présentations à l'essai (?av=1..5), 0 = petit message actuel */
-const AV = +new URLSearchParams(location.search).get("av") || 0;
+/* haut fait débloqué : médaille autocollante dans une fenêtre */
 function achToast(ids) {
   const defs = ids.map(id => ACH_DEFS.find(a => a.id === id)).filter(Boolean);
   if (!defs.length) return;
   const b = defs.reduce((s, a) => s + a.b, 0), lbl = defs.map(a => achLabel(a)).join(" · "), icn = defs[0].ic || "ach";
-  if (!AV) { toast(`${lbl} : ${t("bonus_won", b)}`); return; }
   document.querySelectorAll(".achx").forEach(x => x.remove());
   const d = document.createElement("div"), close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 350); };
-  d.className = `achx av${AV}`; d.setAttribute("role", "status");
-  const gift = `<span class="ax-gift">${ic("pack")}${t("bonus_won", b)}</span>`;
-  if (AV === 1) d.innerHTML = `<button class="ax-ban" data-ax="ach"><span class="ax-med">${ic(icn)}</span><span class="ax-t"><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b></span>${gift}<i class="ax-bar"></i></button>`;
-  if (AV === 2) d.innerHTML = `<div class="ax-full"><div class="ax-rays"></div><div class="ax-conf">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div><div class="ax-in"><small>${t("ax_unlock")}</small><span class="ax-big">${ic(icn)}</span><h2>${esc(lbl)}</h2>${gift}<button class="cta" data-ax="packs">${t("ax_open")}</button><button class="ax-later" data-ax="x">${t("ax_later")}</button></div></div>`;
-  if (AV === 3) d.innerHTML = `<div class="ax-veil"></div><div class="ax-card"><span class="ax-stk">${ic(icn)}<em>${esc(lbl)}</em></span><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b><p>${t("ax_added", b)}</p><div class="row"><button class="cta" data-ax="ach">${t("ax_see")}</button><button class="ax-later" data-ax="x">OK</button></div></div>`;
-  if (AV === 4) { d.innerHTML = `<span class="ax-fly">${ic("pack")}<b>+${b}</b></span><div class="ax-bub"><span class="ax-med sm">${ic(icn)}</span><span><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b></span><em>${t("bonus_won", b)}</em></div>`;
-    const fab = document.querySelector("#fbar .fab"); if (fab) { const r = fab.getBoundingClientRect(); d.style.setProperty("--fx", r.left + r.width / 2 + "px"); d.style.setProperty("--fy", r.top + r.height / 2 + "px"); setTimeout(() => { fab.classList.add("ax-bump"); setTimeout(() => fab.classList.remove("ax-bump"), 900); }, 1250); } }
-  if (AV === 5) d.innerHTML = `<div class="ax-snk"><span class="ax-med">${ic(icn)}</span><span class="ax-t"><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b><em>${t("bonus_won", b)}</em></span><button class="ax-go" data-ax="ach">${t("ax_see_s")}</button><button class="ax-x" data-ax="x" aria-label="${t("ax_close")}">${ic("x")}</button></div>`;
-  d.addEventListener("click", e => { const x = e.target.closest("[data-ax]"); if (AV === 4 || (!x && AV !== 3 && AV !== 2)) return; const k = x ? x.dataset.ax : "x"; close(); if (k === "packs" || k === "ach") go(k); });
+  d.className = "achx av3"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+  d.innerHTML = `<div class="ax-veil"></div><div class="ax-card"><span class="ax-stk">${ic(icn)}<em>${esc(lbl)}</em></span><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b><p>${t("ax_added", b)}</p><div class="row"><button class="cta" data-ax="ach">${t("ax_see")}</button><button class="ax-later" data-ax="x">OK</button></div></div>`;
+  d.addEventListener("click", e => { const x = e.target.closest("[data-ax]"); if (!x) return; close(); if (x.dataset.ax === "ach") go("ach"); });
   ($("#app") || document.body).appendChild(d); // dans #app : mêmes styles de boutons que l'appli
-  if (AV === 1) setTimeout(close, 6000); if (AV === 4) setTimeout(close, 4200);
 }
-if (AV) window.achDemo = (ids = ["pk10"]) => achToast(ids);
+if (new URLSearchParams(location.search).get("achdemo")) window.achDemo = (ids = ["pk10"]) => achToast(ids);
 const againBtn = () => { const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0); return `<button class="cta" data-act="again">${n > 0 ? t("open_another", n) : t("back")}</button>`; };
 const quizBtn = cards => { const n = cards.filter(c => hasQuiz(c.k) && !QS[c.k] && ACC.card !== c.k).length; return n ? `<button class="cta ghost" data-go="quiz">${t("quiz_unlocked", quizPending().length)}</button>` : ""; };
 function showReveal(cards, isNew) {
