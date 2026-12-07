@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.11 · 07/12/2026";
+const VERSION = "V4.12 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -208,22 +208,27 @@ function rarOf(yr) {
 function garRar(q) { q = +q; if (!q) return "C"; const s = { ...DEF.garage, ...(CFG.garage || {}) }; return q <= s.L ? "L" : q <= s.E ? "E" : q <= s.R ? "R" : "C"; }
 const autoRar = (fam, yr, qty) => fam === "e" ? rarOf(yr) : fam === "v" ? garRar(qty) : "C";
 // personnes : ordre alphabétique du nom de famille (tout ce qui suit le prénom)
-const surname = n => String(n || "").trim().split(/\s+/).slice(1).join(" ") || String(n || "");
 // personnes : « Prénom NOM » d'office (prénom capitalisé, nom de famille en majuscules)
 const normName = n => { const w = String(n || "").trim().split(/\s+/); if (w.length < 2) return String(n || "").trim(); const cap = x => x.split("-").map(y => y.charAt(0).toUpperCase() + y.slice(1).toLowerCase()).join("-"); return cap(w[0]) + " " + w.slice(1).join(" ").toUpperCase(); };
+/* prénom / nom : champs séparés (fn, ln) ; sinon on devine (1er mot = prénom) */
+const capFn = x => String(x || "").trim().split(/([\s-]+)/).map(y => /^[\s-]+$/.test(y) ? y.replace(/\s+/g, " ") : y.charAt(0).toUpperCase() + y.slice(1).toLowerCase()).join("");
+const fullName = (fn, ln) => [capFn(fn), String(ln || "").trim().replace(/\s+/g, " ").toUpperCase()].filter(Boolean).join(" ");
+const fnOf = c => c.ln ? capFn(c.fn) : capFn(String(c.n || c.name || "").trim().split(/\s+/)[0]);
+const lnOf = c => c.ln ? String(c.ln).trim().toUpperCase() : String(c.n || c.name || "").trim().split(/\s+/).slice(1).join(" ").toUpperCase();
+const byLast = (a, b) => lnOf(a).localeCompare(lnOf(b), "fr", { sensitivity: "base" }) || fnOf(a).localeCompare(fnOf(b), "fr", { sensitivity: "base" });
 // Catégories : une personne peut être dans 2 ou 3 sections (sec = principale, sec2/sec3 = en plus)
 const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]))];
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
-  const mapC = ([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? normName(c.name || "?") : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
+  const mapC = ([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
   ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec]).map(mapC)
-    .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
+    .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
   // archives (départs) : hors album et hors paquets, visibles par les admins seulement
   ARCH = isAdmin() ? Object.entries(CARDS).filter(([, c]) => c && c.arch && c.r && SECS[c.sec]).map(mapC).map(c => ({ ...c, no: c.arch.no || 0 })).sort((a, b) => String(b.arch.d || "").localeCompare(String(a.arch.d || ""))) : [];
   ARCH.forEach(c => { BYK[c.k] = c; });
-  const inSec = (a, b) => (a.fam === "e" && b.fam === "e" ? surname(a.n).localeCompare(surname(b.n), "fr", { sensitivity: "base" }) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n);
+  const inSec = (a, b) => (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n);
   SECLIST.forEach(s => { s.items = ALL.filter(c => secsOf(c).includes(s.id)).sort(inSec); });
 }
 const ownedN = () => ALL.filter(c => myC()[c.k]).length;
@@ -347,10 +352,10 @@ const starsHTML = (r, cls = "") => `<span class="pc-st ${cls}" aria-label="${RL(
 const pcSize = s => s.length > 13 ? " xl" : s.length > 10 ? " l" : "";
 function pcName(c) {
   if (c.fam === "v") { const m = vbm(c); return `${m.brand ? `<em>${esc(m.brand)}</em>` : ""}<b class="${pcSize(m.model)}">${esc(m.model)}</b>`; }
-  if (c.fam === "e") { const w = String(c.n).trim().split(/\s+/); if (w.length > 1) { const ln = w.slice(1).join(" ").toUpperCase(); return `<i>${esc(w[0].split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join("-"))}</i><b class="${pcSize(ln)}">${esc(ln)}</b>`; } }
+  if (c.fam === "e") { const ln = lnOf(c); if (ln) return `<i>${esc(fnOf(c))}</i><b class="${pcSize(ln)}">${esc(ln)}</b>`; }
   return `<b class="${pcSize(c.n)}">${esc(c.n)}</b>`;
 }
-const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${esc(m.brand)}<br>${esc(m.model)}` : esc(c.n); } if (c.fam === "e") { const w = String(c.n).trim().split(/\s+/); if (w.length > 1) return `${esc(w[0])}<br>${esc(w.slice(1).join(" "))}`; } return esc(c.n); };
+const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${esc(m.brand)}<br>${esc(m.model)}` : esc(c.n); } if (c.fam === "e" && lnOf(c)) return `${esc(fnOf(c))}<br>${esc(lnOf(c))}`; return esc(c.n); };
 const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
 function frontHTML(c) {
   const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
@@ -727,7 +732,7 @@ const dqOk = () => !!DQ && !DQ.none && DQ.day === dayNum() && !!DQ.opts && DQ.op
 function dqTile() { // case de l'accueil : on répond directement dedans (jaune avant, noire après)
   if (!dqOk()) return "";
   const me = ((ACC && ACC.dq) || {})[DQ.day];
-  const opts = DQ.opts.map(k => BYK[k]).filter(Boolean), first = c => esc(String(c.n).split(/\s+/)[0]);
+  const opts = DQ.opts.map(k => BYK[k]).filter(Boolean), first = c => esc(c.fam === "e" ? fnOf(c) : String(c.n).split(/\s+/)[0]);
   const badge = c => !me ? "" : c.k === me.a ? (me.ok ? `<i class="dqt-ok">${ic("check")}<em>+1 pt</em></i>` : `<i class="dqt-ko">${ic("x")}</i>`) : "";
   const cls = c => !me ? "" : c.k === me.a ? (me.ok ? " right" : " wrong") : c.k === me.ans ? " sol" : " off";
   return `<div class="v3-box dqt${me ? " done" : ""}"><b class="v3-h">${t("dq_t")}</b><small class="dqt-k">${esc(t("fact_" + DQ.k))}</small><span class="dqt-v">${esc(t("dq_val", loc(DQ.a)))}</span>
@@ -737,7 +742,7 @@ function dqSheet() { if (dqOk()) openSheet(`<div class="dq-sh">${dqHTML()}</div>
 function dqHTML() {
   if (!dqOk()) return "";
   const me = ((ACC && ACC.dq) || {})[DQ.day], opts = DQ.opts.map(k => BYK[k]).filter(Boolean);
-  const first = c => esc(String(c.n).split(/\s+/)[0]);
+  const first = c => esc(c.fam === "e" ? fnOf(c) : String(c.n).split(/\s+/)[0]);
   return `<div class="dq"><div class="v3-row"><b class="v3-h">${t("dq_t")}</b><span class="v3-pill">${me ? (me.ok ? t("dq_ok_pill") : t("dq_ko_pill")) : "+30 XP"}</span></div>
     <p class="dq-q">${t("dq_q", esc(t("fact_" + DQ.k)), esc(loc(DQ.a)))}</p>
     <div class="dq-opts">${opts.map(c => `<button class="dq-o${me ? (c.k === me.ans ? " right" : c.k === me.a ? " wrong" : " off") : ""}" data-dq="${esc(c.k)}"${me ? " disabled" : ""}>${face(c)}<b>${first(c)}</b></button>`).join("")}</div>
@@ -2365,7 +2370,7 @@ function adUserSheet(u) {
 function adCards() {
   const all = Object.entries(CARDS).map(([k, c]) => ({ k, ...c }));
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_cards")} · ${all.length}</h3><span class="row"><button class="cta ghost small" data-adc="rar">${ic("refresh")}${t("ad_recalc_rar")}</button><button class="cta ghost small" data-adc="stats">${ic("refresh")}${t("ad_recalc_stats")}</button><button class="cta small" data-adc="new">${ic("plus")}${t("ad_new_card")}</button></span></div>
-    ${SECLIST.map(s => { const cs = all.filter(c => c.sec === s.id || c.sec2 === s.id || c.sec3 === s.id).sort((a, b) => (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")); return `<h4 class="grp">${esc(loc(s.name))} · ${cs.length}</h4>
+    ${SECLIST.map(s => { const cs = all.filter(c => c.sec === s.id || c.sec2 === s.id || c.sec3 === s.id).sort((a, b) => ((a.fam || s.fam || "e") === "e" && (b.fam || s.fam || "e") === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")); return `<h4 class="grp">${esc(loc(s.name))} · ${cs.length}</h4>
       ${cs.length ? `<div class="ad-cards">${cs.map(c => `<button class="ad-card${c.active === false ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}<small>${t("quiz")} ${hasQuiz(c.k) ? "✓" : "—"}${c.rf ? " · " + t("ad_rar_forced") : ""}</small></button>`).join("")}</div>` : `<p class="hint left">${t("ad_sec_empty")}</p>`}`; }).join("")}
     ${all.filter(c => !SECS[c.sec]).length ? `<h4 class="grp">${t("ad_no_sec")}</h4><div class="ad-cards">${all.filter(c => !SECS[c.sec]).map(c => `<button class="ad-card" data-adc="edit" data-k="${esc(c.k)}"><div class="stk-empty"><span class="nm2">${esc(c.name)}</span></div></button>`).join("")}</div>` : ""}</div>`;
 }
@@ -2423,7 +2428,7 @@ async function adCardSheet(k) {
     ${accOpen("id", ic("user"), t("acc_id"), !k)}
       <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
       <p class="hint left">${FO("e v l", t("ad_photo_hint"))}${FO("x", t("ty_ph_x"))}</p>
-      <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label>${FO("e", t("ty_n_e"))}${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label></div>
+      <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label data-fam-only="v l x">${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label><label data-fam-only="e">${t("ad_fn")}<input name="cfn" maxlength="30" value="${esc(k && fam0 === "e" ? fnOf(c) : "")}"></label><label data-fam-only="e">${t("ad_ln")}<input name="cln" maxlength="30" value="${esc(k && fam0 === "e" ? lnOf(c) : "")}"></label></div>
       <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
       <div data-fam-only="v"><label>${t("fact_type")}</label>${kindDD("vkind", "v", factOf(c, "type").fr)}<label>${t("fact_motor")}</label>${kindDD("vmotor", "motor", factOf(c, "motor").fr)}</div>
@@ -2449,7 +2454,7 @@ async function adCardSheet(k) {
     <div class="row"><button class="cta">${t("save")}</button>${k ? `<button type="button" class="cta danger" id="card-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-card");
   let newPh; // undefined = inchangée, null = supprimée, string = nouvelle
-  const prev = () => { const fam = f.fam.value; f.querySelectorAll("[data-fam-only]").forEach(x => { x.hidden = !x.dataset.famOnly.split(" ").includes(fam); }); $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : fam === "v" ? t("ad_rar_auto_v", RL(garRar(f.qty.value))) : fam === "l" ? t("ad_rar_auto_l") : t("ad_rar_auto_c"); };
+  const prev = () => { const fam = f.fam.value; f.querySelectorAll("[data-fam-only]").forEach(x => { x.hidden = !x.dataset.famOnly.split(" ").includes(fam); }); f.cname.required = fam !== "e"; f.cfn.required = f.cln.required = fam === "e"; if (fam === "e" && (f.cfn.value || f.cln.value)) f.cname.value = fullName(f.cfn.value, f.cln.value); else if (fam === "e" && f.cname.value && !f.cfn.value && !f.cln.value) { f.cfn.value = fnOf({ n: f.cname.value }); f.cln.value = lnOf({ n: f.cname.value }); } $("#rar-prev").textContent = f.rar.value ? "" : fam === "e" ? t("ad_rar_auto_is", RL(rarOf(f.yr.value))) : fam === "v" ? t("ad_rar_auto_v", RL(garRar(f.qty.value))) : fam === "l" ? t("ad_rar_auto_l") : t("ad_rar_auto_c"); };
   f.addEventListener("input", prev); prev(); typeBind(f, () => { prev(); adAcc(); });
   const adAcc = () => { if (!f.isConnected) return; const v = n => (f[n] && f[n].value || "").trim(), qn = [0, 1, 2].filter(i => v(`q_fr_${i}`)).length, lie = !!f.querySelector('input[name="lie"]:checked'), ph = !$("#ph-prev").hidden, fs = [0, 1, 2].filter(i => v(`fk_${i}`) && v(`fa_${i}`));
     accRefresh(f, { id: () => [[v("cname"), v("sec"), f.fam.value === "v" ? v("vbrand") : v("role_fr"), ph].filter(Boolean).length, 4, [v("cname"), f.sec.selectedOptions[0] ? f.sec.selectedOptions[0].textContent.trim() : "", v("role_fr")].filter(Boolean).join(" · ")],
@@ -2471,12 +2476,12 @@ async function adCardSheet(k) {
   });
   f.addEventListener("submit", async e => {
     e.preventDefault();
-    const fam = f.fam.value || "e", name = fam === "e" ? normName(f.cname.value) : f.cname.value.trim();
+    const fam = f.fam.value || "e", name = fam === "e" ? fullName(f.cfn.value, f.cln.value) : f.cname.value.trim();
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || autoRar(fam, f.yr.value, f.qty.value);
     const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
-    const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, role: tri(f.role_fr.value.trim(), f.role_en.value.trim(), f.role_de.value.trim()), yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
+    const card = { sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null, fam, name, fn: fam === "e" ? capFn(f.cfn.value) || null : null, ln: fam === "e" ? f.cln.value.trim().replace(/\s+/g, " ").toUpperCase() || null : null, role: tri(f.role_fr.value.trim(), f.role_en.value.trim(), f.role_de.value.trim()), yr: +f.yr.value || null, ord: +f.ord.value || null, r, rf: !!forced, active: f.active.checked, look: f.looky.checked ? "y" : null,
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
