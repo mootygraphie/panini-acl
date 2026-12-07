@@ -395,6 +395,7 @@ function quizBackHTML(c) {
 function backHTML(c, part) {
   if (part === "gift") return giftBackHTML(c);
   if (part === "q" && quizOpen(c)) return quizBackHTML(c);
+  if (c.jub) return jubBackHTML(c);
   const sec = { name: secsOf(c).map(x => loc(SECS[x].name)).join(" · ") }, mine = ACC && ACC.card === c.k;
   const q = mine ? t("quiz_own") : !hasQuiz(c.k) ? t("quiz_soon") : QS[c.k] ? (QS[c.k].ok ? "✓ " + t("quiz_right") : "✗ " + t("quiz_wrong")) : myC()[c.k] ? t("quiz_todo") : "—";
   const row = (a, b) => `<div class="bk-row"><span>${a}</span><b class="wrap">${b}</b></div>`;
@@ -405,12 +406,16 @@ function backHTML(c, part) {
     if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
-  if (c.jub) { const y = myYears(); rows += row(t("jub_from"), t("jub_from_v", +c.jub)); if (y != null && myC()[c.k]) rows += row(t("jub_you"), t("jub_you_v", y)); }
   if (isBonus(c)) rows += row(t("bonus_t"), t("bonus_row"));
   if (noTrade(c)) rows += row(t("notrade_k"), t("notrade_row"));
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
   return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${c.fam === "e" && okSince(c.since) ? `<div class="pcb-since"><span>${t("since_acl")}</span><b>${fmtLong(c.since)}</b></div>` : ""}${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
+    <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
+}
+function jubBackHTML(c) { // verso jubilé : « Félicitations · N années parmi nous ! » (N = vraie ancienneté si connue, sinon le palier)
+  const y = myYears(), n = y != null && myC()[c.k] && y >= +c.jub ? y : +c.jub;
+  return `<div class="face-in pcb jubb"><div class="jubb-in"><b class="jubb-t">${t("jub_bravo")}</b><span class="jubb-n">${n}</span><span class="jubb-s">${t("jub_among", n)}</span></div>
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 function giftBackHTML(c) {
