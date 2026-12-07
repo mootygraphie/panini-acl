@@ -48,6 +48,7 @@ async function getCfg() {
   const v = (await db.ref("config/game").once("value")).val() || {};
   return { ...DEF, ...v, weights: { ...DEF.weights, ...(v.weights || {}) } };
 }
+const scanOnly = c => c.fam === "l" && !!c.geo && c.geo.lat != null;
 async function getCards() {
   const v = (await db.ref("cards").once("value")).val() || {};
   return Object.entries(v).filter(([, c]) => c && c.active !== false && c.r).map(([id, c]) => ({ id, ...c }));
@@ -143,7 +144,7 @@ exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
   const [cfg, all, mine, events] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
-  const today0 = dayNum(), pool = all.filter(c => !c.ev || evOn(events[c.ev], today0)); // cartes « édition limitée » : seulement pendant leur événement
+  const today0 = dayNum(), pool = all.filter(c => (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // les lieux avec un point GPS se gagnent seulement sur place // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -516,6 +517,41 @@ exports.meetQR = onCall(async req => {
   if (!(await cardOf(uid))) throw new HttpsError("failed-precondition", "meet-nocard");
   const slot = Math.floor(Date.now() / SLOT), key = await meetKey();
   return { t: `${uid}.${slot}.${mac(key, uid + "." + slot)}`, exp: (slot + 1) * SLOT, now: Date.now() };
+});
+
+/* ───────── LIEUX : QR collé sur place + position GPS du téléphone ─────────
+   QR = lien ?p={carte}.{signature} (signature HMAC : on ne peut pas fabriquer le QR d'un lieu).
+   La carte n'est donnée que si le téléphone est dans le rayon du lieu, une seule fois par personne. */
+const PLACE_ACC = 50; // marge d'erreur GPS maximale acceptée (m)
+const distM = (a1, o1, a2, o2) => { const R = 6371000, r = x => x * Math.PI / 180, dA = r(a2 - a1), dO = r(o2 - o1), h = Math.sin(dA / 2) ** 2 + Math.cos(r(a1)) * Math.cos(r(a2)) * Math.sin(dO / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const geoOk = g => !!g && Number.isFinite(+g.lat) && Number.isFinite(+g.lng) && Math.abs(+g.lat) <= 90 && Math.abs(+g.lng) <= 180;
+exports.placeQR = onCall(async req => {
+  await needAdmin(req);
+  const k = String((req.data && req.data.k) || "");
+  if (!/^[\w-]{1,60}$/.test(k)) throw new HttpsError("invalid-argument", "bad-qr");
+  const c = (await db.ref(`cards/${k}`).once("value")).val();
+  if (!c || c.fam !== "l") throw new HttpsError("failed-precondition", "place-notplace");
+  return { t: `${k}.${mac(await meetKey(), "place." + k)}` };
+});
+exports.claimPlace = onCall(async req => {
+  const uid = need(req), d = req.data || {}, m = /^([\w-]{1,60})\.([\w-]{22})$/.exec(String(d.t || ""));
+  if (!m || mac(await meetKey(), "place." + m[1]) !== m[2]) throw new HttpsError("invalid-argument", "bad-qr");
+  const k = m[1], c = (await db.ref(`cards/${k}`).once("value")).val();
+  if (!c || c.fam !== "l" || c.active === false || !c.r) throw new HttpsError("failed-precondition", "place-off");
+  if (!geoOk(c.geo)) throw new HttpsError("failed-precondition", "place-nogeo");
+  const lat = +d.lat, lng = +d.lng, acc = +d.acc;
+  if (!geoOk({ lat, lng }) || !Number.isFinite(acc)) throw new HttpsError("invalid-argument", "place-nopos");
+  if (((await db.ref(`placeOk/${uid}/${k}`).once("value")).val())) throw new HttpsError("already-exists", "place-got", { k });
+  const dist = distM(lat, lng, +c.geo.lat, +c.geo.lng), rad = Math.max(10, Math.min(5000, +c.geo.rad || 50));
+  if (acc > PLACE_ACC && dist - acc > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
+  if (acc > PLACE_ACC) throw new HttpsError("out-of-range", "place-acc", { acc: Math.round(acc) });
+  if (dist > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
+  const tx = await db.ref(`placeOk/${uid}/${k}`).transaction(v => (v ? undefined : Date.now()));
+  if (!tx.committed) throw new HttpsError("already-exists", "place-got", { k });
+  let nw = false;
+  await db.ref(`col/${uid}/c/${k}`).transaction(n => { nw = !(n > 0); return (n || 0) + 1; });
+  const ctx = await refreshStats(uid);
+  return { k, nw, d: Math.round(dist), ach: await checkAch(uid, ctx) };
 });
 
 /* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */

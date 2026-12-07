@@ -17,6 +17,23 @@ for n in z.namelist():
         mime = "image/png" if ext == ".png" else "image/jpeg"
         upd[f"cardPhotos/{k}"] = f"data:{mime};base64," + base64.b64encode(z.read(n)).decode()
 db.reference().update(upd)
+# lieux : crée seulement les cartes absentes (les cartes déjà modifiées dans l'appli ne sont jamais écrasées)
+pl = d.get("places")
+if pl:
+    secs = db.reference("sections").get() or {}
+    sid = next((k for k, v in secs.items() if isinstance(v, dict) and v.get("fam") == "l"), None)
+    if not sid:
+        sid = "lieux"; sec = dict(pl["section"]); sec["ord"] = max([v.get("ord") or 0 for v in secs.values() if isinstance(v, dict)] + [0]) + 1
+        db.reference(f"sections/{sid}").set(sec); print("section créée :", sid)
+    made = 0
+    for k, v in pl["cards"].items():
+        if db.reference(f"cards/{k}/name").get() is not None: continue
+        v = dict(v); v["sec"] = sid
+        ph = f"placephotos/{k}.jpg"
+        if ph in z.namelist():
+            db.reference(f"cardPhotos/{k}").set("data:image/jpeg;base64," + base64.b64encode(z.read(ph)).decode()); v["ph"] = True
+        db.reference(f"cards/{k}").set(v); made += 1
+    print("lieux créés :", made, "· section :", sid)
 print("cartes importées :", len(d.get("cards", {})), "· quiz :", len(d.get("quiz", {})), "· modifs :", len(d.get("patch", {})))
 # carte du super admin (secret ADMIN_EMAIL) : relie le compte et offre la carte
 link = d.get("link_admin")

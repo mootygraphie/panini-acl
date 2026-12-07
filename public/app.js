@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.13 · 07/12/2026";
+const VERSION = "V4.14 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -832,18 +832,21 @@ function meetClose() {
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.remove(); MEET = null; lockScroll(false);
 }
 function meetOpen(tab) {
+  if (!ACC || !ACC.card) { if ($("#sheet") && !$("#sheet").hidden) closeSheet(); toast(t("meet_nocard")); return; }
+  meetShell();
+  meetTab(tab || "qr");
+}
+function meetShell() {
   if ($("#sheet") && !$("#sheet").hidden) closeSheet();
-  if (!ACC || !ACC.card) { toast(t("meet_nocard")); return; }
   if (!MEET) {
     const el = document.createElement("div"); el.className = "meet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     $("#app").appendChild(el); MEET = { el }; lockScroll(true);
     el.addEventListener("click", meetClick);
   }
-  meetTab(tab || "qr");
 }
 function meetFrame(body, tabs) {
   if (MEET.tab !== "scan" || !tabs) MEET.el.classList.remove("full");
-  MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${t("meet_t")}</h2></div>
+  MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${MEET.tab === "place" ? t("pl_t") : t("meet_t")}</h2></div>
     ${tabs ? `<div class="mt-tabs" role="tablist"><button role="tab" data-mt="qr" aria-selected="${MEET.tab === "qr"}">${t("meet_myqr")}</button><button role="tab" data-mt="scan" aria-selected="${MEET.tab === "scan"}">${t("meet_scan")}</button></div>` : ""}
     <div class="mt-bd">${body}</div>`;
 }
@@ -902,8 +905,9 @@ async function meetCam() {
           if (det) { const r = await det.detect(v); txt = r[0] && r[0].rawValue; }
           else { const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r && r.data; }
         } catch (e) {}
-        const tok = meetToken(txt);
+        const tok = meetToken(txt), ptok = placeToken(txt);
         if (tok) { meetDo(tok); return; }
+        if (ptok) { placeDo(ptok); return; }
         if (txt && tip()) tip().textContent = t("meet_badqr");
       }
       m.raf = setTimeout(loop, 160);
@@ -919,6 +923,39 @@ function meetToken(txt) {
   if (!txt) return null; let s = String(txt).trim();
   try { if (/^https?:/i.test(s)) s = new URL(s).searchParams.get("m") || ""; } catch (e) { return null; }
   return /^[\w-]{10,40}\.\d{6,12}\.[\w-]{22}$/.test(s) ? s : null;
+}
+/* ───── lieux : QR collé sur place, vérifié avec la position du téléphone ───── */
+const placeToken = txt => { if (!txt) return null; let s = String(txt).trim(); try { if (/^https?:/i.test(s)) s = new URL(s).searchParams.get("p") || ""; } catch (e) { return null; } return /^[\w-]{1,60}\.[\w-]{22}$/.test(s) ? s : null; };
+const getPos = () => new Promise((ok, ko) => {
+  if (!navigator.geolocation) return ko(new Error("place-nogps"));
+  navigator.geolocation.getCurrentPosition(p => ok(p.coords), e => ko(new Error(e && e.code === 1 ? "place-denied" : "place-nopos")), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+const fmtDist = m => (m >= 1000 ? (Math.round(m / 100) / 10).toLocaleString(LANG) + " km" : Math.round(m) + " m");
+async function placeDo(tok) {
+  meetShell(); const m = MEET; m.busy = true; meetStopCam(); clearTimeout(m.timer); clearInterval(m.tick); m.tab = "place"; m.ptok = tok;
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  const c0 = BYK[tok.split(".")[0]];
+  meetFrame(`<div class="mt-res"><div class="mt-pass">${ic("pin")}</div><h3>${t("pl_check")}</h3>${c0 ? `<p>${esc(c0.n)}</p>` : ""}<i class="mt-spin"></i></div>`, false);
+  try {
+    const p = await getPos(); if (MEET !== m) return;
+    const r = await call("claimPlace", { t: tok, lat: p.latitude, lng: p.longitude, acc: p.accuracy });
+    if (MEET !== m) return;
+    const c = BYK[r.k]; m.k = r.k;
+    meetFrame(`<div class="mt-res"><b class="mt-kick">${t("pl_ok")}</b>${c ? `<div class="mt-card">${cardHTML(c)}</div>` : ""}<h3>${t("pl_new", esc(c ? c.n : ""))}</h3>
+      <button class="bbtn" data-mt="flip">${t("pl_see")}</button><button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
+    hydratePhotos(MEET.el);
+    const el = MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#FCD900", "#000", "#fff"], 36, 160); }
+    if (r.ach && r.ach.length) achToast(r.ach);
+  } catch (e) {
+    if (MEET !== m) return;
+    const code = String((e && e.message) || "").replace(/[^\w-]/g, ""), dt = (e && e.details) || {};
+    const msg = code === "place-far" ? t("pl_far", fmtDist(dt.d || 0), fmtDist(dt.rad || 50)) : code === "place-acc" ? t("pl_acc", dt.acc || "?") : errMsg(e);
+    const got = code === "place-got", c = got && BYK[dt.k]; if (c) m.k = dt.k;
+    const again = !got && !["bad-qr", "place-off", "place-nogeo", "place-nogps"].includes(code);
+    meetFrame(`<div class="mt-res">${c ? `<div class="mt-card">${cardHTML(c)}</div>` : `<div class="mt-pass">${ic(got ? "check" : "pin")}</div>`}<p class="mt-err">${msg}</p>
+      ${again ? `<button class="bbtn" data-mt="plretry">${t("meet_retry")}</button>` : ""}${c ? `<button class="bbtn" data-mt="flip">${t("pl_see")}</button>` : ""}<button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
+    if (c) hydratePhotos(MEET.el);
+  }
 }
 async function meetDo(tok) {
   if (!MEET) meetOpen("scan");
@@ -1021,6 +1058,7 @@ function meetClick(e) {
   else if (a === "pad") sigPad();
   else if (a === "clear" || a === "undo") { const P = MEET.pad; if (P) { a === "undo" ? P.st.pop() : (P.st.length = 0); P.redraw(); } }
   else if (a === "valid") { b.disabled = true; sigSend().finally(() => { if (document.contains(b)) b.disabled = false; }); }
+  else if (a === "plretry") placeDo(MEET.ptok);
   else if (a === "flip") { const k = MEET.k; meetClose(); go("album"); setTimeout(() => { const el = document.querySelector(`#view [data-k="${CSS.escape(k)}"]`); if (el) el.click(); }, 400); }
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-meet]"); if (b && !b.disabled) { e.preventDefault(); e.stopPropagation(); meetOpen(b.dataset.meet); } }, true);
@@ -2436,7 +2474,9 @@ async function adCardSheet(k) {
       <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
       <div data-fam-only="v"><label>${t("fact_type")}</label>${kindDD("vkind", "v", factOf(c, "type").fr)}<label>${t("fact_motor")}</label>${kindDD("vmotor", "motor", factOf(c, "motor").fr)}</div>
-      <div data-fam-only="l"><label>${t("fact_place")}</label>${kindDD("lkind", "l", factOf(c, "place").fr)}<label>${t("fact_city")}<input name="lcity" maxlength="60" value="${esc(factOf(c, "city").fr || "")}" placeholder="${t("ty_city_ph")}"></label></div>
+      <div data-fam-only="l"><label>${t("fact_place")}</label>${kindDD("lkind", "l", factOf(c, "place").fr)}<label>${t("fact_city")}<input name="lcity" maxlength="60" value="${esc(factOf(c, "city").fr || "")}" placeholder="${t("ty_city_ph")}"></label>
+        <div class="row"><label>${t("pl_gps")}<small>${t("pl_gps_h")}</small><input name="lgeo" maxlength="120" value="${esc(c.geo && c.geo.lat != null ? c.geo.lat + ", " + c.geo.lng : "")}" placeholder="49.60163, 6.06859"></label><label>${t("pl_rad")}<small>${t("pl_rad_h")}</small><input name="lrad" type="number" min="10" max="5000" value="${esc((c.geo && c.geo.rad) || 50)}"></label></div>
+        ${k ? `<button type="button" class="cta ghost small" id="pl-qr">${ic("qr")}${t("pl_qr")}</button>` : `<small>${t("pl_qr_later")}</small>`}</div>
       <div data-fam-only="x"><label>${t("fact_cat")}</label>${kindDD("xcat", "x", factOf(c, "cat").fr)}</div>
       <div class="lgw" data-lg="fr" data-fam-only="e l x"><label class="lgh">${FO("e", t("role"))}${FO("l x", t("ty_desc"))}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc(trv(c.role, l))}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
     ${accClose}${accOpen("card", ic("star"), t("acc_card"), false)}
@@ -2466,6 +2506,7 @@ async function adCardSheet(k) {
       quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
       facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
   f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc(); profBind(f);
+  { const qb = $("#pl-qr"); if (qb) qb.onclick = () => placeQRSheet(k); }
   f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -2481,6 +2522,9 @@ async function adCardSheet(k) {
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const fam = f.fam.value || "e", name = fam === "e" ? fullName(f.cfn.value, f.cln.value) : f.cname.value.trim();
+    const geo = fam === "l" ? parseGeo(f.lgeo.value) : null;
+    if (fam === "l" && f.lgeo.value.trim() && !geo) { toast(t("pl_gps_bad")); f.lgeo.focus(); return; }
+    if (geo) geo.rad = Math.max(10, Math.min(5000, +f.lrad.value || 50));
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || autoRar(fam, f.yr.value, f.qty.value);
@@ -2489,7 +2533,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, geo: geo || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);
@@ -2503,6 +2547,27 @@ async function adCardSheet(k) {
     if (newPh !== undefined) { upd[`cardPhotos/${id}`] = newPh; PH.delete(id); }
     try { await db.ref().update(upd); toast(t("saved")); closeSheet(); TAB === "admin" ? renderAdmin() : renderAll(); } catch (er) { toast(t("err_generic")); }
   });
+}
+/* position GPS collée depuis Google Maps : « 49.60, 6.06 », lien « @49.60,6.06,17z » ou degrés « 49°32'49.1"N 5°58'36.6"E » */
+function parseGeo(v) {
+  v = String(v || "").trim(); if (!v) return null;
+  const ok = (a, o) => Number.isFinite(a) && Number.isFinite(o) && Math.abs(a) <= 90 && Math.abs(o) <= 180 ? { lat: Math.round(a * 1e6) / 1e6, lng: Math.round(o * 1e6) / 1e6 } : null;
+  const dms = [...v.matchAll(/(\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['’′])?\s*(?:(\d+(?:[.,]\d+)?)\s*(?:"|''|”|″))?\s*([NSEWOnsewo])/g)];
+  if (dms.length >= 2) { const n = x => +(x || "0").replace(",", "."), val = m => (n(m[1]) + n(m[2]) / 60 + n(m[3]) / 3600) * (/[SWOswo]/.test(m[4]) ? -1 : 1); const la = dms.find(m => /[NSns]/.test(m[4])), lo = dms.find(m => /[EWOewo]/.test(m[4])); if (la && lo) return ok(val(la), val(lo)); }
+  const at = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(v); if (at) return ok(+at[1], +at[2]);
+  const d = /(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/.exec(v); if (d) return ok(+d[1], +d[2]);
+  return null;
+}
+async function placeQRSheet(k) {
+  const c = CARDS[k]; if (!c) return;
+  try {
+    const [r] = await Promise.all([call("placeQR", { k }), loadLib("vendor/qrcode.js", "qrcode")]);
+    const url = location.origin + location.pathname + "?p=" + r.t, q = qrcode(0, "M"); q.addData(url); q.make();
+    const svg = q.createSvgTag({ cellSize: 10, margin: 2, scalable: true });
+    openSheet(`<div class="pl-qr"><h3>${esc(c.name)}</h3><div class="pl-qrc">${svg}</div><p class="small">${t("pl_qr_h")}</p>
+      <div class="row"><a class="cta" download="QR-${esc(slug(c.name) || k)}.svg" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">${t("pl_qr_dl")}</a><button type="button" class="cta ghost" id="pl-copy">${t("pl_qr_copy")}</button></div></div>`);
+    const b = $("#pl-copy"); if (b) b.onclick = () => { try { navigator.clipboard.writeText(url); toast(t("pl_qr_copied")); } catch (e) {} };
+  } catch (e) { toast(errMsg(e)); }
 }
 function resizeImage(file, max, png) {
   return new Promise((res, rej) => {
@@ -2722,6 +2787,7 @@ auth.onAuthStateChanged(async u => {
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
   shell(); renderAll(); refreshPush();
+  { const p = new URLSearchParams(location.search).get("p"); if (p) { history.replaceState(null, "", location.pathname); const tok = placeToken(p); if (tok) setTimeout(() => placeDo(tok), 600); } }
   { const m = new URLSearchParams(location.search).get("m"); if (m) { history.replaceState(null, "", location.pathname); const tok = meetToken(m); if (tok) setTimeout(() => meetDo(tok), 600); } }
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g, true); } else if (routeTab() !== "home") go(routeTab(), true); }
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}

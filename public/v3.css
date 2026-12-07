@@ -1367,3 +1367,9 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 @keyframes axCard { from { transform: translate(-50%, -30%) scale(.8); opacity: 0; } }
 @keyframes axPop { from { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .achx *, .achx { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+/* lieux : QR code à imprimer (admin) */
+.pl-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pl-qr h3 { margin: 0; }
+.pl-qrc { width: min(70vw, 280px); background: #fff; padding: 10px; border-radius: 14px; border: 2px solid #000; }
+.pl-qrc svg { display: block; width: 100%; height: auto; }
+.pl-qr .row { justify-content: center; flex-wrap: wrap; }
