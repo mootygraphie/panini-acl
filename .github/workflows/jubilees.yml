@@ -1,0 +1,10 @@
+name: Repasse des jubilés
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/jubilees_now.py
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }
