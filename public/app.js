@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.17 · 07/12/2026";
+const VERSION = "V4.18 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -417,7 +417,7 @@ function backHTML(c, part) {
 }
 function jubBackHTML(c) { // verso jubilé : « Félicitations · N années parmi nous ! » (N = vraie ancienneté si connue, sinon le palier)
   const y = myYears(), n = y != null && myC()[c.k] && y >= +c.jub ? y : +c.jub;
-  return `<div class="face-in pcb jubb"><div class="jubb-in"><b class="jubb-t">${t("jub_bravo")}</b><span class="jubb-n">${n}</span><span class="jubb-s">${t("jub_among", n)}</span></div>
+  return `<div class="face-in pcb jubb"><div class="jubb-in"><b class="jubb-t">${t("jub_bravo")}</b><span class="jubb-n">${n}</span><span class="jubb-s">${t("jub_among", n)}</span>${(o => o ? `<span class="jubb-o">${t("jub_owners", o)}</span>` : "")(Object.values(ALLCOL || {}).filter(x => x && x.c && x.c[c.k] > 0).length)}</div>
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 function giftBackHTML(c) {
