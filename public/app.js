@@ -415,9 +415,13 @@ function backHTML(c, part) {
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
+const jubConf = k => { // confettis du verso jubilé : tirage fixe par carte, en haut et en bas pour laisser le texte lisible
+  let r = [...String(k)].reduce((a, ch) => a + ch.charCodeAt(0), 7), s = ""; const R = () => (r = (r * 9301 + 49297) % 233280) / 233280, C = ["#000", "#fff", "#d71920", "#1f3fa0", "#000"];
+  for (let i = 0; i < 46; i++) { const x = R() * 100, y = R() < .55 ? R() * 24 : 100 + R() * 14, w = 1.2 + R() * 2.4, h = w * (R() > .5 ? 2.4 : 1); s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${C[i % 5]}" transform="rotate(${(R() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+  return `<svg class="jubb-cf" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`; };
 function jubBackHTML(c) { // verso jubilé : « Félicitations · N années parmi nous ! » (N = vraie ancienneté si connue, sinon le palier)
   const y = myYears(), n = y != null && myC()[c.k] && y >= +c.jub ? y : +c.jub;
-  return `<div class="face-in pcb jubb"><div class="jubb-in"><b class="jubb-t">${t("jub_bravo")}</b><span class="jubb-n">${n}</span><span class="jubb-s">${t("jub_among", n)}</span>${(o => o ? `<span class="jubb-o">${t("jub_owners", o)}</span>` : "")(Object.values(ALLCOL || {}).filter(x => x && x.c && x.c[c.k] > 0).length)}</div>
+  return `<div class="face-in pcb jubb">${jubConf(c.k)}<div class="jubb-in"><b class="jubb-t">${t("jub_bravo")}</b><span class="jubb-n">${n}</span><span class="jubb-s">${t("jub_among", n)}</span>${(o => o ? `<span class="jubb-o">${t("jub_owners", o)}</span>` : "")(Object.values(ALLCOL || {}).filter(x => x && x.c && x.c[c.k] > 0).length)}</div>
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 function giftBackHTML(c) {

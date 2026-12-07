@@ -1408,10 +1408,12 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .pa-ok { background: #E3F6EA; color: #1f7a45; } .pa-ok svg { width: 20px; height: 20px; }
 .pa-off { background: #f1f1f1; color: #666; font-size: 13.5px; }
 /* verso jubilé */
-.pcb.jubb{display:flex;flex-direction:column}
-.jubb-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.2em;padding:1em .5em}
-.jubb-t{font-style:italic;font-weight:900;text-transform:uppercase;font-size:9cqw;line-height:1.05}
-.jubb-n{font-style:italic;font-weight:900;font-size:34cqw;line-height:.9;margin-top:2cqw}
-.jubb-s{font-weight:800;font-size:6.4cqw}
-.kdd-x { margin-top: 8px; }
-.jubb-o{margin-top:5cqw;font-size:4.4cqw;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.6}
+.pcb.jubb{display:flex;flex-direction:column;position:relative;overflow:hidden;background:#FCD900;color:#000}
+.jubb-cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jubb-in{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1em .5em}
+.jubb-t{font-style:italic;font-weight:900;text-transform:uppercase;font-size:5.6cqw;line-height:1.05}
+.jubb-n{font-style:italic;font-weight:900;font-size:42cqw;line-height:1;margin:1cqw 0 2cqw;color:#fff;-webkit-text-stroke:.9cqw #000;paint-order:stroke fill;text-shadow:1.6cqw 1.6cqw 0 #000}
+.jubb-s{font-weight:800;font-size:4.6cqw}
+.jubb-o{margin-top:4cqw;font-size:3.2cqw;font-weight:700;color:#5c5200}
+.pcb.jubb .pcb-f{position:relative}
+#app .card .pcb.jubb, .pcb.jubb { background: #FCD900 !important; }
