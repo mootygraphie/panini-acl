@@ -324,7 +324,7 @@ const ICONS = {
   puzzle: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>', brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
@@ -974,17 +974,21 @@ function sigPass() {
 }
 function sigPad() {
   const c = BYK[MEET.k], me = firstN((ACC && ACC.pseudo) || "");
-  meetFrame(`<div class="mt-sig"><h3>${t("sig_sign")}</h3><div class="padwrap"><div class="mt-card">${cardHTML(c)}</div><canvas id="sig-cv"></canvas></div>
+  meetFrame(`<div class="mt-sig"><h3>${t("sig_sign")}</h3><div class="padwrap"><div class="mt-card">${cardHTML(c)}</div><i class="sig-veil"></i><canvas id="sig-cv"></canvas></div>
     <input class="note" id="sig-m" maxlength="80" placeholder="${esc(t("sig_note", me))}">
-    <div class="mt-2"><button class="bbtn w" data-mt="clear">${t("sig_clear")}</button><button class="bbtn" data-mt="valid" disabled>${t("sig_valid")}</button></div></div>`, false);
+    <div class="mt-2"><button class="bbtn w" data-mt="undo" disabled>${ic("undo")}${t("sig_undo")}</button><button class="bbtn w" data-mt="clear" disabled>${t("sig_clear")}</button></div>
+    <button class="bbtn" data-mt="valid" disabled>${t("sig_valid")}</button></div>`, false);
   const cv = $("#sig-cv"), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#000"; g.lineWidth = Math.max(3, r.width / 70);
-  const P = { on: false, box: null, w: r.width, h: r.height }; MEET.pad = P;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#FCD900"; g.lineWidth = Math.max(3, r.width / 70);
+  const P = { on: false, box: null, w: r.width, h: r.height, st: [] }; MEET.pad = P;
   const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const grow = ([x, y]) => { const B = P.box || [x, y, x, y]; P.box = [Math.min(B[0], x), Math.min(B[1], y), Math.max(B[2], x), Math.max(B[3], y)]; };
-  cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); P.on = true; const p = pt(e); g.beginPath(); g.moveTo(...p); g.lineTo(p[0] + .1, p[1]); g.stroke(); grow(p); });
-  cv.addEventListener("pointermove", e => { if (!P.on) return; const p = pt(e); g.lineTo(...p); g.stroke(); grow(p); const v = MEET.el.querySelector('[data-mt="valid"]'); if (v) v.disabled = false; });
+  const btns = () => { const n = P.st.length; ["undo", "clear", "valid"].forEach(a => { const b = MEET.el.querySelector(`[data-mt="${a}"]`); if (b) b.disabled = !n; }); };
+  const line = s => { g.beginPath(); g.moveTo(...s[0]); g.lineTo(s[0][0] + .1, s[0][1]); s.forEach(p => g.lineTo(...p)); g.stroke(); };
+  P.redraw = () => { g.clearRect(0, 0, P.w, P.h); P.box = null; P.st.forEach(s => { line(s); s.forEach(grow); }); btns(); };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); P.on = true; const p = pt(e); P.st.push([p]); line([p]); grow(p); btns(); });
+  cv.addEventListener("pointermove", e => { if (!P.on) return; const p = pt(e), s = P.st[P.st.length - 1]; g.beginPath(); g.moveTo(...s[s.length - 1]); g.lineTo(...p); g.stroke(); s.push(p); grow(p); });
   ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, () => { P.on = false; }));
 }
 function sigPNG() { // recadre sur le tracé (encre noire, fond transparent)
@@ -1015,7 +1019,7 @@ function meetClick(e) {
   else if (a === "ask") sigPass();
   else if (a === "back") meetDone(MEET.last || { u: MEET.u, k: MEET.k, first: false, me: true });
   else if (a === "pad") sigPad();
-  else if (a === "clear") sigPad();
+  else if (a === "clear" || a === "undo") { const P = MEET.pad; if (P) { a === "undo" ? P.st.pop() : (P.st.length = 0); P.redraw(); } }
   else if (a === "valid") { b.disabled = true; sigSend().finally(() => { if (document.contains(b)) b.disabled = false; }); }
   else if (a === "flip") { const k = MEET.k; meetClose(); go("album"); setTimeout(() => { const el = document.querySelector(`#view [data-k="${CSS.escape(k)}"]`); if (el) el.click(); }, 400); }
 }

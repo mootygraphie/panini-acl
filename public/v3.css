@@ -1085,7 +1085,11 @@ body[data-tab="album"] .acl-logo.hd-k, body[data-tab="quiz"] .acl-logo.hd-k, bod
 .meet .wkok { background: #000; color: #fff; border-radius: 16px; padding: 10px 12px; font-weight: 800; font-size: 14px; width: 100%; box-sizing: border-box; }
 .meet .mt-pass { width: 86px; height: 86px; border-radius: 50%; background: #fff; border: 2.5px solid #000; box-shadow: 0 5px 0 #000; display: grid; place-items: center; margin-top: 20px; }
 .meet .mt-pass .ico { width: 40px; height: 40px; }
-.meet .padwrap { position: relative; width: min(70vw, 260px); margin: 6px auto 0; }
+.meet .mt-sig { gap: 10px; }
+.meet .padwrap { position: relative; width: min(100%, calc((100dvh - 330px) * .716)); min-width: min(100%, 220px); margin: 4px auto 0; }
+.meet .padwrap .sig-veil { position: absolute; inset: 0; z-index: 19; background: rgba(0, 0, 0, .1); border-radius: 6%; pointer-events: none; }
+.meet .mt-sig .bbtn { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.meet .mt-sig .bbtn .ico { width: 18px; height: 18px; }
 .meet .padwrap .mt-card { width: 100%; transform: none; animation: none; }
 .meet .padwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 20; border-radius: 6%; outline: 3px dashed rgba(0,0,0,.35); outline-offset: 4px; }
 .meet input.note { font: inherit; font-weight: 700; font-size: 15px; border: 2.5px solid #000; border-radius: 14px; padding: 11px 12px; width: 100%; box-sizing: border-box; background: #fff; color: #000; }
