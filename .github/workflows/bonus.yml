@@ -1,0 +1,10 @@
+name: Création des cartes Jubilé
+on: workflow_dispatch
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q firebase-admin
+      - run: python tools/seed_bonus.py
+        env: { SA: "${{ secrets.FIREBASE_SA }}" }

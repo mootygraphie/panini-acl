@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.14 · 07/12/2026";
+const VERSION = "V4.15 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -199,7 +199,11 @@ const weekNo = () => Math.floor((dayNum() + 3) / 7);
 const RO = { M: -1, L: 0, E: 1, R: 2, C: 3 };
 const RARS = ["M", "L", "E", "R", "C"];
 const RL = r => t("rar_" + r);
-let ALL = [], BYK = {}, SECLIST = [], ARCH = [];
+let ALL = [], BYK = {}, SECLIST = [], ARCH = [], BONUS = [], NCS = []; // NCS : cartes des sections « hors complétion »
+/* cartes bonus : jubilés (jub = années chez ACL) et cartes événement — en plus de l'album, hors complétion.
+   Lieux et bonus : jamais échangeables (ils se gagnent soi-même, sur place ou à la date). */
+const isBonus = c => !!c && (!!c.jub || !!c.ev);
+const noTrade = c => !c || c.fam === "l" || isBonus(c);
 function rarOf(yr) {
   const s = { ...DEF.seniority, ...(CFG.seniority || {}) }, y = new Date().getFullYear() - (+yr || new Date().getFullYear());
   return y >= s.M ? "M" : y >= s.L ? "L" : y >= s.E ? "E" : y >= s.R ? "R" : "C";
@@ -222,14 +226,18 @@ function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   const mapC = ([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
-  ALL = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec]).map(mapC)
+  const base = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec] && !isBonus(c)).map(mapC)
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
-  BYK = {}; ALL.forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
+  ALL = base.filter(c => SECS[c.sec].cnt !== false); NCS = base.filter(c => SECS[c.sec].cnt === false); // ALL = cartes qui comptent dans la complétion
+  BYK = {}; ALL.concat(NCS).forEach((c, i) => { c.no = i + 1; BYK[c.k] = c; });
+  BONUS = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && !c.arch && isBonus(c)).map(([id, c]) => ({ ...mapC([id, c]), fam: c.fam || "x" }))
+    .sort((a, b) => (a.jub ? 0 : 1) - (b.jub ? 0 : 1) || (a.jub || 0) - (b.jub || 0) || a.n.localeCompare(b.n));
+  BONUS.forEach((c, i) => { c.no = c.jub ? "J" + String(c.jub).padStart(2, "0") : "B" + String(i + 1).padStart(2, "0"); BYK[c.k] = c; });
   // archives (départs) : hors album et hors paquets, visibles par les admins seulement
   ARCH = isAdmin() ? Object.entries(CARDS).filter(([, c]) => c && c.arch && c.r && SECS[c.sec]).map(mapC).map(c => ({ ...c, no: c.arch.no || 0 })).sort((a, b) => String(b.arch.d || "").localeCompare(String(a.arch.d || ""))) : [];
   ARCH.forEach(c => { BYK[c.k] = c; });
   const inSec = (a, b) => (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n);
-  SECLIST.forEach(s => { s.items = ALL.filter(c => secsOf(c).includes(s.id)).sort(inSec); });
+  SECLIST.forEach(s => { s.items = ALL.concat(NCS).filter(c => secsOf(c).includes(s.id)).sort(inSec); });
 }
 const ownedN = () => ALL.filter(c => myC()[c.k]).length;
 const hasQuiz = k => !!(QUIZ[k] && QUIZ[k].s && (QUIZ[k].s.fr || QUIZ[k].s.en || QUIZ[k].s.de));
@@ -358,7 +366,8 @@ function pcName(c) {
 const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${esc(m.brand)}<br>${esc(m.model)}` : esc(c.n); } if (c.fam === "e" && lnOf(c)) return `${esc(fnOf(c))}<br>${esc(lnOf(c))}`; return esc(c.n); };
 const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
 function frontHTML(c) {
-  const art = c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
+  const art = c.jub ? `<div class="pc-art jub"><div class="jub-n"><b>${+c.jub}</b><small>${t(+c.jub > 1 ? "jub_yrs" : "jub_yr")}</small></div>${c.ph ? photo(c) : ""}</div>`
+    : c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
     : `<div class="pc-art"><div class="gen">${c.fam === "v" || c.fam === "l" ? ic(famIc(c.fam)) : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
   return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<div class="pc-rb"><span class="pc-r">${RL(c.r)}</span>${starsHTML(c.r)}</div><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
@@ -395,6 +404,8 @@ function backHTML(c, part) {
     if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
+  if (isBonus(c)) rows += row(t("bonus_t"), t("bonus_row"));
+  if (noTrade(c)) rows += row(t("notrade_k"), t("notrade_row"));
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
   return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${c.fam === "e" && okSince(c.since) ? `<div class="pcb-since"><span>${t("since_acl")}</span><b>${fmtLong(c.since)}</b></div>` : ""}${banner}
     <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
@@ -629,7 +640,7 @@ const keepScroll = f => { const y = scrollY; f(); if (Math.abs(scrollY - y) > 2)
 function viewSig(tab) {
   try {
     if (tab === "home") { const pk = packInfo(), tk = rkTop(HRK); return JSON.stringify([tk.L.slice(0, 3), tk.me, pk.stock, pk.bonus, ownedN(), myXP(), streakInfo(), questsToday().map(q => q.done), quizPending().length, trPending().length, Object.keys(ACHS || {}).length, myRank(), ACC && ACC.pseudo, ACC && ACC.card, ALL.length, LANG, THEME, DQ, ACC && ACC.dq, GOLD, goldLive(), goldGot(), EVENTS, COL().ev, annivToday().length, cupMine(), lastCup()]); }
-    if (tab === "album") return JSON.stringify([myC(), ALL.map(c => [c.k, c.sec, c.sec2, c.sec3, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME, Object.keys(SIGS || {}).sort(), SHOWSIG]);
+    if (tab === "album") return JSON.stringify([myC(), ALL.concat(NCS, BONUS).map(c => [c.k, c.sec, c.sec2, c.sec3, c.n, c.r, c.ph, c.look]), SECLIST.map(x => [x.id, x.ord, x.cnt, loc(x.name)]), Object.keys(QS || {}).sort(), Object.keys(QUIZ || {}).sort(), ACC && ACC.card, LANG, THEME, Object.keys(SIGS || {}).sort(), SHOWSIG]);
   } catch (e) {}
   return null;
 }
@@ -637,6 +648,12 @@ function progHTML() {
   const owned = ownedN();
   return `<div class="vg-prog"><div class="vg-prog-top"><span>${t("my_album")}</span><b>${owned} / ${ALL.length}</b></div><div class="vg-progbar"><i style="width:${ALL.length ? owned / ALL.length * 100 : 0}%"></i></div>
     <div class="vg-prog-r">${RARS.map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => myC()[c.k]).length}/${all.length}</b>${RL(r)}</span>`; }).join("")}</div></div>`;
+}
+function bonusShelf() {
+  if (!BONUS.length) return "";
+  const C = myC(), mine = BONUS.filter(c => C[c.k]), keys = mine.map(c => c.k).join(",");
+  return `<section class="bonus-sh"><div class="bonus-h"><b>${t("bonus_t")}</b><span>${mine.length ? t("bonus_n", mine.length) : ""}</span></div><p class="bonus-p">${t("bonus_hint")}</p>
+    ${mine.length ? `<div class="ggrid">${mine.map((c, i) => `<button class="gst" data-gk1="${esc(c.k)}" data-gkl="${esc(keys)}" style="--i:${i}">${ownCard(c)}</button>`).join("")}</div>` : `<div class="bonus-empty">${ic("star")}<span>${t("bonus_none")}</span></div>`}</section>`;
 }
 function albumFill() {
   const owned = ownedN(), pct = Math.round(owned / (ALL.length || 1) * 100), mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
@@ -846,7 +863,7 @@ function meetShell() {
 }
 function meetFrame(body, tabs) {
   if (MEET.tab !== "scan" || !tabs) MEET.el.classList.remove("full");
-  MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${MEET.tab === "place" ? t("pl_t") : t("meet_t")}</h2></div>
+  MEET.el.innerHTML = `<div class="mt-h"><button class="mt-x" data-mt="close" aria-label="×">${ic("x")}</button><h2>${MEET.tab === "place" ? t(MEET.ev ? "evq_t" : "pl_t") : t("meet_t")}</h2></div>
     ${tabs ? `<div class="mt-tabs" role="tablist"><button role="tab" data-mt="qr" aria-selected="${MEET.tab === "qr"}">${t("meet_myqr")}</button><button role="tab" data-mt="scan" aria-selected="${MEET.tab === "scan"}">${t("meet_scan")}</button></div>` : ""}
     <div class="mt-bd">${body}</div>`;
 }
@@ -934,10 +951,10 @@ const fmtDist = m => (m >= 1000 ? (Math.round(m / 100) / 10).toLocaleString(LANG
 async function placeDo(tok) {
   meetShell(); const m = MEET; m.busy = true; meetStopCam(); clearTimeout(m.timer); clearInterval(m.tick); m.tab = "place"; m.ptok = tok;
   if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-  const c0 = BYK[tok.split(".")[0]];
+  const c0 = BYK[tok.split(".")[0]], gps = !c0 || !!(c0.geo && c0.geo.lat != null); m.ev = !!(c0 && c0.ev);
   meetFrame(`<div class="mt-res"><div class="mt-pass">${ic("pin")}</div><h3>${t("pl_check")}</h3>${c0 ? `<p>${esc(c0.n)}</p>` : ""}<i class="mt-spin"></i></div>`, false);
   try {
-    const p = await getPos(); if (MEET !== m) return;
+    const p = gps ? await getPos() : {}; if (MEET !== m) return;
     const r = await call("claimPlace", { t: tok, lat: p.latitude, lng: p.longitude, acc: p.accuracy });
     if (MEET !== m) return;
     const c = BYK[r.k]; m.k = r.k;
@@ -1473,7 +1490,7 @@ let AMODE = (() => { try { return localStorage.getItem("acl_amode") || "book"; }
 const modeSwitch = () => `<div class="amode" role="tablist"><button role="tab" data-amode="book" aria-selected="${AMODE === "book"}">${ic("album")}${t("mode_book")}</button><button role="tab" data-amode="grid" aria-selected="${AMODE === "grid"}">${ic("layers")}${t("mode_grid")}</button></div>`;
 function gridItems() {
   const q = trNorm(AQ.trim()), C = myC();
-  return ALL.filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
+  return ALL.concat(NCS).filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
 }
 function renderGrid() {
   const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => secsOf(c).includes(s.id)).sort((a, b) => s.items.indexOf(a) - s.items.indexOf(b)) })).filter(x => x.its.length);
@@ -1486,15 +1503,15 @@ function renderGrid() {
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
   if (AMODE === "grid") {
-    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}<div id="agrid"></div>`;
-    renderGrid(); fillAnim(); return;
+    $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}<div id="agrid"></div>${bonusShelf()}`;
+    renderGrid(); fillAnim(); hydratePhotos($("#view")); return;
   }
   $("#view").innerHTML = `${pageHead(t("tab_album"))}${albumFill()}<div class="amode-row">${modeSwitch()}${sigTog()}</div>${qLegend()}
     <div class="secs" id="vg-secs"></div>
     <div class="drops-top"><div class="sel"><select id="vg-secsel" aria-label="${t("go_section")}"></select></div></div>
     <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="‹">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="›">›</button></div>
-    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>`;
-  renderBook(); fillAnim();
+    <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">${t("turn_hint")}</span></div>${bonusShelf()}`;
+  renderBook(); fillAnim(); hydratePhotos($("#view"));
 }
 function renderBook(opts = {}) {
   const b = $("#vg-book"); if (!b) return;
@@ -1713,7 +1730,7 @@ const cardsOf = u => (ALLCOL[u] && ALLCOL[u].c) || {};
 const nOf = (u, k) => cardsOf(u)[k] || 0;
 const cntBadge = (k, C) => { const r = resv(UID, k), n = (C[k] || 0) - r; // les cartes engagées dans un échange en attente sortent des doubles
   return n > 1 ? `<span class="count">×${n}</span>` : ""; };
-const dupsOf = u => Object.keys(cardsOf(u)).filter(k => BYK[k] && nOf(u, k) >= 2);
+const dupsOf = u => Object.keys(cardsOf(u)).filter(k => BYK[k] && !noTrade(BYK[k]) && nOf(u, k) >= 2);
 const trList = () => Object.entries(TRADES).map(([id, x]) => ({ id, ...x, give: x.give || [], get: x.get || [] }));
 const trExpired = x => now() > (x.at || 0) + ttl();
 const resv = (u, k) => trList().filter(x => x.status === "wait" && !trExpired(x)).reduce((a, x) => a + (x.from === u && x.give.includes(k) ? 1 : 0) + (x.to === u && x.get.includes(k) ? 1 : 0), 0);
@@ -2471,7 +2488,7 @@ async function adCardSheet(k) {
       <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
       <p class="hint left">${FO("e v l", t("ad_photo_hint"))}${FO("x", t("ty_ph_x"))}</p>
       <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label data-fam-only="v l x">${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label><label data-fam-only="e">${t("ad_fn")}<input name="cfn" maxlength="30" value="${esc(k && fam0 === "e" ? fnOf(c) : "")}"></label><label data-fam-only="e">${t("ad_ln")}<input name="cln" maxlength="30" value="${esc(k && fam0 === "e" ? lnOf(c) : "")}"></label></div>
-      <label class="ad-sec-hl">${t("ad_section")}<small>${t("mv_ad_hint")}</small><select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
+      <label class="ad-sec-hl">${t("ad_section")}<select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
       <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}"><option value="">${t("ad_section_none")}</option>${SECLIST.map(s => `<option value="${esc(s.id)}"${c[n] === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>`).join("")}</div>
       <div data-fam-only="v"><label>${t("fact_type")}</label>${kindDD("vkind", "v", factOf(c, "type").fr)}<label>${t("fact_motor")}</label>${kindDD("vmotor", "motor", factOf(c, "motor").fr)}</div>
       <div data-fam-only="l"><label>${t("fact_place")}</label>${kindDD("lkind", "l", factOf(c, "place").fr)}<label>${t("fact_city")}<input name="lcity" maxlength="60" value="${esc(factOf(c, "city").fr || "")}" placeholder="${t("ty_city_ph")}"></label>
@@ -2483,8 +2500,10 @@ async function adCardSheet(k) {
       <div class="row"><label>${FO("e", t("ty_y_e"))}${FO("v", t("ty_y_v"))}${FO("l", t("ty_y_l"))}${FO("x", t("ty_y_x"))}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
       <label data-fam-only="e">${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
       <label data-fam-only="v">${t("ad_qty")}<small>${t("ad_qty_h")}</small><input name="qty" type="number" min="0" max="999" value="${esc(c.qty || "")}"></label>
+      <label class="chk" data-ev-only><input type="checkbox" name="evq"${c.evq ? " checked" : ""}> ${t("ad_evq")}</label>
+      <div data-ev-q><div class="row"><label>${t("pl_gps")}<small>${t("ad_evq_gps")}</small><input name="egeo" maxlength="120" value="${esc(c.ev && c.geo && c.geo.lat != null ? c.geo.lat + ", " + c.geo.lng : "")}" placeholder="49.60163, 6.06859"></label><label>${t("pl_rad")}<input name="erad" type="number" min="10" max="5000" value="${esc((c.geo && c.geo.rad) || 50)}"></label></div>${k ? `<button type="button" class="cta ghost small" id="ev-qr">${ic("qr")}${t("pl_qr")}</button>` : `<small>${t("pl_qr_later")}</small>`}</div>
       <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
-      <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${t("ad_rar_forced")} : ${RL(r)}</option>`).join("")}</select></label>
+      <label>${t("ad_rarity")}<select name="rar"><option value="">${t("ad_rar_auto")}</option>${RARS.map(r => `<option value="${r}"${c.rf && c.r === r ? " selected" : ""}>${RL(r)}</option>`).join("")}</select></label>
       <p class="hint left" id="rar-prev"></p>
       <label class="chk"><input type="checkbox" name="active"${c.active !== false ? " checked" : ""}> ${t("ad_active")}</label>
       <label class="chk" data-fam-only="x"><input type="checkbox" name="looky"${c.look === "y" ? " checked" : ""}> ${t("ad_look_y")}</label>
@@ -2506,7 +2525,8 @@ async function adCardSheet(k) {
       quiz: () => [qn + (lie ? 1 : 0), 4, t("acc_quiz_sum", qn, lie)],
       facts: () => [fs.length, 3, fs.map(i => t("fact_" + v(`fk_${i}`))).join(", ") || t("acc_none")] }); };
   f.addEventListener("input", adAcc); f.addEventListener("change", () => setTimeout(adAcc, 700)); adAcc(); profBind(f);
-  { const qb = $("#pl-qr"); if (qb) qb.onclick = () => placeQRSheet(k); }
+  { const qb = $("#pl-qr"); if (qb) qb.onclick = () => placeQRSheet(k); const eb = $("#ev-qr"); if (eb) eb.onclick = () => placeQRSheet(k); }
+  { const evT = () => { const on = !!f.cev.value; f.querySelector("[data-ev-only]").hidden = !on; f.querySelector("[data-ev-q]").hidden = !(on && f.evq.checked); }; f.cev.addEventListener("change", evT); f.evq.addEventListener("change", evT); evT(); }
   f.since.addEventListener("change", () => { if (okSince(f.since.value)) { f.yr.value = f.since.value.slice(0, 4); prev(); } });
   $("#ph-file").addEventListener("change", async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -2522,9 +2542,9 @@ async function adCardSheet(k) {
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const fam = f.fam.value || "e", name = fam === "e" ? fullName(f.cfn.value, f.cln.value) : f.cname.value.trim();
-    const geo = fam === "l" ? parseGeo(f.lgeo.value) : null;
-    if (fam === "l" && f.lgeo.value.trim() && !geo) { toast(t("pl_gps_bad")); f.lgeo.focus(); return; }
-    if (geo) geo.rad = Math.max(10, Math.min(5000, +f.lrad.value || 50));
+    const evq = !!f.cev.value && f.evq.checked, gIn = fam === "l" ? f.lgeo : evq ? f.egeo : null, geo = gIn ? parseGeo(gIn.value) : null;
+    if (gIn && gIn.value.trim() && !geo) { toast(t("pl_gps_bad")); gIn.focus(); return; }
+    if (geo) geo.rad = Math.max(10, Math.min(5000, +(fam === "l" ? f.lrad : f.erad).value || 50));
     let id = k || slug(name) || "card";
     if (!k) { let n = 1, base = id; while (CARDS[id]) id = `${base}-${++n}`; }
     const forced = f.rar.value || null, r = forced || autoRar(fam, f.yr.value, f.qty.value);
@@ -2533,7 +2553,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, geo: geo || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: (k && CARDS[k].jub) || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);
@@ -2584,20 +2604,22 @@ function resizeImage(file, max, png) {
 function adSecs() {
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_secs")}</h3><button class="cta small" data-ads="new">${ic("plus")}${t("ad_new_sec")}</button></div>
     <p class="hint left">${t("ad_secs_hint")}</p>
-    <div class="tbl">${SECLIST.map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${t("fam_" + (s.fam || "e"))} · ${t("ad_order")} ${s.ord || 0} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
+    <div class="tbl">${SECLIST.map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${s.cnt === false ? `<em class="nc">${t("ad_sec_nc")}</em> · ` : ""}${t("fam_" + (s.fam || "e"))} · ${t("ad_order")} ${s.ord || 0} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
 }
 function adSecSheet(id) {
   const s = id ? SECS[id] : { fam: "e", ord: SECLIST.length + 1, ic: "", col: "#FCD900", name: {}, sub: {} };
   openSheet(`<form id="f-sec" class="form"><h3>${id ? esc(loc(s.name)) : t("ad_new_sec")}</h3>
     <label>${t("ad_fam")}<select name="fam">${["e", "v", "l", "x"].map(f => `<option value="${f}"${s.fam === f ? " selected" : ""}>${t("fam_" + f)}</option>`).join("")}</select></label>
-    ${LANGS.map(l => `<label>${t("ad_sec_name")} (${l.toUpperCase()})<input name="name_${l}" maxlength="40" value="${esc((s.name || {})[l] || "")}"${l === "fr" ? " required" : ""}></label><label>${t("ad_sec_sub")} (${l.toUpperCase()})<input name="sub_${l}" maxlength="80" value="${esc((s.sub || {})[l] || "")}"></label>`).join("")}
+    <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_sec_name")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="name_${l}" maxlength="40" value="${esc(trv(s.name, l))}"${l === "fr" ? " required" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
+    <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_sec_sub")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="sub_${l}" maxlength="80" value="${esc(trv(s.sub, l))}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
+    <label class="chk"><input type="checkbox" name="cnt"${s.cnt !== false ? " checked" : ""}> ${t("ad_sec_cnt")}</label><small class="hint left">${t("ad_sec_cnt_h")}</small>
     <div class="row"><label>${t("ad_icon")}<input name="ic" maxlength="4" value="${esc(s.ic || "")}"></label><label>${t("ad_color")}<input name="col" type="color" value="${esc(s.col || "#8fd3ff")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(s.ord || 0)}"></label></div>
     <div class="row"><button class="cta">${t("save")}</button>${id ? `<button type="button" class="cta danger" id="sec-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-sec");
   f.addEventListener("submit", async e => {
     e.preventDefault();
     let sid = id || slug(f.name_fr.value) || "section"; if (!id) { let n = 1, b = sid; while (SECS[sid]) sid = `${b}-${++n}`; }
-    const v = { fam: f.fam.value, ord: +f.ord.value || 0, ic: f.ic.value.trim(), col: f.col.value, name: Object.fromEntries(LANGS.map(l => [l, f["name_" + l].value.trim()])), sub: Object.fromEntries(LANGS.map(l => [l, f["sub_" + l].value.trim()])) };
+    const v = { ...(id ? SECS[id] : {}), fam: f.fam.value, ord: +f.ord.value || 0, ic: f.ic.value.trim(), col: f.col.value, name: tri(f.name_fr.value.trim(), f.name_en.value.trim(), f.name_de.value.trim()), sub: tri(f.sub_fr.value.trim(), f.sub_en.value.trim(), f.sub_de.value.trim()), cnt: f.cnt.checked ? null : false };
     try { await db.ref(`sections/${sid}`).set(v); toast(t("saved")); closeSheet(); renderAdmin(); } catch (er) { toast(t("err_generic")); }
   });
   if (id) $("#sec-del").addEventListener("click", async () => {

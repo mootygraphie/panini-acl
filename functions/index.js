@@ -48,11 +48,14 @@ async function getCfg() {
   const v = (await db.ref("config/game").once("value")).val() || {};
   return { ...DEF, ...v, weights: { ...DEF.weights, ...(v.weights || {}) } };
 }
-const scanOnly = c => c.fam === "l" && !!c.geo && c.geo.lat != null;
-async function getCards() {
-  const v = (await db.ref("cards").once("value")).val() || {};
-  return Object.entries(v).filter(([, c]) => c && c.active !== false && c.r).map(([id, c]) => ({ id, ...c }));
+const isBonus = c => !!c && (!!c.jub || !!c.ev); // jubilés et cartes événement : en plus de l'album, ne comptent pas dans la complétion
+const noTrade = c => !c || c.fam === "l" || isBonus(c); // lieux et bonus : se gagnent soi-même, jamais par échange
+const scanOnly = c => (c.fam === "l" && !!c.geo && c.geo.lat != null) || (!!c.ev && !!c.evq); // à débloquer sur place (QR)
+async function getCardsAll() {
+  const [v, S] = await Promise.all([db.ref("cards").once("value").then(s => s.val() || {}), db.ref("sections").once("value").then(s => s.val() || {})]);
+  return Object.entries(v).filter(([, c]) => c && c.active !== false && c.r).map(([id, c]) => ({ id, ...c, nc: !!(S[c.sec] && S[c.sec].cnt === false) }));
 }
+async function getCards() { return (await getCardsAll()).filter(c => !isBonus(c) && !c.nc); } // cartes qui comptent dans la complétion (hors bonus et sections décochées)
 function pick(pool, W) {
   let tot = 0; for (const c of pool) tot += W[c.r] || 0;
   let x = Math.random() * tot;
@@ -143,8 +146,8 @@ async function checkAch(uid, ctx) {
 exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
-  const [cfg, all, mine, events] = await Promise.all([getCfg(), getCards(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
-  const today0 = dayNum(), pool = all.filter(c => (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // les lieux avec un point GPS se gagnent seulement sur place // cartes « édition limitée » : seulement pendant leur événement
+  const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
+  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -342,6 +345,7 @@ exports.proposeTrade = onCall(async req => {
   if (cfg.end && dayNum() > dateDay(cfg.end) + 14) throw new HttpsError("failed-precondition", "closed");
   const to = String(d.to || ""), give = [...new Set(d.give || [])].map(String), get = [...new Set(d.get || [])].map(String);
   if (!to || to === uid || !give.length || give.length > cfg.tradeMax || get.length > cfg.tradeMax) throw new HttpsError("invalid-argument", "bad");
+  { const CC = (await db.ref("cards").once("value")).val() || {}; if (give.concat(get).some(k => noTrade(CC[k]))) throw new HttpsError("failed-precondition", "no-trade"); }
   const [A, B, exists, list] = await Promise.all([
     db.ref(`col/${uid}/c`).once("value").then(s => s.val() || {}),
     db.ref(`col/${to}/c`).once("value").then(s => s.val() || {}),
@@ -530,22 +534,26 @@ exports.placeQR = onCall(async req => {
   const k = String((req.data && req.data.k) || "");
   if (!/^[\w-]{1,60}$/.test(k)) throw new HttpsError("invalid-argument", "bad-qr");
   const c = (await db.ref(`cards/${k}`).once("value")).val();
-  if (!c || c.fam !== "l") throw new HttpsError("failed-precondition", "place-notplace");
+  if (!c || !(c.fam === "l" || c.ev)) throw new HttpsError("failed-precondition", "place-notplace");
   return { t: `${k}.${mac(await meetKey(), "place." + k)}` };
 });
 exports.claimPlace = onCall(async req => {
   const uid = need(req), d = req.data || {}, m = /^([\w-]{1,60})\.([\w-]{22})$/.exec(String(d.t || ""));
   if (!m || mac(await meetKey(), "place." + m[1]) !== m[2]) throw new HttpsError("invalid-argument", "bad-qr");
   const k = m[1], c = (await db.ref(`cards/${k}`).once("value")).val();
-  if (!c || c.fam !== "l" || c.active === false || !c.r) throw new HttpsError("failed-precondition", "place-off");
-  if (!geoOk(c.geo)) throw new HttpsError("failed-precondition", "place-nogeo");
-  const lat = +d.lat, lng = +d.lng, acc = +d.acc;
-  if (!geoOk({ lat, lng }) || !Number.isFinite(acc)) throw new HttpsError("invalid-argument", "place-nopos");
+  if (!c || !(c.fam === "l" || (c.ev && c.evq)) || c.active === false || !c.r) throw new HttpsError("failed-precondition", "place-off");
+  if (c.ev) { const ev = Object.assign(feteEvents(dayNum()), (await db.ref("config/events").once("value")).val() || {})[c.ev]; if (!evOn(ev, dayNum())) throw new HttpsError("failed-precondition", "place-evoff"); }
+  else if (!geoOk(c.geo)) throw new HttpsError("failed-precondition", "place-nogeo");
   if (((await db.ref(`placeOk/${uid}/${k}`).once("value")).val())) throw new HttpsError("already-exists", "place-got", { k });
-  const dist = distM(lat, lng, +c.geo.lat, +c.geo.lng), rad = Math.max(10, Math.min(5000, +c.geo.rad || 50));
-  if (acc > PLACE_ACC && dist - acc > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
-  if (acc > PLACE_ACC) throw new HttpsError("out-of-range", "place-acc", { acc: Math.round(acc) });
-  if (dist > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
+  let dist = 0;
+  if (geoOk(c.geo)) { // position vérifiée seulement si la carte en a une (facultatif pour un événement)
+    const lat = +d.lat, lng = +d.lng, acc = +d.acc;
+    if (!geoOk({ lat, lng }) || !Number.isFinite(acc)) throw new HttpsError("invalid-argument", "place-nopos");
+    const rad = Math.max(10, Math.min(5000, +c.geo.rad || 50)); dist = distM(lat, lng, +c.geo.lat, +c.geo.lng);
+    if (acc > PLACE_ACC && dist - acc > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
+    if (acc > PLACE_ACC) throw new HttpsError("out-of-range", "place-acc", { acc: Math.round(acc) });
+    if (dist > rad) throw new HttpsError("out-of-range", "place-far", { d: Math.round(dist), rad });
+  }
   const tx = await db.ref(`placeOk/${uid}/${k}`).transaction(v => (v ? undefined : Date.now()));
   if (!tx.committed) throw new HttpsError("already-exists", "place-got", { k });
   let nw = false;
@@ -770,5 +778,23 @@ async function weekly(mode) {
     await snapshot(); console.log("résumés envoyés :", n);
   }
 }
+/* Jubilés : cartes bonus jub = 1…40 (années chez ACL). Chaque jour ouvré à 9 h 05, chaque compte relié à une carte
+   qui a une date « Chez ACL depuis » reçoit la carte de ses années révolues s'il ne l'a pas encore (rattrape aussi les week-ends). */
+const JUB_T = { fr: n => [`🎉 ${n} an${n > 1 ? "s" : ""} chez ACL !`, "Ta carte Jubilé t'attend dans ton album."], en: n => [`🎉 ${n} year${n > 1 ? "s" : ""} at ACL!`, "Your Jubilee card is waiting in your album."], de: n => [`🎉 ${n} Jahr${n > 1 ? "e" : ""} beim ACL!`, "Deine Jubiläumskarte wartet in deinem Album."] };
+async function jubilees() {
+  const [cards, accs, cols, push] = await Promise.all([db.ref("cards").once("value").then(s => s.val() || {}), db.ref("accounts").once("value").then(s => s.val() || {}), db.ref("col").once("value").then(s => s.val() || {}), db.ref("push").once("value").then(s => s.val() || {})]);
+  const J = {}; Object.entries(cards).forEach(([k, c]) => { if (c && c.jub && c.active !== false && c.r) J[c.jub] = k; });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  let n = 0;
+  for (const [u, a] of Object.entries(accs)) {
+    const c = a && a.card && cards[a.card], since = c && /^\d{4}-\d{2}-\d{2}$/.test(c.since || "") ? c.since : null; if (!since || since > today) continue;
+    const yrs = +today.slice(0, 4) - +since.slice(0, 4) - (today.slice(5) < since.slice(5) ? 1 : 0), k = J[Math.min(40, yrs)];
+    if (yrs < 1 || !k || (((cols[u] || {}).c || {})[k] > 0)) continue;
+    await db.ref(`col/${u}/c/${k}`).transaction(x => (x || 0) + 1); n++;
+    const m = (JUB_T[a.lang] || JUB_T.fr)(Math.min(40, yrs)); if (push[u]) await pushSend(u, push[u], m[0], m[1], "album", "jub").catch(() => 0);
+  }
+  console.log("jubilés donnés :", n); return n;
+}
+exports.jubileeDaily = SCH("5 9 * * 1-5", jubilees);
 exports.weeklyCup = SCH("0 16 * * 5", () => weekly("cup"));
 exports.weeklyRecap = SCH("30 6 * * 1", () => weekly("recap"));
