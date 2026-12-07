@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.16 · 07/12/2026";
+const VERSION = "V4.17 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -362,8 +362,10 @@ const pcSize = s => s.length > 13 ? " xl" : s.length > 10 ? " l" : "";
 function pcName(c) {
   if (c.fam === "v") { const m = vbm(c); return `${m.brand ? `<em>${esc(m.brand)}</em>` : ""}<b class="${pcSize(m.model)}">${esc(m.model)}</b>`; }
   if (c.fam === "e") { const ln = lnOf(c); if (ln) return `<i>${esc(fnOf(c))}</i><b class="${pcSize(ln)}">${esc(ln)}</b>`; }
+  if (c.fam === "l") { const ty = placeType(c); if (ty) return `<em>${esc(ty)}</em><b class="${pcSize(c.n)}">${esc(c.n)}</b>`; }
   return `<b class="${pcSize(c.n)}">${esc(c.n)}</b>`;
 }
+const placeType = c => { const fp = (c.facts || []).find(f => f && f.k === "place"), v = fp ? loc(fp.a) : ""; return v && v !== kindLbl("l", "other", "fr") && v !== t("kd_l_other") ? v : ""; }; // « Autre » sans précision : rien
 const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${esc(m.brand)}<br>${esc(m.model)}` : esc(c.n); } if (c.fam === "e" && lnOf(c)) return `${esc(fnOf(c))}<br>${esc(lnOf(c))}`; return esc(c.n); };
 const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
 function frontHTML(c) {
@@ -2455,19 +2457,20 @@ const KINDS = { v: ["tow", "patrol", "moto", "van", "car", "flat", "other"], mot
 const kindLbl = (g, k, l) => (I18N[l] && I18N[l]["kd_" + g + "_" + k]) || I18N.fr["kd_" + g + "_" + k] || k;
 const factOf = (c, k) => ((c.facts || []).find(f => f && f.k === k) || {}).a || {};
 function kindDD(name, g, cur) { // menu déroulant ; cur = libellé FR enregistré
-  const ks = KINDS[g], hit = ks.find(k => kindLbl(g, k, "fr") === cur), val = hit || (cur ? "=" + cur : ""), lbl = hit ? t("kd_" + g + "_" + hit) : cur || t("kd_pick");
+  const ks = KINDS[g], hit = ks.find(k => kindLbl(g, k, "fr") === cur), oth = ks.includes("other"), free = cur && !hit, val = hit || (free ? (oth ? "other" : "=" + cur) : ""), lbl = hit ? t("kd_" + g + "_" + hit) : free ? (oth ? t("kd_" + g + "_other") : cur) : t("kd_pick");
   const o = (v, l) => `<button type="button" role="option" class="lgo kdd-o" data-v="${esc(v)}" aria-selected="${v === val}">${esc(l)}</button>`;
   return `<div class="kdd"><input type="hidden" name="${name}" value="${esc(val)}"><button type="button" class="lgdd-b kdd-b${val ? "" : " ph"}" aria-expanded="false"><span class="kdd-v">${esc(lbl)}</span><i></i></button>
-    <div class="ts4-p kdd-p" hidden><div role="listbox">${o("", "—")}${ks.map(k => o(k, t("kd_" + g + "_" + k))).join("")}${cur && !hit ? o("=" + cur, cur) : ""}</div></div></div>`;
+    <div class="ts4-p kdd-p" hidden><div role="listbox">${o("", "—")}${ks.map(k => o(k, t("kd_" + g + "_" + k))).join("")}${free && !oth ? o("=" + cur, cur) : ""}</div></div>${oth ? `<input class="kdd-x" name="${name}_o" maxlength="40" placeholder="${t("kd_other_ph")}" value="${esc(free ? cur : "")}"${val === "other" ? "" : " hidden"}>` : ""}</div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".kdd-b"), op = e.target.closest(".kdd-o");
   document.querySelectorAll(".kdd-p:not([hidden]), .ts4-p:not([hidden])").forEach(p => { if (!p.parentNode.contains(e.target) || op) { p.hidden = true; const bb = p.parentNode.querySelector(".lgdd-b"); if (bb) bb.setAttribute("aria-expanded", "false"); } });
   if (b) { const p = b.parentNode.querySelector(".kdd-p"), o = p.hidden; p.hidden = !o; b.setAttribute("aria-expanded", o); return; }
   if (op) { const d = op.closest(".kdd"), inp = d.querySelector("input"); inp.value = op.dataset.v; d.querySelectorAll(".kdd-o").forEach(x => x.setAttribute("aria-selected", x === op));
-    const bb = d.querySelector(".kdd-b"); bb.querySelector(".kdd-v").textContent = op.dataset.v ? op.textContent : t("kd_pick"); bb.classList.toggle("ph", !op.dataset.v); inp.dispatchEvent(new Event("input", { bubbles: true })); }
+    const bb = d.querySelector(".kdd-b"); bb.querySelector(".kdd-v").textContent = op.dataset.v ? op.textContent : t("kd_pick"); bb.classList.toggle("ph", !op.dataset.v); { const x = d.querySelector(".kdd-x"); if (x) { x.hidden = op.dataset.v !== "other"; if (!x.hidden) x.focus(); } } inp.dispatchEvent(new Event("input", { bubbles: true })); }
 });
-const kindFact = (f, name, g, fk) => { const v = f[name].value; if (!v) return null;
+const kindFact = (f, name, g, fk) => { const v = f[name].value, x = f[name + "_o"] && f[name + "_o"].value.trim(); if (!v) return null;
+  if (v === "other" && x) return { k: fk, a: tri(x) };
   return { k: fk, a: v[0] === "=" ? tri(v.slice(1)) : { fr: kindLbl(g, v, "fr"), en: kindLbl(g, v, "en"), de: kindLbl(g, v, "de") } }; };
 const tri = (fr, en, de) => ({ fr, en: en || fr, de: de || fr }); // traductions vides : même texte dans les 3 langues
 const trv = (o, l) => { o = o || {}; return l !== "fr" && o[l] === o.fr ? "" : o[l] || ""; }; // à l'édition, une copie du FR s'affiche vide
