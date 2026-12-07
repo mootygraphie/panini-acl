@@ -163,7 +163,7 @@ exports.openPack = onCall(async req => {
     evPending(col, events, today).forEach(([id, e]) => { pk.bonus = (pk.bonus || 0) + (e.packs | 0); ev[id] = true; });
     const bonus = false; // les paquets gagnés avec les hauts faits sont des paquets ordinaires
     if (pk.stock >= 1) pk.stock -= 1;
-    else if ((pk.bonus || 0) >= 1) pk.bonus -= 1;
+    else if ((pk.bonus || 0) >= 1) { pk.bonus -= 1; if ((pk.full || 0) > 0) { pk.full -= 1; size = 5; } } // paquet de la Coupe : toujours 5 cartes
     else { out = { err: "empty" }; return; }
     const c = Object.assign({}, col.c || {}), drawn = [];
     for (let i = 0; i < size; i++) {
@@ -520,21 +520,25 @@ exports.meetQR = onCall(async req => {
 
 /* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */
 /* défi de la semaine en chaîne (pas en binôme) : A cherche B, B cherche C, C cherche D… et le dernier cherche A.
-   Chacun a une seule cible et est la cible d'une seule personne ; on préfère enchaîner des services différents et des gens jamais rencontrés. */
+   Chacun a une seule cible et est la cible d'une seule personne. Seulement des comptes activés (déjà connectés).
+   Ordre de préférence pour la cible : 1) autre service, carte pas encore obtenue ; 2) même service, carte pas obtenue ;
+   3) autre service, carte déjà obtenue ; 4) même service, carte déjà obtenue. */
+const WEEK_V = 3;
+const wkScore = (col, a, b) => (((col[a.u] || {}).c || {})[b.k] > 0 ? 0 : 2) + (a.sec !== b.sec ? 1 : 0);
 async function weekPairs(wk) {
   const cur = (await db.ref(`week/${wk}`).once("value")).val();
-  if (cur && cur._done && cur._v === 2) return cur;
+  if (cur && cur._done && cur._v === WEEK_V) return cur;
   // semaine tirée avec l'ancienne règle (binômes) : on refait le tirage tant que personne n'a validé son défi
   if (cur && cur._done && Object.keys(cur).some(u => !u.startsWith("_") && cur[u] && cur[u].done)) return cur;
-  const [accs, cards, players, met] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), getCards(), db.ref("players").once("value").then(s => s.val() || {}), db.ref("meet").once("value").then(s => s.val() || {})]);
+  const [accs, cards, players, col] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), getCards(), db.ref("players").once("value").then(s => s.val() || {}), db.ref("col").once("value").then(s => s.val() || {})]);
   const C = Object.fromEntries(cards.map(c => [c.id, c]));
-  const ppl = Object.entries(accs).filter(([u, a]) => a && a.card && C[a.card] && players[u] && players[u].p && (C[a.card].fam || "e") === "e").map(([u, a]) => ({ u, k: a.card, sec: C[a.card].sec || "" }));
+  const ppl = Object.entries(accs).filter(([u, a]) => a && a.lastSeen && a.card && C[a.card] && players[u] && players[u].p && (C[a.card].fam || "e") === "e").map(([u, a]) => ({ u, k: a.card, sec: C[a.card].sec || "" }));
   // tirage reproductible pour la semaine
   let seed = wk * 2654435761 % 4294967296; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
   for (let i = ppl.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ppl[i], ppl[j]] = [ppl[j], ppl[i]]; }
-  const out = { _done: true, _v: 2, _at: Date.now() };
+  const out = { _done: true, _v: WEEK_V, _at: Date.now() };
   if (ppl.length > 1) {
-    const score = (a, b) => (a.sec !== b.sec ? 2 : 0) + (met[pairKey(a.u, b.u)] ? 0 : 1);
+    const score = (a, b) => wkScore(col, a, b);
     const chain = [ppl[0]], free = ppl.slice(1);
     while (free.length) { // à chaque pas, le meilleur suivant (autre service, jamais rencontré)
       const a = chain[chain.length - 1]; let bi = 0, bs = -1;
@@ -543,7 +547,7 @@ async function weekPairs(wk) {
     }
     chain.forEach((a, i) => { const b = chain[(i + 1) % chain.length]; out[a.u] = { u: b.u, k: b.k }; });
   }
-  const tx = await db.ref(`week/${wk}`).transaction(v => (v && v._done && (v._v === 2 || Object.keys(v).some(u => !u.startsWith("_") && v[u] && v[u].done)) ? v : out));
+  const tx = await db.ref(`week/${wk}`).transaction(v => (v && v._done && (v._v === WEEK_V || Object.keys(v).some(u => !u.startsWith("_") && v[u] && v[u].done)) ? v : out));
   return tx.snapshot.val();
 }
 exports.weekPair = onCall(async req => {
@@ -552,7 +556,11 @@ exports.weekPair = onCall(async req => {
   if (W && !W[uid] && (await cardOf(uid))) { // arrivé après le tirage : une cible parmi les joueurs déjà tirés
     const others = Object.keys(W).filter(u => !u.startsWith("_") && u !== uid);
     if (others.length) {
-      const o = others[Math.floor(Math.random() * others.length)], k = await cardOf(o);
+      const [col, acc] = await Promise.all([db.ref("col").once("value").then(s => s.val() || {}), db.ref("accounts").once("value").then(s => s.val() || {})]), C = Object.fromEntries((await getCards()).map(c => [c.id, c]));
+      const me = { u: uid, k: await cardOf(uid) }; me.sec = (C[me.k] || {}).sec || "";
+      const cand = others.filter(u => acc[u] && acc[u].lastSeen && W[u] && C[(acc[u] || {}).card]).map(u => ({ u, k: acc[u].card, sec: C[acc[u].card].sec || "", r: Math.random() }));
+      cand.sort((x, y) => wkScore(col, me, y) - wkScore(col, me, x) || x.r - y.r);
+      const o = (cand[0] || {}).u || others[Math.floor(Math.random() * others.length)], k = await cardOf(o);
       if (k) { await db.ref(`week/${wk}/${uid}`).set({ u: o, k }); W[uid] = { u: o, k }; }
     }
   }
@@ -702,11 +710,11 @@ async function weekly(mode) {
     const win = ss.sort((a, b) => score[b] - score[a] || grp[b].length - grp[a].length)[0], avg = Math.round(score[win] * 10) / 10;
     await db.ref(`cup/${WK}`).set({ sec: win, avg, n: grp[win].length, at: now, board: Object.fromEntries(ss.map(s => [s, Math.round(score[s] * 10) / 10])) });
     const members = new Set(grp[win].map(([u]) => u));
-    await Promise.all([...members].map(u => db.ref(`col/${u}/pk/bonus`).transaction(b => (b || 0) + 1)));
+    await Promise.all([...members].map(u => db.ref(`col/${u}/pk`).transaction(p => { p = p || {}; p.bonus = (p.bonus || 0) + 1; p.full = Math.min((p.full || 0) + 1, p.bonus); return p; }))); // 1 paquet de 5 cartes par membre
     const n = await pushAll((L, u) => { const name = locL((secs[win] || {}).name, L), me = members.has(u), a = String(avg).replace(".", ",");
-      return ({ fr: [`Coupe des services : ${name} gagne la semaine !`, me ? "Ton service gagne : un paquet t'attend." : `${a} nouvelles cartes par personne. Revanche lundi !`],
-        en: [`Department Cup: ${name} wins the week!`, me ? "Your department wins: a pack is waiting for you." : `${avg} new cards per person. Rematch on Monday!`],
-        de: [`Abteilungs-Cup: ${name} gewinnt die Woche!`, me ? "Deine Abteilung gewinnt: ein Päckchen wartet auf dich." : `${a} neue Karten pro Person. Revanche am Montag!`] })[L] || null; }, "rank", "cup");
+      return ({ fr: [`Coupe des services : ${name} gagne la semaine !`, me ? "Ton service gagne : un paquet de 5 cartes t'attend." : `${a} nouvelles cartes par personne. Revanche lundi !`],
+        en: [`Department Cup: ${name} wins the week!`, me ? "Your department wins: a 5-card pack is waiting for you." : `${avg} new cards per person. Rematch on Monday!`],
+        de: [`Abteilungs-Cup: ${name} gewinnt die Woche!`, me ? "Deine Abteilung gewinnt: ein Päckchen mit 5 Karten wartet auf dich." : `${a} neue Karten pro Person. Revanche am Montag!`] })[L] || null; }, "rank", "cup");
     return console.log(`coupe : ${win} (${avg}) · notifications : ${n}`);
   }
   if (mode === "recap") {

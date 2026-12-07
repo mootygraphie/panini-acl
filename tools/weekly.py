@@ -43,14 +43,16 @@ if mode == "cup":
     avg = round(score[win], 1)
     db.reference(f"cup/{WK}").set({"sec": win, "avg": avg, "n": len(grp[win]), "at": now_ms, "board": {s: round(v, 1) for s, v in score.items()}})
     members = {u for u, _ in grp[win]}
-    for u in members: db.reference(f"col/{u}/pk/bonus").transaction(lambda b: (b or 0) + 1)
+    def cup_pk(p):  # 1 paquet de 5 cartes par membre
+        p = p or {}; p["bonus"] = (p.get("bonus") or 0) + 1; p["full"] = min((p.get("full") or 0) + 1, p["bonus"]); return p
+    for u in members: db.reference(f"col/{u}/pk").transaction(cup_pk)
     n = 0
     for u, toks in push.items():
         if u not in acc: continue
         name, L = loc(secs.get(win, {}).get("name"), lang(u)), lang(u)
-        T = {"fr": (f"Coupe des services : {name} gagne la semaine !", "Ton service gagne : un paquet t'attend." if u in members else f"{str(avg).replace('.', ',')} nouvelles cartes par personne. Revanche lundi !"),
-             "en": (f"Department Cup: {name} wins the week!", "Your department wins: a pack is waiting for you." if u in members else f"{avg} new cards per person. Rematch on Monday!"),
-             "de": (f"Abteilungs-Cup: {name} gewinnt die Woche!", "Deine Abteilung gewinnt: ein Päckchen wartet auf dich." if u in members else f"{str(avg).replace('.', ',')} neue Karten pro Person. Revanche am Montag!")}
+        T = {"fr": (f"Coupe des services : {name} gagne la semaine !", "Ton service gagne : un paquet de 5 cartes t'attend." if u in members else f"{str(avg).replace('.', ',')} nouvelles cartes par personne. Revanche lundi !"),
+             "en": (f"Department Cup: {name} wins the week!", "Your department wins: a 5-card pack is waiting for you." if u in members else f"{avg} new cards per person. Rematch on Monday!"),
+             "de": (f"Abteilungs-Cup: {name} gewinnt die Woche!", "Deine Abteilung gewinnt: ein Päckchen mit 5 Karten wartet auf dich." if u in members else f"{str(avg).replace('.', ',')} neue Karten pro Person. Revanche am Montag!")}
         n += send(u, toks, *T.get(L, T["fr"]), go="rank", tag="cup")
     print(f"coupe : {win} ({avg}) · {len(members)} membres récompensés · notifications : {n}")
 
