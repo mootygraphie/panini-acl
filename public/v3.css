@@ -1344,3 +1344,63 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 #app .pcb .pcb-h .pcb-po { font-size: 3.1cqw; letter-spacing: .03em; }
 .pcb-since { align-self: center; display: inline-flex; align-items: baseline; gap: 1.6cqw; margin: 0 auto 2.4cqw; padding: .9cqw 3.2cqw; border: .5cqw solid #000; border-radius: 99px; background: #FCD900; color: #000; font-size: 3.1cqw; line-height: 1.2; }
 .pcb-since span { font-weight: 600; } .pcb-since b { font-weight: 900; }
+
+/* ═════ haut fait débloqué (5 présentations à l'essai, ?av=1..5) ═════ */
+.achx { position: fixed; inset: 0; z-index: 9000; pointer-events: none; font-family: inherit; color: #000; }
+.achx .ico { width: 1em; height: 1em; }
+.achx button { font: inherit; cursor: pointer; }
+.ax-gift { display: inline-flex; align-items: center; gap: 5px; background: #000; color: #FCD900; border-radius: 99px; padding: 5px 11px; font-weight: 900; font-size: 13.5px; white-space: nowrap; }
+.ax-gift .ico { width: 16px; height: 16px; }
+.ax-med { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFF6A8, #FCD900 45%, #E0A800); border: 2.5px solid #000; box-shadow: 0 2px 0 #000; font-size: 24px; }
+.ax-med.sm { width: 34px; height: 34px; font-size: 18px; }
+.ax-t { display: flex; flex-direction: column; min-width: 0; text-align: left; } .ax-t small { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; } .ax-t b { font-size: 16px; font-weight: 900; line-height: 1.15; }
+.achx.out { opacity: 0; transition: opacity .3s; }
+/* 1 · bannière dorée */
+.av1 .ax-ban { pointer-events: auto; position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 10px; display: flex; align-items: center; gap: 12px; padding: 12px 14px 16px; border: 3px solid #000; border-radius: 18px; background: #FCD900; box-shadow: 0 5px 0 #000; overflow: hidden; text-align: left; animation: axDown .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.av1 .ax-t { flex: 1; } .av1 .ax-gift { font-size: 12.5px; }
+.av1 .ax-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: #000; transform-origin: left; animation: axBar 6s linear both; }
+@keyframes axDown { from { transform: translateY(-140%); } }
+@keyframes axBar { to { transform: scaleX(0); } }
+/* 2 · plein écran trophée */
+.av2 .ax-full { pointer-events: auto; position: absolute; inset: 0; background: rgba(10, 10, 20, .88); display: grid; place-items: center; overflow: hidden; animation: axFade .3s both; }
+.ax-rays { position: absolute; width: 900px; height: 900px; left: 50%; top: 42%; margin: -450px 0 0 -450px; background: repeating-conic-gradient(rgba(252, 217, 0, .22) 0 10deg, transparent 10deg 20deg); animation: axSpin 18s linear infinite; }
+.ax-conf i { position: absolute; top: -20px; left: calc(var(--i) * 5.6%); width: 9px; height: 15px; background: hsl(calc(var(--i) * 47), 90%, 60%); animation: axFall calc(2.2s + var(--i) * .09s) calc(var(--i) * -.17s) linear infinite; }
+.av2 .ax-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #fff; text-align: center; padding: 24px; max-width: 340px; }
+.av2 .ax-in small { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .14em; color: #FCD900; }
+.ax-big { width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; font-size: 70px; color: #000; background: radial-gradient(circle at 35% 30%, #FFF6A8, #FCD900 45%, #E0A800); border: 4px solid #000; box-shadow: 0 0 0 7px #FCD900, 0 0 60px rgba(252, 217, 0, .8); animation: axPop .7s cubic-bezier(.2, 1.6, .4, 1) .1s both; }
+.av2 h2 { margin: 6px 0 0; font-size: 28px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.05; }
+.av2 .ax-gift { font-size: 16px; padding: 8px 16px; background: #FCD900; color: #000; }
+#app .av2 .cta { margin-top: 8px; min-width: 240px; font-size: 16px; font-weight: 900; }
+.ax-later { background: none; border: 0; color: inherit; text-decoration: underline; font-weight: 700; padding: 8px; }
+@keyframes axFade { from { opacity: 0; } }
+@keyframes axSpin { to { transform: rotate(360deg); } }
+@keyframes axFall { to { transform: translateY(110vh) rotate(720deg); } }
+@keyframes axPop { from { transform: scale(0) rotate(-40deg); } }
+/* 3 · médaille autocollante */
+.av3 .ax-veil { pointer-events: auto; position: absolute; inset: 0; background: rgba(0, 0, 0, .45); animation: axFade .3s both; }
+.av3 .ax-card { pointer-events: auto; position: absolute; left: 50%; top: 50%; width: min(330px, 88vw); transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 22px; box-shadow: 6px 6px 0 #000; padding: 26px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; animation: axCard .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ax-stk { position: relative; width: 150px; height: 150px; margin: -80px 0 6px; border-radius: 50%; background: #FCD900; border: 4px solid #fff; outline: 3px solid #000; box-shadow: 0 8px 0 rgba(0, 0, 0, .25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 54px; animation: axPeel .9s cubic-bezier(.3, 1.4, .5, 1) .25s both; }
+.ax-stk em { font-style: normal; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; max-width: 110px; line-height: 1.1; }
+.ax-stk::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 34px; height: 34px; border-radius: 50% 0 50% 50%; background: linear-gradient(135deg, #fff 50%, #ddd 50%); transform: rotate(0deg); box-shadow: -2px -2px 4px rgba(0, 0, 0, .15); }
+.av3 small { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #777; } .av3 .ax-card > b { font-size: 21px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.av3 p { margin: 2px 0 10px; font-weight: 700; }
+.av3 .row { display: flex; gap: 10px; align-items: center; }
+@keyframes axCard { from { transform: translate(-50%, -30%) scale(.8); opacity: 0; } }
+@keyframes axPeel { from { transform: rotate(-25deg) scale(1.6); opacity: 0; } 60% { transform: rotate(6deg) scale(.95); opacity: 1; } }
+/* 4 · le paquet s'envole vers le bouton Paquets */
+.ax-fly { position: absolute; left: 50%; top: 40%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 22px; background: #FCD900; border: 3px solid #000; box-shadow: 0 5px 0 #000; display: grid; place-items: center; font-size: 48px; animation: axFly 1.4s cubic-bezier(.5, 0, .7, .4) both; }
+.ax-fly b { position: absolute; top: -14px; right: -14px; background: #E4002B; color: #fff; border: 2.5px solid #000; border-radius: 99px; font-size: 16px; padding: 2px 8px; }
+@keyframes axFly { 0% { transform: scale(0); } 25% { transform: scale(1.15); } 45% { transform: scale(1); left: 50%; top: 40%; } 100% { left: var(--fx, 50%); top: var(--fy, 92%); transform: scale(.2); opacity: .6; } }
+.ax-bub { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 108px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: #fff; border: 2.5px solid #000; border-radius: 16px; box-shadow: 0 4px 0 #000; padding: 10px 14px; white-space: nowrap; animation: axBub .4s 1.3s cubic-bezier(.2, 1.5, .4, 1) both; }
+.ax-bub::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border-right: 2.5px solid #000; border-bottom: 2.5px solid #000; transform: rotate(45deg); }
+.ax-bub small { display: block; font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; } .ax-bub b { font-size: 14.5px; } .ax-bub em { font-style: normal; font-weight: 900; color: #E4002B; }
+@keyframes axBub { from { transform: translateX(-50%) translateY(20px) scale(.7); opacity: 0; } }
+#fbar .fab.ax-bump { animation: axBump .9s ease; }
+@keyframes axBump { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.3); box-shadow: 0 0 0 10px rgba(252, 217, 0, .7); } 60% { transform: scale(.95); } }
+/* 5 · bandeau qui reste jusqu'à ce qu'on le ferme */
+.av5 .ax-snk { pointer-events: auto; position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 100px); display: flex; align-items: center; gap: 11px; padding: 11px 10px 11px 12px; background: #000; color: #fff; border-radius: 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); animation: axUp .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.av5 .ax-t { flex: 1; } .av5 .ax-t small { color: #FCD900; } .av5 .ax-t em { font-style: normal; font-size: 13px; font-weight: 800; color: #FCD900; }
+.av5 .ax-go { background: #FCD900; color: #000; border: 2px solid #FCD900; border-radius: 99px; padding: 8px 14px; font-weight: 900; }
+.av5 .ax-x { background: none; border: 0; color: #fff; width: 34px; height: 34px; display: grid; place-items: center; font-size: 18px; }
+@keyframes axUp { from { transform: translateY(160%); } }
+@media (prefers-reduced-motion: reduce) { .achx *, .achx { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
