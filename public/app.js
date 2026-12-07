@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.15 · 07/12/2026";
+const VERSION = "V4.16 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -204,6 +204,7 @@ let ALL = [], BYK = {}, SECLIST = [], ARCH = [], BONUS = [], NCS = []; // NCS : 
    Lieux et bonus : jamais échangeables (ils se gagnent soi-même, sur place ou à la date). */
 const isBonus = c => !!c && (!!c.jub || !!c.ev);
 const noTrade = c => !c || c.fam === "l" || isBonus(c);
+const myYears = () => { const c = ACC && ACC.card && CARDS[ACC.card], s = c && c.since; if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const d = new Date(), td = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; return Math.max(0, +td.slice(0, 4) - +s.slice(0, 4) - (td.slice(5) < s.slice(5) ? 1 : 0)); }; // années révolues chez ACL
 function rarOf(yr) {
   const s = { ...DEF.seniority, ...(CFG.seniority || {}) }, y = new Date().getFullYear() - (+yr || new Date().getFullYear());
   return y >= s.M ? "M" : y >= s.L ? "L" : y >= s.E ? "E" : y >= s.R ? "R" : "C";
@@ -404,6 +405,7 @@ function backHTML(c, part) {
     if (c.fam === "e" && Array.isArray(c.lg) && c.lg.length) rows += `<div class="bk-row"><span>${t("langs")}</span><b class="lfls${c.lg.length > 6 ? " many" : ""}">${c.lg.slice(0, c.lg.length > 9 ? 8 : 9).map(lflag).join("")}${c.lg.length > 9 ? `<span class="lfl more">+${c.lg.length - 8}</span>` : ""}</b></div>`;
     rows += factRows(c); }
   if (hasQuiz(c.k) || c.fam === "e") rows += row(t("quiz"), q);
+  if (c.jub) { const y = myYears(); rows += row(t("jub_from"), t("jub_from_v", +c.jub)); if (y != null && myC()[c.k]) rows += row(t("jub_you"), t("jub_you_v", y)); }
   if (isBonus(c)) rows += row(t("bonus_t"), t("bonus_row"));
   if (noTrade(c)) rows += row(t("notrade_k"), t("notrade_row"));
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
@@ -1941,22 +1943,29 @@ async function refreshPush() { // garde le jeton à jour à chaque ouverture
 }
 /* écran « active les notifications » : seulement dans l'appli installée, si on n'a encore ni accepté ni refusé, au plus une fois par semaine */
 const isApp = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
-function pushAsk() {
-  try {
-    if (!MSG || !("Notification" in window) || pushOn() || Notification.permission === "denied" || $("#pask")) return;
-    if (now() - (+localStorage.getItem("acl_pushask") || 0) < 7 * 864e5) return;
-  } catch (e) { return; }
+/* écran d'autorisations (1re connexion, puis tous les 7 jours tant qu'il manque quelque chose) : notifications + position */
+const geoState = async () => { try { if (!navigator.geolocation) return "denied"; if (navigator.permissions && navigator.permissions.query) return (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {} try { return localStorage.getItem("acl_geo") === "1" ? "granted" : "prompt"; } catch (e) { return "prompt"; } };
+const pushState = () => { try { return !MSG || !("Notification" in window) ? "denied" : pushOn() ? "granted" : Notification.permission === "denied" ? "denied" : "prompt"; } catch (e) { return "denied"; } };
+async function pushAsk(force) {
+  if ($("#pask")) return;
+  const [gs, ps] = [await geoState(), pushState()];
+  try { if (!force && ((gs !== "prompt" && ps !== "prompt") || now() - (+localStorage.getItem("acl_pushask") || 0) < 7 * 864e5)) return; } catch (e) { return; }
   const row = (icn, k) => `<li><span class="pa-i">${ic(icn)}</span><span>${t(k)}</span></li>`;
+  const btn = (k, st) => st === "granted" ? `<span class="pa-ok">${ic("check")}${t("pa_on")}</span>` : st === "denied" ? `<span class="pa-off">${t("pa_blocked")}</span>` : `<button class="v3-btn pa-yes" data-pask="${k}">${t("pa_allow")}</button>`;
   const d = document.createElement("div"); d.id = "pask"; d.className = "pask"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
-  d.innerHTML = `<div class="pa-in"><span class="pa-bell">${ic("bell")}</span><h2>${t("pa_t")}</h2><p>${t("pa_p")}</p>
-    <ul>${row("pack", "pa_1")}${row("star", "pa_2")}${row("trade", "pa_3")}${row("quiz", "pa_4")}</ul>
-    <button class="v3-btn pa-yes" data-pask="1">${t("pa_yes")}</button><button class="pa-no" data-pask="0">${t("pa_no")}</button></div>`;
+  d.innerHTML = `<div class="pa-in"><h2>${t("pa_t")}</h2><p>${t("pa_intro")}</p>
+    <div class="pa-blk"><div class="pa-hd"><span class="pa-bell">${ic("bell")}</span><b>${t("pa_n_t")}</b></div><ul>${row("pack", "pa_1")}${row("star", "pa_2")}${row("trade", "pa_3")}${row("quiz", "pa_4")}</ul><div class="pa-act" data-pa="push">${btn("push", ps)}</div></div>
+    <div class="pa-blk"><div class="pa-hd"><span class="pa-bell">${ic("pin")}</span><b>${t("pa_g_t")}</b></div><p>${t("pa_g_p")}</p><small>${t("pa_g_priv")}</small><div class="pa-act" data-pa="geo">${btn("geo", gs)}</div></div>
+    <button class="pa-no" data-pask="0">${t(gs === "granted" && ps === "granted" ? "pa_done" : "pa_no")}</button></div>`;
   document.body.appendChild(d);
 }
-async function pushAnswer(yes) {
+async function pushAnswer(k) {
   try { localStorage.setItem("acl_pushask", String(now())); } catch (e) {}
-  const d = $("#pask"); if (d) d.remove();
-  if (yes) await setPush(true);
+  const d = $("#pask");
+  if (k === "0" || !d) { if (d) d.remove(); if (WELCOME) { const w = WELCOME; WELCOME = null; setTimeout(w, 250); } return; }
+  const slot = d.querySelector(`[data-pa="${k}"]`), done = ok => { if (slot) slot.innerHTML = ok ? `<span class="pa-ok">${ic("check")}${t("pa_on")}</span>` : `<span class="pa-off">${t("pa_blocked")}</span>`; const no = d.querySelector(".pa-no"); if (no && !d.querySelector(".pa-yes")) no.textContent = t("pa_done"); };
+  if (k === "push") { await setPush(true); done(pushOn()); }
+  if (k === "geo") { try { await getPos(); try { localStorage.setItem("acl_geo", "1"); } catch (e) {} done(true); } catch (e) { done(false); } }
 }
 if (MSG) MSG.onMessage(p => { const n = (p && p.notification) || {}; if (n.title) toast(n.body ? `${n.title} · ${n.body}` : n.title); });
 
@@ -2170,7 +2179,7 @@ function bindMe(c) {
 }
 
 /* ═════════ PREMIÈRE CONNEXION : quiz obligatoire, ta carte, +2 cartes avec 3 infos ═════════ */
-let OB = null;
+let OB = null, WELCOME = null; // WELCOME : feuille de bienvenue, ouverte après l'écran d'autorisations
 const needOb = () => !!(UID && ACC && ACC.card && BYK[ACC.card] && LOADED.has("quiz") && LOADED.has("cards") && !hasQuiz(ACC.card));
 function maybeOb() { if (!OB && needOb()) openOb(); }
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2227,7 +2236,7 @@ async function obNext() {
     return;
   }
 }
-function obClose() { if (!OB) return; OB.w.remove(); OB = null; lockScroll(false); go("home"); }
+function obClose() { if (!OB) return; OB.w.remove(); OB = null; lockScroll(false); go("home"); try { if (!localStorage.getItem("acl_pushask")) setTimeout(() => pushAsk(true), 900); } catch (e) {} }
 function obClick(e) {
   const O = OB; if (!O) return;
   const n = e.target.closest("[data-ob]");
@@ -2500,6 +2509,7 @@ async function adCardSheet(k) {
       <div class="row"><label>${FO("e", t("ty_y_e"))}${FO("v", t("ty_y_v"))}${FO("l", t("ty_y_l"))}${FO("x", t("ty_y_x"))}<input name="yr" type="number" min="1900" max="2100" value="${esc(c.yr || "")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(c.ord || "")}"></label></div>
       <label data-fam-only="e">${t("ad_since")}<input name="since" type="date" value="${esc(okSince(c.since) ? c.since : "")}"></label>
       <label data-fam-only="v">${t("ad_qty")}<small>${t("ad_qty_h")}</small><input name="qty" type="number" min="0" max="999" value="${esc(c.qty || "")}"></label>
+      ${c.jub ? `<label>${t("ad_jub")}<input name="jub" type="number" min="1" max="60" value="${esc(c.jub)}"></label>` : ""}
       <label class="chk" data-ev-only><input type="checkbox" name="evq"${c.evq ? " checked" : ""}> ${t("ad_evq")}</label>
       <div data-ev-q><div class="row"><label>${t("pl_gps")}<small>${t("ad_evq_gps")}</small><input name="egeo" maxlength="120" value="${esc(c.ev && c.geo && c.geo.lat != null ? c.geo.lat + ", " + c.geo.lng : "")}" placeholder="49.60163, 6.06859"></label><label>${t("pl_rad")}<input name="erad" type="number" min="10" max="5000" value="${esc((c.geo && c.geo.rad) || 50)}"></label></div>${k ? `<button type="button" class="cta ghost small" id="ev-qr">${ic("qr")}${t("pl_qr")}</button>` : `<small>${t("pl_qr_later")}</small>`}</div>
       <label>${t("ad_ev_card")}<select name="cev"><option value="">${t("ad_ev_none")}</option>${evAll().map(e => `<option value="${esc(e.id)}"${c.ev === e.id ? " selected" : ""}>${esc(loc(e.name) || e.id)}</option>`).join("")}</select></label>
@@ -2553,7 +2563,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: (k && CARDS[k].jub) || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);
@@ -2683,7 +2693,7 @@ document.addEventListener("click", e => {
   if (vt && vt.dataset.vt === "zoom") { openModal(vt.dataset.k); return; }
   if (e.target.closest("[data-theme-tgl]")) { setTheme(THEME === "dark" ? "light" : "dark"); return; }
   if (e.target.closest("[data-push-tgl]")) { setPush(!pushOn()); return; }
-  { const pa = e.target.closest("[data-pask]"); if (pa) { pushAnswer(pa.dataset.pask === "1"); return; } }
+  { const pa = e.target.closest("[data-pask]"); if (pa) { pushAnswer(pa.dataset.pask); return; } }
   if (e.target.closest("[data-nt-all]")) { e.stopPropagation(); markRead(); return; }
   { const n = e.target.closest("[data-nt]"); if (n) markRead(n.dataset.nt); }
   const mc = e.target.closest("[data-mycard]"); if (mc && ACC && ACC.card) { openModal(ACC.card, [ACC.card]); return; }
@@ -2813,6 +2823,6 @@ auth.onAuthStateChanged(async u => {
   { const m = new URLSearchParams(location.search).get("m"); if (m) { history.replaceState(null, "", location.pathname); const tok = meetToken(m); if (tok) setTimeout(() => meetDo(tok), 600); } }
   { const g = new URLSearchParams(location.search).get("go"); if (g && (BAR.some(b => b[0] === g) || SUBPAGES.includes(g))) { history.replaceState(null, "", location.pathname); go(g, true); } else if (routeTab() !== "home") go(routeTab(), true); }
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
-  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); setTimeout(() => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`), 600); } } catch (e) {}
+  try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); WELCOME = () => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`); setTimeout(() => { if (OB || needOb()) return; pushAsk(true).then(() => { if (!$("#pask") && WELCOME) { const w = WELCOME; WELCOME = null; w(); } }); }, 600); } } catch (e) {}
 });
 })();

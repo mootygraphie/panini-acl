@@ -778,20 +778,22 @@ async function weekly(mode) {
     await snapshot(); console.log("résumés envoyés :", n);
   }
 }
-/* Jubilés : cartes bonus jub = 1…40 (années chez ACL). Chaque jour ouvré à 9 h 05, chaque compte relié à une carte
-   qui a une date « Chez ACL depuis » reçoit la carte de ses années révolues s'il ne l'a pas encore (rattrape aussi les week-ends). */
+/* Jubilés : quelques cartes bonus « paliers » (jub = nombre d'années à partir duquel on la reçoit, ex. 1, 5, 10, 20, 30).
+   Chaque jour ouvré à 9 h 05, chaque compte relié à une carte qui a une date « Chez ACL depuis » reçoit les paliers
+   atteints qu'il n'a pas encore (rattrape aussi les week-ends). Le verso affiche le vrai nombre d'années. */
 const JUB_T = { fr: n => [`🎉 ${n} an${n > 1 ? "s" : ""} chez ACL !`, "Ta carte Jubilé t'attend dans ton album."], en: n => [`🎉 ${n} year${n > 1 ? "s" : ""} at ACL!`, "Your Jubilee card is waiting in your album."], de: n => [`🎉 ${n} Jahr${n > 1 ? "e" : ""} beim ACL!`, "Deine Jubiläumskarte wartet in deinem Album."] };
 async function jubilees() {
   const [cards, accs, cols, push] = await Promise.all([db.ref("cards").once("value").then(s => s.val() || {}), db.ref("accounts").once("value").then(s => s.val() || {}), db.ref("col").once("value").then(s => s.val() || {}), db.ref("push").once("value").then(s => s.val() || {})]);
-  const J = {}; Object.entries(cards).forEach(([k, c]) => { if (c && c.jub && c.active !== false && c.r) J[c.jub] = k; });
+  const J = Object.entries(cards).filter(([, c]) => c && +c.jub > 0 && c.active !== false && c.r).map(([k, c]) => ({ k, n: +c.jub }));
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   let n = 0;
   for (const [u, a] of Object.entries(accs)) {
     const c = a && a.card && cards[a.card], since = c && /^\d{4}-\d{2}-\d{2}$/.test(c.since || "") ? c.since : null; if (!since || since > today) continue;
-    const yrs = +today.slice(0, 4) - +since.slice(0, 4) - (today.slice(5) < since.slice(5) ? 1 : 0), k = J[Math.min(40, yrs)];
-    if (yrs < 1 || !k || (((cols[u] || {}).c || {})[k] > 0)) continue;
-    await db.ref(`col/${u}/c/${k}`).transaction(x => (x || 0) + 1); n++;
-    const m = (JUB_T[a.lang] || JUB_T.fr)(Math.min(40, yrs)); if (push[u]) await pushSend(u, push[u], m[0], m[1], "album", "jub").catch(() => 0);
+    const yrs = +today.slice(0, 4) - +since.slice(0, 4) - (today.slice(5) < since.slice(5) ? 1 : 0), mine = (cols[u] || {}).c || {};
+    const due = J.filter(j => j.n <= yrs && !(mine[j.k] > 0)); if (!due.length) continue;
+    for (const j of due) await db.ref(`col/${u}/c/${j.k}`).transaction(x => (x || 0) + 1);
+    n += due.length;
+    const m = (JUB_T[a.lang] || JUB_T.fr)(yrs); if (push[u]) await pushSend(u, push[u], m[0], m[1], "album", "jub").catch(() => 0);
   }
   console.log("jubilés donnés :", n); return n;
 }

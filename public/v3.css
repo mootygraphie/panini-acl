@@ -1390,3 +1390,20 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .bonus-sh .ggrid { margin: 0; }
 .bonus-empty { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; padding: 12px; border: 2px dashed rgba(255,255,255,.3); border-radius: 14px; }
 .bonus-empty .ico { width: 22px; height: 22px; color: #FCD900; flex: none; }
+/* écran d'autorisations : deux blocs (notifications, position) */
+.pask { align-items: flex-start; }
+.pask h2 { font-size: 34px; margin-top: 8px; }
+.pa-blk { width: 100%; background: #fff; border: 2.5px solid #000; border-radius: 20px; box-shadow: 0 4px 0 #000; padding: 14px; margin-bottom: 16px; box-sizing: border-box; }
+.pa-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pa-hd .pa-bell { width: 44px; height: 44px; border-radius: 14px; margin: 0; transform: rotate(-6deg); }
+.pa-hd .pa-bell svg { width: 24px; height: 24px; }
+.pa-hd b { font-size: 20px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.pa-blk ul { margin: 0 0 12px; gap: 6px; }
+.pa-blk li { border: 0; background: #f4f4f4; padding: 7px 10px; font-size: 13.5px; }
+.pa-blk li .pa-i { width: 28px; height: 28px; border-radius: 8px; }
+.pa-blk p { margin: 0 0 6px; font-size: 14.5px; }
+.pa-blk small { display: block; font-size: 12.5px; color: #555; margin-bottom: 12px; font-weight: 600; }
+.pa-act .pa-yes { padding: 13px; font-size: 16px; }
+.pa-ok, .pa-off { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border-radius: 14px; font-weight: 900; box-sizing: border-box; }
+.pa-ok { background: #E3F6EA; color: #1f7a45; } .pa-ok svg { width: 20px; height: 20px; }
+.pa-off { background: #f1f1f1; color: #666; font-size: 13.5px; }
