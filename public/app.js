@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.10 · 06/12/2026";
+const VERSION = "V4.11 · 07/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1254,7 +1254,7 @@ async function quickOpen() {
   showCarousel(cards, isNew); renderChrome(); refreshProg();
   if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
 }
-/* haut fait débloqué : médaille autocollante dans une fenêtre */
+/* haut fait débloqué : médaille dans une fenêtre */
 function achToast(ids) {
   const defs = ids.map(id => ACH_DEFS.find(a => a.id === id)).filter(Boolean);
   if (!defs.length) return;

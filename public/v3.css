@@ -1355,12 +1355,11 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 /* 3 · médaille autocollante */
 .av3 .ax-veil { pointer-events: auto; position: absolute; inset: 0; background: rgba(0, 0, 0, .45); animation: axFade .3s both; }
 .av3 .ax-card { pointer-events: auto; position: absolute; left: 50%; top: 50%; width: min(330px, 88vw); transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 22px; box-shadow: 6px 6px 0 #000; padding: 26px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; animation: axCard .45s cubic-bezier(.2, 1.4, .4, 1) both; }
-.ax-stk { position: relative; width: 150px; height: 150px; margin: -80px 0 6px; border-radius: 50%; background: #FCD900; border: 4px solid #fff; outline: 3px solid #000; box-shadow: 0 8px 0 rgba(0, 0, 0, .25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 54px; animation: axPeel .9s cubic-bezier(.3, 1.4, .5, 1) .25s both; }
+.ax-stk { position: relative; width: 150px; height: 150px; margin: -80px 0 6px; border-radius: 50%; background: #FCD900; border: 3px solid #000; box-shadow: 4px 4px 0 #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 54px; animation: axPop .5s cubic-bezier(.3, 1.4, .5, 1) .2s both; }
 .ax-stk em { font-style: normal; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; max-width: 110px; line-height: 1.1; }
-.ax-stk::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 34px; height: 34px; border-radius: 50% 0 50% 50%; background: linear-gradient(135deg, #fff 50%, #ddd 50%); transform: rotate(0deg); box-shadow: -2px -2px 4px rgba(0, 0, 0, .15); }
 .av3 small { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #777; } .av3 .ax-card > b { font-size: 21px; font-weight: 900; font-style: italic; text-transform: uppercase; }
 .av3 p { margin: 2px 0 10px; font-weight: 700; }
 .av3 .row { display: flex; gap: 10px; align-items: center; }
 @keyframes axCard { from { transform: translate(-50%, -30%) scale(.8); opacity: 0; } }
-@keyframes axPeel { from { transform: rotate(-25deg) scale(1.6); opacity: 0; } 60% { transform: rotate(6deg) scale(.95); opacity: 1; } }
+@keyframes axPop { from { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .achx *, .achx { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
