@@ -1417,3 +1417,8 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .jubb-o{margin-top:4cqw;font-size:3.2cqw;font-weight:700;color:#5c5200}
 .pcb.jubb .pcb-f{position:relative}
 #app .card .pcb.jubb, .pcb.jubb { background: #FCD900 !important; }
+/* choix de la photo de sa carte */
+.ph-tg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:12px auto 0;max-width:320px}
+.ph-tg .cta{display:inline-flex;align-items:center;gap:8px}
+.ph-tg small{font-size:13px;line-height:1.35;opacity:.8}
+.wo .ph-tg{position:relative;z-index:5;margin-top:18px}.wo .ph-tg small{color:#fff}

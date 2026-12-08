@@ -226,7 +226,7 @@ const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
-  const mapC = ([id, c]) => ({ ...c, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
+  const mapC = ([id, c]) => ({ ...c, ph: !!c.ph && !c.phOff, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
   const base = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec] && !isBonus(c)).map(mapC)
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   ALL = base.filter(c => SECS[c.sec].cnt !== false); NCS = base.filter(c => SECS[c.sec].cnt === false); // ALL = cartes qui comptent dans la complétion
@@ -309,6 +309,8 @@ new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhot
 
 /* ═════════ icônes au trait (design system ACL : trait 2px arrondi, pas d'emoji) ═════════ */
 const ICONS = {
+  eye: '<circle class="a" cx="12.8" cy="12.8" r="2.6"/><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  eyeoff: '<path d="M2.5 12s3.5-6.5 9.5-6.5c1.6 0 3 .5 4.2 1.1M21.5 12s-3.5 6.5-9.5 6.5c-1.6 0-3-.5-4.2-1.1"/><path d="M9.9 14.1a2.8 2.8 0 0 1 4.2-4.2"/><path d="M4 20L20 4"/>',
   pin: '<circle class="a" cx="12.8" cy="10.8" r="2.6"/><path d="M12 21.5s6.5-5.8 6.5-11.3a6.5 6.5 0 1 0-13 0c0 5.5 6.5 11.3 6.5 11.3z"/><circle cx="12" cy="10" r="2.4"/>',
   bell: '<path class="a" d="M10 19.5h5a2.5 2.5 0 0 1-5 0z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   home: '<path class="a" d="M10.6 21.5v-5.2h4.6v5.2z"/><path d="M3.5 10.6L12 4l8.5 6.6V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.8 21v-5.6h4.4V21"/>',
@@ -627,11 +629,28 @@ function renderAll() {
   LASTSIG[TAB] = viewSig(TAB);
   document.querySelectorAll("#view .scr-h h1").forEach(h => { let fs = 40; h.style.fontSize = fs + "px"; while ((h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > fs * 2.3) && fs > 22) h.style.fontSize = --fs + "px"; });
 }
+/* photo de sa carte : chacun choisit de l'afficher ou non, et peut changer d'avis dans Mon compte */
+const myPhRaw = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return c && c.ph ? c : null; };
+const phToggle = cls => { const c = myPhRaw(); if (!c) return ""; const off = !!c.phOff;
+  return `<div class="ph-tg ${cls || ""}"><button type="button" class="cta${off ? "" : " ghost"} small" data-phtg="${off ? 1 : 0}">${ic(off ? "eye" : "eyeoff")}${t(off ? "ph_show" : "ph_hide")}</button><small>${t((off ? "ph_off" : "ph_on") + (cls === "acc-ph" ? "_a" : "_h"))}</small></div>`; };
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-phtg]"); if (!b || b.disabled) return;
+  e.preventDefault(); e.stopPropagation(); b.disabled = true;
+  const on = b.dataset.phtg === "1";
+  try {
+    await call("setPhoto", { on });
+    const raw = CARDS[ACC.card]; if (raw) { if (on) delete raw.phOff; else raw.phOff = true; }
+    build(); const c = BYK[ACC.card];
+    document.querySelectorAll(".ph-tg").forEach(x => { const cls = [...x.classList].filter(k => k !== "ph-tg").join(" "); x.outerHTML = phToggle(cls); });
+    document.querySelectorAll(`.wo-card, .acc-card`).forEach(x => { if (c && x.querySelector(`.card[data-k="${CSS.escape(c.k)}"]`)) x.innerHTML = cardHTML(c); });
+    toast(t(on ? "ph_shown" : "ph_hidden"));
+  } catch (er) { b.disabled = false; toast(errMsg(er)); }
+});
 let GIFT_DONE = false;
 function maybeGift() {
   if (OB || needOb() || GIFT_DONE || !ACC || !ACC.card || ACC.giftSeen || !BYK[ACC.card] || !LOADED.has("cards")) return;
   GIFT_DONE = true;
-  setTimeout(() => legendary(BYK[ACC.card], t("gift_kicker"), t("gift_title")).then(() => db.ref(`accounts/${UID}/giftSeen`).set(true).catch(() => {})), 500);
+  setTimeout(() => legendary(BYK[ACC.card], t("gift_kicker"), t("gift_title"), phToggle("wo-ph")).then(() => db.ref(`accounts/${UID}/giftSeen`).set(true).catch(() => {})), 500);
 }
 let _rr = 0;
 function refresh() { // données reçues
@@ -1170,12 +1189,12 @@ function sparks(x, y, cols, n = 28, dist = 120) {
   }
 }
 const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
-function legendary(c, kicker, title) {
+function legendary(c, kicker, title, extra) {
   return new Promise(resolve => {
     const w = document.createElement("div");
     w.className = "wo"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", RL(c.r));
     w.innerHTML = `<div class="wo-rays"></div><div class="wo-flash"></div><div class="wo-ring"></div>
-      <div class="wo-kicker">${kicker || esc(loc((SECS[c.sec] || {}).name))}</div><div class="wo-card">${cardHTML(c)}</div>
+      <div class="wo-kicker">${kicker || esc(loc((SECS[c.sec] || {}).name))}</div><div class="wo-card">${cardHTML(c)}</div>${extra || ""}
       <div class="wo-title">★ ${title || RL(c.r)} ★</div><div class="wo-sub">${t("tap_continue")}</div>`;
     fxRoot().appendChild(w);
     let rain;
@@ -1187,7 +1206,7 @@ function legendary(c, kicker, title) {
     const ready = Date.now() + (reduced() ? 0 : 1800);
     const close = () => { clearInterval(rain); w.remove(); document.removeEventListener("keydown", key); resolve(); };
     const key = e => { if ((e.key === "Escape" || e.key === "Enter") && Date.now() >= ready) close(); };
-    w.addEventListener("click", () => { if (Date.now() >= ready) close(); });
+    w.addEventListener("click", e => { if (e.target.closest("[data-phtg]")) return; if (Date.now() >= ready) close(); });
     document.addEventListener("keydown", key);
   });
 }
@@ -2053,7 +2072,7 @@ function renderAccount() {
   const myCard = ACC.card && BYK[ACC.card];
   $("#view").innerHTML = `${pageHead(t("tab_account"))}
     <div class="acc-grid">
-      <div class="panel">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div><p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
+      <div class="panel">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div>${phToggle("acc-ph")}<p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
       <div class="panel">
         <form id="f-pseudo" class="form"><label>${t("pseudo")}<input name="pseudo" maxlength="24" minlength="2" required value="${esc(ACC.pseudo || "")}"></label><p class="hint left">${t("pseudo_hint")}</p><button class="cta">${t("save")}</button></form>
         <div class="form">${themeSwitch()}${pushSwitch()}<p class="hint left">${t(pushHelp())}</p></div>
@@ -2578,7 +2597,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, phOff: (k && CARDS[k].phOff) || null, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);

@@ -516,6 +516,14 @@ async function cardOf(uid) {
   const k = (await db.ref(`accounts/${uid}/card`).once("value")).val();
   return k && (await db.ref(`cards/${k}/name`).once("value")).exists() ? k : null;
 }
+/* photo de sa propre carte : chacun choisit de l'afficher ou non (cards/{k}/phOff) */
+exports.setPhoto = onCall(async req => {
+  const uid = need(req), k = await cardOf(uid);
+  if (!k) throw new HttpsError("failed-precondition", "meet-nocard");
+  const on = !!(req.data && req.data.on);
+  await db.ref(`cards/${k}/phOff`).set(on ? null : true);
+  return { k, on };
+});
 /* 3 rencontres par jour (heure de Luxembourg) : meetDay/{uid} = { d: "AAAA-MM-JJ", u: { autre: heure } }.
    Chaque collègue différent compte une fois par jour, pour les deux ; rescanner le même le même jour est gratuit. */
 const MEET_MAX = 3;
