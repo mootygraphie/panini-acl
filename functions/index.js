@@ -728,7 +728,10 @@ async function packsPush(noon) {
     return { fr: `Aujourd'hui, ${nm} fête ses ${y} an${y > 1 ? "s" : ""} chez ACL${more ? ` (et ${more} autre${more > 1 ? "s" : ""})` : ""}. Ton paquet du matin t'attend !`,
       en: `Today ${nm} celebrates ${y} year${y > 1 ? "s" : ""} at ACL${more ? ` (and ${more} more)` : ""}. Your morning pack is waiting!`,
       de: `Heute feiert ${nm} ${y} Jahr${y > 1 ? "e" : ""} bei ACL${more ? ` (und ${more} weitere)` : ""}. Dein Morgenpäckchen wartet!` }[l]; };
-  const sent = await pushAll(l => { const t = TXT[l] || TXT.fr; return [t[0], annT(l) || t[1]]; }, "packs", "packs");
+  // seulement à ceux qui ont vraiment un paquet du jour à ouvrir (déjà ouvert = pas de notification)
+  const cols = (await db.ref("col").once("value")).val() || {}, today = dayNum(), ms = Date.now();
+  const has = u => credit((cols[u] || {}).pk, cfg, today, ms).stock >= 1;
+  const sent = await pushAll((l, u) => { if (!has(u)) return null; const t = TXT[l] || TXT.fr; return [t[0], annT(l) || t[1]]; }, "packs", "packs");
   console.log("notifications envoyées :", sent);
 }
 exports.packsMorning = SCH("45 7 * * 1-5", () => packsPush(false));
