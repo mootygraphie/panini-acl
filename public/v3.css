@@ -1422,3 +1422,29 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .ph-tg .cta{display:inline-flex;align-items:center;gap:8px}
 .ph-tg small{font-size:13px;line-height:1.35;opacity:.8}
 .wo .ph-tg{position:relative;z-index:5;margin-top:18px}.wo .ph-tg small{color:#fff}
+/* rencontres du jour : jauge 0/3 … 3/3, avertissement à 2/3, écran « Reviens demain » */
+.meet .mg{width:100%;max-width:340px;margin:2px auto 0;text-align:left}
+.meet .mg-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}
+.meet .mg-h b{font-size:34px;font-style:italic;font-weight:900;line-height:1;letter-spacing:-.02em}
+.meet .mg-h b small{font-size:20px;opacity:.55;margin-left:1px}
+.meet .mg-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.meet .mg-bar i{height:14px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px #000}
+.meet .mg-bar i.on{background:#000}
+.meet .mg-s{display:block;margin-top:6px;font-size:13px;font-weight:700}
+.meet .mg.last .mg-bar i:not(.on){background:#fff;box-shadow:inset 0 0 0 2px #d71920;animation:mgPulse 1.4s ease-in-out infinite}
+.meet .mg-warn{display:flex;align-items:center;gap:8px;margin-top:8px;background:#d71920;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.25;box-shadow:0 3px 0 #000}
+.meet .mg-warn .ico{width:18px;height:18px;flex:none}
+@keyframes mgPulse{50%{box-shadow:inset 0 0 0 2px #d71920,0 0 0 4px rgba(215,25,32,.25)}}
+@media (prefers-reduced-motion:reduce){.meet .mg.last .mg-bar i{animation:none}}
+.meet .sheetD .mg.in-sh{max-width:none;margin:4px 0 10px}
+.meet .mg-done{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:10px 0 20px}
+.meet .mg-moon{width:96px;height:96px}
+.meet .mg-tk{width:min(320px,100%);background:#fff;border:2px solid #000;border-radius:16px;box-shadow:0 4px 0 #000;padding:20px 18px;position:relative}
+.meet .mg-tk::before,.meet .mg-tk::after{content:"";position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#FCD900;border:2px solid #000;transform:translateY(-50%)}
+.meet .mg-tk::before{left:-12px;clip-path:inset(0 0 0 50%)}.meet .mg-tk::after{right:-12px;clip-path:inset(0 50% 0 0)}
+.meet .mg-tk hr{border:0;border-top:2px dashed #000;margin:14px 0}
+.meet .mg-big{display:block;font-size:34px;font-style:italic;font-weight:900;text-transform:uppercase;line-height:1}
+.meet .mg-tk small{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.meet .mg-cd{display:block;font-size:30px;font-weight:900;font-style:italic}
+.meet .mg-done p{margin:0;font-weight:700}
+.meet .mg-done .bbtn{display:inline-flex;align-items:center;gap:8px;justify-content:center}

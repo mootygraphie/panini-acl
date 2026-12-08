@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.18 · 07/12/2026";
+const VERSION = "V4.19 · 08/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -902,18 +902,41 @@ function meetFrame(body, tabs) {
     ${tabs ? `<div class="mt-tabs" role="tablist"><button role="tab" data-mt="qr" aria-selected="${MEET.tab === "qr"}">${t("meet_myqr")}</button><button role="tab" data-mt="scan" aria-selected="${MEET.tab === "scan"}">${t("meet_scan")}</button></div>` : ""}
     <div class="mt-bd">${body}</div>`;
 }
+/* compteur des rencontres du jour (0/3 … 3/3) ; à 2/3, avertissement « dernière rencontre » */
+function meetGauge(cls) {
+  const left = meetLeft(), used = MEET_MAX - left;
+  return `<div class="mg ${cls || ""}${left === 1 ? " last" : ""}"><div class="mg-h"><span>${t("mg_t")}</span><b>${used}<small>/${MEET_MAX}</small></b></div>
+    <div class="mg-bar">${Array.from({ length: MEET_MAX }, (_, i) => `<i class="${i < used ? "on" : ""}"></i>`).join("")}</div>
+    ${left === 1 ? `<div class="mg-warn">${ic("bell")}${t("mg_last")}</div>` : left === MEET_MAX ? `<small class="mg-s">${t("mg_full", MEET_MAX)}</small>` : `<small class="mg-s">${t("mg_left", left)}</small>`}</div>`;
+}
+const untilMidnight = () => { const [h, mi] = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number), r = Math.max(1, 1440 - h * 60 - mi); return `${Math.floor(r / 60)} h ${String(r % 60).padStart(2, "0")}`; };
+const MOON = `<svg class="mg-moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#000"/><path d="M62 22a30 30 0 1 0 16 46A24 24 0 1 1 62 22z" fill="#FCD900"/><circle cx="30" cy="30" r="2.4" fill="#fff"/><circle cx="74" cy="80" r="1.8" fill="#fff"/><circle cx="22" cy="66" r="1.6" fill="#fff"/></svg>`;
 function meetTab(tab) {
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.classList.remove("full");
-  MEET.tab = tab;
+  MEET.tab = tab; MEET.placeOnly = tab === "lieu";
+  if ((tab === "qr" || tab === "scan") && meetLeft() === 0) {
+    meetFrame(`<div class="mg-done">${MOON}<div class="mg-tk"><b class="mg-big">${t("mg_tomorrow")}</b><hr><small>${t("mg_next")}</small><span class="mg-cd" id="mg-cd">${untilMidnight()}</span></div>
+      <p>${t("mg_done", MEET_MAX)}</p><button class="bbtn w" data-mt="lieu">${ic("pin")}${t("mg_place")}</button></div>`, true);
+    MEET.tick = setInterval(() => { const x = $("#mg-cd"); if (x) x.textContent = untilMidnight(); if (meetLeft() > 0) meetTab(MEET.tab); }, 30000);
+    return;
+  }
+  if (tab === "lieu") {
+    meetFrame("", false);
+    MEET.el.classList.add("full");
+    MEET.el.insertAdjacentHTML("afterbegin", `<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div></div>`);
+    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span><p class="mt-tip" id="mt-tip">${t("mg_place_tip")}</p></div>`;
+    meetCam();
+    return;
+  }
   if (tab === "qr") {
-    meetFrame(`<div class="mt-qr"><div class="mt-qrc" id="mt-qrc"><i class="mt-spin"></i></div><div class="ring" id="mt-ring" style="--f:1"><span>15</span></div><p>${t("meet_qr_hint")}</p></div>${meetWkHint()}`, true);
+    meetFrame(`<div class="mt-qr"><div class="mt-qrc" id="mt-qrc"><i class="mt-spin"></i></div><div class="ring" id="mt-ring" style="--f:1"><span>15</span></div>${meetGauge()}<p>${t("meet_qr_hint")}</p></div>${meetWkHint()}`, true);
     meetQR();
   } else {
     meetFrame("", true);
     MEET.el.classList.add("full");
     MEET.el.insertAdjacentHTML("afterbegin", `<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div></div>`);
     const c = WEEK && !WEEK.done && BYK[WEEK.k];
-    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span>${c ? `<div class="sD"><span class="ph">${face(c)}</span><div><small>${t("wk_t")} · ${wkLeft() ? "J-" + wkLeft() : t("wk_last")}</small><b>${esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div><em>+100<small>${t("sk_pack_each")}</small></em></div>` : ""}
+    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span>${meetGauge("in-sh")}${c ? `<div class="sD"><span class="ph">${face(c)}</span><div><small>${t("wk_t")} · ${wkLeft() ? "J-" + wkLeft() : t("wk_last")}</small><b>${esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div><em>+100<small>${t("sk_pack_each")}</small></em></div>` : ""}
       <p class="mt-tip" id="mt-tip">${c ? t("meet_scan_wk", firstN(c.n)) : t("meet_scan_hint")}</p></div>`;
     hydratePhotos(MEET.el);
     meetCam();
@@ -958,7 +981,8 @@ async function meetCam() {
           else { const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r && r.data; }
         } catch (e) {}
         const tok = meetToken(txt), ptok = placeToken(txt);
-        if (tok) { meetDo(tok); return; }
+        if (tok && m.placeOnly) { if (tip()) tip().textContent = t("err_meet-limit"); }
+        else if (tok) { meetDo(tok); return; }
         if (ptok) { placeDo(ptok); return; }
         if (txt && tip()) tip().textContent = t("meet_badqr");
       }
@@ -1104,7 +1128,7 @@ function meetClick(e) {
   const b = e.target.closest("[data-mt]"); if (!b || !MEET) return;
   const a = b.dataset.mt;
   if (a === "close") meetClose();
-  else if (a === "qr" || a === "scan") meetTab(a);
+  else if (a === "qr" || a === "scan" || a === "lieu") meetTab(a);
   else if (a === "ask") sigPass();
   else if (a === "back") meetDone(MEET.last || { u: MEET.u, k: MEET.k, first: false, me: true });
   else if (a === "pad") sigPad();
@@ -2528,7 +2552,7 @@ async function adCardSheet(k) {
   const fam0 = c.fam || (SECS[c.sec] || {}).fam || "e", FO = (fs, h) => `<span data-fam-only="${fs}">${h}</span>`;
   openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3><input type="hidden" name="fam" value="${fam0}">${typeSel(fam0)}
     ${accOpen("id", ic("user"), t("acc_id"), !k)}
-      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div>
+      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div><label class="chk"><input type="checkbox" name="phvis"${k && CARDS[k].phOff ? "" : " checked"}> ${t("ad_phvis")}</label>
       <p class="hint left">${FO("e v l", t("ad_photo_hint"))}${FO("x", t("ty_ph_x"))}</p>
       <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label data-fam-only="v l x">${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label><label data-fam-only="e">${t("ad_fn")}<input name="cfn" maxlength="30" value="${esc(k && fam0 === "e" ? fnOf(c) : "")}"></label><label data-fam-only="e">${t("ad_ln")}<input name="cln" maxlength="30" value="${esc(k && fam0 === "e" ? lnOf(c) : "")}"></label></div>
       <label class="ad-sec-hl">${t("ad_section")}<select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
@@ -2597,7 +2621,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, phOff: (k && CARDS[k].phOff) || null, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, phOff: f.phvis && !f.phvis.checked ? true : null, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);
@@ -2848,7 +2872,7 @@ auth.onAuthStateChanged(async u => {
   watch("sig", `sig/${UID}`, v => { SIGS = v || {}; });
   watch("week", `week/${wkNow()}/${UID}`, v => { WEEK = v && v.u ? v : null; });
   watch("mevt", `meetEvt/${UID}`, v => setTimeout(() => onMeetEvt(v), 0));
-  watch("mday", `meetDay/${UID}`, v => { MDAY = v || null; if (MEET && (MEET.tab === "qr" || MEET.tab === "scan") && !MEET.busy && meetLeft() === 0) meetTab(MEET.tab); });
+  watch("mday", `meetDay/${UID}`, v => { MDAY = v || null; if (!MEET || !(MEET.tab === "qr" || MEET.tab === "scan") || MEET.busy) return; if (meetLeft() === 0) return meetTab(MEET.tab); MEET.el.querySelectorAll(".mg").forEach(x => { x.outerHTML = meetGauge(x.classList.contains("in-sh") ? "in-sh" : ""); }); });
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
