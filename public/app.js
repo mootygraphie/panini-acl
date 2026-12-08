@@ -103,7 +103,7 @@ function toast(msg) {
 const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(/[^\w-]/g, ""); const m = t(k); return m === k ? t("err_generic") : m; };
 
 /* ═════════ données ═════════ */
-const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, garage: { R: 4, E: 2, L: 1 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
+const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, plDrop: true, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, garage: { R: 4, E: 2, L: 1 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
 let MSGS = {}; // petits mots reçus avec les dons et échanges (tradeMsg/{uid}, privé)
 let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ALLACH = {}, ACCOUNTS = {};
 let LOADED = new Set();
@@ -496,7 +496,7 @@ const LVL_STEP = 150;
 function xpOf(u) {
   const P = PLAYERS[u] || {}, col = ALLCOL[u] || {}, pk = col.pk || {}, C = col.c || {};
   const own = r => ALL.filter(c => c.r === r && C[c.k]).length, A = u === UID ? ACHS : (ALLACH[u] || {});
-  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(A || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100 + (P.mt || 0) * 50 + (P.sg || 0) * 30;
+  return (pk.opened || 0) * 50 + (P.qn || 0) * 10 + (P.qp || 0) * 20 + (P.tr || 0) * 40 + Object.keys(A || {}).length * 50 + own("E") * 20 + own("L") * 50 + own("M") * 100 + (P.mt || 0) * 50 + (P.sg || 0) * 30 + (P.wx || 0) * 100;
 }
 const myXP = () => xpOf(UID);
 function lvlOf(xp) { let l = 1; while (xp >= LVL_STEP * l * (l + 1) / 2) l++; const lo = LVL_STEP * (l - 1) * l / 2, hi = LVL_STEP * l * (l + 1) / 2; return { l, lo, hi, pct: Math.round((xp - lo) / (hi - lo) * 100) }; }
@@ -856,6 +856,9 @@ function streakBox(st, on) {
     ${at != null ? `<span class="tk">${t("sk_next")}<b>${fmtNext(at)}</b></span>` : ""}</div>`;
 }
 /* écran plein écran */
+let MDAY = null; // rencontres du jour : { d: "AAAA-MM-JJ", u: { collègue: heure } }, 3 au maximum
+const MEET_MAX = 3, lxDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const meetLeft = () => Math.max(0, MEET_MAX - (MDAY && MDAY.d === lxDay() ? Object.keys(MDAY.u || {}).length : 0));
 let MEET = null; // { el, tab, timer, stream, raf, busy, u, k }
 function meetClose() {
   if (!MEET) return;
@@ -891,7 +894,7 @@ function meetTab(tab) {
     MEET.el.classList.add("full");
     MEET.el.insertAdjacentHTML("afterbegin", `<div class="cam" id="mt-cam"><video playsinline muted></video><div class="vf"><i></i><i></i><i></i><i></i></div><div class="ln"></div></div>`);
     const c = WEEK && !WEEK.done && BYK[WEEK.k];
-    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span>${c ? `<div class="sD"><span class="ph">${face(c)}</span><div><small>${t("wk_t")} · ${wkLeft() ? "J-" + wkLeft() : t("wk_last")}</small><b>${esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div><em>+1<small>${t("sk_pack_each")}</small></em></div>` : ""}
+    MEET.el.querySelector(".mt-bd").innerHTML = `<div class="sheetD"><span class="grab"></span>${c ? `<div class="sD"><span class="ph">${face(c)}</span><div><small>${t("wk_t")} · ${wkLeft() ? "J-" + wkLeft() : t("wk_last")}</small><b>${esc(c.n)}</b><span>${esc(loc((SECS[c.sec] || {}).name))}</span></div><em>+100<small>${t("sk_pack_each")}</small></em></div>` : ""}
       <p class="mt-tip" id="mt-tip">${c ? t("meet_scan_wk", firstN(c.n)) : t("meet_scan_hint")}</p></div>`;
     hydratePhotos(MEET.el);
     meetCam();
@@ -2662,7 +2665,7 @@ function adCfg() {
       ${fl("cfg_size", `<input name="packSize" type="number" min="1" max="10" value="${c.packSize}">`)}
       ${fl("cfg_cap", `<input name="cap" type="number" min="1" max="100" value="${c.cap}">`)}
       ${fl("cfg_welcome", `<input name="welcome" type="number" min="0" max="50" value="${c.welcome}">`)}
-      <label class="chk"><input type="checkbox" name="weekends"${c.weekends ? " checked" : ""}> ${t("cfg_weekends")}</label></div>
+      <label class="chk"><input type="checkbox" name="weekends"${c.weekends ? " checked" : ""}> ${t("cfg_weekends")}</label><label class="chk"><input type="checkbox" name="plDrop"${c.plDrop !== false ? " checked" : ""}> ${t("cfg_pldrop")}</label></div>
     <h4 class="grp">${t("cfg_g_cal")}</h4>
     <div class="row wrap">${fl("cfg_start", `<input name="start" type="date" value="${esc(c.start || "")}">`)}${fl("cfg_end", `<input name="end" type="date" value="${esc(c.end || "")}">`)}</div>
     <h4 class="grp">${t("cfg_g_trade")}</h4>
@@ -2687,7 +2690,7 @@ function adCfg() {
   });
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
-    const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
+    const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, plDrop: f.plDrop.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
       weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])), garage: Object.fromEntries(["R", "E", "L"].map(r => [r, n("g_" + r)])) };
     try { await db.ref("config/game").set(v); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
@@ -2826,6 +2829,7 @@ auth.onAuthStateChanged(async u => {
   watch("sig", `sig/${UID}`, v => { SIGS = v || {}; });
   watch("week", `week/${wkNow()}/${UID}`, v => { WEEK = v && v.u ? v : null; });
   watch("mevt", `meetEvt/${UID}`, v => setTimeout(() => onMeetEvt(v), 0));
+  watch("mday", `meetDay/${UID}`, v => { MDAY = v || null; if (MEET && (MEET.tab === "qr" || MEET.tab === "scan") && !MEET.busy && meetLeft() === 0) meetTab(MEET.tab); });
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });

@@ -147,7 +147,7 @@ exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
   const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
-  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
+  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && (!c.ev || evOn(events[c.ev], today0)) && !(scanOnly(c) && !(cfg.plDrop !== false && c.fam === "l"))); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -516,9 +516,15 @@ async function cardOf(uid) {
   const k = (await db.ref(`accounts/${uid}/card`).once("value")).val();
   return k && (await db.ref(`cards/${k}/name`).once("value")).exists() ? k : null;
 }
+/* 3 rencontres par jour (heure de Luxembourg) : meetDay/{uid} = { d: "AAAA-MM-JJ", u: { autre: heure } }.
+   Chaque collègue différent compte une fois par jour, pour les deux ; rescanner le même le même jour est gratuit. */
+const MEET_MAX = 3;
+const lxDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const meetDayOf = async uid => { const v = (await db.ref(`meetDay/${uid}`).once("value")).val(); return v && v.d === lxDay() ? (v.u || {}) : {}; };
 exports.meetQR = onCall(async req => {
   const uid = need(req);
   if (!(await cardOf(uid))) throw new HttpsError("failed-precondition", "meet-nocard");
+  if (Object.keys(await meetDayOf(uid)).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit");
   const slot = Math.floor(Date.now() / SLOT), key = await meetKey();
   return { t: `${uid}.${slot}.${mac(key, uid + "." + slot)}`, exp: (slot + 1) * SLOT, now: Date.now() };
 });
@@ -621,26 +627,30 @@ exports.meet = onCall(async req => {
   if (other === uid) throw new HttpsError("failed-precondition", "meet-self");
   const [kMe, kOt] = await Promise.all([cardOf(uid), cardOf(other)]);
   if (!kMe || !kOt) throw new HttpsError("failed-precondition", "meet-nocard");
+  const day = lxDay(), [dMe, dOt] = await Promise.all([meetDayOf(uid), meetDayOf(other)]);
+  if (!dMe[other] && Object.keys(dMe).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit");
+  if (!dOt[uid] && Object.keys(dOt).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit-other");
   const pk = pairKey(uid, other);
   const tx = await db.ref(`meet/${pk}`).transaction(v => (v ? undefined : { at: now, by: uid }));
   const first = tx.committed;
   const at0 = ((tx.snapshot.val() || {}).at) || now;
   const res = { u: other, k: kOt, first, at0, nw: false, wk: false, xp: 0 }, evt = { at: now, type: "meet", u: uid, k: kMe, first, at0, nw: false, wk: false, xp: 0 };
-  const upd = { [`meetOk/${uid}/${other}`]: now, [`meetOk/${other}/${uid}`]: now };
+  const upd = { [`meetOk/${uid}/${other}`]: now, [`meetOk/${other}/${uid}`]: now, [`meetDay/${uid}`]: { d: day, u: { ...dMe, [other]: dMe[other] || now } }, [`meetDay/${other}`]: { d: day, u: { ...dOt, [uid]: dOt[uid] || now } } };
+  res.left = Math.max(0, MEET_MAX - Object.keys(upd[`meetDay/${uid}`].u).length); evt.left = Math.max(0, MEET_MAX - Object.keys(upd[`meetDay/${other}`].u).length);
   if (first) {
     const [hasMe, hasOt] = await Promise.all([db.ref(`col/${uid}/c/${kOt}`).once("value").then(s => s.val() || 0), db.ref(`col/${other}/c/${kMe}`).once("value").then(s => s.val() || 0)]);
     if (!hasMe) { upd[`col/${uid}/c/${kOt}`] = 1; res.nw = true; }
     if (!hasOt) { upd[`col/${other}/c/${kMe}`] = 1; evt.nw = true; }
     res.xp = evt.xp = 50;
   }
-  // défi de la semaine : celui qui trouve sa cible valide son défi ; +1 paquet pour lui et +1 pour la personne trouvée
+  // défi de la semaine : celui qui trouve sa cible valide son défi ; +100 XP pour lui et pour la personne trouvée (plus de paquet)
   const wk = weekKey(), W = (await db.ref(`week/${wk}`).once("value")).val() || {};
   for (const [seeker, found, rs, rf] of [[uid, other, res, evt], [other, uid, evt, res]]) {
     if (!(W[seeker] && W[seeker].u === found)) continue;
     const t2 = await db.ref(`week/${wk}/${seeker}/done`).transaction(v => (v ? undefined : now));
     if (!t2.committed) continue;
     rs.wk = true; rf.wkf = true;
-    await Promise.all([seeker, found].map(x => db.ref(`col/${x}/pk/bonus`).transaction(b => (b || 0) + 1)));
+    await Promise.all([seeker, found].map(x => db.ref(`players/${x}/wx`).transaction(b => (b || 0) + 1)));
   }
   upd[`meetEvt/${other}`] = evt;
   await db.ref().update(upd);
