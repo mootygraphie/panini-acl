@@ -232,10 +232,30 @@ async function dailyGet(day) {
   const withF = people.filter(c => (Array.isArray(c.facts) ? c.facts : Object.values(c.facts || {})).some(f => f && f.k && f.k !== "plate" && f.a && (f.a.fr || f.a.en || f.a.de)));
   if (people.length < 4 || !withF.length) return null;
   const recent = Object.values((await db.ref("dailyq").orderByKey().limitToLast(10).once("value")).val() || {}).map(q => q && q.card);
-  const fresh = withF.filter(c => !recent.includes(c.id)), ans = shuffle(fresh.length ? fresh : withF)[0];
-  const f = shuffle((Array.isArray(ans.facts) ? ans.facts : Object.values(ans.facts)).filter(f => f && f.k && f.k !== "plate" && f.a && (f.a.fr || f.a.en || f.a.de)))[0];
-  const same = c => (Array.isArray(c.facts) ? c.facts : Object.values(c.facts || {})).some(x => x && x.k === f.k && x.a && (x.a.fr || "") === (f.a.fr || ""));
-  const others = shuffle(people.filter(c => c.id !== ans.id && !same(c))).slice(0, 3);
+  // 4 réponses totalement différentes : on compare sans majuscules, accents ni ponctuation, dans les 3 langues,
+  // et « Porsche » = « Porsche 911 » (l'une contient l'autre). On préfère les collègues qui ont répondu autre chose
+  // (sûr que ce n'est pas eux) ; ceux qui n'ont rien rempli pour cette info ne servent qu'en dernier recours.
+  const norm = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const factsOf = c => (Array.isArray(c.facts) ? c.facts : Object.values(c.facts || {})).filter(x => x && x.k && x.k !== "plate" && x.a && (x.a.fr || x.a.en || x.a.de));
+  const vals = (c, k) => factsOf(c).filter(x => x.k === k).flatMap(x => [x.a.fr, x.a.en, x.a.de].map(norm).filter(Boolean));
+  const clash = (A, B) => A.some(a => B.some(b => a === b || (a.length >= 3 && b.length >= 3 && (` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `)))));
+  const pick = (ans, k) => {
+    const others = [], taken = [vals(ans, k)];
+    for (const c of [...shuffle(people.filter(c => c.id !== ans.id && vals(c, k).length)), ...shuffle(people.filter(c => c.id !== ans.id && !vals(c, k).length))]) {
+      if (others.length >= 3) break;
+      const v = vals(c, k);
+      if (v.length && taken.some(t => clash(t, v))) continue; // même réponse que la bonne, ou qu'un autre choix
+      others.push(c); if (v.length) taken.push(v);
+    }
+    return others.length >= 3 ? others : null;
+  };
+  const fresh = withF.filter(c => !recent.includes(c.id));
+  let ans = null, f = null, others = null;
+  for (const c of [...shuffle(fresh), ...shuffle(withF.filter(x => !fresh.includes(x)))]) {
+    for (const x of shuffle(factsOf(c))) { const o = pick(c, x.k); if (o) { ans = c; f = x; others = o; break; } }
+    if (ans) break;
+  }
+  if (!ans) return null;
   const q = { k: f.k, a: f.a, opts: shuffle([ans.id, ...others.map(c => c.id)]), card: ans.id, at: Date.now() };
   const tx = await db.ref(`dailyq/${day}`).transaction(v => v || q);
   return tx.snapshot.val();
