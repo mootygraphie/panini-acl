@@ -1448,3 +1448,12 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .meet .mg-cd{display:block;font-size:30px;font-weight:900;font-style:italic}
 .meet .mg-done p{margin:0;font-weight:700}
 .meet .mg-done .bbtn{display:inline-flex;align-items:center;gap:8px;justify-content:center}
+/* cartes sans photo : lieux (grand pin) et véhicules (initiales), sans les lignes géométriques */
+#app .gen.g-pin::before, #app .gen.g-pin::after, #app .gen.g-veh::before, #app .gen.g-veh::after { display: none; }
+#app .pcf .pc-art .gen.g-pin { padding-bottom: 22cqw; }
+#app .gen .pin-big { width: 58cqw; height: auto; animation: pinBr 6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes pinBr { 0%, 80%, 100% { transform: none; } 88% { transform: translateY(-2.5%); } }
+@media (prefers-reduced-motion: reduce) { #app .gen .pin-big { animation: none; } }
+#app .pcf .pc-art .gen.g-veh { padding-bottom: 20cqw; gap: 2cqw; }
+#app .gen .truck-ln { width: 24cqw; height: auto; position: relative; z-index: 1; }
+#app .pcf .pc-art .gen.g-veh span { font-size: 38cqw; font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .9; color: rgba(255,255,255,.92); text-shadow: none; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.19 · 08/12/2026";
+const VERSION = "V4.20 · 09/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -370,10 +370,13 @@ function pcName(c) {
 const placeType = c => { const fp = (c.facts || []).find(f => f && f.k === "place"), v = fp ? loc(fp.a) : ""; return v && v !== kindLbl("l", "other", "fr") && v !== t("kd_l_other") ? v : ""; }; // « Autre » sans précision : rien
 const name2 = c => { if (c.fam === "v") { const m = vbm(c); return m.brand ? `${esc(m.brand)}<br>${esc(m.model)}` : esc(c.n); } if (c.fam === "e" && lnOf(c)) return `${esc(fnOf(c))}<br>${esc(lnOf(c))}`; return esc(c.n); };
 const pcFlat = c => c.fam === "v" ? (m => `${m.brand} ${m.model}`.trim())(vbm(c)) : c.n;
+/* cartes sans photo : lieux = grand pin blanc au trait épais ; véhicules = initiales + petite dépanneuse au trait */
+const PIN_BIG = `<svg class="pin-big" viewBox="0 0 100 110" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="56" cy="42" r="12" fill="#FCD900"/><path d="M50 102S18 72 18 44a32 32 0 0 1 64 0c0 28-32 58-32 58z" stroke="#fff" stroke-width="5.5"/><circle cx="50" cy="42" r="11" stroke="#fff" stroke-width="5.5"/></svg>`;
+const TRUCK_LN = `<svg class="truck-ln" viewBox="0 0 120 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M83 36h11l9 12H83z" fill="#FCD900"/><rect x="88" y="20" width="7" height="4" rx="1.5" fill="#FCD900"/><g stroke="#fff" stroke-width="4.4"><path d="M10 60V38h66v22M76 60V28h18l14 16v16M80 34h11l9 12H80zM86 28v-5h10v5M18 38 36 16M36 16v12M36 28a3.4 3.4 0 1 1-3.4 3.4M10 60h8M38 60h44M102 60h6"/><circle cx="28" cy="62" r="9"/><circle cx="92" cy="62" r="9"/></g></svg>`;
 function frontHTML(c) {
   const art = c.jub ? `<div class="pc-art jub"><div class="jub-n"><b>${+c.jub}</b><small>${t(+c.jub > 1 ? "jub_yrs" : "jub_yr")}</small></div>${c.ph ? photo(c) : ""}</div>`
     : c.fam === "x" ? `<div class="pc-art lg${c.look === "y" ? " y" : ""}">${c.ph ? photo(c) : `<span class="emb">ACL</span>`}</div>`
-    : `<div class="pc-art"><div class="gen">${c.fam === "v" || c.fam === "l" ? ic(famIc(c.fam)) : `<span>${esc(ini(c.n))}</span>`}</div>${photo(c)}</div>`;
+    : `<div class="pc-art">${c.fam === "l" ? `<div class="gen g-pin">${PIN_BIG}</div>` : c.fam === "v" ? `<div class="gen g-veh">${TRUCK_LN}<span>${esc(ini(pcFlat(c)))}</span></div>` : `<div class="gen"><span>${esc(ini(c.n))}</span></div>`}${photo(c)}</div>`;
   return `<div class="face-in pcf">${art}${c.fam === "x" ? "" : `<img class="pc-seal" src="logo.png" alt="">`}<div class="pc-rb"><span class="pc-r">${RL(c.r)}</span>${starsHTML(c.r)}</div><div class="pc-nm">${pcName(c)}</div><div class="holo"></div>${twinkles(c.r)}</div>`;
 }
 const ME_KNOW = ["firstcar", "dreamcar", "song", "holiday", "dish", "talent", "hobby", "color", "pet", "sport", "movie", "season", "nickname"], ME_GIFT = ["drink", "sweet", "series", "artist", "collect", "club", "wish", "avoid"], ME_KEYS = ME_KNOW.concat(ME_GIFT);
