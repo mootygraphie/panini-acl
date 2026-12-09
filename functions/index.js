@@ -536,12 +536,12 @@ async function cardOf(uid) {
   const k = (await db.ref(`accounts/${uid}/card`).once("value")).val();
   return k && (await db.ref(`cards/${k}/name`).once("value")).exists() ? k : null;
 }
-/* photo de sa propre carte : chacun choisit de l'afficher ou non (cards/{k}/phOff) */
+/* photo de sa propre carte : masquée par défaut, chacun choisit de l'afficher (cards/{k}/phOn) */
 exports.setPhoto = onCall(async req => {
   const uid = need(req), k = await cardOf(uid);
   if (!k) throw new HttpsError("failed-precondition", "meet-nocard");
   const on = !!(req.data && req.data.on);
-  await db.ref(`cards/${k}/phOff`).set(on ? null : true);
+  await db.ref(`cards/${k}`).update({ phOn: on ? true : null, phOff: null });
   return { k, on };
 });
 /* 3 rencontres par jour (heure de Luxembourg) : meetDay/{uid} = { d: "AAAA-MM-JJ", u: { autre: heure } }.

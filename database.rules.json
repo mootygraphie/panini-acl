@@ -16,7 +16,7 @@
     },
     "cardPhotos": {
       "$k": {
-        ".read": "auth != null && (root.child('cards').child($k).child('phOff').val() !== true || root.child('accounts').child(auth.uid).child('card').val() === $k || root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
+        ".read": "auth != null && (root.child('cards').child($k).child('phOn').val() === true || (root.child('cards').child($k).child('fam').exists() && root.child('cards').child($k).child('fam').val() !== 'e' && root.child('cards').child($k).child('phOff').val() !== true) || root.child('accounts').child(auth.uid).child('card').val() === $k || root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
       },
       ".write": "auth != null && (root.child('accounts').child(auth.uid).child('role').val() === 'admin' || root.child('accounts').child(auth.uid).child('role').val() === 'super')"
     },

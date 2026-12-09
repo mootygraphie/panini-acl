@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.20 · 09/12/2026";
+const VERSION = "V4.21 · 09/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -226,7 +226,7 @@ const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]
 function build() {
   SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
-  const mapC = ([id, c]) => ({ ...c, ph: !!c.ph && !c.phOff, k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
+  const mapC = ([id, c]) => ({ ...c, ph: phVis(c), k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
   const base = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec] && !isBonus(c)).map(mapC)
     .sort((a, b) => order[a.sec] - order[b.sec] || (a.fam === "e" && b.fam === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || RO[a.r] - RO[b.r] || a.n.localeCompare(b.n));
   ALL = base.filter(c => SECS[c.sec].cnt !== false); NCS = base.filter(c => SECS[c.sec].cnt === false); // ALL = cartes qui comptent dans la complétion
@@ -632,9 +632,12 @@ function renderAll() {
   LASTSIG[TAB] = viewSig(TAB);
   document.querySelectorAll("#view .scr-h h1").forEach(h => { let fs = 40; h.style.fontSize = fs + "px"; while ((h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > fs * 2.3) && fs > 22) h.style.fontSize = --fs + "px"; });
 }
-/* photo de sa carte : chacun choisit de l'afficher ou non, et peut changer d'avis dans Mon compte */
+/* photo de sa carte : chacun choisit de l'afficher ou non, et peut changer d'avis dans Mon compte.
+   Carte de collègue : photo masquée tant que la personne (ou un admin) ne l'a pas activée (phOn).
+   Véhicules, lieux… : photo visible sauf si on la masque (phOff). */
+const phVis = c => !!(c && c.ph) && (c.fam && c.fam !== "e" ? !c.phOff : c.phOn === true); // même règle que database.rules.json
 const myPhRaw = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return c && c.ph ? c : null; };
-const phToggle = cls => { const c = myPhRaw(); if (!c) return ""; const off = !!c.phOff;
+const phToggle = cls => { const c = myPhRaw(); if (!c) return ""; const off = !phVis(c);
   return `<div class="ph-tg ${cls || ""}"><button type="button" class="cta${off ? "" : " ghost"} small" data-phtg="${off ? 1 : 0}">${ic(off ? "eye" : "eyeoff")}${t(off ? "ph_show" : "ph_hide")}</button><small>${t((off ? "ph_off" : "ph_on") + (cls === "acc-ph" ? "_a" : "_h"))}</small></div>`; };
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("[data-phtg]"); if (!b || b.disabled) return;
@@ -642,10 +645,10 @@ document.addEventListener("click", async e => {
   const on = b.dataset.phtg === "1";
   try {
     await call("setPhoto", { on });
-    const raw = CARDS[ACC.card]; if (raw) { if (on) delete raw.phOff; else raw.phOff = true; }
+    const raw = CARDS[ACC.card]; if (raw) { if (on) raw.phOn = true; else delete raw.phOn; }
     build(); const c = BYK[ACC.card];
     document.querySelectorAll(".ph-tg").forEach(x => { const cls = [...x.classList].filter(k => k !== "ph-tg").join(" "); x.outerHTML = phToggle(cls); });
-    document.querySelectorAll(`.wo-card, .acc-card`).forEach(x => { if (c && x.querySelector(`.card[data-k="${CSS.escape(c.k)}"]`)) x.innerHTML = cardHTML(c); });
+    document.querySelectorAll(`.wo-card, .acc-card`).forEach(x => { const o = c && x.querySelector(`.card[data-k="${CSS.escape(c.k)}"]`); if (o) { const fl = o.classList.contains("flipped"); o.outerHTML = cardHTML(c); const n = x.querySelector(`.card[data-k="${CSS.escape(c.k)}"]`); if (n) { n.style.animation = "none"; if (fl) n.classList.add("flipped"); } } });
     toast(t(on ? "ph_shown" : "ph_hidden"));
   } catch (er) { b.disabled = false; toast(errMsg(er)); }
 });
@@ -2261,7 +2264,7 @@ function obGo(s) {
   let h;
   if (s === "hello") h = `<div class="ob-scr mid"><h2>${t("ob_hello", ps)}</h2><p class="ob-big">${t("ob_lead")}</p><p class="ob-sub">${t("ob_sub")}</p><button class="ob-btn" data-ob="t0">${t("ob_start")}</button></div>`;
   else if (s[0] === "t") { const i = +s[1]; h = `<div class="ob-scr"><div class="ob-top"><button class="ob-back" data-ob="${i ? "t" + (i - 1) : "hello"}" aria-label="${t("ob_back")}">${ic("back")}</button>${obBar(i)}</div><p class="ob-kick">${t("ob_k", i)}</p><h3>${t("ob_q", i)}</h3><textarea class="ob-in" rows="3" maxlength="120" placeholder="${esc(t("ob_ph", i))}">${esc(O.ans[i])}</textarea><button class="ob-idea" data-idea>${t("ob_idea")}</button><div class="ob-grow"></div><button class="ob-btn" data-next${O.ans[i].trim() ? "" : " disabled"}>${i < 2 ? t("ob_next") : t("ob_vq")}</button></div>`; }
-  else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card" data-obflip>${cardHTML(me)}${flipHint()}</div><span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
+  else if (s === "card") { const full = myFacts() >= 3; h = `<div class="ob-scr mid"><div class="ob-rays"></div><p class="ob-kick">${t("ob_savedk")}</p><h2 class="sm">${t("ob_card")}</h2><div class="ob-card wo-card" data-obflip>${cardHTML(me)}${flipHint()}</div>${phToggle("wo-ph")}<span class="ob-badge">${t("ob_n", packN())}</span><button class="ob-btn" data-ob="${full ? "play" : "more"}">${full ? t("ob_go") : t("ob_cont")}</button></div>`; }
   else if (s === "more") h = `<div class="ob-scr"><h2 class="sm">${t("ob_more_t")}</h2><p class="ob-big">${t("ob_more_p")}</p><p class="ob-sub">${t("ob_more_s")}</p><p class="ob-kick">${t("ob_back_k")}</p><div class="ob-b2"><div class="ob-bh"><b>${esc(me.n)}</b><small>${t("ob_back_s")}</small></div>${[0, 1, 2].map(obLine).join("")}</div><div class="ob-grow"></div><button class="ob-btn ob-prog" data-xval></button><button class="ob-link" data-ob="skip">${t("ob_later")}</button></div>
     <div class="ob-shbg" data-shclose></div><div class="ob-sh"><div class="ob-dd"><button class="ob-ddb" data-dd aria-haspopup="listbox"><small>${t("ob_yourq")}</small><span></span><i></i></button><div class="ob-ddl" role="listbox" hidden></div></div><input class="ob-sin" maxlength="60"><div class="ob-shr"><button class="ob-btn" data-shok>OK</button></div></div>`;
   else if (s === "done") h = `<div class="ob-scr mid"><div class="ob-rays"></div><h2>${t("ob_bravo")}</h2><p class="ob-big">${t("ob_bravo_p", CFG.packSize, CFG.packSize * CFG.packsPerDay)}</p><p class="ob-sub">${t("ob_edit")}</p><button class="ob-btn" data-ob="play">${t("ob_go")}</button></div>`;
@@ -2555,7 +2558,7 @@ async function adCardSheet(k) {
   const fam0 = c.fam || (SECS[c.sec] || {}).fam || "e", FO = (fs, h) => `<span data-fam-only="${fs}">${h}</span>`;
   openSheet(`<form id="f-card" class="form wide"><h3>${k ? esc(c.name) : t("ad_new_card")}</h3><input type="hidden" name="fam" value="${fam0}">${typeSel(fam0)}
     ${accOpen("id", ic("user"), t("acc_id"), !k)}
-      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div><label class="chk"><input type="checkbox" name="phvis"${k && CARDS[k].phOff ? "" : " checked"}> ${t("ad_phvis")}</label>
+      <label>${t("ad_photo")}</label><div class="ph-box"><img id="ph-prev" alt=""${curPh ? ` src="${curPh}"` : " hidden"}><input type="file" accept="image/*" id="ph-file"><button type="button" class="mini-btn" id="ph-del"${curPh ? "" : " hidden"}>${t("ad_photo_del")}</button></div><label class="chk"><input type="checkbox" name="phvis"${k ? (phVis({ ...CARDS[k], ph: true }) ? " checked" : "") : ""}> ${t("ad_phvis")}</label>
       <p class="hint left">${FO("e v l", t("ad_photo_hint"))}${FO("x", t("ty_ph_x"))}</p>
       <div class="row"><label data-fam-only="v">${t("fact_brand")}<input name="vbrand" maxlength="30" value="${esc(factOf(c, "brand").fr || "")}" placeholder="Renault, Ford…"></label><label data-fam-only="v l x">${FO("v", t("ty_n_v"))}${FO("l", t("ty_n_l"))}${FO("x", t("ty_n_x"))}<input name="cname" required maxlength="40" value="${esc(c.name || "")}"></label><label data-fam-only="e">${t("ad_fn")}<input name="cfn" maxlength="30" value="${esc(k && fam0 === "e" ? fnOf(c) : "")}"></label><label data-fam-only="e">${t("ad_ln")}<input name="cln" maxlength="30" value="${esc(k && fam0 === "e" ? lnOf(c) : "")}"></label></div>
       <label class="ad-sec-hl">${t("ad_section")}<select name="sec">${SECLIST.map(s => `<option value="${esc(s.id)}" data-fam="${esc(s.fam || "e")}"${c.sec === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}</select></label>
@@ -2624,7 +2627,7 @@ async function adCardSheet(k) {
       facts: fam === "v" ? [f.vbrand.value.trim() ? { k: "brand", a: tri(f.vbrand.value.trim()) } : null, kindFact(f, "vkind", "v", "type"), kindFact(f, "vmotor", "motor", "motor")].filter(Boolean)
         : fam === "l" ? [kindFact(f, "lkind", "l", "place"), f.lcity.value.trim() ? { k: "city", a: tri(f.lcity.value.trim()) } : null].filter(Boolean)
         : fam === "x" ? [kindFact(f, "xcat", "x", "cat")].filter(Boolean) : [0, 1, 2].map(i => f["fk_" + i].value ? { k: f["fk_" + i].value, a: tri(f["fa_" + i].value.trim(), f["fa_" + i + "_en"].value.trim(), f["fa_" + i + "_de"].value.trim()) } : null).filter(Boolean).concat(((k && CARDS[k].facts) || []).slice(3)),
-      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, phOff: f.phvis && !f.phvis.checked ? true : null, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
+      ph: newPh === undefined ? !!(k && CARDS[k].ph) : !!newPh, phOn: fam === "e" && f.phvis && f.phvis.checked ? true : null, phOff: fam !== "e" && f.phvis && !f.phvis.checked ? true : null, ...(fam === "e" ? profPub(profRead(f)) : { bd: null, by: null, lg: null }), since: fam === "e" && okSince(f.since.value) ? f.since.value : null, qty: fam === "v" ? (+f.qty.value || null) : null, ev: f.cev.value || null, evq: evq || null, geo: geo || null, jub: f.jub ? Math.max(1, Math.min(60, +f.jub.value || 1)) : (k && CARDS[k].jub) || null };
     const lines = l => [0, 1, 2].map(i => f[`q_${l}_${i}`].value.trim());
     const fr = lines("fr"), en = lines("en"), de = lines("de"), lie = f.lie.value;
     const upd = { [`cards/${id}`]: card }, pr = profRead(f);
