@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.21 · 09/12/2026";
+const VERSION = "V4.22 · 10/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -620,11 +620,16 @@ function warmUp(tab) { // réveille la fonction serveur avant qu'on en ait besoi
   if (Date.now() - (WARM[fn] || 0) < 24e4) return; WARM[fn] = Date.now();
   call(fn, { warm: 1 }).catch(() => {});
 }
+let DRAWN = null, _dw = 0; // dernier écran dessiné (null : rien encore depuis la connexion)
 function renderAll() {
   if (!UID) return;
   shell(); renderChrome();
   const v = $("#view");
   if (!["cards", "col", "acc", "secs", "cfg"].every(k => LOADED.has(k))) { v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; return; }
+  // premier affichage : on attend toutes les données (XP, succès, quiz…) pour ne pas redessiner l'accueil une seconde plus tard (max 3 s)
+  if (!DRAWN && REFS.some(r => !LOADED.has(r.key)) && Date.now() - SINCE < 3000) { if (!v.querySelector(".hint")) v.innerHTML = `<p class="hint pad">${t("loading")}</p>`; clearTimeout(_dw); _dw = setTimeout(refresh, 3050 - (Date.now() - SINCE)); return; }
+  // même écran redessiné (données arrivées) : sans rejouer les animations d'entrée
+  v.classList.toggle("still", DRAWN === TAB); DRAWN = TAB;
   if (TAB === "admin" && !isAdmin()) { TAB = "home"; setRoute("home", true); }
   v.dataset.tab = TAB; document.body.dataset.tab = TAB;
   warmUp(TAB);
@@ -2848,13 +2853,13 @@ function toastLogin(m) { let p = $(".login .err"); if (!p) { p = document.create
 
 function watch(key, path, fn) {
   const ref = db.ref(path), cb = s => { fn(s.val()); LOADED.add(key); refresh(); };
-  ref.on("value", cb, err => console.warn(path, err));
+  ref.on("value", cb, err => { console.warn(path, err); LOADED.add(key); refresh(); }); // refusé : on n'attend plus cette donnée
   REFS.push({ key, ref, cb });
 }
 let SINCE = 0;
 auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
-  USER = u; UID = u ? u.uid : null;
+  USER = u; UID = u ? u.uid : null; DRAWN = null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
   ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; WEEK = null; WEEK_ASKED = 0; MEVT_AT = 0; meetClose(); COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }

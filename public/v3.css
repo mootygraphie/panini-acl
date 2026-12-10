@@ -1457,3 +1457,6 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 #app .pcf .pc-art .gen.g-veh { padding-bottom: 20cqw; gap: 2cqw; }
 #app .gen .truck-ln { width: 24cqw; height: auto; position: relative; z-index: 1; }
 #app .pcf .pc-art .gen.g-veh span { font-size: 38cqw; font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: .9; color: rgba(255,255,255,.92); text-shadow: none; }
+/* écran redessiné parce que des données sont arrivées : pas de nouvelle animation d'entrée (jauges, XP) */
+#view.still .afill .lvl, #view.still .afill .inv, #app #view.still .sbd .lvl, #app #view.still .sbd .inv, #view.still .v3-xp i { animation: none; }
+#view.still .dr { animation: none; stroke-dashoffset: 0; }
