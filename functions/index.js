@@ -351,7 +351,7 @@ async function notify(uid, kind, from, gift, name, msg) {
     const keys = Object.keys(toks).filter(k => toks[k] && toks[k].t); if (!keys.length) return;
     const [title, body0] = (PUSH_TXT[lang] || PUSH_TXT.fr)[kind](p, gift), body = msg ? `« ${msg} »` : body0;
     const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
-      webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag: kind }, fcmOptions: { link: APP_URL + (kind === "quiz" ? "?go=quiz" : "?go=trades") } } });
+      webpush: { notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "badge-96.png", tag: kind }, fcmOptions: { link: APP_URL + (kind === "quiz" ? "?go=quiz" : "?go=trades") } } });
     const dead = {}; res.responses.forEach((r, i) => { if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; });
     if (Object.keys(dead).length) await db.ref().update(dead);
   } catch (e) { console.warn("push", e.message); }
@@ -723,7 +723,7 @@ async function season() { const cfg = await getCfg(), n = lxNow();
 async function pushSend(uid, toks, title, body, go = "", tag = "acl") {
   const keys = Object.keys(toks || {}).filter(k => toks[k] && toks[k].t); if (!keys.length) return 0;
   const res = await admin.messaging().sendEachForMulticast({ tokens: keys.map(k => toks[k].t), notification: { title, body },
-    webpush: { headers: { Urgency: "high" }, notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "favicon-64.png", tag }, fcmOptions: { link: APP_URL + (go ? `?go=${go}` : "") } } });
+    webpush: { headers: { Urgency: "high" }, notification: { icon: APP_URL + "icon-192.png", badge: APP_URL + "badge-96.png", tag }, fcmOptions: { link: APP_URL + (go ? `?go=${go}` : "") } } });
   const dead = {}; let ok = 0;
   res.responses.forEach((r, i) => { if (r.success) ok++; else if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.error && r.error.code) || "")) dead[`push/${uid}/${keys[i]}`] = null; else console.warn("push", uid, r.error && r.error.code); });
   if (Object.keys(dead).length) await db.ref().update(dead);

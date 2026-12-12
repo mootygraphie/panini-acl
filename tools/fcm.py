@@ -27,7 +27,7 @@ def send(uid, toks, title, body, go="", tag="acl"):
     keys = [k for k, v in (toks or {}).items() if isinstance(v, dict) and v.get("t")]
     if not keys: return 0
     msg = messaging.MulticastMessage(tokens=[toks[k]["t"] for k in keys], notification=messaging.Notification(title=title, body=body),
-        webpush=messaging.WebpushConfig(notification=messaging.WebpushNotification(icon=APP + "icon-192.png", tag=tag),
+        webpush=messaging.WebpushConfig(notification=messaging.WebpushNotification(icon=APP + "icon-192.png", badge=APP + "badge-96.png", tag=tag),
                                         fcm_options=messaging.WebpushFCMOptions(link=APP + (f"?go={go}" if go else ""))))
     res = messaging.send_each_for_multicast(msg); ok = 0
     for k, r in zip(keys, res.responses):
