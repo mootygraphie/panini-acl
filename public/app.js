@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.22 · 10/12/2026";
+const VERSION = "V4.23 · 14/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -644,6 +644,7 @@ const phVis = c => !!(c && c.ph) && (c.fam && c.fam !== "e" ? !c.phOff : c.phOn 
 const myPhRaw = () => { const c = ACC && ACC.card && CARDS[ACC.card]; return c && c.ph ? c : null; };
 const phToggle = cls => { const c = myPhRaw(); if (!c) return ""; const off = !phVis(c);
   return `<div class="ph-tg ${cls || ""}"><button type="button" class="cta${off ? "" : " ghost"} small" data-phtg="${off ? 1 : 0}">${ic(off ? "eye" : "eyeoff")}${t(off ? "ph_show" : "ph_hide")}</button><small>${t((off ? "ph_off" : "ph_on") + (cls === "acc-ph" ? "_a" : "_h"))}</small></div>`; };
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-fpopen]")) fpOpen(); });
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("[data-phtg]"); if (!b || b.disabled) return;
   e.preventDefault(); e.stopPropagation(); b.disabled = true;
@@ -2336,7 +2337,7 @@ function obTour() { // montre où se trouve « Mon compte » : doigt sur l'avata
 /* ═════════ AIDE ═════════ */
 /* ═════════ aide illustrée : mini-téléphone animé qui montre où aller et où toucher ═════════ */
 // repères en % de l'écran du mini-téléphone (162 × 294 px)
-const HDX = { av: [90.7, 5.8], bell: [63.6, 5.8], home: [13, 91.2], album: [31.5, 91.2], fab: [50, 89], quiz: [68.5, 91.2], trade: [87, 91.2],
+const HDX = { av: [90.7, 5.8], bell: [63.6, 5.8], qr: [77.2, 5.8], qrb: [50, 63], home: [13, 91.2], album: [31.5, 91.2], fab: [50, 89], quiz: [68.5, 91.2], trade: [87, 91.2],
   m0: [65.4, 22.8], m1: [65.4, 29.6], m2: [65.4, 36.4], row0: [50, 26.2], card0: [20.4, 29.3], pack: [50, 44.2], qbox: [50, 70.7], face3: [66, 48.3], prop: [71.6, 57.4] };
 const hdLn = (w, cls = "") => `<i class="hx-ln ${cls}" style="width:${w}%"></i>`;
 const hdTitle = txt => `<b class="hx-tt">${esc(txt)}</b>`;
@@ -2357,6 +2358,7 @@ const HDS = {
     <div class="hx-dl"><span><small>${t("tr_in_s")}</small>${hdMini("sm")}</span><span><small>${t("tr_out_s")}</small>${hdMini("sm")}</span></div><div class="hx-da"><i class="g">${t("tr_edit")}</i><i class="k">${t("tr_propose")}</i></div></div>`,
   tsent: () => `${HDS.trades()}<span class="hx-toast">${ic("check")}${esc(t("tr_sent_ok", "BM"))}</span>`,
   pack: () => `<div class="hx-dim k"></div><div class="hx-pack"><em>ACL</em></div>`,
+  qr: () => `${hdTitle(t("meet_t"))}<div class="hx-qr"><i></i></div><div class="hx-mg">${[1, 0, 0].map(o => `<i class="${o ? "on" : ""}"></i>`).join("")}<b>1/3</b></div><span class="hx-scan">${ic("qr")}${esc(t("fp_scan"))}</span>`,
   fan: () => `<div class="hx-dim k"></div><div class="hx-fan">${hdMini("a")}${hdMini("b")}${hdMini("c")}</div>`,
   acc: kind => `${hdTitle(t("tab_account"))}<div class="hx-acc">${hdMini("sm")}<span class="hx-col">${hdLn(60, "k")}${hdLn(40)}</span></div>
     ${kind === "quiz" ? [0, 1, 2].map(i => `<span class="hx-in${i === 2 ? " lie" : ""}" style="top:${86 + i * 32}px">${hdLn(64 - i * 10)}</span>`).join("")
@@ -2384,15 +2386,53 @@ const hdDemos = () => [
 function hdPhone(d) {
   const [x1, y1] = HDX[d.a], [x2, y2] = HDX[d.b || d.a], bar = ["home", "album", "pack", "quiz", "trade"];
   return `<div class="hx-w"><div class="hx${d.b ? "" : " one"}" aria-hidden="true" style="--x1:${x1}%;--y1:${y1}%;--x2:${x2}%;--y2:${y2}%">
-    <div class="hx-top"><img src="logo.png" alt=""><span class="hb">${ic("bell")}</span><span class="hb">${ic("help")}</span><span class="hb av">${esc(ini((ACC && ACC.pseudo) || "C"))}</span></div>
+    <div class="hx-top"><img src="logo.png" alt=""><span class="hb">${ic("bell")}</span><span class="hb">${ic(d.qr ? "qr" : "help")}</span><span class="hb av">${esc(ini((ACC && ACC.pseudo) || "C"))}</span></div>
     <div class="hx-l l1">${HDS.home()}</div><div class="hx-l l2">${d.l2}</div>${d.b ? `<div class="hx-l l3">${d.l3}</div>` : ""}
     <div class="hx-nav">${bar.map(n => `<span class="${n === "pack" ? "fab" : ""}">${ic(n)}</span>`).join("")}</div>
     <span class="hx-f"></span></div><small class="hx-cap">${t("hd_tap")}</small></div>`;
+}
+/* ═════════ PREMIERS PAS : 5 étapes animées (où trouver + principe en 3 mots), ~4,5 s chacune ═════════ */
+const FP_D = 4500;
+const fpSteps = () => [
+  { d: { a: "fab", l2: HDS.pack(), b: "pack", l3: HDS.fan() } },
+  { d: { a: "album", l2: HDS.grid(), b: "card0", l3: HDS.grid() + HDS.big() } },
+  { d: { a: "quiz", l2: HDS.qlist(), b: "row0", l3: HDS.qlist() + HDS.qplay() } },
+  { d: { a: "qr", qr: 1, l2: HDS.qr(), b: "qrb", l3: HDS.fan() } },
+  { d: { a: "trade", l2: HDS.trades(), b: "prop", l3: HDS.tsent() } }
+].map((x, i) => ({ ...x, ...t("fp_s")[i] }));
+let FP = null;
+function fpOpen() {
+  if (FP) return;
+  const w = document.createElement("div"); w.className = "fp"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", t("fp_btn"));
+  ($("#app") || document.body).appendChild(w); lockScroll(true);
+  FP = { w, i: 0, tm: 0, S: fpSteps() };
+  w.addEventListener("click", e => { const b = e.target.closest("[data-fp]"); if (!b) return; const a = b.dataset.fp; if (a === "x") fpClose(); else if (a === "n") fpGo(FP.i + 1); else if (a === "p") fpGo(FP.i - 1); else fpGo(+a); });
+  document.addEventListener("keydown", fpKey);
+  fpGo(0);
+}
+function fpKey(e) { if (!FP) return; if (e.key === "Escape") fpClose(); else if (e.key === "ArrowRight") fpGo(FP.i + 1); else if (e.key === "ArrowLeft") fpGo(FP.i - 1); }
+function fpGo(i) {
+  const F = FP; if (!F) return; clearTimeout(F.tm);
+  if (i >= F.S.length) return fpClose(true); F.i = i = Math.max(0, i);
+  const s = F.S[i], last = i === F.S.length - 1;
+  F.w.innerHTML = `<div class="fp-pop">
+    <div class="fp-top"><div class="fp-bars">${F.S.map((_, j) => `<button type="button" data-fp="${j}" class="${j < i ? "on" : j === i ? "cur" : ""}" aria-label="${j + 1}"><i></i></button>`).join("")}</div><button type="button" class="fp-x" data-fp="x" aria-label="${t("fp_quit")}">×</button></div>
+    <div class="fp-ph" style="--d:${FP_D}ms">${hdPhone(s.d)}</div>
+    <p class="fp-k">${t("fp_n", i + 1, F.S.length)}</p><h2 class="fp-t">${esc(s.t)}</h2>
+    <p class="fp-w"><b>${t("fp_where")}</b>${esc(s.w)}</p>
+    <div class="fp-kw">${s.k.map((k, j) => `<span style="--i:${j}">${esc(k)}</span>`).join("")}</div>
+    <div class="fp-act"><button type="button" class="fp-q" data-fp="x">${t("fp_quit")}</button><button type="button" class="cta fp-n" data-fp="n">${last ? t("fp_go") : t("fp_next")}</button></div></div>`;
+  if (!last) F.tm = setTimeout(() => fpGo(F.i + 1), FP_D); // la dernière étape attend « C'est parti ! »
+}
+function fpClose(done) {
+  if (!FP) return; clearTimeout(FP.tm); FP.w.remove(); FP = null; lockScroll(false); document.removeEventListener("keydown", fpKey);
+  if (done) toast(t("ob_ready"));
 }
 function renderHelp() {
   const W = CFG.weights || DEF.weights, tw = RARS.reduce((s, r) => s + (W[r] || 0) * ALL.filter(c => c.r === r).length, 0) || 1;
   const odds = RARS.map(r => { const n = ALL.filter(c => c.r === r).length; return `<div class="odd r-${r}"><span class="dot"></span><b>${RL(r)}</b><small>${t("rar_desc_" + r)}</small><em>${n ? (n * (W[r] || 0) / tw * 100).toFixed(1).replace(".", LANG === "en" ? "." : ",") + " %" : "—"}</em></div>`; }).join("");
   $("#view").innerHTML = `<div class="help-h">${pageHead(t("tab_help"), t("help_intro"))}${mascot("detective", "m-help")}</div>
+    <button type="button" class="fp-btn" data-fpopen><span class="fp-play">${ic("star")}</span><span><b>${t("fp_btn")}</b><small>${t("fp_btn_s")}</small></span><i aria-hidden="true">›</i></button>
     <div class="help">${t("help_html", { ...CFG, admin: isAdmin() })}
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
