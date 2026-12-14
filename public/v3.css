@@ -1477,7 +1477,7 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .fp-bars button { flex: 1; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
 .fp-bars i { display: block; width: 100%; height: 5px; border-radius: 5px; background: #e2e3e8; overflow: hidden; position: relative; }
 .fp-bars .on i { background: #000; }
-.fp-bars .cur i::after { content: ""; position: absolute; inset: 0; background: #000; transform-origin: left; animation: fpBar 7s linear both; }
+.fp-bars .cur i { background: #000; }
 @keyframes fpBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .fp-x { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 2px solid #000; background: #fff; font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; color: #000; }
 .fp-ph { animation: fpIn .45s cubic-bezier(.3,1.4,.5,1) both; }

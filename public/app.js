@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.23 · 14/12/2026";
+const VERSION = "V4.24 · 14/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2392,7 +2392,7 @@ function hdPhone(d) {
     <div class="hx-nav">${bar.map(n => `<span class="${n === "pack" ? "fab" : ""}">${ic(n)}</span>`).join("")}</div>
     <span class="hx-f"></span></div><small class="hx-cap">${t("hd_tap")}</small></div>`;
 }
-/* ═════════ PREMIERS PAS : 5 étapes animées (où trouver + principe en 3 mots), ~4,5 s chacune ═════════ */
+/* ═════════ PREMIERS PAS : 5 étapes animées (où trouver + principe en 3 mots) ; l'animation tourne en boucle, on avance à la main ═════════ */
 const FP_D = 7000;
 const fpSteps = () => [
   { d: { a: "fab", l2: HDS.pack(), b: "pack", l3: HDS.fan() } },
@@ -2423,7 +2423,6 @@ function fpGo(i) {
     <p class="fp-w"><b>${t("fp_where")}</b>${esc(s.w)}</p>
     <div class="fp-kw">${s.k.map((k, j) => `<span style="--i:${j}">${esc(k)}</span>`).join("")}</div>
     <div class="fp-act"><button type="button" class="fp-q" data-fp="x">${t("fp_quit")}</button><button type="button" class="cta fp-n" data-fp="n">${last ? t("fp_go") : t("fp_next")}</button></div></div>`;
-  if (!last) F.tm = setTimeout(() => fpGo(F.i + 1), FP_D); // la dernière étape attend « C'est parti ! »
 }
 function fpClose(done) {
   if (!FP) return; clearTimeout(FP.tm); FP.w.remove(); FP = null; lockScroll(false); document.removeEventListener("keydown", fpKey);
