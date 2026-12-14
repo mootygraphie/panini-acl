@@ -2358,6 +2358,7 @@ const HDS = {
     <div class="hx-dl"><span><small>${t("tr_in_s")}</small>${hdMini("sm")}</span><span><small>${t("tr_out_s")}</small>${hdMini("sm")}</span></div><div class="hx-da"><i class="g">${t("tr_edit")}</i><i class="k">${t("tr_propose")}</i></div></div>`,
   tsent: () => `${HDS.trades()}<span class="hx-toast">${ic("check")}${esc(t("tr_sent_ok", "BM"))}</span>`,
   pack: () => `<div class="hx-dim k"></div><div class="hx-pack"><em>ACL</em></div>`,
+  sig: () => `<div class="hx-dim k"></div><div class="hx-sig"><span class="hx-sc"><em>ACL</em><b>BM</b><svg viewBox="0 0 60 30" aria-hidden="true"><path pathLength="1" d="M4 22c6-14 10-16 11-10s-3 10 1 8 7-14 10-12-2 12 2 11 6-9 9-8 0 8 4 7 6-5 9-6l6-1"/></svg></span><i class="hx-sok">✍ ${esc(t("sig_done"))}</i></div>`,
   qr: () => `${hdTitle(t("meet_t"))}<div class="hx-qr"><i></i></div><div class="hx-mg">${[1, 0, 0].map(o => `<i class="${o ? "on" : ""}"></i>`).join("")}<b>1/3</b></div><span class="hx-scan">${ic("qr")}${esc(t("fp_scan"))}</span>`,
   fan: () => `<div class="hx-dim k"></div><div class="hx-fan">${hdMini("a")}${hdMini("b")}${hdMini("c")}</div>`,
   acc: kind => `${hdTitle(t("tab_account"))}<div class="hx-acc">${hdMini("sm")}<span class="hx-col">${hdLn(60, "k")}${hdLn(40)}</span></div>
@@ -2392,12 +2393,12 @@ function hdPhone(d) {
     <span class="hx-f"></span></div><small class="hx-cap">${t("hd_tap")}</small></div>`;
 }
 /* ═════════ PREMIERS PAS : 5 étapes animées (où trouver + principe en 3 mots), ~4,5 s chacune ═════════ */
-const FP_D = 4500;
+const FP_D = 7000;
 const fpSteps = () => [
   { d: { a: "fab", l2: HDS.pack(), b: "pack", l3: HDS.fan() } },
   { d: { a: "album", l2: HDS.grid(), b: "card0", l3: HDS.grid() + HDS.big() } },
   { d: { a: "quiz", l2: HDS.qlist(), b: "row0", l3: HDS.qlist() + HDS.qplay() } },
-  { d: { a: "qr", qr: 1, l2: HDS.qr(), b: "qrb", l3: HDS.fan() } },
+  { d: { a: "qr", qr: 1, l2: HDS.qr(), b: "qrb", l3: HDS.sig() } },
   { d: { a: "trade", l2: HDS.trades(), b: "prop", l3: HDS.tsent() } }
 ].map((x, i) => ({ ...x, ...t("fp_s")[i] }));
 let FP = null;
