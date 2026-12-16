@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.27 · 16/12/2026";
+const VERSION = "V4.28 · 16/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -224,7 +224,7 @@ const byLast = (a, b) => lnOf(a).localeCompare(lnOf(b), "fr", { sensitivity: "ba
 // Catégories : une personne peut être dans 2 ou 3 sections (sec = principale, sec2/sec3 = en plus)
 const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]))];
 function build() {
-  SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => String(loc(a.name) || a.id).localeCompare(String(loc(b.name) || b.id), LANG, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id)); // sections A→Z partout (album compris)
+  SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id)); // ordre de l'album : glisser-déposer dans Admin > Sections
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   const mapC = ([id, c]) => ({ ...c, ph: phVis(c), k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
   const base = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec] && !isBonus(c)).map(mapC)
@@ -337,7 +337,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -1506,7 +1506,7 @@ function showCarousel(cards, isNew) {
 }
 
 /* ═════════ ALBUM (livre à pages qui tournent, repris de Happy Monday) ═════════ */
-const secAZ = () => SECLIST; // SECLIST est déjà trié A→Z
+const secAZ = () => SECLIST.slice().sort((a, b) => String(loc(a.name) || a.id).localeCompare(String(loc(b.name) || b.id), LANG, { sensitivity: "base", numeric: true })); // sections triées A→Z (menus de choix de l'admin)
 const visSecs = () => SECLIST.filter(s => s.items && s.items.length); // un service vide n'apparaît pas
 const per = () => single() ? 4 : 6;
 let PAGES = [], pg = 0, turning = false, hideNew = false, COVER = null, PASTED = new Set();
@@ -2750,9 +2750,30 @@ function resizeImage(file, max, png) {
 }
 function adSecs() {
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_secs")}</h3><button class="cta small" data-ads="new">${ic("plus")}${t("ad_new_sec")}</button></div>
-    <p class="hint left">${t("ad_secs_hint")}</p>
-    <div class="tbl">${secAZ().map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${s.cnt === false ? `<em class="nc">${t("ad_sec_nc")}</em> · ` : ""}${t("fam_" + (s.fam || "e"))} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
+    <p class="hint left">${t("ad_secs_hint")} ${t("ad_sec_dd_hint")}</p>
+    <div class="tbl sec-dd">${SECLIST.map(s => `<div class="tr-u sec-row" data-sid="${esc(s.id)}"><button type="button" class="sec-grip" aria-label="${t("ad_sec_drag")}">${ic("grip")}</button><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${s.cnt === false ? `<em class="nc">${t("ad_sec_nc")}</em> · ` : ""}${t("fam_" + (s.fam || "e"))} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
 }
+/* glisser-déposer des sections (souris et doigt) : la nouvelle position devient l'ordre de l'album */
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest && e.target.closest(".sec-grip"); if (!g) return;
+  const row = g.closest(".sec-row"), box = row.parentElement; e.preventDefault();
+  row.classList.add("drag"); box.classList.add("dragging"); // écoute sur document : déplacer la ligne dans le DOM ferait perdre la capture
+  const move = ev => {
+    const y = ev.clientY, rows = [...box.querySelectorAll(".sec-row")].filter(r => r !== row);
+    const next = rows.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+    if (next) { if (row.nextElementSibling !== next) box.insertBefore(row, next); } else if (box.lastElementChild !== row) box.appendChild(row);
+    if (y < 70) scrollBy(0, -12); else if (y > innerHeight - 90) scrollBy(0, 12);
+  };
+  const up = async () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    row.classList.remove("drag"); box.classList.remove("dragging");
+    const ids = [...box.querySelectorAll(".sec-row")].map(r => r.dataset.sid), upd = {};
+    ids.forEach((id, i) => { if ((SECS[id] || {}).ord !== i + 1) upd[`sections/${id}/ord`] = i + 1; });
+    if (!Object.keys(upd).length) return;
+    try { await db.ref().update(upd); toast(t("ad_sec_moved")); } catch (er) { toast(t("err_generic")); renderAdmin(); }
+  };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+});
 function adSecSheet(id) {
   const s = id ? SECS[id] : { fam: "e", ord: SECLIST.length + 1, ic: "", col: "#FCD900", name: {}, sub: {} };
   openSheet(`<form id="f-sec" class="form"><h3>${id ? esc(loc(s.name)) : t("ad_new_sec")}</h3>

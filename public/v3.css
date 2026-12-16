@@ -1532,3 +1532,10 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 .inst-qr { flex: none; width: 96px; height: 96px; background: #fff; border: 2px solid #000; border-radius: 10px; padding: 4px; }
 .inst-qr svg { width: 100%; height: 100%; display: block; }
 @media (prefers-reduced-motion: reduce) { .inst-st li { animation: none; } }
+/* Admin > Sections : glisser-déposer pour l'ordre de l'album */
+#app .sec-dd .sec-row { grid-template-columns: 34px 40px 1fr auto; transition: box-shadow .15s, transform .15s; }
+#app .sec-grip { width: 34px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: grab; touch-action: none; opacity: .55; padding: 0; }
+#app .sec-grip .ico { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+#app .sec-dd.dragging { user-select: none; -webkit-user-select: none; }
+#app .sec-dd .sec-row.drag { position: relative; z-index: 2; background: #FCD900; color: #000; box-shadow: 0 6px 0 #000; transform: scale(1.02); }
+#app .sec-dd .sec-row.drag .sec-grip { cursor: grabbing; opacity: 1; }
