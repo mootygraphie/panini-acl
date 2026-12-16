@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.24 · 14/12/2026";
+const VERSION = "V4.25 · 16/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -337,7 +337,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -587,6 +587,7 @@ function renderChrome() {
     <button role="menuitem" data-go="rank">${ic("rank")}${t("tab_rank")}</button>
     <button role="menuitem" data-go="ach">${ic("ach")}${t("tab_ach")}</button>
     <button role="menuitem" data-go="help">${ic("help")}${t("tab_help")}</button>
+    ${isApp() ? "" : `<button role="menuitem" data-install>${ic("dl")}${t("inst_btn")}</button>`}
     ${isAdmin() ? `<button role="menuitem" data-go="admin">${ic("tools")}${t("tab_admin")}</button>` : ""}
     ${themeSwitch()}
     ${pushSwitch()}
@@ -2011,6 +2012,32 @@ async function refreshPush() { // garde le jeton à jour à chaque ouverture
   try { const tk = await pushToken(); if (tk) await db.ref(`push/${UID}/${tokKey(tk)}`).update({ t: tk, at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
 }
 /* écran « active les notifications » : seulement dans l'appli installée, si on n'a encore ni accepté ni refusé, au plus une fois par semaine */
+/* « Télécharger l'app » (menu) : marche à suivre selon le téléphone ; sur Android/Chrome, installation directe quand le navigateur le propose */
+let BIP = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); BIP = e; if ($("#inst")) instShow(); });
+addEventListener("appinstalled", () => { BIP = null; if ($("#inst")) closeSheet(); toast(t("inst_ok")); });
+const devOS = () => { const u = navigator.userAgent || ""; return /iPad|iPhone|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "ios" : /Android/i.test(u) ? "and" : "pc"; };
+const isSafari = () => { const u = navigator.userAgent || ""; return /Safari/.test(u) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(u); };
+let INST_OS = null;
+function instShow(os) {
+  const me = devOS(); INST_OS = os || INST_OS || (me === "pc" ? "ios" : me);
+  const o = INST_OS, steps = t("inst_" + o), here = o === me;
+  const qr = me === "pc" && typeof qrcode === "function" ? (() => { try { const q = qrcode(0, "M"); q.addData(location.origin + location.pathname); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return ""; } })() : "";
+  openSheet(`<div class="inst" id="inst"><span class="inst-ic">${ic("dl")}</span><h3>${t("inst_t")}</h3><p class="inst-why">${t("inst_why")}</p>
+    <div class="seg two inst-seg" role="tablist">${[["ios", "iPhone / iPad"], ["and", "Android"]].map(([k, l]) => `<button role="tab" data-inst="${k}" aria-selected="${o === k}">${l}</button>`).join("")}</div>
+    ${o === "and" && here && BIP ? `<button class="cta inst-go" data-inst="go">${ic("dl")}${t("inst_go")}</button><p class="inst-or">${t("inst_or")}</p>` : ""}
+    ${o === "ios" && here && !isSafari() ? `<p class="inst-warn">${t("inst_safari")}</p>` : ""}
+    <ol class="inst-st">${steps.map((x, i) => `<li style="--i:${i}"><b>${i + 1}</b><span>${x}</span></li>`).join("")}</ol>
+    ${me === "pc" ? `<div class="inst-pc">${qr ? `<div class="inst-qr">${qr}</div>` : ""}<p>${t("inst_pc")}</p></div>` : ""}
+    <button class="cta ghost" data-sheet-close>${t("ax_close")}</button></div>`);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-install], [data-inst]"); if (!b) return;
+  if (b.hasAttribute("data-install")) { const m = $("#me-menu"); if (m) m.hidden = true; INST_OS = null; instShow(); if (devOS() === "pc" && typeof qrcode !== "function") loadLib("vendor/qrcode.js", "qrcode").then(() => { if ($("#inst")) instShow(); }).catch(() => {}); return; }
+  const k = b.dataset.inst;
+  if (k !== "go") return instShow(k);
+  if (!BIP) return; const ev = BIP; BIP = null; ev.prompt(); try { await ev.userChoice; } catch (er) {} instShow();
+});
 const isApp = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
 /* écran d'autorisations (1re connexion, puis tous les 7 jours tant qu'il manque quelque chose) : notifications + position */
 const geoState = async () => { try { if (!navigator.geolocation) return "denied"; if (navigator.permissions && navigator.permissions.query) return (await navigator.permissions.query({ name: "geolocation" })).state; } catch (e) {} try { return localStorage.getItem("acl_geo") === "1" ? "granted" : "prompt"; } catch (e) { return "prompt"; } };

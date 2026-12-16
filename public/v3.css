@@ -1513,3 +1513,22 @@ details.annd.scr .annd-l { max-height: 432px; overflow-y: auto; overscroll-behav
 @keyframes hxSig { 0%, 58% { stroke-dashoffset: 1; } 80%, 100% { stroke-dashoffset: 0; } }
 #app .hx-sok { background: #FCD900; color: #000; font-style: normal; font-weight: 900; font-size: 9px; padding: 3px 8px; border-radius: 99px; border: 1.5px solid #000; animation: hxSok var(--d) infinite; }
 @keyframes hxSok { 0%, 78% { opacity: 0; transform: scale(.6); } 86%, 100% { opacity: 1; transform: none; } }
+/* « Télécharger l'app » : marche à suivre iPhone / Android */
+.inst { display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 12px; }
+.inst-ic { align-self: center; width: 56px; height: 56px; border-radius: 16px; background: #FCD900; border: 2.5px solid #000; box-shadow: 0 3px 0 #000; display: grid; place-items: center; color: #000; }
+.inst-ic .ico { width: 28px; height: 28px; }
+.inst h3 { margin: 4px 0 0; font-size: 26px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.01em; }
+.inst-why { margin: 0; font-size: 15px; opacity: .8; }
+#app .inst-seg { display: grid; grid-template-columns: 1fr 1fr; }
+.inst-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.inst-or { margin: -4px 0 0; font-size: 13px; opacity: .6; }
+.inst-warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FFF4B8; border: 2px solid #000; font-size: 14px; text-align: left; }
+.inst-st { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.inst-st li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid #000; border-radius: 14px; background: #fff; color: #000; font-size: 15px; line-height: 1.35; animation: fpUp .35s calc(var(--i) * .12s) ease both; }
+.inst-st li > b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; font-weight: 900; }
+.inst-k { width: 18px; height: 18px; vertical-align: -3px; display: inline-block; padding: 2px; border: 1.5px solid currentColor; border-radius: 6px; box-sizing: content-box; }
+.inst-pc { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14px; }
+.inst-pc p { margin: 0; }
+.inst-qr { flex: none; width: 96px; height: 96px; background: #fff; border: 2px solid #000; border-radius: 10px; padding: 4px; }
+.inst-qr svg { width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .inst-st li { animation: none; } }
