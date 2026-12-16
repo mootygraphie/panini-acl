@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.26 · 16/12/2026";
+const VERSION = "V4.27 · 16/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -224,7 +224,7 @@ const byLast = (a, b) => lnOf(a).localeCompare(lnOf(b), "fr", { sensitivity: "ba
 // Catégories : une personne peut être dans 2 ou 3 sections (sec = principale, sec2/sec3 = en plus)
 const secsOf = c => [...new Set([c.sec, c.sec2, c.sec3].filter(x => x && SECS[x]))];
 function build() {
-  SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.id.localeCompare(b.id));
+  SECLIST = Object.entries(SECS).map(([id, s]) => ({ id, ...s })).sort((a, b) => String(loc(a.name) || a.id).localeCompare(String(loc(b.name) || b.id), LANG, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id)); // sections A→Z partout (album compris)
   const order = Object.fromEntries(SECLIST.map((s, i) => [s.id, i]));
   const mapC = ([id, c]) => ({ ...c, ph: phVis(c), k: id, n: (c.fam || (SECS[c.sec] || {}).fam || "e") === "e" ? (c.ln ? fullName(c.fn, c.ln) : normName(c.name || "?")) : (c.name || "?"), role: (c.fam || (SECS[c.sec] || {}).fam) === "v" ? "" : loc(c.role), fam: c.fam || (SECS[c.sec] || {}).fam || "e", col: (SECS[c.sec] || {}).col || "#FCD900" });
   const base = Object.entries(CARDS).filter(([, c]) => c && c.active !== false && c.r && SECS[c.sec] && !isBonus(c)).map(mapC)
@@ -1506,7 +1506,7 @@ function showCarousel(cards, isNew) {
 }
 
 /* ═════════ ALBUM (livre à pages qui tournent, repris de Happy Monday) ═════════ */
-const secAZ = () => SECLIST.slice().sort((a, b) => String(loc(a.name) || a.id).localeCompare(String(loc(b.name) || b.id), LANG, { sensitivity: "base", numeric: true })); // sections triées A→Z (listes et menus de l'admin)
+const secAZ = () => SECLIST; // SECLIST est déjà trié A→Z
 const visSecs = () => SECLIST.filter(s => s.items && s.items.length); // un service vide n'apparaît pas
 const per = () => single() ? 4 : 6;
 let PAGES = [], pg = 0, turning = false, hideNew = false, COVER = null, PASTED = new Set();
@@ -2751,7 +2751,7 @@ function resizeImage(file, max, png) {
 function adSecs() {
   $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_secs")}</h3><button class="cta small" data-ads="new">${ic("plus")}${t("ad_new_sec")}</button></div>
     <p class="hint left">${t("ad_secs_hint")}</p>
-    <div class="tbl">${secAZ().map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${s.cnt === false ? `<em class="nc">${t("ad_sec_nc")}</em> · ` : ""}${t("fam_" + (s.fam || "e"))} · ${t("ad_order")} ${s.ord || 0} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
+    <div class="tbl">${secAZ().map(s => `<div class="tr-u"><span class="vt-av" style="background:${esc(s.col)};color:#111">${ic(famIc(s.fam))}</span><span class="u-n"><b>${esc(loc(s.name))}</b><small>${s.cnt === false ? `<em class="nc">${t("ad_sec_nc")}</em> · ` : ""}${t("fam_" + (s.fam || "e"))} · ${(s.items || []).length} ${t("cards_n")}</small></span><span class="u-a"><button class="mini-btn" data-ads="edit" data-id="${esc(s.id)}">${t("edit")}</button></span></div>`).join("")}</div></div>`;
 }
 function adSecSheet(id) {
   const s = id ? SECS[id] : { fam: "e", ord: SECLIST.length + 1, ic: "", col: "#FCD900", name: {}, sub: {} };
@@ -2760,7 +2760,7 @@ function adSecSheet(id) {
     <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_sec_name")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="name_${l}" maxlength="40" value="${esc(trv(s.name, l))}"${l === "fr" ? " required" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
     <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_sec_sub")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="sub_${l}" maxlength="80" value="${esc(trv(s.sub, l))}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
     <label class="chk"><input type="checkbox" name="cnt"${s.cnt !== false ? " checked" : ""}> ${t("ad_sec_cnt")}</label><small class="hint left">${t("ad_sec_cnt_h")}</small>
-    <div class="row"><label>${t("ad_icon")}<input name="ic" maxlength="4" value="${esc(s.ic || "")}"></label><label>${t("ad_color")}<input name="col" type="color" value="${esc(s.col || "#8fd3ff")}"></label><label>${t("ad_order")}<input name="ord" type="number" value="${esc(s.ord || 0)}"></label></div>
+    <div class="row"><label>${t("ad_icon")}<input name="ic" maxlength="4" value="${esc(s.ic || "")}"></label><label>${t("ad_color")}<input name="col" type="color" value="${esc(s.col || "#8fd3ff")}"></label><input name="ord" type="hidden" value="${esc(s.ord || 0)}"></div>
     <div class="row"><button class="cta">${t("save")}</button>${id ? `<button type="button" class="cta danger" id="sec-del">${ic("trash")}${t("delete")}</button>` : ""}</div></form>`);
   const f = $("#f-sec");
   f.addEventListener("submit", async e => {
