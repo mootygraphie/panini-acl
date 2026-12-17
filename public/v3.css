@@ -2112,3 +2112,22 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 }
 #app .rk-t3-v .rk-u { display: block; font-size: 10px; font-weight: 700; opacity: .65; text-align: right; }
 #app .rk-pd-v .rk-u { display: none; }
+
+/* ═══ V4.42 · accueil : podium plus compact ═══ */
+#app .htop .rk-pod { gap: 6px; margin: 0 auto 4px; }
+#app .htop .rk-pd-av { width: 40px; height: 40px; font-size: 13px; margin-bottom: 0; }
+#app .htop .rk-pd.p1 .rk-pd-av { width: 50px; height: 50px; font-size: 15px; }
+#app .htop .rk-pd-av .ico { width: 20px; height: 20px; }
+#app .htop .rk-pd-av i { width: 18px; height: 18px; font-size: 10px; line-height: 14px; right: -3px; bottom: -3px; }
+#app .htop .rk-pd .rk-pd-bar { min-height: 0; padding: 8px 4px 8px; margin-top: 7px; gap: 0; }
+#app .htop .rk-pd.p2 .rk-pd-bar { padding-top: 12px; }
+#app .htop .rk-pd.p1 .rk-pd-bar { min-height: 0; padding: 16px 4px 12px; }
+#app .htop .rk-pd-bar b { font-size: 13px; }
+#app .htop .rk-pd.p1 .rk-pd-bar b { font-size: 15px; }
+#app .htop .rk-pd-v { font-size: 14px; margin-top: 0; }
+#app .htop .rk-pd.p1 .rk-pd-v { font-size: 16px; }
+#app .htop .rk-tabs { gap: 5px; margin-bottom: 10px; }
+#app .htop .rk-tabs button { min-height: 0; padding: 8px 2px 7px; gap: 3px; border-radius: 13px; font-size: 11px; }
+#app .htop .rk-tabs button .ico { width: 20px; height: 20px; }
+#app .htop .htop-me { margin-top: 6px; }
+#app .rk-pd-bar > * { flex-shrink: 0; }

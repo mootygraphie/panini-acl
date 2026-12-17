@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.41 · 17/12/2026";
+const VERSION = "V4.42 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2126,8 +2126,8 @@ function rankSvcHTML() {
   const nm = x => esc(loc(SECS[x.s].name)), cup = x => wins[x.s] ? `<em class="cup-w">${ic("rank")}${wins[x.s]}</em>` : "";
   const top = B.slice(0, 3).map(x => ({ ...x, me: x.s === mine }));
   const row = (x, i) => `<div class="rk-row svc${x.s === mine ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av cup-av">${ic("people")}</span><span class="rk-n"><b>${nm(x)}${cup(x)}</b><small>${t("cup_mem", x.n)}</small><span class="rk-bar-w" title="${esc(t("cup_sub", x.n, x.pct))}"><span class="rk-bar"><i style="width:${Math.min(100, x.pct)}%"></i></span><em>${x.pct} %</em></span></span><span class="rk-v">+${num1(x.avg)}<small>${t("cup_unit")}</small></span></div>`;
-  return `${B.length ? `${B.length >= 3 ? rkPodium(top, () => ic("people"), x => `${nm(x)}${cup(x)}`, x => `+${num1(x.avg)}<small class="rk-u">${t("cup_unit")}</small>`, x => `${t("cup_mem", x.n)} ${x.pct} %`, 1) : ""}
-    ${B.length > (B.length >= 3 ? 3 : 0) ? `<div class="rk-list">${B.map(row).slice(B.length >= 3 ? 3 : 0).join("")}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}
+  return `${B.length ? `${B.length ? rkPodium(top, () => ic("people"), x => `${nm(x)}${cup(x)}`, x => `+${num1(x.avg)}<small class="rk-u">${t("cup_unit")}</small>`, x => `${t("cup_mem", x.n)} ${x.pct} %`, 1) : ""}
+    ${B.length > 3 ? `<div class="rk-list">${B.map(row).slice(3).join("")}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}
     ${mine ? "" : `<p class="hint">${t("cup_none")}</p>`}
     <div class="cup-foot">${lc && SECS[lc.sec] ? `<p class="cup-last2">${ic("rank")}<span>${t("cup_last", `<b>${esc(loc(SECS[lc.sec].name))}</b>`, num1(lc.avg || 0))}</span></p>` : ""}<p class="cup-i2">${t("cup_intro")}</p></div>`;
 }
@@ -2143,7 +2143,7 @@ function renderRank() {
   }[RK];
   const list = L.filter(conf.on).sort(conf.sort), meI = list.findIndex(p => p.u === UID);
   const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av">${rkAv(p)}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
-  const pod = list.length >= 3, top = list.slice(0, 3).map(p => ({ ...p, me: p.u === UID })), rest = list.slice(pod ? 3 : 0, 50);
+  const pod = list.length >= 1, top = list.slice(0, 3).map(p => ({ ...p, me: p.u === UID })), rest = list.slice(pod ? 3 : 0, 50);
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
     ${rankSeg()}
     ${list.length ? `${pod ? rkPodium(top, rkAv, firstName, conf.main, conf.sub, 1) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
