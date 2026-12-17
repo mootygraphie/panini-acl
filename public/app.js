@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.39 · 17/12/2026";
+const VERSION = "V4.40 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1206,15 +1206,14 @@ function rkTop(kind) { // [{ id, name, v }] trié, et l'index de « moi »
     col: [x => x.p.own, (a, b) => (b.p.own || 0) - (a.p.own || 0) || (b.p.lg || 0) - (a.p.lg || 0), x => `${Math.round((x.p.own || 0) / tot * 100)} %`],
     quiz: [x => x.p.qn, (a, b) => (b.p.qp || 0) - (a.p.qp || 0) || ((b.p.qp || 0) / (b.p.qn || 1)) - ((a.p.qp || 0) / (a.p.qn || 1)), x => `${x.p.qp || 0} pt${(x.p.qp || 0) > 1 ? "s" : ""}`] }[kind];
   const S = L.filter(f[0]).sort(f[1]);
-  return { L: S.map(x => ({ id: x.u, name: x.p.p, ini: ini(x.p.p), v: f[2](x) })), me: S.findIndex(x => x.u === UID) };
+  return { L: S.map(x => ({ id: x.u, name: x.p.p, ini: ini(x.p.p), pl: x.p, v: f[2](x) })), me: S.findIndex(x => x.u === UID) };
 }
 function topHTML() {
   const { L, me } = rkTop(HRK), top = L.slice(0, 3), svc = HRK === "svc";
-  const first = n => esc(String(n).split(/\s+/)[0]);
-  const step = (x, i) => !x ? `<div class="pd-s"></div>` : `<div class="pd-s p${i + 1}${i === me ? " me" : ""}"><span class="vt-av pd-av">${svc ? ic("people") : esc(x.ini)}</span><b>${svc ? esc(x.name) : first(x.name)}</b><small>${esc(x.v)}</small><u>${i + 1}</u></div>`;
+  const T = top.map((x, i) => ({ ...x, me: i === me }));
   return `<div class="v3-box htop" id="htop"><div class="v3-row"><b class="v3-h">${t("top_t")}</b><button class="link htop-all" data-rkgo="${HRK}" data-go="rank">${t("top_all")} ›</button></div>
-    <div class="seg four htop-seg" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-hrk="${id}" aria-selected="${HRK === id}">${l}</button>`).join("")}</div>
-    ${top.length ? `<div class="podium">${step(top[1], 1)}${step(top[0], 0)}${step(top[2], 2)}</div>` : `<p class="hint">${t("rk_empty")}</p>`}
+    <div class="rk-tabs four htop-seg" role="tablist">${[["xp", "star", t("rk_xp")], ["col", "album", t("rk_col")], ["quiz", "quiz", t("rk_quiz")], ["svc", "people", t("rk_svc")]].map(([id, icn, l]) => `<button role="tab" data-hrk="${id}" aria-selected="${HRK === id}">${ic(icn)}<span>${l}</span></button>`).join("")}</div>
+    ${top.length ? rkPodium(T, x => svc ? ic("people") : rkAv(x.pl), x => svc ? esc(x.name) : firstName(x.pl), x => esc(svc ? x.v.split(" ")[0] : x.v), svc ? () => t("cup_unit") : null) : `<p class="hint">${t("rk_empty")}</p>`}
     <p class="htop-me">${me >= 0 ? t("top_me", me + 1, esc(L[me].v)) : svc && !(PLAYERS[UID] || {}).sec ? t("cup_none") : t("top_me_none")}</p></div>`;
 }
 function renderHome() {
