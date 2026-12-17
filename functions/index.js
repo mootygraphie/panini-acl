@@ -147,7 +147,7 @@ exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
   const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
-  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && c.fam !== "l" && (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
+  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !isBonus(c)); // jubilés, lieux et cartes événement : jamais dans les paquets (ils se débloquent chacun à leur façon) // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -608,6 +608,19 @@ exports.claimPlace = onCall(async req => {
   await db.ref(`col/${uid}/c/${k}`).transaction(n => { nw = !(n > 0); return (n || 0) + 1; });
   const ctx = await refreshStats(uid);
   return { k, nw, d: Math.round(dist), ach: await checkAch(uid, ctx) };
+});
+
+/* cartes événement sans QR : offertes à chaque joueur qui ouvre l'appli pendant l'événement */
+exports.claimEvent = onCall(async req => {
+  const uid = need(req), today = dayNum();
+  const [allB, events] = await Promise.all([getCardsAll(), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(today), s.val() || {}))]);
+  const E = allB.filter(c => c.ev && !c.evq && c.active !== false && c.r && evOn(events[c.ev], today));
+  if (!E.length) return { got: [] };
+  let got = [];
+  await db.ref(`col/${uid}/c`).transaction(c => { got = []; c = c || {}; E.forEach(x => { if (!(c[x.id] > 0)) { c[x.id] = 1; got.push(x.id); } }); return got.length ? c : undefined; });
+  if (!got.length) return { got };
+  const ctx = await refreshStats(uid);
+  return { got, ach: await checkAch(uid, ctx) };
 });
 
 /* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */

@@ -1695,3 +1695,22 @@ span.trl-uses { cursor: default; }
 #app .qr-btn.qr-live::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 3px solid #FCD900; animation: qrPul 2.4s ease-out infinite; pointer-events: none; }
 @keyframes qrPul { 0% { transform: scale(1); opacity: .95; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #app .qr-btn.qr-live::after { animation: none; } }
+
+/* ═════════ V4.32 : étagère bonus en sous-sections (jubilés, lieux, événements) ═════════ */
+.bonus-sub + .bonus-sub { margin-top: 18px; padding-top: 14px; border-top: 1.5px solid rgba(255,255,255,.15); }
+.bonus-sh2 { display: flex; align-items: center; gap: 10px; }
+.bonus-ic { width: 30px; height: 30px; border-radius: 9px; background: #FCD900; color: #000; display: grid; place-items: center; flex: none; }
+.bonus-ic .ico, .bonus-ic svg { width: 18px; height: 18px; }
+.bonus-sh2 b { flex: 1; font-size: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+.bonus-sh2 em { font-style: normal; font-weight: 900; font-size: 13px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 3px 10px; }
+.bonus-sub .bonus-p { margin: 6px 0 10px; }
+#app .gempty.bk { background: rgba(255,255,255,.06); border: 1.5px dashed rgba(255,255,255,.35); gap: 4px; padding: 6px; text-align: center; }
+#app .gempty.bk span { color: #FCD900; }
+#app .gempty.bk span .ico, #app .gempty.bk span svg { width: 22px; height: 22px; }
+#app .gempty.bk b { color: #fff; font-weight: 800; }
+#app .gempty.bk em { color: rgba(255,255,255,.65); }
+/* Personnes : gris = à faire, jaune = fait ; point vert = connecté il y a moins de 2 min */
+#app .pp-pill.ok, .pp-blk .pp-pill.ok { background: #FCD900; color: #000; }
+#app .pp-pill.warn, .pp-blk .pp-pill.warn { background: #E4E5E9; color: #333; }
+.pp-row .vt-av { position: relative; }
+.pp-live { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #16a34a; border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }

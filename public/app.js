@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.31 · 17/12/2026";
+const VERSION = "V4.32 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -679,7 +679,7 @@ function refresh() { // données reçues
   if (!UID || !$("#view")) return;
   cancelAnimationFrame(_rr);
   _rr = requestAnimationFrame(() => {
-    build(); renderChrome(); maybeOb(); maybeGift(); checkSecDone();
+    build(); renderChrome(); maybeOb(); maybeGift(); maybeEvCards(); checkSecDone();
     if (HOLD) { refreshProg(); return; }
     if (TAB === "album" && (turning || (document.activeElement && document.activeElement.id === "aq"))) return;
     if (TAB === "trades") { const sx = [...document.querySelectorAll(".vt-scroll")].map(x => x.scrollLeft), q = document.activeElement && document.activeElement.id === "vt-msg"; renderTrades(); document.querySelectorAll(".vt-scroll").forEach((x, j) => { x.scrollLeft = sx[j] || 0; }); if (q) { const el = $("#vt-msg"); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (er) {} } } return; }
@@ -703,11 +703,32 @@ function progHTML() {
   return `<div class="vg-prog"><div class="vg-prog-top"><span>${t("my_album")}</span><b>${owned} / ${ALL.length}</b></div><div class="vg-progbar"><i style="width:${ALL.length ? owned / ALL.length * 100 : 0}%"></i></div>
     <div class="vg-prog-r">${RARS.map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => myC()[c.k]).length}/${all.length}</b>${RL(r)}</span>`; }).join("")}</div></div>`;
 }
+/* étagère bonus en 3 sous-sections : jubilés (à la date anniversaire), lieux (sur place), événements (pendant l'événement) */
+const bonusKind = c => { const d = CARDS[c.k] || c; return d.jub ? "jub" : d.ev ? "ev" : "pl"; };
 function bonusShelf() {
   if (!BONUS.length) return "";
-  const C = myC(), mine = BONUS.filter(c => C[c.k]), keys = mine.map(c => c.k).join(",");
-  return `<section class="bonus-sh"><div class="bonus-h"><b>${t("bonus_t")}</b><span>${mine.length ? t("bonus_n", mine.length) : ""}</span></div><p class="bonus-p">${t("bonus_hint")}</p>
-    ${mine.length ? `<div class="ggrid">${mine.map((c, i) => `<button class="gst" data-gk1="${esc(c.k)}" data-gkl="${esc(keys)}" style="--i:${i}">${ownCard(c)}</button>`).join("")}</div>` : `<div class="bonus-empty">${ic("star")}<span>${t("bonus_none")}</span></div>`}</section>`;
+  const C = myC(), mine = BONUS.filter(c => C[c.k]), EV = Object.fromEntries(evAll().map(e => [e.id, e]));
+  const lock = c => { const d = CARDS[c.k] || {}, k = bonusKind(c), e = EV[d.ev];
+    if (k === "ev" && !(e && evOn(e))) return ""; // événement passé ou à venir : carte cachée tant qu'on ne l'a pas
+    const h = k === "jub" ? t("bj_lock", +d.jub) : k === "ev" ? (d.evq ? t("be_lock_q") : t("be_lock")) : t("bp_lock");
+    return `<div class="gempty bk"><span>${ic(k === "jub" ? "cake" : k === "ev" ? "gift" : "pin")}</span><b>${k === "jub" ? t(+d.jub > 1 ? "bj_n" : "bj_1", +d.jub) : esc(name2(c))}</b><em>${h}</em></div>`; };
+  const G = [["jub", "cake", t("bk_jub")], ["pl", "pin", t("bk_pl")], ["ev", "gift", t("bk_ev")]].map(([k, icn, title]) => {
+    const all = BONUS.filter(c => bonusKind(c) === k).sort((a, b) => k === "jub" ? (+(CARDS[a.k] || {}).jub || 0) - (+(CARDS[b.k] || {}).jub || 0) : 0);
+    if (!all.length) return "";
+    const got = all.filter(c => C[c.k]), keys = got.map(c => c.k).join(","), cells = all.map((c, i) => C[c.k] ? `<button class="gst" data-gk1="${esc(c.k)}" data-gkl="${esc(keys)}" style="--i:${i}">${ownCard(c)}</button>` : lock(c)).filter(Boolean);
+    return `<div class="bonus-sub"><div class="bonus-sh2"><span class="bonus-ic">${ic(icn)}</span><b>${title}</b><em>${got.length} / ${k === "ev" ? got.length + all.filter(c => !C[c.k] && lock(c)).length : all.length}</em></div><p class="bonus-p">${t("bk_" + k + "_h")}</p>
+      ${cells.length ? `<div class="ggrid">${cells.join("")}</div>` : `<div class="bonus-empty">${ic(icn)}<span>${t("bk_ev_none")}</span></div>`}</div>`; }).join("");
+  return `<section class="bonus-sh"><div class="bonus-h"><b>${t("bonus_t")}</b><span>${mine.length ? t("bonus_n", mine.length) : ""}</span></div><p class="bonus-p">${t("bonus_hint2")}</p>${G}</section>`;
+}
+/* cartes événement sans QR : réclamées une fois par visite pendant l'événement */
+let EVCL = false;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UID) db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); }); // retour dans l'appli = nouvelle connexion
+function maybeEvCards() {
+  if (EVCL || OB || needOb() || !UID || !LOADED.has("cards") || !LOADED.has("events") || !LOADED.has("col")) return;
+  const C = myC(), EV = Object.fromEntries(evAll().map(e => [e.id, e]));
+  const due = Object.entries(CARDS).filter(([k, c]) => c && c.ev && !c.evq && c.active !== false && c.r && !C[k] && evOn(EV[c.ev]));
+  if (!due.length) return; EVCL = true;
+  call("claimEvent").then(async r => { for (const k of (r && r.got) || []) if (BYK[k]) await legendary(BYK[k], t("be_kick"), t("be_title")); }).catch(() => {});
 }
 function albumFill() {
   const owned = ownedN(), pct = Math.round(owned / (ALL.length || 1) * 100), mine = ACC && ACC.card && BYK[ACC.card] && myC()[ACC.card] ? BYK[ACC.card] : null;
@@ -2616,8 +2637,9 @@ function peopleList() {
   Object.entries(ACCOUNTS).filter(([, a]) => !a.card || !BYK[a.card]).forEach(([u, a]) => P.push({ k: null, n: a.pseudo || a.email, sub: a.email || "", a: { u, ...a }, st: a.lastSeen ? "on" : "off", qz: true, fx: 3, nocard: true }));
   return P.sort((x, y) => (x.nocard - y.nocard) || String(x.n).localeCompare(String(y.n), LANG, { sensitivity: "base" }));
 }
+const ppLive = a => !!(a && a.lastSeen && Date.now() - a.lastSeen < 120000); // point vert : connexion il y a moins de 2 min
 const ppPill = (cls, txt) => `<span class="pp-pill ${cls}">${txt}</span>`;
-const ppAcc = st => st === "on" ? ppPill("ok", t("pp_on")) : st === "off" ? ppPill("", t("pp_off")) : ppPill("warn", t("pp_none"));
+const ppAcc = st => st === "on" ? ppPill("ok", t("pp_on")) : st === "off" ? ppPill("", t("pp_off")) : ppPill("", t("pp_none"));
 function adUsers() {
   const P = peopleList(), n = f => P.filter(p => f === "qz" ? !p.qz : p.st === f && !p.nocard).length;
   const F = [["", t("f_all"), P.length], ["none", t("pp_none"), n("none")], ["off", t("pp_off"), n("off")], ["qz", t("pp_noqz"), n("qz")]];
@@ -2625,7 +2647,7 @@ function adUsers() {
     <input class="vt-search pp-q" id="ad-q" type="search" placeholder="${t("search")}">
     ${fseg(F, PPF, "data-ppf")}
     <div class="pp-rows" id="ad-users">${P.map(p => `<button class="pp-row" ${p.k ? `data-ppk="${esc(p.k)}"` : `data-u="${esc(p.a.u)}" data-au="edit"`} data-st="${p.nocard ? "x" : p.st}" data-qz="${p.qz ? 1 : 0}" data-s="${esc(trNorm(p.n + " " + ((p.a && p.a.email) || "") + " " + ((p.a && p.a.pseudo) || "")))}">
-      <span class="vt-av">${esc(ini(p.n))}</span><span class="pp-t"><b>${esc(p.n)}</b><span class="pp-pills">${p.nocard ? ppPill("", t("pp_nocard")) : ppAcc(p.st)}${p.qz ? "" : ppPill("warn", t("pp_noqz"))}${p.fx >= 3 ? "" : ppPill("", t("pp_facts", p.fx))}</span></span>${ic("chev")}</button>`).join("")}</div></div>`;
+      <span class="vt-av">${esc(ini(p.n))}${ppLive(p.a) ? `<i class="pp-live" title="${t("pp_live")}"></i>` : ""}</span><span class="pp-t"><b>${esc(p.n)}</b><span class="pp-pills">${p.nocard ? ppPill("", t("pp_nocard")) : p.st === "on" ? "" : ppAcc(p.st)}${p.nocard ? "" : ppPill(p.qz ? "ok" : "", p.qz ? t("pp_qz_ok") : t("pp_noqz")) + ppPill(p.fx >= 3 ? "ok" : "", t("pp_facts", Math.min(3, p.fx)))}</span></span>${ic("chev")}</button>`).join("")}</div></div>`;
   const flt = () => { const q = trNorm($("#ad-q").value); document.querySelectorAll("#ad-users .pp-row").forEach(r => { r.hidden = !((!PPF || (PPF === "qz" ? r.dataset.qz === "0" : r.dataset.st === PPF)) && (!q || r.dataset.s.includes(q))); }); };
   $("#ad-q").addEventListener("input", flt);
   $("#ad-body").addEventListener("click", e => {
@@ -2639,7 +2661,7 @@ function personSheet(k) {
   const p = peopleList().find(x => x.k === k); if (!p) return;
   openSheet(`<div class="pp-sh"><div class="pp-sh-h"><span class="vt-av">${esc(ini(p.n))}</span><span><h3>${esc(p.n)}</h3><small>${esc(p.sub)}</small></span></div>
     <h4 class="grp">${t("pp_account")}</h4><div class="pp-blk">${p.a ? `<p>${esc(p.a.email || "")} ${ppAcc(p.st)}</p><button class="cta small ghost" data-u="${esc(p.a.u)}" data-au="edit">${ic("user")}${t("pp_manage")}</button>` : `<p>${t("pp_none_p")}</p><button class="cta small" data-ppinv="${esc(k)}">${ic("mail")}${t("pp_invite")}</button>`}</div>
-    <h4 class="grp">${t("pp_card")}</h4><div class="pp-blk"><p>${ppPill(p.qz ? "ok" : "warn", p.qz ? t("pp_qz_ok") : t("pp_noqz"))} ${ppPill(p.fx >= 3 ? "ok" : "", t("pp_facts", Math.min(3, p.fx)))}</p><button class="cta small" data-ppcard="${esc(k)}">${ic("pen")}${t("pp_edit_card")}</button></div></div>`);
+    <h4 class="grp">${t("pp_card")}</h4><div class="pp-blk"><p>${ppPill(p.qz ? "ok" : "", p.qz ? t("pp_qz_ok") : t("pp_noqz"))} ${ppPill(p.fx >= 3 ? "ok" : "", t("pp_facts", Math.min(3, p.fx)))}</p><button class="cta small" data-ppcard="${esc(k)}">${ic("pen")}${t("pp_edit_card")}</button></div></div>`);
   $("#sheet-in").addEventListener("click", e => { const i = e.target.closest("[data-ppinv]"); if (i) { newUserSheet(i.dataset.ppinv); return; } const c = e.target.closest("[data-ppcard]"); if (c) { closeSheet(); adCardSheet(c.dataset.ppcard); } });
 }
 function adUserSheet(u) {
@@ -3153,10 +3175,10 @@ auth.onAuthStateChanged(async u => {
   REFS.forEach(r => r.ref.off("value", r.cb)); REFS.length = 0; LOADED = new Set();
   USER = u; UID = u ? u.uid : null; DRAWN = null;
   if (OB) { OB.w.remove(); OB = null; lockScroll(false); }
-  ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; WEEK = null; WEEK_ASKED = 0; MEVT_AT = 0; meetClose(); COVER = null; GOLD = null; CUP = {}; EVENTS = {}; DQ = null; DQ_BUSY = 0; SECQ = [];
+  ALLCOL = {}; SIGS = {}; PLAYERS = {}; TRADES = {}; MSGS = {}; QS = {}; ACHS = {}; ALLACH = {}; ACCOUNTS = {}; ACC = null; WEEK = null; WEEK_ASKED = 0; MEVT_AT = 0; meetClose(); COVER = null; GOLD = null; CUP = {}; EVENTS = {}; EVCL = false; DQ = null; DQ_BUSY = 0; SECQ = [];
   if (!u) { renderLogin(); return; }
   SINCE = Date.now();
-  db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit
+  db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); // marque le compte comme inscrit (+ point vert « connecté » 2 min dans la liste des admins)
   TAB = "home";
   db.ref(".info/serverTimeOffset").on("value", s => { OFFSET = s.val() || 0; });
   watch("acc", `accounts/${UID}`, v => {
