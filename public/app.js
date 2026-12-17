@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.33 · 17/12/2026";
+const VERSION = "V4.34 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -345,7 +345,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', send: '<path d="M4 12 20 4l-6 16-3-7-7-1z"/>', camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -1860,44 +1860,47 @@ function trDeal(u) {
   return { u, get, give, nr: r.length, ng: g.length };
 }
 const trHd = (dir, sub, n) => `<div class="vt-hd ${dir}"><b>${dir === "in" ? "↓ " + t("tr_in") : "↑ " + t("tr_out")}</b><small>${sub}</small>${n != null ? `<em>${n}</em>` : ""}</div>`;
+const TR_DEALS = 10;
+const txSide = (dir, html) => `<div class="tx-side ${dir}"><small>${t(dir === "in" ? "tx_in" : "tx_out")}</small>${html}</div>`;
+const txArr = (big, icn) => `<span class="tx-arr${big ? " big" : ""}">${ic(icn || "trade")}</span>`;
 function trSwapHTML() {
   const all = trPartners();
   if (!TR.partner) {
     if (!all.length) return `<div class="empty with-m"><span>${t("tr_nobody")}</span></div>`;
-    const deals = all.map(trDeal).filter(Boolean).sort((a, b) => Math.min(b.nr, b.ng) - Math.min(a.nr, a.ng) || RANKN[BYK[b.get].r] - RANKN[BYK[a.get].r] || b.nr - a.nr).slice(0, 5);
-    const giv = all.filter(u => !trGet(u).length && trGive(u).length).sort((a, b) => trGive(b).length - trGive(a).length).slice(0, 5);
-    const deal = x => `<div class="vt-deal"><div class="vt-who">${trAv(x.u)}<span><b>${esc(pseudo(x.u))}</b><small>${t("tr_deal_sub", x.nr, x.ng)}</small></span></div>
-      <div class="vt-dl"><div class="vt-dside">${trHd("in", t("tr_in_s"))}${trMini(x.get)}</div><div class="vt-dside">${trHd("out", t("tr_out_s"))}${trMini(x.give)}</div></div>
-      <div class="vt-acts"><button class="vt-btn ghost" data-vt="partner" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${t("tr_edit")}</button><button class="vt-btn" data-vt="quick" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${t("tr_propose")}</button></div></div>`;
-    return (deals.length ? `<div class="vt-sub">${ic("trade")}${t("tr_deals")}</div>${deals.map(deal).join("")}` : `<p class="vt-intro">${t("tr_no_deal")}</p>`)
-      + (giv.length ? `<div class="vt-sub">${ic("gift")}${t("tr_gift_sugg")}</div><p class="vt-intro">${t("tr_gift_sugg_p")}</p>${giv.map(u => `<button class="vt-pl" data-vt="partner" data-n="${esc(u)}">${trAv(u)}<span><b>${esc(pseudo(u))}</b><small>${t("tr_gift_row", trGive(u).length)}</small></span><span class="vt-give">${ic("gift")}${t("tr_offer")}</span></button>`).join("")}` : "");
+    const deals = all.map(trDeal).filter(Boolean).sort((a, b) => Math.min(b.nr, b.ng) - Math.min(a.nr, a.ng) || RANKN[BYK[b.get].r] - RANKN[BYK[a.get].r] || b.nr - a.nr).slice(0, TR_DEALS);
+    const giv = all.filter(u => !trGet(u).length && trGive(u).length).sort((a, b) => trGive(b).length - trGive(a).length).slice(0, 10);
+    const deal = x => `<div class="tx-deal"><div class="tx-dh">${trAv(x.u)}<span><b>${esc(pseudo(x.u))}</b><small>${t("tr_deal_sub", x.nr, x.ng)}</small></span></div>
+      <div class="tx-swap">${txSide("in", trMini(x.get))}${txArr()}${txSide("out", trMini(x.give))}
+      <div class="tx-acts"><button class="tx-btn" data-vt="quick" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${ic("send")}${t("tr_propose")}</button><button class="tx-btn g" data-vt="partner" data-n="${esc(x.u)}" data-w="${esc(x.get)}" data-g="${esc(x.give)}">${ic("pen")}${t("tr_edit")}</button></div></div></div>`;
+    return (deals.length ? `<h4 class="tx-h">${ic("trade")}${t("tr_deals")}</h4><div class="tx-deals">${deals.map(deal).join("")}</div>` : `<p class="vt-intro">${t("tr_no_deal")}</p>`)
+      + (giv.length ? `<h4 class="tx-h">${ic("gift")}${t("tr_gift_sugg")}</h4><p class="tx-p">${t("tr_gift_sugg_p")}</p><div class="tx-gifts">${giv.map(u => `<div class="tx-gf">${trAv(u)}<b>${esc(pseudo(u))}</b><small>${t("tx_miss", trGive(u).length)}</small><button class="tx-btn sm" data-vt="partner" data-n="${esc(u)}">${ic("gift")}${t("tr_offer")}</button></div>`).join("")}</div>` : "");
   }
   const u = TR.partner, MAX = CFG.tradeMax || 3;
   const g = trGive(u), r = trGet(u);
   TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
-  const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${cardHTML(BYK[k])}<span class="cnt">${(w => t("tr_dbl", avail(w, k)))(side === "g" ? UID : u)}</span></button>`;
+  const opt = (k, sel, side) => `<button class="tx-opt" data-vt="tog" data-side="${side}" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}"><span class="tx-ck">${ic("check")}</span><div class="tx-c">${cardHTML(BYK[k])}</div><small>${(w => t("tr_dbl", avail(w, k)))(side === "g" ? UID : u)}</small></button>`;
+  const mini = sel => sel.length ? sel.map(k => `<span class="tx-mc">${cardHTML(BYK[k])}</span>`).join("") : `<span class="tx-none">—</span>`;
   const gift = TR.gSel.length && !TR.rSel.length;
-  const btn = !TR.gSel.length ? `<button class="vt-btn" disabled>${t("tr_pick_one")}</button>`
-    : gift ? `<button class="vt-btn" data-vt="send">${ic("gift")}${t("tr_gift_btn", TR.gSel.length, pseudo(u))}</button>` : `<button class="vt-btn" data-vt="send">${t("tr_send_n", TR.rSel.length, TR.gSel.length)}</button>`;
-  return `<div class="vt-partner">${trAv(u)}<span><b>${esc(t("tr_with", pseudo(u)))}</b><small>${t("tr_partner_info", ownedOf(u), ALL.length, dupsOf(u).reduce((a, k) => a + avail(u, k), 0))}</small></span><button class="x" data-vt="clear" aria-label="×">✕</button></div>
-    <div class="vt-blk">${trHd("in", t("tr_in_s"), `${TR.rSel.length} / ${MAX}`)}
-    ${r.length ? `<div class="vt-scroll">${r.map(k => opt(k, TR.rSel, "r")).join("")}</div>` : `<div class="vt-none">${t("tr_none_get", pseudo(u))}</div>`}</div>
-    <div class="vt-blk">${trHd("out", t("tr_out_s"), `${TR.gSel.length} / ${MAX}`)}
-    ${g.length ? `<div class="vt-scroll">${g.map(k => opt(k, TR.gSel, "g")).join("")}</div>` : `<div class="vt-none">${t("tr_none_give")}</div>`}</div>
-    <label class="vt-msg"><span>${ic("pen")}${t("tr_msg")}</span><textarea id="vt-msg" rows="2" maxlength="120" placeholder="${esc(t("tr_msg_ph"))}">${esc(TR.msg)}</textarea><small id="vt-msg-n">${TR.msg.length} / 120</small></label>
-    <div class="vt-sum"><p>${TR.gSel.length ? t("tr_sum", TR.gSel.length, TR.rSel.length, gift, Math.round(ttl() / 864e5)) : t("tr_tap")}</p>${btn}</div>`;
+  const btn = `<button class="tx-btn big" data-vt="send"${TR.gSel.length ? "" : " disabled"}>${gift ? ic("gift") + t("tx_give_btn") : ic("send") + t("tx_send")}</button>`;
+  return `<div class="tx-ph">${trAv(u)}<span><small>${t("tx_with")}</small><b>${esc(pseudo(u))}</b><em>${t("tr_partner_info", ownedOf(u), ALL.length, dupsOf(u).reduce((a, k) => a + avail(u, k), 0))}</em></span><button class="tx-x" data-vt="clear" aria-label="${t("close")}">${ic("x")}</button></div>
+    <div class="tx-sec in"><div class="tx-sh"><b>${t("tx_in")}</b><small>${t("tr_in_s")}</small><em>${TR.rSel.length} / ${MAX}</em></div>
+    ${r.length ? `<div class="vt-scroll tx-scroll">${r.map(k => opt(k, TR.rSel, "r")).join("")}</div>` : `<div class="vt-none">${t("tr_none_get", pseudo(u))}</div>`}</div>
+    <div class="tx-sec out"><div class="tx-sh"><b>${t("tx_out")}</b><small>${t("tr_out_s")}</small><em>${TR.gSel.length} / ${MAX}</em></div>
+    ${g.length ? `<div class="vt-scroll tx-scroll">${g.map(k => opt(k, TR.gSel, "g")).join("")}</div>` : `<div class="vt-none">${t("tr_none_give")}</div>`}</div>
+    <label class="vt-msg tx-msg"><span>${ic("pen")}${t("tr_msg")}</span><textarea id="vt-msg" rows="2" maxlength="120" placeholder="${esc(t("tr_msg_ph"))}">${esc(TR.msg)}</textarea><small id="vt-msg-n">${TR.msg.length} / 120</small></label>
+    <div class="tx-tray"><div class="tx-tr"><div class="tx-ts"><small>${t("tx_in")}</small><div class="tx-ms">${mini(TR.rSel)}</div></div>${txArr(false, gift ? "gift" : "trade")}<div class="tx-ts"><small>${t("tx_out")}</small><div class="tx-ms">${mini(TR.gSel)}</div></div></div>${btn}</div>`;
 }
 function trRecvHTML() {
   const L = trList().filter(x => x.to === UID && x.status === "wait" && !trExpired(x)).sort((a, b) => (b.at || 0) - (a.at || 0));
-  if (!L.length) return `<div class="vt-none">${t("tr_no_recv")}</div>`;
-  return `<p class="vt-intro">${t("tr_recv_intro", Math.round(ttl() / 864e5))}</p>` + L.map(x => {
+  if (!L.length) return `<div class="tx-empty">${ic("check")}<b>${t("tx_all_done")}</b><small>${t("tr_no_recv")}</small></div>`;
+  return L.map(x => {
     const ok = trValid(x), gift = !x.get.length, left = (x.at || 0) + ttl() - now();
-    return `<div class="vt-box${ok ? "" : " dim"}"><div class="vt-who">${trAv(x.from)}<span><b>${esc(pseudo(x.from))}</b><small>${gift ? t("tr_offers") : t("tr_proposes")}</small></span><span class="exp${left < 12 * 36e5 ? " soon" : ""}">${ok ? trLeft(x) : t("tr_void")}</span></div>
-      ${MSGS[x.id] && MSGS[x.id].t ? `<div class="vt-bubble">${esc(MSGS[x.id].t)}</div>` : ""}
-      <div class="vt-dl"><div class="vt-dside">${trHd("in", t("tr_from_s", pseudo(x.from)))}<div class="vt-cards">${x.give.filter(k => BYK[k]).map(trMini).join("")}</div></div>
-        <div class="vt-dside">${trHd("out", t("tr_mine_s"))}${x.get.filter(k => BYK[k]).length ? `<div class="vt-cards">${x.get.filter(k => BYK[k]).map(trMini).join("")}</div>` : `<div class="vt-gift">${ic("gift")}${t("nothing")}</div>`}</div></div>
-      ${ok ? `<div class="vt-acts"><button class="vt-btn ghost" data-vt="refuse" data-id="${x.id}">${t("refuse")}</button><button class="vt-btn" data-vt="accept" data-id="${x.id}">${gift ? t("accept_gift") : t("accept")}</button></div>`
-        : `<div class="vt-warn">${t("tr_stale")}</div><div class="vt-acts one"><button class="vt-btn ghost" data-vt="refuse" data-id="${x.id}">${t("remove")}</button></div>`}</div>`;
+    const cards = ks => ks.filter(k => BYK[k]), G = cards(x.give), M = cards(x.get);
+    return `<div class="tx-rc${ok ? "" : " dim"}"><div class="tx-rh">${trAv(x.from)}<span><b>${esc(pseudo(x.from))}</b><small>${gift ? t("tr_offers") : t("tr_proposes")}</small></span><em class="tx-left${left < 12 * 36e5 ? " soon" : ""}">${ic("clock")}${ok ? trLeft(x) : t("tr_void")}</em></div>
+      ${MSGS[x.id] && MSGS[x.id].t ? `<div class="tx-bub">${esc(MSGS[x.id].t)}</div>` : ""}
+      <div class="tx-big">${txSide("in", `<div class="tx-stack">${G.map(trMini).join("")}</div>`)}${txArr(false, gift ? "gift" : "trade")}${txSide("out", M.length ? `<div class="tx-stack">${M.map(trMini).join("")}</div>` : `<div class="tx-c gift">${ic("gift")}<b>${t("nothing")}</b></div>`)}</div>
+      ${ok ? `<div class="tx-hacts"><button class="tx-btn g" data-vt="refuse" data-id="${x.id}">${t("refuse")}</button><button class="tx-btn" data-vt="accept" data-id="${x.id}">${ic("check")}${gift ? t("accept_gift") : t("accept")}</button></div>`
+        : `<div class="vt-warn">${t("tr_stale")}</div><div class="tx-hacts"><button class="tx-btn g" data-vt="refuse" data-id="${x.id}">${t("remove")}</button></div>`}</div>`;
   }).join("");
 }
 function trSentHTML() { // compact : pas de cartes, juste les noms
@@ -1924,10 +1927,13 @@ function trDoneHTML() {
   }).join("")}</div>`;
 }
 function renderTrades() {
-  const n = trPending().length;
-  $("#view").innerHTML = `${pageHead(t("tab_trades"), t("tr_rules", CFG.tradeMax || 3, Math.round(ttl() / 864e5)))}<div class="vt-wrap"><div class="vt-seg" role="tablist">${[["swap", t("tr_swap")], ["recu", t("tr_recv")], ["env", t("tr_sent")], ["done", t("tr_done")]].map(([id, l]) =>
-    `<button role="tab" aria-selected="${TR.sub === id}" data-vt="sub" data-t="${id}">${l}${id === "recu" && n ? `<span class="vt-bd">${n}</span>` : ""}</button>`).join("")}</div>
-    <p class="vt-intro">${t("tr_my", ownedOf(UID), ALL.length, dupsOf(UID).reduce((a, k) => a + avail(UID, k), 0))}</p>
+  const mine = trList().filter(x => x.from === UID || x.to === UID);
+  const own = ownedOf(UID), tot = ALL.length, dup = dupsOf(UID).reduce((a, k) => a + avail(UID, k), 0), pc = tot ? Math.round(own / tot * 100) : 0;
+  const N = { swap: Math.min(TR_DEALS, trPartners().filter(u => trGet(u).length && trGive(u).length).length), recu: trPending().length, env: mine.filter(x => x.from === UID && x.status === "wait" && !trExpired(x)).length, done: mine.filter(x => (x.status !== "wait" || trExpired(x)) && x.status !== "busy").length };
+  const tabs = [["swap", t("tr_swap")], ["recu", t("tr_recv")], ["env", t("tr_sent")], ["done", t("tr_done")]];
+  $("#view").innerHTML = `${pageHead(t("tab_trades"))}<div class="vt-wrap tx">${TR.partner && TR.sub === "swap" ? "" : `<div class="tx-top"><div class="tx-stats"><div class="tx-st alb"><small>${t("my_album")}</small><b>${own}<i> / ${tot}</i></b><u><i style="width:${pc}%"></i></u></div><div class="tx-st dk"><small>${t("tx_dup")}</small><b>${dup}</b></div></div>
+      <div class="tx-rules"><span>${ic("trade")}${t("tx_r1", CFG.tradeMax || 3)}</span><span>${ic("clock")}${t("tx_r2", Math.round(ttl() / 864e5))}</span><span>${ic("gift")}${t("tx_r3")}</span></div>
+      <div class="fseg tx-tabs" role="tablist" style="--n:4">${tabs.map(([k, l]) => `<button type="button" role="tab" data-vt="sub" data-t="${k}" aria-pressed="${TR.sub === k}" class="${N[k] ? "" : "z"}${k === "recu" && N[k] && TR.sub !== k ? " hot" : ""}"><b>${N[k]}</b><span>${l}</span></button>`).join("")}</div></div>`}
     ${TR.sub === "swap" ? trSwapHTML() : TR.sub === "recu" ? trRecvHTML() : TR.sub === "env" ? trSentHTML() : trDoneHTML()}</div>`;
 }
 function trGot(title, sub, got, msg) {
