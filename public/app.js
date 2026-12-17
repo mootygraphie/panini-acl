@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.38 · 17/12/2026";
+const VERSION = "V4.39 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2114,7 +2114,10 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 let RK = "xp";
 const rankSeg = () => `<div class="rk-tabs" role="tablist">${[["xp", "star", t("rk_xp")], ["col", "album", t("rk_col")], ["quiz", "quiz", t("rk_quiz")], ["tr", "trade", t("rk_tr")], ["svc", "people", t("rk_svc")]].map(([id, icn, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${ic(icn)}<span>${l}</span></button>`).join("")}</div>`;
 /* podium des 3 premiers : 2e · 1er · 3e */
-const rkPodium = (top, av, name, val, sub) => `<div class="rk-pod">${[1, 0, 2].map(i => top[i] ? `<div class="rk-pd p${i + 1}${top[i].me ? " me" : ""}"><span class="rk-pd-av">${av(top[i])}<i>${i + 1}</i></span><b>${name(top[i])}</b><span class="rk-pd-v">${val(top[i])}</span>${sub ? `<small>${sub(top[i])}</small>` : ""}<span class="rk-pd-bar"></span></div>` : `<div class="rk-pd"></div>`).join("")}</div>`;
+const rkPodium = (top, av, name, val, sub) => `<div class="rk-pod">${[1, 0, 2].map(i => top[i] ? `<div class="rk-pd p${i + 1}${top[i].me ? " me" : ""}"><span class="rk-pd-av">${av(top[i])}<i>${i + 1}</i></span><div class="rk-pd-bar"><b>${name(top[i])}</b><span class="rk-pd-v">${val(top[i])}</span>${sub ? `<small>${sub(top[i])}</small>` : ""}</div></div>` : `<div class="rk-pd"></div>`).join("")}</div>`;
+/* avatar d'un joueur : photo de sa carte si elle est affichée, sinon les initiales de la carte (ou du pseudo) */
+const rkAv = p => { const c = p.ck && BYK[p.ck]; return c && c.ph ? `<span class="rk-ph">${photo(c)}</span>` : esc(ini(c ? c.n : p.p)); };
+const firstName = p => esc(String(p.p || "").trim().split(/\s+/)[0] || p.p);
 const THEMES = ["light", "dark"];
 function rankSvcHTML() {
   const B = cupBoard(), lc = lastCup(), mine = (PLAYERS[UID] || {}).sec, wins = {};
@@ -2138,11 +2141,11 @@ function renderRank() {
     quiz: { sort: (a, b) => (b.qp || 0) - (a.qp || 0) || ((b.qp || 0) / (b.qn || 1)) - ((a.qp || 0) / (a.qn || 1)), main: p => `${p.qp || 0} pt${(p.qp || 0) > 1 ? "s" : ""}`, sub: p => t("rk_q_sub", p.qn || 0, p.qn ? Math.round((p.qp || 0) / p.qn * 100) : 0), on: p => p.qn },
   }[RK];
   const list = L.filter(conf.on).sort(conf.sort), meI = list.findIndex(p => p.u === UID);
-  const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av">${esc(ini(p.p))}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
+  const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av">${rkAv(p)}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
   const pod = list.length >= 3, top = list.slice(0, 3).map(p => ({ ...p, me: p.u === UID })), rest = list.slice(pod ? 3 : 0, 50);
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
     ${rankSeg()}
-    ${list.length ? `${pod ? rkPodium(top, p => esc(ini(p.p)), p => esc(p.p), conf.main, conf.sub) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
+    ${list.length ? `${pod ? rkPodium(top, rkAv, firstName, conf.main, conf.sub) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
 }
 
 /* ═════════ HAUTS FAITS ═════════ */

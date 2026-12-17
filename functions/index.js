@@ -117,7 +117,7 @@ async function refreshStats(uid, cards) {
   const own = cards.filter(x => c[x.id] > 0);
   const upd = { own: own.length, tot: cards.length, lg: own.filter(x => x.r === "L" || x.r === "M").length, pk, at: Date.now() };
   if (acc) upd.p = acc;
-  const mc = card && cards.find(x => x.id === card); upd.sec = mc ? mc.sec : null; // service du joueur (Coupe des services)
+  const mc = card && cards.find(x => x.id === card); upd.sec = mc ? mc.sec : null; upd.ck = mc ? card : null; // carte du joueur (photo/initiales au classement) // service du joueur (Coupe des services)
   await db.ref(`players/${uid}`).update(upd);
   return { c, cards };
 }
@@ -786,6 +786,14 @@ exports.packsMorning = SCH("45 7 * * 1-5", () => packsPush(false));
 exports.packsNoon = SCH("5 12 * * 1-5", () => packsPush(true));
 
 /* heure dorée : une heure surprise par semaine, un jour ouvré entre 9 h et 16 h */
+/* carte liée de chaque joueur, recopiée dans players/{uid}/ck (lisible par tous) pour le classement */
+exports.syncPlayerCards = SCH("*/30 * * * *", async () => {
+  const [acc, pl] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), db.ref("players").once("value").then(s => s.val() || {})]);
+  const upd = {};
+  Object.keys(pl).forEach(u => { const ck = (acc[u] && typeof acc[u].card === "string" && acc[u].card) || null; if ((pl[u] && pl[u].ck || null) !== ck) upd[`players/${u}/ck`] = ck; });
+  if (Object.keys(upd).length) await db.ref().update(upd);
+  console.log("syncPlayerCards", Object.keys(upd).length);
+});
 exports.goldenHour = SCH("*/10 8-17 * * 1-5", async () => {
   const { ok, n } = await season(); if (!ok) return;
   const DAY = dayNum(), WK = weekKey(), mins = n.mins;
