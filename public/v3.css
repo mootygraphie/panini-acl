@@ -2001,8 +2001,8 @@ span.trl-uses { cursor: default; }
 .adq-acts .cta { margin: 0; justify-content: center; }
 
 /* ═══ V4.38 · en-tête + Classement ═══ */
-header.top .brand { gap: 5px; font-size: 20px; }
-header.top .brand .brand-t { letter-spacing: -.02em; line-height: 1; }
+header.top .brand { gap: 3px; }
+header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: .2px; line-height: 1; }
 #app .rk-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 720px; margin: 0 auto 22px; }
 #app .rk-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 66px; padding: 10px 2px 9px; border: none; border-radius: 16px; background: var(--soft-card, #F2F2F2); color: var(--text); font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform .15s, background .2s; }
 #app .rk-tabs button .ico { width: 24px; height: 24px; }
