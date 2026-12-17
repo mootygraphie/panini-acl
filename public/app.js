@@ -1841,7 +1841,7 @@ const resv = (u, k) => trList().filter(x => x.status === "wait" && !trExpired(x)
 const avail = (u, k) => Math.max(0, nOf(u, k) - 1 - resv(u, k));
 const trGive = x => dupsOf(UID).filter(k => !nOf(x, k) && avail(UID, k) > 0).sort(byRar);
 const trGet = x => dupsOf(x).filter(k => !nOf(UID, k) && avail(x, k) > 0).sort(byRar);
-const ownedOf = u => Object.keys(cardsOf(u)).filter(k => BYK[k] && cardsOf(u)[k] > 0).length;
+const ownedOf = u => { const c = cardsOf(u); return ALL.filter(x => c[x.k] > 0).length; }; // cartes de l'album seulement (hors bonus et sections hors complétion), comme « Mon album »
 const trNorm = x => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const trPartners = () => Object.keys(PLAYERS).filter(u => u !== UID && PLAYERS[u].p && ownedOf(u)).sort((a, b) => pseudo(a).localeCompare(pseudo(b)));
 const trValid = x => x.give.every(k => nOf(x.from, k) >= 2) && x.get.every(k => nOf(x.to, k) >= 2);
