@@ -550,9 +550,22 @@ exports.setPhoto = onCall(async req => {
 const MEET_MAX = 3;
 const lxDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const meetDayOf = async uid => { const v = (await db.ref(`meetDay/${uid}`).once("value")).val(); return v && v.d === lxDay() ? (v.u || {}) : {}; };
+/* Rencontres activables : config/meet = { on, per: {id: {from, to}}, integ, days }.
+   Ouvertes à tous pendant les périodes (aucune période = tout le temps) ; avec « intégration », un nouveau
+   (arrivé il y a moins de `days` jours) peut scanner et être scanné même hors période. Sans réglage : ouvertes. */
+const meetCfg = async () => ({ on: true, integ: true, days: 30, ...((await db.ref("config/meet").once("value")).val() || {}) });
+const meetAll = (c, d) => { if (c.on === false) return false; const P = Object.values(c.per || {}).filter(p => p && p.from); return !P.length || P.some(p => evOn(p, d)); };
+const meetNew = (c, card, d) => { if (c.integ === false || !card || !/^\d{4}-\d\d-\d\d$/.test(card.since || "")) return false; const x = d - dateDay(card.since); return x >= 0 && x < (Number(c.days) || 30); };
+async function meetGate(kMe, kOt) {
+  const c = await meetCfg(), d = dayNum(); if (meetAll(c, d)) return;
+  const cards = Object.fromEntries((await getCardsAll()).map(x => [x.id, x]));
+  if (kOt ? (meetNew(c, cards[kMe], d) || meetNew(c, cards[kOt], d)) : (meetNew(c, cards[kMe], d) || Object.values(cards).some(x => x && meetNew(c, x, d)))) return;
+  throw new HttpsError("failed-precondition", "meet-closed");
+}
 exports.meetQR = onCall(async req => {
   const uid = need(req);
-  if (!(await cardOf(uid))) throw new HttpsError("failed-precondition", "meet-nocard");
+  const kq = await cardOf(uid); if (!kq) throw new HttpsError("failed-precondition", "meet-nocard");
+  await meetGate(kq, null);
   if (Object.keys(await meetDayOf(uid)).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit");
   const slot = Math.floor(Date.now() / SLOT), key = await meetKey();
   return { t: `${uid}.${slot}.${mac(key, uid + "." + slot)}`, exp: (slot + 1) * SLOT, now: Date.now() };
@@ -656,6 +669,7 @@ exports.meet = onCall(async req => {
   if (other === uid) throw new HttpsError("failed-precondition", "meet-self");
   const [kMe, kOt] = await Promise.all([cardOf(uid), cardOf(other)]);
   if (!kMe || !kOt) throw new HttpsError("failed-precondition", "meet-nocard");
+  await meetGate(kMe, kOt);
   const day = lxDay(), [dMe, dOt] = await Promise.all([meetDayOf(uid), meetDayOf(other)]);
   if (!dMe[other] && Object.keys(dMe).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit");
   if (!dOt[uid] && Object.keys(dOt).length >= MEET_MAX) throw new HttpsError("resource-exhausted", "meet-limit-other");

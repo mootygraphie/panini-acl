@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.29 · 17/12/2026";
+const VERSION = "V4.30 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -100,6 +100,14 @@ function toast(msg) {
   el.textContent = msg; el.classList.add("on");
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3400);
 }
+/* Rencontres activables (config/meet) : ouvertes à tous pendant les périodes, et pour l'intégration des nouveaux */
+let MEETC = null;
+const meetC = () => ({ on: true, integ: true, days: 30, ...(MEETC || {}) });
+const meetPer = c => Object.values(c.per || {}).filter(p => p && p.from);
+const meetAll = (c = meetC(), d = dayNum()) => c.on !== false && (!meetPer(c).length || meetPer(c).some(p => evOn(p, d)));
+const meetIsNew = (k, c = meetC(), d = dayNum()) => { const x = k && CARDS[k]; if (c.integ === false || !x || !okSince(x.since)) return false; const n = d - dateDay(x.since); return n >= 0 && n < (+c.days || 30); };
+const meetNewbies = (c = meetC()) => Object.keys(CARDS).filter(k => (CARDS[k].fam || "e") === "e" && CARDS[k].active !== false && meetIsNew(k, c));
+const meetOpenNow = () => meetAll() || meetNewbies().length > 0;
 const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(/[^\w-]/g, ""); const m = t(k); return m === k ? t("err_generic") : m; };
 
 /* ═════════ données ═════════ */
@@ -337,7 +345,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -580,6 +588,7 @@ function renderChrome() {
   { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
   try { if (ready && navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   $("#fbar").innerHTML = BAR.map(([id, icn, k]) => `<button class="${id === "packs" ? "fab" : ""}" data-go="${id}" aria-current="${TAB === id}" aria-label="${k ? t(k) : t("open_pack")}">${ic(icn)}${k ? `<span>${t(k)}</span>` : ""}${bd[id] ? `<em class="dot">${bd[id] > 99 ? "99+" : bd[id]}</em>` : ""}</button>`).join("");
+  { const qb = document.querySelector(".qr-btn"); if (qb) qb.hidden = !meetOpenNow(); }
   const ps = (ACC && ACC.pseudo) || "?";
   $("#me-av").textContent = ini(ps);
   $("#me-menu").innerHTML = `<div class="menu-h"><b>${esc(ps)}</b><small>${esc(USER && USER.email)}</small></div>
@@ -897,6 +906,7 @@ function meetClose() {
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick); MEET.el.remove(); MEET = null; lockScroll(false);
 }
 function meetOpen(tab) {
+  if (ACC && ACC.card && !meetOpenNow()) { if ($("#sheet") && !$("#sheet").hidden) closeSheet(); toast(t("err_meet-closed")); return; }
   if (!ACC || !ACC.card) { if ($("#sheet") && !$("#sheet").hidden) closeSheet(); toast(t("meet_nocard")); return; }
   meetShell();
   meetTab(tab || "qr");
@@ -2131,23 +2141,28 @@ function renderAch() {
 }
 
 /* ═════════ MON COMPTE ═════════ */
+let ACCT = 0;
 function renderAccount() {
   HOLD = false;
   const myCard = ACC.card && BYK[ACC.card];
+  if (!myCard) ACCT = 1;
   $("#view").innerHTML = `${pageHead(t("tab_account"))}
-    <div class="acc-grid">
-      <div class="panel">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div>${phToggle("acc-ph")}<p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
-      <div class="panel">
+    ${myCard ? `<div class="seg acc-tabs" role="tablist"><button role="tab" data-acct="0" aria-selected="${ACCT === 0}">${t("me_title")}</button><button role="tab" data-acct="1" aria-selected="${ACCT === 1}">${t("acc_settings")}</button></div>` : ""}
+    <div class="acc-grid acc-t${ACCT}">
+      <div class="panel acc-p1">${myCard ? `<div class="acc-card">${cardHTML(myCard)}</div>${phToggle("acc-ph")}<p class="hint">${t("my_card_hint")}</p>` : `<div class="empty">${t("no_my_card")}</div>`}</div>
+      <div class="panel acc-p2">
         <form id="f-pseudo" class="form"><label>${t("pseudo")}<input name="pseudo" maxlength="24" minlength="2" required value="${esc(ACC.pseudo || "")}"></label><p class="hint left">${t("pseudo_hint")}</p><button class="cta">${t("save")}</button></form>
         <div class="form">${themeSwitch()}${pushSwitch()}<p class="hint left">${t(pushHelp())}</p></div>
-        <div class="form"><label>${t("language")}</label><div class="lang-pick">${LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${LANG === l}">${FLAGS[l]}${LANG_NAMES[l]}</button>`).join("")}</div></div>
+        <div class="form"><label>${t("language")}<select id="acc-lang">${LANGS.map(l => `<option value="${l}"${LANG === l ? " selected" : ""}>${LANG_NAMES[l]}</option>`).join("")}</select></label></div>
         <form id="f-pw" class="form"><label>${t("current_pw")}<input type="password" name="cur" autocomplete="current-password" required></label><label>${t("new_pw")}<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><button class="cta ghost">${t("change_pw")}</button></form>
         <p class="hint left">${t("email")} : <b>${esc(USER.email)}</b></p>
-        <button class="cta ghost" data-act="logout">${ic("logout")}${t("logout")}</button>
+        <button class="cta ghost acc-out" data-act="logout">${ic("logout")}${t("logout")}</button>
         <p class="ver">ACL Sticker Album · ${VERSION}</p>
       </div>
       ${myCard ? meForm(myCard) : ""}</div>`;
   if (myCard) bindMe(myCard);
+  $("#view").querySelectorAll("[data-acct]").forEach(b => b.addEventListener("click", () => { ACCT = +b.dataset.acct; renderAccount(); }));
+  { const ls = $("#acc-lang"); if (ls) ls.addEventListener("change", () => { const b = document.createElement("button"); b.dataset.lang = ls.value; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }); }
   $("#f-pseudo").addEventListener("submit", async e => {
     e.preventDefault(); const p = e.target.pseudo.value.trim();
     if (p.length < 2) return;
@@ -2208,6 +2223,8 @@ function meForm(c) {
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
+    <button type="button" class="qq-go" data-qqgo><span class="qq-ring" style="--p:${Math.min(100, Math.round(myFacts() / 3 * 100))}"><b>${Math.min(myFacts(), 99)}</b></span><span class="qq-t"><b>${t("qq_go")}</b><small>${myFacts() >= 3 ? t("qq_go_more") : t("qq_go_h", 3 - myFacts())}</small></span>${ic("chev")}</button>
+    <h4 class="grp qq-or">${t("qq_or")}</h4>
     ${isAdmin() ? `${accOpen("post", ic("tools"), t("me_post_t"), false)}
       <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc(trv(CARDS[c.k].role, l))}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
       <label>${t("ad_since")}<input name="since" type="date" value="${esc(okSince(CARDS[c.k].since) ? CARDS[c.k].since : "")}"></label>
@@ -2248,6 +2265,7 @@ function bindMe(c) {
     if (ddo) { if (ddo.disabled) return; const r = ddo.closest(".me-row"), k = ddo.dataset.v; r.querySelector(".me-sel").value = k; r.querySelector(".me-ddb span").textContent = t("fact_" + k); r.querySelector(".me-val").placeholder = t("me_ph_" + k); closeDd(); sync(); r.querySelector(".me-val").focus(); return; }
     if (!e.target.closest(".me-dd")) closeDd();
     if (e.target.closest("[data-mefull]") && isAdmin()) { adCardSheet(c.k); return; }
+    if (e.target.closest("[data-qqgo]")) { qqOpen(c.k); return; }
     const add = e.target.closest("[data-meadd]"), del = e.target.closest(".me-del");
     if (add) { const grp = add.dataset.meadd, used = rows(grp).map(r => r.querySelector(".me-sel").value), k = (grp === "gift" ? ME_GIFT : ME_KNOW).find(x => !used.includes(x)); if (k) { f.querySelector(grp === "gift" ? "#me-gift" : "#me-know").insertAdjacentHTML("beforeend", meRow(grp, k, "")); sync(); const inp = f.querySelector(`.me-row[data-grp="${grp}"]:last-child .me-val`); if (inp) inp.focus(); } }
     if (del) { del.closest(".me-row").remove(); sync(); }
@@ -2273,6 +2291,42 @@ function bindMe(c) {
     catch (er) { toast(/locked/.test(er.message || "") ? t("me_locked", 1) : /min3/.test(er.message || "") ? t("me_min3") : t("err_generic")); }
     b.disabled = false;
   });
+}
+
+/* « Réponds en 1 minute » : une question à la fois, idées tirées des réponses des collègues, enregistrement à chaque réponse */
+function qqOpen(k) {
+  const cur = () => Object.fromEntries((CARDS[k].facts || []).filter(f => f && f.k && loc(f.a)).map(f => [f.k, loc(f.a)]));
+  const have = cur(), keys = ["dreamcar", "dish", "talent", "movie", "holiday", "song", "sport", "hobby", "firstcar", "color", "pet", "season", "nickname"].filter(x => ME_KNOW.includes(x) && !have[x]).concat(ME_KNOW.filter(x => !have[x]), ME_GIFT.filter(x => !have[x])).filter((x, i, a) => a.indexOf(x) === i);
+  if (!keys.length) { toast(t("qq_all")); return; }
+  const ideas = q => { const n = {}; ALL.forEach(c => { if (c.k === k) return; ((CARDS[c.k] || {}).facts || []).forEach(f => { if (f && f.k === q) { const a = loc(f.a); if (a && a.length <= 28) n[a] = (n[a] || 0) + 1; } }); }); return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]); };
+  const w = document.createElement("div"); w.className = "ob qq"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.innerHTML = `<div class="ob-pop"></div>`; ($("#app") || document.body).appendChild(w); lockScroll(true);
+  const pop = w.firstChild, mine = { ...have }; let i = 0, got = 0, rew = false, busy = false;
+  const close = () => { w.remove(); lockScroll(false); if (TAB === "account") renderAccount(); };
+  const draw = () => {
+    const n0 = Object.keys(mine).filter(x => ME_KNOW.includes(x) || ME_GIFT.includes(x)).length;
+    if (i >= keys.length) { pop.innerHTML = `<div class="ob-scr mid"><p class="ob-kick">${t("me_title")}</p><h2>${t("qq_done_t")}</h2><p class="ob-big">${t("qq_done", got)}</p><p class="ob-sub">${t("qq_done_h")}</p><button class="ob-btn" data-qqx>${t("qq_end")}</button></div>`; return; }
+    const q = keys[i], id = ideas(q);
+    pop.innerHTML = `<div class="ob-scr qq-s"><div class="qq-top"><div class="qq-bar"><i style="width:${i / keys.length * 100}%"></i></div><small>${i + 1}/${keys.length}</small><button class="qq-x" data-qqx aria-label="${t("qq_close")}">${ic("x")}</button></div>
+      ${rew ? `<p class="qq-rew ok">${t("qq_rew")}</p>` : n0 < 3 ? `<p class="qq-rew">${t("qq_left", 3 - n0)}</p>` : ""}
+      <p class="ob-kick">${ME_GIFT.includes(q) ? t("me_gift_t") : t("me_facts_t")}</p><h2>${esc(t("fact_" + q))}</h2>
+      <input class="qq-in" maxlength="60" placeholder="${esc(t("me_ph_" + q))}" aria-label="${esc(t("fact_" + q))}">
+      ${id.length ? `<small class="qq-lab">${t("qq_ideas")}</small><div class="qq-ideas">${id.map(x => `<button type="button" class="qq-chip" data-qqi="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
+      <div class="qq-nav"><button class="ob-link" data-qqskip>${t("qq_skip")}</button><button class="ob-btn" data-qqnext>${i === keys.length - 1 ? t("qq_end") : t("qq_next")}</button></div><small class="qq-auto">${t("qq_auto")}</small></div>`;
+    rew = false; const inp = pop.querySelector(".qq-in"); setTimeout(() => inp.focus(), 50); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); pop.querySelector("[data-qqnext]").click(); } });
+  };
+  pop.addEventListener("click", async e => {
+    if (e.target.closest("[data-qqx]")) return close();
+    const id = e.target.closest("[data-qqi]"); if (id) { pop.querySelector(".qq-in").value = id.dataset.qqi; return; }
+    if (e.target.closest("[data-qqskip]")) { i++; return draw(); }
+    if (e.target.closest("[data-qqnext]") && !busy) {
+      const v = pop.querySelector(".qq-in").value.trim();
+      if (v) { busy = true; const before = Object.keys(mine).length, facts = Object.fromEntries(ME_KEYS.map(x => [x, ""])); Object.assign(facts, mine, { [keys[i]]: v });
+        try { await call("myCard", { action: "save", facts }); mine[keys[i]] = v; got++; if (before < 3 && before + 1 >= 3) rew = true; } catch (er) { toast(t("err_generic")); busy = false; return; }
+        busy = false; }
+      i++; draw();
+    }
+  });
+  draw();
 }
 
 /* ═════════ PREMIÈRE CONNEXION : quiz obligatoire, ta carte, +2 cartes avec 3 infos ═════════ */
@@ -2472,14 +2526,29 @@ function renderHelp() {
 }
 
 /* ═════════ ADMINISTRATION ═════════ */
-let AD = "users", EDIT = null;
+let AD = "home", EDIT = null;
 function renderAdmin() {
   if (!isAdmin()) { go("packs"); return; }
   if (!REFS.some(r => r.key === "accounts")) watch("accounts", "accounts", v => { ACCOUNTS = v || {}; });
-  $("#view").innerHTML = `${pageHead(t("tab_admin"))}
-    <div class="seg six" role="tablist">${[["users", t("ad_users")], ["cards", t("ad_cards")], ["secs", t("ad_secs")], ["data", t("tab_data")], ["cfg", t("ad_cfg")], ["arch", t("arch_t")]].map(([id, l]) => `<button role="tab" data-ad="${id}" aria-selected="${AD === id}">${l}</button>`).join("")}</div>
-    <div id="ad-body"></div>`;
-  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(); bindArch(); } }[AD] || adUsers)();
+  const L = { users: t("ad_people"), cards: t("ad_cards"), secs: t("ad_secs"), data: t("tab_data"), cfg: t("ad_cfg"), arch: t("arch_t") };
+  if (AD === "home" || !L[AD]) { AD = "home"; $("#view").innerHTML = `${pageHead(t("tab_admin"))}${adHome()}`; return; }
+  $("#view").innerHTML = `<div class="scr-h${HD_ART[TAB] ? " has-art" : ""}"><button class="sq-back" data-ad="home" aria-label="${t("ad_home")}">${ic("back")}</button><h1>${L[AD]}</h1><span></span>${hdArt(TAB)}</div><div id="ad-body"></div>`;
+  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(); bindArch(); } }[AD])();
+}
+/* tableau de bord : une tuile par rubrique principale, avec ce qui reste à faire */
+function adHome() {
+  const emp = ALL.filter(c => c.fam === "e"), byCard = new Set(Object.values(ACCOUNTS).map(a => a.card).filter(Boolean));
+  const noAcc = emp.filter(c => !byCard.has(c.k)).length, noQz = emp.filter(c => !hasQuiz(c.k)).length, noPh = emp.filter(c => !(CARDS[c.k] || {}).ph).length;
+  const open = meetOpenNow();
+  const tile = (k, icn, n, todo) => `<button class="ad-tile" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><b>${{ users: t("ad_people"), cards: t("ad_cards"), cfg: t("ad_cfg"), secs: t("ad_secs") }[k]}</b>${n !== "" ? `<em>${n}</em>` : ""}<span class="ad-todo${todo[1] ? "" : " ok"}">${todo[0]}</span></button>`;
+  const row = (k, icn, title, sub) => `<button class="ad-arow" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><span class="ad-at"><b>${title}</b><small>${sub}</small></span>${ic("chev")}</button>`;
+  return `<div class="ad-tiles">
+      ${tile("users", "people", emp.length, noAcc ? [t("ad_t_noacc", noAcc), 1] : [t("ad_t_ok"), 0])}
+      ${tile("cards", "album", Object.keys(CARDS).length, noQz ? [t("ad_t_noqz", noQz), 1] : noPh ? [t("ad_t_noph", noPh), 1] : [t("ad_t_ok"), 0])}
+      ${tile("cfg", "tools", "", [open ? t("ad_t_meet_on") : t("ad_t_meet_off"), open])}
+      ${tile("secs", "layers", SECLIST.length, [t("ad_t_secs"), 0])}</div>
+    <h4 class="grp">${t("ad_other")}</h4>
+    <div class="ad-alist">${row("data", "chart", t("tab_data"), t("ad_t_data"))}${row("arch", "box", t("arch_t"), t("ad_t_arch"))}</div>`;
 }
 /* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
 let DQK = "dreamcar", DMERGE = {};
@@ -2521,29 +2590,57 @@ function daMergeSheet(a) {
   $("#da-f").addEventListener("click", e => { const p = e.target.closest("[data-dapick]"); if (p) { $("#da-in").value = p.dataset.dapick; return; } if (e.target.closest("[data-dareset]")) save(null); });
 }
 const cardOpts = sel => `<option value="">—</option>` + ALL.filter(c => c.fam === "e").map(c => `<option value="${esc(c.k)}"${sel === c.k ? " selected" : ""}>${esc(c.n)}</option>`).join("");
-function adUsers() {
-  const L = Object.entries(ACCOUNTS).map(([u, a]) => ({ u, ...a })).sort((a, b) => (a.pseudo || "").localeCompare(b.pseudo || ""));
-  $("#ad-body").innerHTML = `<form id="f-new-user" class="panel form inline"><h3>${t("ad_new_user")}</h3>
+const newUserForm = card => `<form id="f-new-user" class="form"><h3>${t("ad_new_user")}</h3>
       <label>${t("email")}<input name="email" type="email" required></label><label>${t("pseudo")}<input name="pseudo" maxlength="24"></label>
       <label>${t("ad_role")}<select name="urole"><option value="player">${t("role_player")}</option>${isSuper() ? `<option value="admin">${t("role_admin")}</option><option value="super">${t("role_super")}</option>` : ""}</select></label>
-      <label>${t("ad_linked_card")}<select name="card">${cardOpts("")}</select></label>
+      <label>${t("ad_linked_card")}<select name="card">${cardOpts(card || "")}</select></label>
       <label>${t("ad_pw_opt")}<input name="password" type="text" minlength="6" autocomplete="off" placeholder="${t("ad_pw_ph")}"></label>
-      <button class="cta">${t("ad_create")}</button><p class="hint left">${t("ad_create_hint")}</p></form>
-    <div class="panel"><div class="row-h"><h3>${t("ad_users")}</h3><span class="ucount"><b>${L.length}</b> ${t("ad_invited_n", L.length)} · <b class="ok">${L.filter(a => a.lastSeen).length}</b> ${t("ad_registered_n", L.filter(a => a.lastSeen).length)}</span></div><input class="vt-search" id="ad-q" placeholder="${t("search")}">
-    <div class="tbl" id="ad-users">${L.map(a => `<div class="tr-u" data-u="${esc(a.u)}" data-s="${esc(trNorm((a.pseudo || "") + " " + (a.email || "")))}">
-      <span class="vt-av">${esc(ini(a.pseudo))}</span><span class="u-n"><b>${esc(a.pseudo || "—")}${a.lastSeen ? `<span class="reg" title="${t("ad_registered")}">${ic("check")}</span>` : `<em class="inv">${t("ad_invited")}</em>`}${a.disabled ? ` <em class="off">${t("disabled")}</em>` : ""}</b><small>${esc(a.email || "")} · ${t("role_" + (a.role || "player"))}${a.card && BYK[a.card] ? " · " + esc(BYK[a.card].n) : ""}</small></span>
-      <span class="u-a"><button class="mini-btn" data-au="edit">${t("edit")}</button></span></div>`).join("")}</div></div>`;
+      <button class="cta">${t("ad_create")}</button><p class="hint left">${t("ad_create_hint")}</p></form>`;
+function newUserSheet(card) {
+  openSheet(newUserForm(card));
   $("#f-new-user").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector("button"); b.disabled = true;
     const d = { email: f.email.value.trim(), pseudo: f.pseudo.value.trim(), role: f.urole.value, card: f.card.value || null, password: f.password.value || null };
     try {
       await call("adminCreateUser", d);
       if (!d.password) { await auth.sendPasswordResetEmail(d.email).catch(() => {}); toast(t("ad_created_mail")); } else toast(t("ad_created"));
-      f.reset();
-    } catch (er) { toast(errMsg(er)); }
-    b.disabled = false;
+      closeSheet();
+    } catch (er) { toast(errMsg(er)); b.disabled = false; }
   });
-  $("#ad-q").addEventListener("input", e => { const q = trNorm(e.target.value); document.querySelectorAll("#ad-users .tr-u").forEach(r => { r.hidden = q && !r.dataset.s.includes(q); }); });
+}
+/* Personnes : une ligne par employé (carte) + les comptes sans carte, avec leur état */
+let PPF = "";
+function peopleList() {
+  const acc = {}; Object.entries(ACCOUNTS).forEach(([u, a]) => { if (a.card) acc[a.card] = { u, ...a }; });
+  const P = ALL.filter(c => c.fam === "e").map(c => { const a = acc[c.k], cd = CARDS[c.k] || {}; return { k: c.k, n: c.n, sub: loc((SECS[cd.sec] || {}).name) || "", a, st: a ? (a.lastSeen ? "on" : "off") : "none", qz: hasQuiz(c.k), fx: (cd.facts || []).filter(f => f && f.k && loc(f.a)).length, nocard: false }; });
+  Object.entries(ACCOUNTS).filter(([, a]) => !a.card || !BYK[a.card]).forEach(([u, a]) => P.push({ k: null, n: a.pseudo || a.email, sub: a.email || "", a: { u, ...a }, st: a.lastSeen ? "on" : "off", qz: true, fx: 3, nocard: true }));
+  return P.sort((x, y) => (x.nocard - y.nocard) || String(x.n).localeCompare(String(y.n), LANG, { sensitivity: "base" }));
+}
+const ppPill = (cls, txt) => `<span class="pp-pill ${cls}">${txt}</span>`;
+const ppAcc = st => st === "on" ? ppPill("ok", t("pp_on")) : st === "off" ? ppPill("", t("pp_off")) : ppPill("warn", t("pp_none"));
+function adUsers() {
+  const P = peopleList(), n = f => P.filter(p => f === "qz" ? !p.qz : p.st === f && !p.nocard).length;
+  const F = [["", t("f_all")], ["none", t("pp_none"), n("none")], ["off", t("pp_off"), n("off")], ["qz", t("pp_noqz"), n("qz")]];
+  $("#ad-body").innerHTML = `<div class="panel pp"><div class="row-h"><h3>${t("pp_count", P.filter(p => !p.nocard).length)}</h3><button class="cta small" data-ppnew>${ic("plus")}${t("pp_add")}</button></div>
+    <input class="vt-search pp-q" id="ad-q" type="search" placeholder="${t("search")}">
+    <div class="gfil pp-f">${F.map(([k, l, c]) => `<button type="button" data-ppf="${k}" aria-pressed="${PPF === k}">${l}${c != null ? ` <em>${c}</em>` : ""}</button>`).join("")}</div>
+    <div class="pp-rows" id="ad-users">${P.map(p => `<button class="pp-row" ${p.k ? `data-ppk="${esc(p.k)}"` : `data-u="${esc(p.a.u)}" data-au="edit"`} data-st="${p.nocard ? "x" : p.st}" data-qz="${p.qz ? 1 : 0}" data-s="${esc(trNorm(p.n + " " + ((p.a && p.a.email) || "") + " " + ((p.a && p.a.pseudo) || "")))}">
+      <span class="vt-av">${esc(ini(p.n))}</span><span class="pp-t"><b>${esc(p.n)}</b><span class="pp-pills">${p.nocard ? ppPill("", t("pp_nocard")) : ppAcc(p.st)}${p.qz ? "" : ppPill("warn", t("pp_noqz"))}${p.fx >= 3 ? "" : ppPill("", t("pp_facts", p.fx))}</span></span>${ic("chev")}</button>`).join("")}</div></div>`;
+  const flt = () => { const q = trNorm($("#ad-q").value); document.querySelectorAll("#ad-users .pp-row").forEach(r => { r.hidden = !((!PPF || (PPF === "qz" ? r.dataset.qz === "0" : r.dataset.st === PPF)) && (!q || r.dataset.s.includes(q))); }); };
+  $("#ad-q").addEventListener("input", flt);
+  $("#ad-body").addEventListener("click", e => {
+    const f = e.target.closest("[data-ppf]"); if (f) { PPF = f.dataset.ppf; document.querySelectorAll("[data-ppf]").forEach(x => x.setAttribute("aria-pressed", x === f)); flt(); return; }
+    if (e.target.closest("[data-ppnew]")) { newUserSheet(""); return; }
+    const r = e.target.closest("[data-ppk]"); if (r) personSheet(r.dataset.ppk);
+  });
+  flt();
+}
+function personSheet(k) {
+  const p = peopleList().find(x => x.k === k); if (!p) return;
+  openSheet(`<div class="pp-sh"><div class="pp-sh-h"><span class="vt-av">${esc(ini(p.n))}</span><span><h3>${esc(p.n)}</h3><small>${esc(p.sub)}</small></span></div>
+    <h4 class="grp">${t("pp_account")}</h4><div class="pp-blk">${p.a ? `<p>${esc(p.a.email || "")} ${ppAcc(p.st)}</p><button class="cta small ghost" data-u="${esc(p.a.u)}" data-au="edit">${ic("user")}${t("pp_manage")}</button>` : `<p>${t("pp_none_p")}</p><button class="cta small" data-ppinv="${esc(k)}">${ic("mail")}${t("pp_invite")}</button>`}</div>
+    <h4 class="grp">${t("pp_card")}</h4><div class="pp-blk"><p>${ppPill(p.qz ? "ok" : "warn", p.qz ? t("pp_qz_ok") : t("pp_noqz"))} ${ppPill(p.fx >= 3 ? "ok" : "", t("pp_facts", Math.min(3, p.fx)))}</p><button class="cta small" data-ppcard="${esc(k)}">${ic("pen")}${t("pp_edit_card")}</button></div></div>`);
+  $("#sheet-in").addEventListener("click", e => { const i = e.target.closest("[data-ppinv]"); if (i) { newUserSheet(i.dataset.ppinv); return; } const c = e.target.closest("[data-ppcard]"); if (c) { closeSheet(); adCardSheet(c.dataset.ppcard); } });
 }
 function adUserSheet(u) {
   const a = ACCOUNTS[u]; if (!a) return;
@@ -2801,7 +2898,7 @@ const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row w
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) }, G = { ...DEF.garage, ...(c.garage || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
-  $("#ad-body").innerHTML = `<form id="f-cfg" class="panel form"><h3>${t("ad_cfg")}</h3>
+  $("#ad-body").innerHTML = `<div class="panel mt-cfg" id="mt-cfg"></div><form id="f-cfg" class="panel form"><h3>${t("ad_cfg")}</h3>
     <h4 class="grp">${t("cfg_g_packs")}</h4>
     <div class="row wrap">
       ${fl("cfg_ppd", `<input name="packsPerDay" type="number" min="0" max="20" value="${c.packsPerDay}">`)}
@@ -2831,12 +2928,36 @@ function adCfg() {
       v[r.dataset.id] = { name: { fr: q("name"), en: q("name_en") || q("name"), de: q("name_de") || q("name") }, from: q("from"), to: q("to") || q("from"), packs: Math.max(0, Math.min(10, +q("packs") || 0)), theme: q("theme") || null }; });
     try { await db.ref("config/events").set(Object.keys(v).length ? v : null); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
+  meetCfgUI();
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
     const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, plAll: f.plAll.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
       weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])), garage: Object.fromEntries(["R", "E", "L"].map(r => [r, n("g_" + r)])) };
     try { await db.ref("config/game").set(v); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
+}
+/* réglage des rencontres : interrupteur + périodes + intégration des nouveaux (enregistré tout de suite) */
+function meetCfgUI() {
+  const box = $("#mt-cfg"); if (!box) return;
+  const fd = d => new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+  const sw = (on, k, l, h) => `<button type="button" class="tgl mt-tgl" role="switch" aria-checked="${on}" data-mtsw="${k}"><span><b>${l}</b><small>${h}</small></span><i><b></b></i></button>`;
+  const save = v => db.ref("config/meet").update(v).catch(() => toast(t("err_generic")));
+  const draw = () => {
+    const c = meetC(), P = Object.entries(c.per || {}).filter(([, p]) => p && p.from).sort((a, b) => a[1].from.localeCompare(b[1].from)), all = meetAll(c), nb = meetNewbies(c);
+    box.innerHTML = `<h3>${t("mt_t")}</h3>${sw(c.on !== false, "on", t("mt_all"), t("mt_all_h"))}
+      <div class="mt-per"><small class="mt-lab">${t("mt_per")}</small><div class="mt-chips">${P.map(([id, p]) => `<span class="mt-chip">${fd(p.from)} → ${fd(p.to || p.from)}<button type="button" data-mtdel="${id}" aria-label="${t("delete")}">${ic("x")}</button></span>`).join("") || `<span class="hint left">${t("mt_per_none")}</span>`}</div>
+        <div class="mt-add"><label>${t("mt_from")}<input type="date" id="mt-d1"></label><label>${t("mt_to")}<input type="date" id="mt-d2"></label><button type="button" class="cta ghost small" data-mtadd>${ic("plus")}${t("mt_add")}</button></div></div>
+      ${sw(c.integ !== false, "integ", t("mt_integ"), t("mt_integ_h"))}
+      ${c.integ !== false ? `<label class="mt-days"><span>${t("mt_days_a")}</span><input type="number" id="mt-days" min="1" max="120" value="${+c.days || 30}"><span>${t("mt_days_b")}</span></label>` : ""}
+      <div class="mt-state${all ? " on" : nb.length ? " mid" : ""}"><b>${all ? t("mt_s_on") : nb.length ? t("mt_s_new") : t("mt_s_off")}</b><small>${all ? t("mt_s_on_h") : nb.length ? t("mt_s_new_h", nb.map(k => BYK[k] ? BYK[k].n : k).join(", ")) : t("mt_s_off_h")}</small></div>`;
+  };
+  box.addEventListener("click", e => {
+    const w = e.target.closest("[data-mtsw]"); if (w) { const k = w.dataset.mtsw, c = meetC(), v = c[k] === false; MEETC = { ...c, [k]: v }; save({ [k]: v }); draw(); return; }
+    const d = e.target.closest("[data-mtdel]"); if (d) { const per = { ...(meetC().per || {}) }; delete per[d.dataset.mtdel]; MEETC = { ...meetC(), per }; db.ref("config/meet/per/" + d.dataset.mtdel).remove().catch(() => toast(t("err_generic"))); draw(); return; }
+    if (e.target.closest("[data-mtadd]")) { const a = $("#mt-d1").value, b = $("#mt-d2").value || a; if (!okSince(a) || !okSince(b) || b < a) { toast(t("mt_bad")); return; } const id = "p" + Date.now().toString(36); MEETC = { ...meetC(), per: { ...(meetC().per || {}), [id]: { from: a, to: b } } }; db.ref("config/meet/per/" + id).set({ from: a, to: b }).catch(() => toast(t("err_generic"))); draw(); }
+  });
+  box.addEventListener("change", e => { if (e.target.id === "mt-days") { const v = Math.max(1, Math.min(120, +e.target.value || 30)); MEETC = { ...meetC(), days: v }; save({ days: v }); draw(); } });
+  draw();
 }
 async function recalcRarities() {
   const upd = {}; let n = 0;
@@ -2977,6 +3098,7 @@ auth.onAuthStateChanged(async u => {
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
+  watch("meetc", "config/meet", v => { MEETC = v || null; });
   shell(); renderAll(); refreshPush();
   { const p = new URLSearchParams(location.search).get("p"); if (p) { history.replaceState(null, "", location.pathname); const tok = placeToken(p); if (tok) setTimeout(() => placeDo(tok), 600); } }
   { const m = new URLSearchParams(location.search).get("m"); if (m) { history.replaceState(null, "", location.pathname); const tok = meetToken(m); if (tok) setTimeout(() => meetDo(tok), 600); } }
