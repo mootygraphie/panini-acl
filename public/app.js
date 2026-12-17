@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.28 · 16/12/2026";
+const VERSION = "V4.29 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -103,7 +103,7 @@ function toast(msg) {
 const errMsg = e => { const k = "err_" + String((e && e.message) || "").replace(/[^\w-]/g, ""); const m = t(k); return m === k ? t("err_generic") : m; };
 
 /* ═════════ données ═════════ */
-const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, plDrop: true, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, garage: { R: 4, E: 2, L: 1 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
+const DEF = { packsPerDay: 2, packSize: 5, cap: 10, welcome: 5, weekends: false, plAll: true, weights: { C: 1, R: .84, E: .45, L: .17, M: .063 }, seniority: { R: 2, E: 5, L: 10, M: 20 }, garage: { R: 4, E: 2, L: 1 }, start: "", end: "", tradeMax: 3, tradeTtlH: 72 };
 let MSGS = {}; // petits mots reçus avec les dons et échanges (tradeMsg/{uid}, privé)
 let UID = null, USER = null, ACC = null, CFG = { ...DEF }, SECS = {}, CARDS = {}, QUIZ = {}, ALLCOL = {}, PLAYERS = {}, TRADES = {}, QS = {}, ACHS = {}, ALLACH = {}, ACCOUNTS = {};
 let LOADED = new Set();
@@ -202,7 +202,7 @@ const RL = r => t("rar_" + r);
 let ALL = [], BYK = {}, SECLIST = [], ARCH = [], BONUS = [], NCS = []; // NCS : cartes des sections « hors complétion »
 /* cartes bonus : jubilés (jub = années chez ACL) et cartes événement — en plus de l'album, hors complétion.
    Lieux et bonus : jamais échangeables (ils se gagnent soi-même, sur place ou à la date). */
-const isBonus = c => !!c && (!!c.jub || !!c.ev);
+const isBonus = c => !!c && (!!c.jub || !!c.ev || c.fam === "l"); // jubilés, événements et lieux : étagère bonus, hors paquets et hors complétion
 const noTrade = c => !c || c.fam === "l" || isBonus(c);
 const myYears = () => { const c = ACC && ACC.card && CARDS[ACC.card], s = c && c.since; if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const d = new Date(), td = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; return Math.max(0, +td.slice(0, 4) - +s.slice(0, 4) - (td.slice(5) < s.slice(5) ? 1 : 0)); }; // années révolues chez ACL
 function rarOf(yr) {
@@ -2808,7 +2808,7 @@ function adCfg() {
       ${fl("cfg_size", `<input name="packSize" type="number" min="1" max="10" value="${c.packSize}">`)}
       ${fl("cfg_cap", `<input name="cap" type="number" min="1" max="100" value="${c.cap}">`)}
       ${fl("cfg_welcome", `<input name="welcome" type="number" min="0" max="50" value="${c.welcome}">`)}
-      <label class="chk"><input type="checkbox" name="weekends"${c.weekends ? " checked" : ""}> ${t("cfg_weekends")}</label><label class="chk"><input type="checkbox" name="plDrop"${c.plDrop !== false ? " checked" : ""}> ${t("cfg_pldrop")}</label></div>
+      <label class="chk"><input type="checkbox" name="weekends"${c.weekends ? " checked" : ""}> ${t("cfg_weekends")}</label><label class="chk"><input type="checkbox" name="plAll"${c.plAll !== false ? " checked" : ""}> ${t("cfg_plall")}</label></div>
     <h4 class="grp">${t("cfg_g_cal")}</h4>
     <div class="row wrap">${fl("cfg_start", `<input name="start" type="date" value="${esc(c.start || "")}">`)}${fl("cfg_end", `<input name="end" type="date" value="${esc(c.end || "")}">`)}</div>
     <h4 class="grp">${t("cfg_g_trade")}</h4>
@@ -2833,7 +2833,7 @@ function adCfg() {
   });
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
-    const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, plDrop: f.plDrop.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
+    const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, plAll: f.plAll.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
       weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])), garage: Object.fromEntries(["R", "E", "L"].map(r => [r, n("g_" + r)])) };
     try { await db.ref("config/game").set(v); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });

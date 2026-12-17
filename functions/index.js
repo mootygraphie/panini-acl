@@ -48,7 +48,7 @@ async function getCfg() {
   const v = (await db.ref("config/game").once("value")).val() || {};
   return { ...DEF, ...v, weights: { ...DEF.weights, ...(v.weights || {}) } };
 }
-const isBonus = c => !!c && (!!c.jub || !!c.ev); // jubilés et cartes événement : en plus de l'album, ne comptent pas dans la complétion
+const isBonus = c => !!c && (!!c.jub || !!c.ev || c.fam === "l"); // jubilés, cartes événement et lieux : en plus de l'album, ne comptent pas dans la complétion
 const noTrade = c => !c || c.fam === "l" || isBonus(c); // lieux et bonus : se gagnent soi-même, jamais par échange
 const scanOnly = c => (c.fam === "l" && !!c.geo && c.geo.lat != null) || (!!c.ev && !!c.evq); // à débloquer sur place (QR)
 async function getCardsAll() {
@@ -147,7 +147,7 @@ exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
   const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
-  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && (!c.ev || evOn(events[c.ev], today0)) && !(scanOnly(c) && !(cfg.plDrop !== false && c.fam === "l"))); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
+  const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !c.jub && c.fam !== "l" && (!c.ev || evOn(events[c.ev], today0)) && !scanOnly(c)); // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
   // 3 infos sur soi (ou plus) = paquet complet, sinon 2 cartes de moins
@@ -170,6 +170,7 @@ exports.openPack = onCall(async req => {
     else if ((pk.bonus || 0) >= 1) { pk.bonus -= 1; if ((pk.full || 0) > 0) { pk.full -= 1; size = 5; } } // paquet de la Coupe : toujours 5 cartes
     else { out = { err: "empty" }; return; }
     const c = Object.assign({}, col.c || {}), drawn = [];
+    if (cfg.plAll !== false) allB.forEach(x => { if (x.fam === "l" && !(c[x.id] > 0)) c[x.id] = 1; }); // version démo : les lieux sont offerts à tout le monde
     for (let i = 0; i < size; i++) {
       let card = null;
       if (bonus && i === size - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
