@@ -1990,3 +1990,5 @@ span.trl-uses { cursor: default; }
 #app .tx-big .tx-stack .vt-c { width: 96px; }
 #app .tx-big .tx-stack:has(.vt-c + .vt-c) .vt-c { width: 62px; }
 #app .tx-big .tx-stack:has(.vt-c + .vt-c + .vt-c) .vt-c { width: 44px; }
+.arb-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.arb-row .arb-btn { margin-top: 10px; }

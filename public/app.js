@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.34 · 17/12/2026";
+const VERSION = "V4.35 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1719,6 +1719,7 @@ function showModalCard(dir) {
   const sec = SECS[c.sec] || {};
   $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}${sigOf(c) ? " · " + t("sig_tip") : ""}</small>`;
   if (isAdmin()) $("#vg-modal-tip").insertAdjacentHTML("beforeend", c.arch ? `<span class="arb on">${ic("lock")}${t("arch_on", fmtLong(c.arch.d))}</span><button class="arb-btn" data-arch="restore" data-k="${esc(c.k)}">${ic("refresh")}${t("arch_restore")}</button>` : `<button class="arb-btn" data-arch="ask" data-k="${esc(c.k)}">${ic("lock")}${t("arch_btn")}</button>`);
+  if (isAdmin() && CARDS[c.k]) { const tip = $("#vg-modal-tip"), row = document.createElement("div"); row.className = "arb-row"; row.append(...tip.querySelectorAll(":scope > .arb-btn")); row.insertAdjacentHTML("beforeend", `<button class="arb-btn" data-adedit="${esc(c.k)}">${ic("pen")}${t("edit")}</button>`); tip.appendChild(row); } // admin : Archiver et Modifier côte à côte
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
@@ -3137,6 +3138,7 @@ document.addEventListener("click", e => {
   { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
   { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
   if (e.target.closest("[data-dqopen]")) { dqSheet(); return; }
+  { const ae = e.target.closest("[data-adedit]"); if (ae && isAdmin()) { closeModal(); adCardSheet(ae.dataset.adedit); return; } }
   { const ar = e.target.closest("[data-arch]"); if (ar) { const a = ar.dataset.arch; if (a === "ask") archAsk(ar.dataset.k); else if (a === "restore") archRestore(ar.dataset.k); return; } }
   { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, g1.dataset.gkl ? g1.dataset.gkl.split(",") : [g1.dataset.gk1]); return; } }
   { const hr = e.target.closest("[data-hrk]"); if (hr) { HRK = hr.dataset.hrk; try { localStorage.setItem("acl_hrk", HRK); } catch (er) {} const b = $("#htop"); if (b) b.outerHTML = topHTML(); return; } }
