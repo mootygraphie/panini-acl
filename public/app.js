@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.32 · 17/12/2026";
+const VERSION = "V4.33 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -3032,13 +3032,61 @@ function adCfg() {
       v[r.dataset.id] = { name: { fr: q("name"), en: q("name_en") || q("name"), de: q("name_de") || q("name") }, from: q("from"), to: q("to") || q("from"), packs: Math.max(0, Math.min(10, +q("packs") || 0)), theme: q("theme") || null }; });
     try { await db.ref("config/events").set(Object.keys(v).length ? v : null); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
-  meetCfgUI();
+  meetCfgUI(); cfgUI($("#f-cfg"));
   $("#f-cfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, n = x => +f[x].value;
     const v = { packsPerDay: n("packsPerDay"), packSize: n("packSize"), cap: n("cap"), welcome: n("welcome"), weekends: f.weekends.checked, plAll: f.plAll.checked, start: f.start.value, end: f.end.value, tradeMax: n("tradeMax"), tradeTtlH: n("tradeTtlH"),
       weights: Object.fromEntries(RARS.map(r => [r, +f["w_" + r].value])), seniority: Object.fromEntries(["R", "E", "L", "M"].map(r => [r, n("s_" + r)])), garage: Object.fromEntries(["R", "E", "L"].map(r => [r, n("g_" + r)])) };
     try { await db.ref("config/game").set(v); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
+}
+/* réglages du jeu : rythme en 1 tap (préréglages) + « Personnaliser » en cadrans ; enregistrement automatique */
+const CZ_PRE = [["calm", 1, 5, 5], ["norm", 2, 5, 10], ["gen", 3, 6, 15]];
+const CZ_RC = { C: "#B9BDC5", R: "#9DB4F3", E: "#C98A4B", L: "#FCD900", M: "#000" };
+let CZ_TAB = "pk", CZ_SEL = "M", CZ_OPEN = false; // gardés quand l'enregistrement automatique redessine la page
+function cfgUI(f) {
+  if (!f) return;
+  const h3 = f.querySelector("h3"), raw = document.createElement("div"); raw.hidden = true;
+  [...f.children].filter(c => c !== h3).forEach(c => raw.appendChild(c)); raw.querySelectorAll("button").forEach(b => b.remove()); f.appendChild(raw);
+  const inp = n => f.querySelector(`[name="${n}"]`), val = n => +((inp(n) || {}).value || 0);
+  let tm = 0; const save = () => { clearTimeout(tm); tm = setTimeout(() => f.requestSubmit(), 700); };
+  const pre = document.createElement("div"); pre.className = "cz-pre";
+  const cust = document.createElement("details"); cust.className = "acc cz-cust";
+  cust.innerHTML = `<summary><span class="acc-ic">${ic("tools")}</span><span class="acc-t"><b>${t("cz_custom")}</b><small class="acc-sum">${t("cz_custom_s")}</small></span><i class="acc-chev" aria-hidden="true"></i></summary><div class="acc-in"></div>`;
+  const box = cust.lastElementChild; cust.open = CZ_OPEN; cust.addEventListener("toggle", () => { CZ_OPEN = cust.open; });
+  const drawPre = () => { pre.innerHTML = `<h4 class="grp">${t("cz_rythm")}</h4>${CZ_PRE.map(([k, a, b, c], i) => `<button type="button" class="cz-preb" data-pre="${i}" aria-pressed="${val("packsPerDay") === a && val("packSize") === b && val("cap") === c}"><span class="acc-ic">${ic("pack")}</span><span class="acc-t"><b>${t("cz_" + k)}</b><small>${t("cz_pre_s", a, b)}</small></span><i class="cz-ck">✓</i></button>`).join("")}`; };
+  const dial = (n, lab, unit) => inp(n) ? `<div class="cz-dial" data-n="${n}"><small>${lab}</small><b>${val(n)}${unit ? `<i>${unit}</i>` : ""}</b><span><button type="button" data-d="-1" aria-label="−">−</button><button type="button" data-d="1" aria-label="+">+</button></span></div>` : "";
+  const tg = (n, l) => `<button type="button" class="tgl" role="switch" aria-checked="${inp(n).checked}" data-chk="${n}"><span><b>${l}</b></span><i><b></b></i></button>`;
+  const fd = v => new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(v + "T12:00:00Z"));
+  const chip = (n, lab, ph) => `<label class="cz-dchip"><small>${lab}</small><b>${inp(n).value ? fd(inp(n).value) : ph}</b><input type="date" data-n="${n}" value="${esc(inp(n).value)}" aria-label="${lab}"></label>`;
+  const R5 = ["C", "R", "E", "L", "M"];
+  const draw = () => {
+    const tot = R5.reduce((a, r) => a + val("w_" + r), 0) || 1, one = r => Math.max(1, Math.round(tot / (val("w_" + r) || .001)));
+    const yrs = ["R", "E", "L", "M"].map(r => [r, val("s_" + r)]), mx = Math.max(25, ...yrs.map(x => x[1] + 3));
+    const T = { pk: `<div class="cz-dials">${dial("packsPerDay", t("cz_ppd"))}${dial("packSize", t("cz_size"))}${dial("cap", t("cz_cap"))}${dial("welcome", t("cz_welcome"))}</div>
+        <div class="cz-togs">${tg("weekends", t("cz_we"))}${tg("plAll", t("cz_plall"))}</div>
+        <div class="cz-dates">${chip("start", t("cz_start"), t("cz_now"))}<span class="cz-arr">→</span>${chip("end", t("cz_end"), t("cz_noend"))}</div>`,
+      tr: `<div class="cz-dials">${dial("tradeMax", t("cz_tmax"))}${dial("tradeTtlH", t("cz_ttl"), "h")}</div>`,
+      rar: `<div class="cz-blk"><small class="cz-bh">${t("cz_odds")}</small>
+          <div class="cz-bar">${R5.map(r => `<button type="button" data-sel="${r}" aria-pressed="${CZ_SEL === r}" style="flex:${Math.max(val("w_" + r) / tot, .045)};background:${CZ_RC[r]}" aria-label="${RL(r)}"></button>`).join("")}</div>
+          <div class="cz-legs">${R5.map(r => `<button type="button" data-sel="${r}" aria-pressed="${CZ_SEL === r}"><i style="background:${CZ_RC[r]}"></i>${RL(r)}</button>`).join("")}</div>
+          <div class="cz-selr"><i style="background:${CZ_RC[CZ_SEL]}"></i><em>${t("cz_one", one(CZ_SEL))}</em>${CZ_SEL === "C" ? "" : `<span class="cz-pm" data-w="${CZ_SEL}"><button type="button" data-d="1" aria-label="${t("cz_rarer")}">−</button><button type="button" data-d="-1" aria-label="${t("cz_commoner")}">+</button></span>`}</div></div>
+        <div class="cz-blk"><small class="cz-bh">${t("cz_sen")}</small>
+          <div class="cz-frise"><span class="cz-fl"></span>${yrs.map(([r, y], j) => `<span class="cz-fm${j % 2 ? " up" : ""}" style="left:${y / mx * 100}%"><i style="background:${CZ_RC[r]}"></i><small>${t("cz_yrs", y)}</small></span>`).join("")}</div>
+          <div class="cz-dials">${yrs.map(([r]) => dial("s_" + r, RL(r), t("cz_y"))).join("")}</div><p class="hint left">${t("cfg_sen_hint")}</p></div>
+        <div class="cz-blk"><small class="cz-bh">${t("cz_gar")}</small><div class="cz-dials three">${["R", "E", "L"].map(r => dial("g_" + r, RL(r))).join("")}</div></div>` };
+    box.innerHTML = `<div class="seg cz-tab" role="tablist">${[["pk", t("cz_t_pk")], ["tr", t("cz_t_tr")], ["rar", t("cz_t_rar")]].map(([k, l]) => `<button type="button" role="tab" data-ct="${k}" aria-selected="${CZ_TAB === k}">${l}</button>`).join("")}</div><div class="cz-body">${T[CZ_TAB]}</div>`;
+  };
+  pre.addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (!b) return; const [k, a, s2, c] = CZ_PRE[+b.dataset.pre]; inp("packsPerDay").value = a; inp("packSize").value = s2; inp("cap").value = c; drawPre(); draw(); save(); });
+  box.addEventListener("click", e => {
+    const ct = e.target.closest("[data-ct]"); if (ct) { CZ_TAB = ct.dataset.ct; draw(); return; }
+    const sl = e.target.closest("[data-sel]"); if (sl) { CZ_SEL = sl.dataset.sel; draw(); return; }
+    const pm = e.target.closest(".cz-pm button"); if (pm) { const i = inp("w_" + pm.parentElement.dataset.w); i.value = +(Math.max(0.001, +i.value * (+pm.dataset.d > 0 ? 0.8 : 1.25))).toFixed(3); draw(); save(); return; }
+    const b = e.target.closest(".cz-dial button"); if (b) { const n = b.closest(".cz-dial").dataset.n, i = inp(n), mn = +i.min || 0, mx = +i.max || 999; i.value = Math.max(mn, Math.min(mx, (+i.value || 0) + +b.dataset.d)); draw(); drawPre(); const nd = box.querySelector(`.cz-dial[data-n="${n}"]`); if (nd) nd.classList.add("bump"); save(); return; }
+    const c = e.target.closest("[data-chk]"); if (c) { const i = inp(c.dataset.chk); i.checked = !i.checked; c.setAttribute("aria-checked", i.checked); save(); }
+  });
+  box.addEventListener("change", e => { const d = e.target.closest(".cz-dchip input"); if (d) { inp(d.dataset.n).value = d.value; draw(); save(); } });
+  drawPre(); draw(); f.insertBefore(pre, raw); f.insertBefore(cust, raw);
 }
 /* réglage des rencontres : interrupteur + périodes + intégration des nouveaux (enregistré tout de suite) */
 function meetCfgUI() {

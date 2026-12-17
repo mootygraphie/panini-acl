@@ -1714,3 +1714,64 @@ span.trl-uses { cursor: default; }
 #app .pp-pill.warn, .pp-blk .pp-pill.warn { background: #E4E5E9; color: #333; }
 .pp-row .vt-av { position: relative; }
 .pp-live { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: #16a34a; border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+
+/* ═════════ V4.33 : réglages du jeu (rythme en 1 tap + Personnaliser en cadrans) ═════════ */
+.cz-pre { display: flex; flex-direction: column; gap: 8px; }
+.cz-pre h4.grp { margin-top: 4px; }
+.cz-preb { display: flex; align-items: center; gap: 10px; background: #fff; color: #000; border: 2.5px solid #000; border-radius: 16px; box-shadow: 0 3px 0 #000; padding: 10px 12px; text-align: left; font: inherit; cursor: pointer; }
+.cz-preb .acc-ic { width: 32px; height: 32px; border-radius: 10px; background: #F1F2F4; display: grid; place-items: center; flex: none; }
+.cz-preb .acc-ic svg { width: 19px; height: 19px; }
+.cz-preb .acc-t { flex: 1; display: flex; flex-direction: column; }
+.cz-preb .acc-t b { font-weight: 900; font-size: 16px; }
+.cz-preb .acc-t small { color: #555; font-weight: 600; font-size: 12.5px; }
+.cz-ck { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #000; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 13px; color: transparent; flex: none; }
+.cz-preb[aria-pressed="true"] { background: #FCD900; }
+.cz-preb[aria-pressed="true"] .acc-ic { background: #fff; }
+.cz-preb[aria-pressed="true"] .cz-ck { background: #000; color: #FCD900; }
+.cz-preb:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+#app .cz-cust { margin-top: 14px; }
+#app .cz-tab { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; margin: 0 0 12px; }
+.cz-body { display: flex; flex-direction: column; gap: 12px; }
+.cz-dials, .cz-togs, .cz-dates, .cz-bar, .cz-legs, .cz-selr { width: 100%; box-sizing: border-box; }
+.cz-dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cz-dials.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cz-dial { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2.5px solid #000; border-radius: 16px; background: #fff; color: #000; box-shadow: 0 3px 0 #000; padding: 8px 6px 6px; min-width: 0; }
+.cz-dial small { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #555; text-align: center; line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; }
+.cz-dial b { font-size: 30px; font-weight: 900; font-style: italic; line-height: 1.05; display: flex; align-items: baseline; gap: 2px; }
+.cz-dial b i { font-size: 12px; font-style: normal; font-weight: 800; color: #555; }
+.cz-dial span { display: flex; gap: 6px; margin-top: 4px; width: 100%; }
+.cz-dial span button { flex: 1; height: 30px; border: 2px solid #000; border-radius: 10px; background: #FCD900; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; padding: 0; color: #000; line-height: 1; }
+.cz-dial span button:first-child { background: #fff; }
+.cz-dial.bump b { animation: czBump .25s; }
+@keyframes czBump { 50% { transform: scale(1.18); } }
+.cz-togs { display: flex; flex-direction: column; border: 2px solid #000; border-radius: 14px; padding: 2px 12px; background: #fff; color: #000; }
+.cz-togs .tgl + .tgl { border-top: 1.5px solid #eee; }
+.cz-dates { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.cz-arr { font-weight: 900; font-size: 18px; }
+.cz-dchip { position: relative; display: flex; flex-direction: column; align-items: center; border: 2.5px solid #000; border-radius: 14px; padding: 8px 6px; background: #fff; color: #000; box-shadow: 0 3px 0 #000; cursor: pointer; margin: 0; }
+.cz-dchip small { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+.cz-dchip b { font-weight: 900; font-size: 14.5px; white-space: nowrap; }
+#app .cz-dchip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; padding: 0; border: 0; }
+.cz-blk { border: 2px solid #000; border-radius: 16px; background: #fff; color: #000; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.cz-blk .hint { margin: 0; }
+.cz-bh { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: #555; }
+.cz-bar { display: flex; height: 30px; border: 2.5px solid #000; border-radius: 10px; overflow: hidden; }
+.cz-bar button { display: block; height: 100%; border: 0; border-right: 2px solid #000; padding: 0; cursor: pointer; min-width: 0; transition: flex .3s; }
+.cz-bar button:last-child { border-right: 0; }
+.cz-bar button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #000; }
+.cz-legs { display: flex; flex-wrap: wrap; gap: 6px; }
+.cz-legs button { display: inline-flex; align-items: center; gap: 5px; border: 2px solid #000; border-radius: 999px; background: #fff; padding: 3px 9px 3px 5px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; color: #000; }
+.cz-legs button i, .cz-selr i, .cz-fm i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #000; display: inline-block; flex: none; }
+.cz-legs button[aria-pressed="true"] { background: #000; color: #FCD900; }
+.cz-selr { display: flex; align-items: center; gap: 8px; background: #F1F2F4; border-radius: 12px; padding: 8px 10px; }
+.cz-selr em { flex: 1; font-style: normal; font-weight: 700; color: #444; font-size: 13.5px; white-space: nowrap; }
+.cz-selr em b { font-weight: 900; color: #000; }
+.cz-pm { display: flex; gap: 6px; flex: none; }
+.cz-pm button { width: 34px; height: 32px; border: 2px solid #000; border-radius: 10px; background: #FCD900; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; color: #000; }
+.cz-pm button:first-child { background: #fff; }
+.cz-frise { position: relative; height: 58px; width: calc(100% - 28px); align-self: center; }
+.cz-fl { position: absolute; left: 0; right: 0; top: 27px; height: 4px; background: #000; border-radius: 2px; }
+.cz-fm { position: absolute; top: 21px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; transition: left .3s; }
+.cz-fm.up { top: 3px; flex-direction: column-reverse; }
+.cz-fm i { width: 16px; height: 16px; }
+.cz-fm small { font-size: 10.5px; font-weight: 900; white-space: nowrap; }
