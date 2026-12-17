@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.30 · 17/12/2026";
+const VERSION = "V4.31 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -345,7 +345,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   qr: '<rect class="a" x="14" y="14" width="6" height="6" rx="1"/><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', grip: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', dl: '<path class="a" d="M6 19h12"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>', cake: '<path class="a" d="M4.5 12h15v3.5h-15z"/><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M4 15.5c2 1.5 4-1.5 6 0s4 1.5 6 0 3-1.5 4 0"/><path d="M8 11V8M12 11V8M16 11V8"/><path d="M8 4.5v1M12 4.5v1M16 4.5v1"/>', layers: '<path class="a" d="M12.8 4.8l7.6 4.2-7.6 4.2-7.6-4.2z"/><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 };
 const mascot = () => ""; // personnages retirés
 const ic = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -588,7 +588,7 @@ function renderChrome() {
   { const bm = $("#bell-menu"); if (bm && !bm.hidden) bm.innerHTML = bellHTML(NT); }
   try { if (ready && navigator.setAppBadge) (un ? navigator.setAppBadge(un) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
   $("#fbar").innerHTML = BAR.map(([id, icn, k]) => `<button class="${id === "packs" ? "fab" : ""}" data-go="${id}" aria-current="${TAB === id}" aria-label="${k ? t(k) : t("open_pack")}">${ic(icn)}${k ? `<span>${t(k)}</span>` : ""}${bd[id] ? `<em class="dot">${bd[id] > 99 ? "99+" : bd[id]}</em>` : ""}</button>`).join("");
-  { const qb = document.querySelector(".qr-btn"); if (qb) qb.hidden = !meetOpenNow(); }
+  { const qb = document.querySelector(".qr-btn"); if (qb) { const on = meetOpenNow(); qb.hidden = !on; qb.classList.toggle("qr-live", on); } }
   const ps = (ACC && ACC.pseudo) || "?";
   $("#me-av").textContent = ini(ps);
   $("#me-menu").innerHTML = `<div class="menu-h"><b>${esc(ps)}</b><small>${esc(USER && USER.email)}</small></div>
@@ -2530,10 +2530,10 @@ let AD = "home", EDIT = null;
 function renderAdmin() {
   if (!isAdmin()) { go("packs"); return; }
   if (!REFS.some(r => r.key === "accounts")) watch("accounts", "accounts", v => { ACCOUNTS = v || {}; });
-  const L = { users: t("ad_people"), cards: t("ad_cards"), secs: t("ad_secs"), data: t("tab_data"), cfg: t("ad_cfg"), arch: t("arch_t") };
+  const L = { users: t("ad_people"), cards: t("ad_cards"), secs: t("ad_secs"), tr: t("trl_t"), data: t("tab_data"), cfg: t("ad_cfg"), arch: t("arch_t") };
   if (AD === "home" || !L[AD]) { AD = "home"; $("#view").innerHTML = `${pageHead(t("tab_admin"))}${adHome()}`; return; }
   $("#view").innerHTML = `<div class="scr-h${HD_ART[TAB] ? " has-art" : ""}"><button class="sq-back" data-ad="home" aria-label="${t("ad_home")}">${ic("back")}</button><h1>${L[AD]}</h1><span></span>${hdArt(TAB)}</div><div id="ad-body"></div>`;
-  ({ users: adUsers, cards: adCards, secs: adSecs, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(); bindArch(); } }[AD])();
+  ({ users: adUsers, cards: adCards, secs: adSecs, tr: adTr, data: adData, cfg: adCfg, arch: () => { $("#ad-body").innerHTML = archHTML(); bindArch(); } }[AD])();
 }
 /* tableau de bord : une tuile par rubrique principale, avec ce qui reste à faire */
 function adHome() {
@@ -2548,7 +2548,7 @@ function adHome() {
       ${tile("cfg", "tools", "", [open ? t("ad_t_meet_on") : t("ad_t_meet_off"), open])}
       ${tile("secs", "layers", SECLIST.length, [t("ad_t_secs"), 0])}</div>
     <h4 class="grp">${t("ad_other")}</h4>
-    <div class="ad-alist">${row("data", "chart", t("tab_data"), t("ad_t_data"))}${row("arch", "box", t("arch_t"), t("ad_t_arch"))}</div>`;
+    <div class="ad-alist">${row("tr", "pen", t("trl_t"), t("trl_sub", trTodo()))}${row("data", "chart", t("tab_data"), t("ad_t_data"))}${row("arch", "box", t("arch_t"), t("ad_t_arch"))}</div>`;
 }
 /* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
 let DQK = "dreamcar", DMERGE = {};
@@ -2620,10 +2620,10 @@ const ppPill = (cls, txt) => `<span class="pp-pill ${cls}">${txt}</span>`;
 const ppAcc = st => st === "on" ? ppPill("ok", t("pp_on")) : st === "off" ? ppPill("", t("pp_off")) : ppPill("warn", t("pp_none"));
 function adUsers() {
   const P = peopleList(), n = f => P.filter(p => f === "qz" ? !p.qz : p.st === f && !p.nocard).length;
-  const F = [["", t("f_all")], ["none", t("pp_none"), n("none")], ["off", t("pp_off"), n("off")], ["qz", t("pp_noqz"), n("qz")]];
+  const F = [["", t("f_all"), P.length], ["none", t("pp_none"), n("none")], ["off", t("pp_off"), n("off")], ["qz", t("pp_noqz"), n("qz")]];
   $("#ad-body").innerHTML = `<div class="panel pp"><div class="row-h"><h3>${t("pp_count", P.filter(p => !p.nocard).length)}</h3><button class="cta small" data-ppnew>${ic("plus")}${t("pp_add")}</button></div>
     <input class="vt-search pp-q" id="ad-q" type="search" placeholder="${t("search")}">
-    <div class="gfil pp-f">${F.map(([k, l, c]) => `<button type="button" data-ppf="${k}" aria-pressed="${PPF === k}">${l}${c != null ? ` <em>${c}</em>` : ""}</button>`).join("")}</div>
+    ${fseg(F, PPF, "data-ppf")}
     <div class="pp-rows" id="ad-users">${P.map(p => `<button class="pp-row" ${p.k ? `data-ppk="${esc(p.k)}"` : `data-u="${esc(p.a.u)}" data-au="edit"`} data-st="${p.nocard ? "x" : p.st}" data-qz="${p.qz ? 1 : 0}" data-s="${esc(trNorm(p.n + " " + ((p.a && p.a.email) || "") + " " + ((p.a && p.a.pseudo) || "")))}">
       <span class="vt-av">${esc(ini(p.n))}</span><span class="pp-t"><b>${esc(p.n)}</b><span class="pp-pills">${p.nocard ? ppPill("", t("pp_nocard")) : ppAcc(p.st)}${p.qz ? "" : ppPill("warn", t("pp_noqz"))}${p.fx >= 3 ? "" : ppPill("", t("pp_facts", p.fx))}</span></span>${ic("chev")}</button>`).join("")}</div></div>`;
   const flt = () => { const q = trNorm($("#ad-q").value); document.querySelectorAll("#ad-users .pp-row").forEach(r => { r.hidden = !((!PPF || (PPF === "qz" ? r.dataset.qz === "0" : r.dataset.st === PPF)) && (!q || r.dataset.s.includes(q))); }); };
@@ -2668,12 +2668,92 @@ function adUserSheet(u) {
     if (b.dataset.au2 === "del" && confirm(t("ad_confirm_del", a.pseudo || a.email))) { try { await call("adminDeleteUser", { uid: u }); toast(t("deleted")); closeSheet(); } catch (er) { toast(errMsg(er)); } }
   });
 }
+/* filtres : compteur en gros au-dessus d'un petit libellé, cases de même largeur */
+const fseg = (items, cur, attr) => `<div class="fseg" role="group" style="--n:${items.length}">${items.map(([k, l, n]) => `<button type="button" ${attr}="${esc(k)}" aria-pressed="${k === cur}"${n === 0 ? ' class="z"' : ""}><b>${n == null ? "·" : n}</b><span>${esc(l)}</span></button>`).join("")}</div>`;
+let ADCQ = "", ADCF = "";
 function adCards() {
-  const all = Object.entries(CARDS).map(([k, c]) => ({ k, ...c }));
-  $("#ad-body").innerHTML = `<div class="panel"><div class="row-h"><h3>${t("ad_cards")} · ${all.length}</h3><span class="row"><button class="cta ghost small" data-adc="rar">${ic("refresh")}${t("ad_recalc_rar")}</button><button class="cta ghost small" data-adc="stats">${ic("refresh")}${t("ad_recalc_stats")}</button><button class="cta small" data-adc="new">${ic("plus")}${t("ad_new_card")}</button></span></div>
-    ${secAZ().map(s => { const cs = all.filter(c => c.sec === s.id || c.sec2 === s.id || c.sec3 === s.id).sort((a, b) => ((a.fam || s.fam || "e") === "e" && (b.fam || s.fam || "e") === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")); return `<h4 class="grp">${esc(loc(s.name))} · ${cs.length}</h4>
-      ${cs.length ? `<div class="ad-cards">${cs.map(c => `<button class="ad-card${c.active === false ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}<small>${t("quiz")} ${hasQuiz(c.k) ? "✓" : "—"}${c.rf ? " · " + t("ad_rar_forced") : ""}</small></button>`).join("")}</div>` : `<p class="hint left">${t("ad_sec_empty")}</p>`}`; }).join("")}
-    ${all.filter(c => !SECS[c.sec]).length ? `<h4 class="grp">${t("ad_no_sec")}</h4><div class="ad-cards">${all.filter(c => !SECS[c.sec]).map(c => `<button class="ad-card" data-adc="edit" data-k="${esc(c.k)}"><div class="stk-empty"><span class="nm2">${esc(c.name)}</span></div></button>`).join("")}</div>` : ""}</div>`;
+  const famOf = c => c.fam || (SECS[c.sec] || {}).fam || "e", seen = new Set(), all = [];
+  const add = c => { if (!seen.has(c.k)) { seen.add(c.k); all.push(c); } };
+  const list = Object.entries(CARDS).map(([k, c]) => ({ k, ...c }));
+  secAZ().forEach(s => list.filter(c => c.sec === s.id).sort((a, b) => (famOf(a) === "e" && famOf(b) === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")).forEach(add));
+  list.forEach(add);
+  const noPh = c => famOf(c) === "e" && !c.ph, noQz = c => famOf(c) === "e" && !hasQuiz(c.k), off = c => c.active === false;
+  const F = [["", t("adc_all"), all.length], ["ph", t("adc_noph"), all.filter(noPh).length], ["qz", t("adc_noqz"), all.filter(noQz).length], ["off", t("adc_off"), all.filter(off).length]];
+  $("#ad-body").innerHTML = `<form class="panel adc" onsubmit="return false"><div class="adc-bar"><button type="button" class="cta ghost small" data-adc="rar">${ic("refresh")}${t("adc_rar")}</button><button type="button" class="cta ghost small" data-adc="stats">${ic("chart")}${t("adc_stats")}</button><button type="button" class="cta small" data-adc="new">${ic("plus")}${t("adc_new")}</button></div>
+    <input class="vt-search adc-q" id="adc-q" type="search" placeholder="${t("adc_q")}" value="${esc(ADCQ)}" aria-label="${t("adc_q")}">
+    ${fseg(F, ADCF, "data-adcf")}
+    <div class="ad-cards adc-g">${all.map(c => `<button type="button" class="ad-card${off(c) ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}" data-n="${esc(trNorm(c.name || ""))}" data-f="${[noPh(c) ? "ph" : "", noQz(c) ? "qz" : "", off(c) ? "off" : ""].join(" ")}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}${noPh(c) || noQz(c) ? `<i class="ad-dot" title="${esc([noPh(c) ? t("adc_noph") : "", noQz(c) ? t("adc_noqz") : ""].filter(Boolean).join(" · "))}"></i>` : ""}</button>`).join("")}</div>
+    <p class="hint left adc-none" hidden>${t("adc_none")}</p>
+    <p class="hint left adc-leg"><i class="ad-dot"></i>${t("adc_leg")}</p></form>`;
+  const body = $("#ad-body"), flt = () => { const q = trNorm(ADCQ.trim()); let n = 0; body.querySelectorAll(".adc-g .ad-card").forEach(b => { const ok = (!ADCF || b.dataset.f.split(" ").includes(ADCF)) && (!q || b.dataset.n.includes(q)); b.hidden = !ok; n += ok; }); body.querySelector(".adc-none").hidden = n > 0; };
+  body.querySelector("#adc-q").addEventListener("input", e => { ADCQ = e.target.value; flt(); });
+  body.querySelectorAll("[data-adcf]").forEach(b => b.addEventListener("click", () => { ADCF = b.dataset.adcf; body.querySelectorAll("[data-adcf]").forEach(x => x.setAttribute("aria-pressed", x === b)); flt(); }));
+  flt();
+}
+/* fiche d'une carte : l'essentiel d'abord (aperçu, photo, nom, section, poste), le reste sous « Plus d'options » ; français seulement (les traductions ont leur page) */
+function adEss(f, k) {
+  const first = f.querySelector("details.acc"); if (!first) return;
+  const ess = document.createElement("div"); ess.className = "adc-ess";
+  if (k && BYK[k]) ess.innerHTML = `<div class="adc-pv"><div class="adc-pc">${cardHTML(BYK[k])}</div><small>${t("adc_live")}</small></div>`;
+  const row = document.createElement("div"); row.className = "adc-phrow"; ess.appendChild(row);
+  const box = f.querySelector(".ph-box"), lab = box && box.previousElementSibling, phv = f.querySelector('[name="phvis"]');
+  if (lab && lab.tagName === "LABEL") lab.hidden = true;
+  if (box) { const file = box.querySelector("#ph-file"), img = box.querySelector("#ph-prev"), del = box.querySelector("#ph-del");
+    box.classList.add("adc-ph"); file.classList.add("vh");
+    const pick = document.createElement("button"); pick.type = "button"; pick.className = "cta ghost small"; pick.onclick = () => file.click(); box.insertBefore(pick, del);
+    del.className = "cta ghost small adc-del"; del.textContent = t("adc_ph_del");
+    const paint = () => { pick.innerHTML = `${ic("camera")}${img.hidden ? t("adc_ph_add") : t("adc_ph_chg")}`; box.classList.toggle("empty", img.hidden); };
+    img.addEventListener("load", paint); del.addEventListener("click", () => setTimeout(paint)); paint(); row.appendChild(box); }
+  if (phv) { phv.closest("label").hidden = true;
+    const eye = document.createElement("button"); eye.type = "button"; eye.className = "adc-eye";
+    const paint = () => { eye.setAttribute("aria-pressed", phv.checked); eye.innerHTML = `${ic(phv.checked ? "eye" : "eyeoff")}<span><b>${t(phv.checked ? "adc_ph_on" : "adc_ph_off")}</b><small>${t(phv.checked ? "adc_ph_on_h" : "adc_ph_off_h")}</small></span>`; };
+    eye.onclick = () => { phv.checked = !phv.checked; phv.dispatchEvent(new Event("change", { bubbles: true })); paint(); }; paint(); row.appendChild(eye); }
+  const hint = box && box.closest(".acc-in") && [...box.closest(".acc-in").querySelectorAll(":scope > p.hint")][0]; if (hint) row.after(hint);
+  [f.cfn && f.cfn.closest(".row"), f.sec && f.sec.closest("label"), f.role_fr && f.role_fr.closest(".lgw")].filter(Boolean).forEach(n => ess.appendChild(n));
+  first.before(ess);
+  const h = document.createElement("h4"); h.className = "grp adc-more"; h.textContent = t("adc_more"); first.before(h);
+  const idA = f.querySelector('[data-acc="id"]'); if (idA) { idA.open = false; idA.querySelector(".acc-t b").textContent = t("adc_secs2"); idA.dataset.acc = "id2"; idA.querySelector(".acc-st").hidden = true; idA.querySelector(".acc-ic").innerHTML = ic("layers");
+    const sum = () => { idA.querySelector(".acc-sum").textContent = [f.sec2, f.sec3].map(x => x && x.value ? x.selectedOptions[0].textContent.trim() : "").filter(Boolean).join(" · ") || t("acc_none"); }; sum(); f.addEventListener("change", sum); }
+  const nm = () => { const i = ess.querySelector(".pc-nm i"), b = ess.querySelector(".pc-nm b"); if (i && f.cfn) i.textContent = f.cfn.value.trim(); if (b && f.cln) b.textContent = f.cln.value.trim(); };
+  f.addEventListener("input", e => { if (e.target === f.cfn || e.target === f.cln) nm(); });
+}
+/* page Traductions : chaque texte une seule fois, la traduction s'applique partout où il apparaît */
+let TRK = "role", TRHIDE = true;
+const TRKS = ["role", "fact", "quiz", "desc"];
+function trItems() {
+  const G = new Map(), cl = v => typeof v === "string" ? v.trim() : "";
+  const add = (kind, o, ref, who) => { const fr = cl(o.fr); if (!fr) return; const key = kind + "|" + fr; let g = G.get(key); if (!g) G.set(key, g = { kind, fr, en: "", de: "", refs: [], who: [] });
+    g.refs.push(ref); if (!g.who.includes(who)) g.who.push(who); ["en", "de"].forEach(l => { const v = cl(o[l]); if (v && v !== cl(o.fr) && !g[l]) g[l] = v; }); };
+  Object.entries(CARDS).forEach(([k, c]) => { if (!c) return; const who = c.name || k, fam = c.fam || (SECS[c.sec] || {}).fam || "e";
+    const r = typeof c.role === "string" ? { fr: c.role } : c.role || {}; add(fam === "e" ? "role" : "desc", r, { p: `cards/${k}/role`, str: typeof c.role === "string" }, who);
+    Object.entries(c.facts || {}).forEach(([i, x]) => { if (x && x.k && x.k !== "plate" && x.a) add("fact", typeof x.a === "string" ? { fr: x.a } : x.a, { p: `cards/${k}/facts/${i}/a`, str: typeof x.a === "string" }, who); });
+    const s = (QUIZ[k] || {}).s; if (s && Array.isArray(s.fr)) s.fr.forEach((x, i) => add("quiz", { fr: x, en: (s.en || [])[i], de: (s.de || [])[i] }, { q: k, i }, who)); });
+  return [...G.values()];
+}
+const trTodo = () => trItems().filter(g => !g.en || !g.de).length;
+function adTr() {
+  const T = trItems(), uses = T.reduce((a, g) => a + g.refs.length, 0), todo = g => !g.en || !g.de;
+  if (!T.some(g => g.kind === TRK)) TRK = TRKS.find(k => T.some(g => g.kind === k)) || "role";
+  const rows = T.map((g, i) => ({ g, i })).filter(({ g }) => g.kind === TRK && (!TRHIDE || todo(g)));
+  const F = TRKS.filter(k => T.some(g => g.kind === k)).map(k => [k, t("trl_k_" + k), T.filter(g => g.kind === k && todo(g)).length]);
+  $("#ad-body").innerHTML = `<form class="panel trl" onsubmit="return false"><p class="trl-in">${t("trl_intro", T.length, uses)}</p>
+    ${fseg(F, TRK, "data-trk")}
+    <button type="button" class="tgl trl-hide" role="switch" aria-checked="${TRHIDE}" data-trhide><span><b>${t("trl_hide")}</b></span><i><b></b></i></button>
+    <div class="trl-l">${rows.length ? rows.map(({ g, i }) => `<div class="trl-r${todo(g) ? "" : " done"}" data-i="${i}"><span class="trl-fr"><em>FR</em>${esc(g.fr)}</span>
+      ${g.who.length > 1 ? `<button type="button" class="trl-uses" aria-expanded="false" data-truses>${t("trl_many", g.who.length)} ▾</button><span class="trl-who" hidden>${g.who.map(esc).join(" · ")}</span>` : `<span class="trl-uses">${t("trl_one", esc(g.who[0] || ""))}</span>`}
+      ${["en", "de"].map(l => `<label class="trl-in2"><em>${l.toUpperCase()}</em><input data-l="${l}" maxlength="120" value="${esc(g[l])}" placeholder="${t("trl_" + l)}" aria-label="${l.toUpperCase()} : ${esc(g.fr)}"></label>`).join("")}</div>`).join("") : `<p class="empty">${t("trl_empty")}</p>`}</div></form>`;
+  const body = $("#ad-body");
+  body.querySelectorAll("[data-trk]").forEach(b => b.onclick = () => { TRK = b.dataset.trk; adTr(); });
+  body.querySelector("[data-trhide]").onclick = () => { TRHIDE = !TRHIDE; adTr(); };
+  body.querySelectorAll("[data-truses]").forEach(b => b.onclick = () => { const w = b.nextElementSibling; w.hidden = !w.hidden; b.setAttribute("aria-expanded", !w.hidden); });
+  body.addEventListener("change", async e => { const inp = e.target.closest("input[data-l]"); if (!inp) return;
+    const r = inp.closest(".trl-r"), g = T[+r.dataset.i], l = inp.dataset.l, v = inp.value.trim(); if (v === g[l]) return;
+    const upd = {};
+    g.refs.forEach(ref => {
+      if (ref.q) { const s = (QUIZ[ref.q] || {}).s || {}; if (!Array.isArray(s.fr)) return; const arr = Array.isArray(s[l]) && s[l].length === s.fr.length ? s[l].slice() : s.fr.slice(); arr[ref.i] = v || s.fr[ref.i]; upd[`quiz/${ref.q}/s/${l}`] = arr; if (QUIZ[ref.q]) QUIZ[ref.q].s[l] = arr; }
+      else if (ref.str) upd[ref.p] = tri(g.fr, l === "en" ? v : g.en, l === "de" ? v : g.de);
+      else upd[`${ref.p}/${l}`] = v || g.fr; });
+    try { await db.ref().update(upd); g[l] = v; r.classList.toggle("done", !todo(g)); toast(t("trl_ok", g.refs.length)); } catch (er) { toast(t("err_generic")); } });
 }
 const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 /* type de carte : menu déroulant et champs propres à chaque type */
@@ -2721,7 +2801,7 @@ async function adCardSheet(k) {
   const q = (k && QUIZ[k] && QUIZ[k].s) || {};
   let key = null;
   if (k) { try { key = (await db.ref(`quizKey/${k}`).once("value")).val(); } catch (e) {} }
-  const ql = l => [0, 1, 2].map(i => `<input name="q_${l}_${i}" value="${esc((q[l] || [])[i] || "")}" placeholder="${t("statement")} ${"ABC"[i]}${l === "fr" ? "" : ` (${l.toUpperCase()})`}">`).join("");
+  const ql = l => [0, 1, 2].map(i => `<input name="q_${l}_${i}" value="${esc(l !== "fr" && (q[l] || [])[i] === (q.fr || [])[i] ? "" : (q[l] || [])[i] || "")}" placeholder="${t("statement")} ${"ABC"[i]}${l === "fr" ? "" : ` (${l.toUpperCase()})`}">`).join("");
   const priv = k ? await db.ref(`cardPriv/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
   const prof = { bd: "", bdv: "full", lg: [], lgv: true, ...(priv || (k ? profFromCard(CARDS[k]) : {})) };
   const curPh = k && CARDS[k].ph ? await db.ref(`cardPhotos/${k}`).once("value").then(s => s.val()).catch(() => null) : null;
@@ -2778,6 +2858,7 @@ async function adCardSheet(k) {
     newPh = await resizeImage(file, fam === "x" ? 640 : 720, fam === "x");
     $("#ph-prev").src = newPh; $("#ph-prev").hidden = false; $("#ph-del").hidden = false;
   });
+  adEss(f, k);
   $("#ph-del").addEventListener("click", () => { newPh = null; $("#ph-prev").hidden = true; $("#ph-prev").removeAttribute("src"); $("#ph-del").hidden = true; $("#ph-file").value = ""; });
   if (k) $("#card-del").addEventListener("click", async () => {
     if (!confirm(t("ad_confirm_del", c.name))) return;
@@ -2804,7 +2885,8 @@ async function adCardSheet(k) {
     upd[`cardPriv/${id}`] = fam === "e" && (pr.bd || pr.lg.length) ? pr : null;
     if (fr.every(Boolean)) {
       if (lie === "") { toast(t("ad_need_lie")); return; }
-      upd[`quiz/${id}`] = { s: { fr, ...(en.every(Boolean) ? { en } : {}), ...(de.every(Boolean) ? { de } : {}) }, at: (QUIZ[id] && QUIZ[id].at) || Date.now() };
+      const keep = xs => fr.map((x, i) => xs[i] && (q.fr || [])[i] === x ? xs[i] : x); // traductions (page Traductions) gardées tant que la phrase FR ne change pas
+      upd[`quiz/${id}`] = { s: { fr, en: keep(en), de: keep(de) }, at: (QUIZ[id] && QUIZ[id].at) || Date.now() };
       upd[`quizKey/${id}`] = +lie;
     } else if (fr.some(Boolean)) { toast(t("ad_need_3")); return; }
     else { upd[`quiz/${id}`] = null; upd[`quizKey/${id}`] = null; }
