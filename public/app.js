@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.35 · 17/12/2026";
+const VERSION = "V4.36 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1719,7 +1719,7 @@ function showModalCard(dir) {
   const sec = SECS[c.sec] || {};
   $("#vg-modal-tip").innerHTML = `<b>${esc(c.n)}</b><span>${esc(loc(sec.name))} · ${RL(c.r)}${MLIST.length > 1 ? ` · ${MI + 1} / ${MLIST.length}` : ""}</span><small>${giftFacts(c).length ? t("modal_tip_gift") : t("modal_tip")}${sigOf(c) ? " · " + t("sig_tip") : ""}</small>`;
   if (isAdmin()) $("#vg-modal-tip").insertAdjacentHTML("beforeend", c.arch ? `<span class="arb on">${ic("lock")}${t("arch_on", fmtLong(c.arch.d))}</span><button class="arb-btn" data-arch="restore" data-k="${esc(c.k)}">${ic("refresh")}${t("arch_restore")}</button>` : `<button class="arb-btn" data-arch="ask" data-k="${esc(c.k)}">${ic("lock")}${t("arch_btn")}</button>`);
-  if (isAdmin() && CARDS[c.k]) { const tip = $("#vg-modal-tip"), row = document.createElement("div"); row.className = "arb-row"; row.append(...tip.querySelectorAll(":scope > .arb-btn")); row.insertAdjacentHTML("beforeend", `<button class="arb-btn" data-adedit="${esc(c.k)}">${ic("pen")}${t("edit")}</button>`); tip.appendChild(row); } // admin : Archiver et Modifier côte à côte
+  if (isAdmin() && CARDS[c.k]) { const tip = $("#vg-modal-tip"), row = document.createElement("div"); row.className = "arb-row"; row.append(...tip.querySelectorAll(":scope > .arb-btn")); row.insertAdjacentHTML("beforeend", `<button class="arb-btn" data-adquick="${esc(c.k)}">${ic("pen")}${t("edit")}</button>`); tip.appendChild(row); } // admin : Archiver et Modifier côte à côte
   $("#vg-mprev").hidden = $("#vg-mnext").hidden = MLIST.length < 2;
   $("#vg-mprev").disabled = MI <= 0; $("#vg-mnext").disabled = MI >= MLIST.length - 1;
   const card = $("#vg-modal-card .card");
@@ -2701,23 +2701,52 @@ function adUserSheet(u) {
 const fseg = (items, cur, attr) => `<div class="fseg" role="group" style="--n:${items.length}">${items.map(([k, l, n]) => `<button type="button" ${attr}="${esc(k)}" aria-pressed="${k === cur}"${n === 0 ? ' class="z"' : ""}><b>${n == null ? "·" : n}</b><span>${esc(l)}</span></button>`).join("")}</div>`;
 let ADCQ = "", ADCF = "";
 function adCards() {
-  const famOf = c => c.fam || (SECS[c.sec] || {}).fam || "e", seen = new Set(), all = [];
-  const add = c => { if (!seen.has(c.k)) { seen.add(c.k); all.push(c); } };
-  const list = Object.entries(CARDS).map(([k, c]) => ({ k, ...c }));
-  secAZ().forEach(s => list.filter(c => c.sec === s.id).sort((a, b) => (famOf(a) === "e" && famOf(b) === "e" ? byLast(a, b) : 0) || (a.ord || 99) - (b.ord || 99) || (a.name || "").localeCompare(b.name || "")).forEach(add));
-  list.forEach(add);
-  const noPh = c => famOf(c) === "e" && !c.ph, noQz = c => famOf(c) === "e" && !hasQuiz(c.k), off = c => c.active === false;
+  const famOf = c => c.fam || (SECS[c.sec] || {}).fam || "e";
+  const kind = c => c.jub ? "jub" : c.ev ? "ev" : ({ e: "e", v: "v", l: "l" })[famOf(c)] || "x"; // employés, garage, jubilés, lieux, événements, divers
+  const GK = ["e", "v", "jub", "l", "ev", "x"], az = (a, b) => (a.name || "").localeCompare(b.name || "", "fr", { sensitivity: "base", numeric: true });
+  const list = Object.entries(CARDS).filter(([, c]) => c).map(([k, c]) => ({ k, ...c }));
+  const groups = GK.map(g => [g, list.filter(c => kind(c) === g).sort(g === "e" ? byLast : g === "jub" ? (a, b) => (+a.jub || 0) - (+b.jub || 0) : az)]).filter(([, L]) => L.length), all = groups.flatMap(([, L]) => L);
+  const noPh = c => kind(c) === "e" && !c.ph, noQz = c => kind(c) === "e" && !hasQuiz(c.k), off = c => c.active === false;
   const F = [["", t("adc_all"), all.length], ["ph", t("adc_noph"), all.filter(noPh).length], ["qz", t("adc_noqz"), all.filter(noQz).length], ["off", t("adc_off"), all.filter(off).length]];
   $("#ad-body").innerHTML = `<form class="panel adc" onsubmit="return false"><div class="adc-bar"><button type="button" class="cta ghost small" data-adc="rar">${ic("refresh")}${t("adc_rar")}</button><button type="button" class="cta ghost small" data-adc="stats">${ic("chart")}${t("adc_stats")}</button><button type="button" class="cta small" data-adc="new">${ic("plus")}${t("adc_new")}</button></div>
     <input class="vt-search adc-q" id="adc-q" type="search" placeholder="${t("adc_q")}" value="${esc(ADCQ)}" aria-label="${t("adc_q")}">
     ${fseg(F, ADCF, "data-adcf")}
-    <div class="ad-cards adc-g">${all.map(c => `<button type="button" class="ad-card${off(c) ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}" data-n="${esc(trNorm(c.name || ""))}" data-f="${[noPh(c) ? "ph" : "", noQz(c) ? "qz" : "", off(c) ? "off" : ""].join(" ")}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}${noPh(c) || noQz(c) ? `<i class="ad-dot" title="${esc([noPh(c) ? t("adc_noph") : "", noQz(c) ? t("adc_noqz") : ""].filter(Boolean).join(" · "))}"></i>` : ""}</button>`).join("")}</div>
+    ${groups.map(([g, L]) => `<div class="adc-grp" data-g="${g}"><h4 class="grp">${t("adc_k_" + g)} · <span>${L.length}</span></h4><div class="ad-cards adc-g">${L.map(c => `<button type="button" class="ad-card${off(c) ? " off" : ""}" data-adc="edit" data-k="${esc(c.k)}" data-n="${esc(trNorm(c.name || ""))}" data-f="${[noPh(c) ? "ph" : "", noQz(c) ? "qz" : "", off(c) ? "off" : ""].join(" ")}">${BYK[c.k] ? cardHTML(BYK[c.k]) : `<div class="stk-empty"><span class="nm2">${esc(c.name)}</span><span class="rt">${t("inactive")}</span></div>`}${noPh(c) || noQz(c) ? `<i class="ad-dot" title="${esc([noPh(c) ? t("adc_noph") : "", noQz(c) ? t("adc_noqz") : ""].filter(Boolean).join(" · "))}"></i>` : ""}</button>`).join("")}</div></div>`).join("")}
     <p class="hint left adc-none" hidden>${t("adc_none")}</p>
     <p class="hint left adc-leg"><i class="ad-dot"></i>${t("adc_leg")}</p></form>`;
-  const body = $("#ad-body"), flt = () => { const q = trNorm(ADCQ.trim()); let n = 0; body.querySelectorAll(".adc-g .ad-card").forEach(b => { const ok = (!ADCF || b.dataset.f.split(" ").includes(ADCF)) && (!q || b.dataset.n.includes(q)); b.hidden = !ok; n += ok; }); body.querySelector(".adc-none").hidden = n > 0; };
+  const body = $("#ad-body"), flt = () => { const q = trNorm(ADCQ.trim()); let n = 0; body.querySelectorAll(".adc-g .ad-card").forEach(b => { const ok = (!ADCF || b.dataset.f.split(" ").includes(ADCF)) && (!q || b.dataset.n.includes(q)); b.hidden = !ok; n += ok; }); body.querySelectorAll(".adc-grp").forEach(g => { const v = g.querySelectorAll(".ad-card:not([hidden])").length; g.hidden = !v; g.querySelector("h4 span").textContent = v; }); body.querySelector(".adc-none").hidden = n > 0; };
   body.querySelector("#adc-q").addEventListener("input", e => { ADCQ = e.target.value; flt(); });
   body.querySelectorAll("[data-adcf]").forEach(b => b.addEventListener("click", () => { ADCF = b.dataset.adcf; body.querySelectorAll("[data-adcf]").forEach(x => x.setAttribute("aria-pressed", x === b)); flt(); }));
   flt();
+}
+/* menu rapide (depuis la carte en grand) : photo affichée/masquée, nom, poste, sections ; « Plus » ouvre la fiche complète */
+function adQuickSheet(k) {
+  const c = CARDS[k]; if (!c) return;
+  const fam = c.fam || (SECS[c.sec] || {}).fam || "e", emp = fam === "e", role = typeof c.role === "string" ? { fr: c.role } : (c.role || {});
+  let vis = phVis({ ...c, ph: true });
+  const secOpt = (cur, none) => `${none ? `<option value="">${t("ad_section_none")}</option>` : ""}${secAZ().map(s => `<option value="${esc(s.id)}"${cur === s.id ? " selected" : ""}>${esc(s.ic || "")} ${esc(loc(s.name))}</option>`).join("")}`;
+  openSheet(`<form id="f-quick" class="form wide adq"><h3>${esc(c.name || k)}</h3>
+    ${BYK[k] ? `<div class="adc-pv"><div class="adc-pc">${cardHTML(BYK[k])}</div></div>` : ""}
+    ${c.ph ? `<button type="button" class="adc-eye" id="adq-eye"></button>` : ""}
+    ${emp ? `<div class="row"><label>${t("ad_fn")}<input name="fn" maxlength="30" value="${esc(fnOf(c))}"></label><label>${t("ad_ln")}<input name="ln" maxlength="30" value="${esc(lnOf(c))}"></label></div>` : `<label>${t("adq_name")}<input name="name" maxlength="40" value="${esc(c.name || "")}"></label>`}
+    ${fam === "v" ? "" : `<label>${emp ? t("role") : t("ty_desc")}<input name="role" maxlength="60" value="${esc(role.fr || "")}"></label>`}
+    <label class="ad-sec-hl">${t("ad_section")}<select name="sec">${secOpt(c.sec)}</select></label>
+    <div class="row">${["sec2", "sec3"].map((n, i) => `<label>${t("ad_section_n", i + 2)}<select name="${n}">${secOpt(c[n], true)}</select></label>`).join("")}</div>
+    <div class="row adq-acts"><button class="cta">${t("save")}</button><button type="button" class="cta ghost" id="adq-more">${ic("tools")}${t("adq_more")}</button></div></form>`);
+  const f = $("#f-quick"), eye = $("#adq-eye");
+  const paint = () => { if (!eye) return; eye.setAttribute("aria-pressed", vis); eye.innerHTML = `${ic(vis ? "eye" : "eyeoff")}<span><b>${t(vis ? "adc_ph_on" : "adc_ph_off")}</b><small>${t(vis ? "adc_ph_on_h" : "adc_ph_off_h")}</small></span>`; };
+  if (eye) { eye.onclick = () => { vis = !vis; paint(); }; paint(); }
+  $("#adq-more").onclick = () => adCardSheet(k);
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = emp ? fullName(f.fn.value, f.ln.value) : f.name.value.trim(); if (!name) { toast(t("adq_noname")); return; }
+    const xs = [f.sec2.value, f.sec3.value].filter((x, i, a) => x && x !== f.sec.value && a.indexOf(x) === i);
+    const u = { name, sec: f.sec.value, sec2: xs[0] || null, sec3: xs[1] || null };
+    if (emp) { u.fn = capFn(f.fn.value) || null; u.ln = f.ln.value.trim().replace(/\s+/g, " ").toUpperCase() || null; }
+    if (f.role) { const v = f.role.value.trim(), keep = l => role[l] && role[l] !== role.fr ? role[l] : v; u.role = { fr: v, en: keep("en"), de: keep("de") }; }
+    if (c.ph) { if (emp) u.phOn = vis ? true : null; else u.phOff = vis ? null : true; }
+    try { await db.ref(`cards/${k}`).update(u); toast(t("saved")); closeSheet(); } catch (er) { toast(t("err_generic")); }
+  });
 }
 /* fiche d'une carte : l'essentiel d'abord (aperçu, photo, nom, section, poste), le reste sous « Plus d'options » ; français seulement (les traductions ont leur page) */
 function adEss(f, k) {
@@ -3138,7 +3167,7 @@ document.addEventListener("click", e => {
   { const gb = e.target.closest("[data-gold]"); if (gb && !gb.disabled) { claimGold(gb); return; } }
   { const dq = e.target.closest("[data-dq]"); if (dq) { answerDQ(dq); return; } }
   if (e.target.closest("[data-dqopen]")) { dqSheet(); return; }
-  { const ae = e.target.closest("[data-adedit]"); if (ae && isAdmin()) { closeModal(); adCardSheet(ae.dataset.adedit); return; } }
+  { const ae = e.target.closest("[data-adquick]"); if (ae && isAdmin()) { closeModal(); adQuickSheet(ae.dataset.adquick); return; } }
   { const ar = e.target.closest("[data-arch]"); if (ar) { const a = ar.dataset.arch; if (a === "ask") archAsk(ar.dataset.k); else if (a === "restore") archRestore(ar.dataset.k); return; } }
   { const g1 = e.target.closest("[data-gk1]"); if (g1) { openModal(g1.dataset.gk1, g1.dataset.gkl ? g1.dataset.gkl.split(",") : [g1.dataset.gk1]); return; } }
   { const hr = e.target.closest("[data-hrk]"); if (hr) { HRK = hr.dataset.hrk; try { localStorage.setItem("acl_hrk", HRK); } catch (er) {} const b = $("#htop"); if (b) b.outerHTML = topHTML(); return; } }

@@ -1992,3 +1992,10 @@ span.trl-uses { cursor: default; }
 #app .tx-big .tx-stack:has(.vt-c + .vt-c + .vt-c) .vt-c { width: 44px; }
 .arb-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .arb-row .arb-btn { margin-top: 10px; }
+/* V4.36 : cartes groupées par type, menu rapide */
+.adc-grp h4.grp { margin: 14px 0 8px; }
+.adc-grp[hidden] { display: none; }
+.adq { display: flex; flex-direction: column; gap: 12px; }
+.adq .adc-pc { width: 110px; }
+.adq-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adq-acts .cta { margin: 0; justify-content: center; }
