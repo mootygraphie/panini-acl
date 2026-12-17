@@ -2074,3 +2074,41 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .htop .rk-pod { margin-bottom: 6px; }
 #app .rk-pd-bar b { line-height: 1.25; padding-bottom: 1px; overflow-wrap: anywhere; }
 #app .rk-pd.p1 .rk-pd-bar b { font-size: 16px; }
+
+/* ═══ V4.41 · téléphone : top 3 en lignes graphiques, puis liste simple ═══ */
+#app .rk-top3 { display: none; }
+@media (max-width: 600px) {
+  #app .rk-pod.has-rows { display: none; }
+  #app .rk-top3 { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+  #app .rk-t3 { position: relative; display: grid; grid-template-columns: 30px 52px 1fr auto; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 20px; background: #E9E9EE; overflow: hidden; }
+  :root[data-theme="dark"] #app .rk-t3 { background: rgba(255,255,255,.08); }
+  #app .rk-t3.p1 { background: #FCD900; color: #000; padding: 16px 18px 16px 12px; grid-template-columns: 30px 64px 1fr auto; }
+  #app .rk-t3.me { box-shadow: inset 0 0 0 2px #000; }
+  :root[data-theme="dark"] #app .rk-t3.me { box-shadow: inset 0 0 0 2px #FCD900; }
+  #app .rk-t3-n { font-size: 30px; font-weight: 900; font-style: italic; line-height: 1; text-align: center; letter-spacing: -.04em; }
+  #app .rk-t3.p1 .rk-t3-n { font-size: 40px; }
+  #app .rk-t3:not(.p1) .rk-t3-n { color: var(--text3); }
+  #app .rk-t3-av { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #000; color: #FCD900; font-weight: 900; font-size: 16px; overflow: hidden; }
+  #app .rk-t3.p1 .rk-t3-av { width: 64px; height: 64px; font-size: 20px; box-shadow: 0 0 0 3px #000; }
+  #app .rk-t3-av .ico { width: 26px; height: 26px; }
+  #app .rk-t3-av .rk-ph { border-radius: 50%; }
+  #app .rk-t3-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  #app .rk-t3-tx b { font-size: 16px; font-weight: 800; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  #app .rk-t3.p1 .rk-t3-tx b { font-size: 21px; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.01em; }
+  #app .rk-t3-tx small { font-size: 11.5px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #app .rk-t3.p1 .rk-t3-tx small { color: rgba(0,0,0,.6); }
+  #app .rk-t3-v { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #app .rk-t3.p1 .rk-t3-v { font-size: 21px; }
+  /* à partir du 4e : liste simple */
+  #app .rk-list { border: none !important; box-shadow: none !important; background: transparent; border-radius: 0; }
+  #app .rk-list .rk-row { grid-template-columns: 24px 32px 1fr auto; gap: 10px; padding: 9px 6px; border-top: 1px solid var(--line2, #E6E6E6); }
+  #app .rk-list .rk-row:first-child { border-top: none; }
+  #app .rk-list .rk-row.me { border-radius: 12px; border-top-color: transparent; }
+  #app .rk-list .rk-row .vt-av { width: 32px; height: 32px; font-size: 11px; border-radius: 50%; }
+  #app .rk-list .rk-n b { font-size: 14px; }
+  #app .rk-list .rk-n small { font-size: 11px; }
+  #app .rk-list .rk-v { font-size: 14px; }
+  #app .rk-list .vt-av.cup-av .ico { width: 16px; height: 16px; }
+}
+#app .rk-t3-v .rk-u { display: block; font-size: 10px; font-weight: 700; opacity: .65; text-align: right; }
+#app .rk-pd-v .rk-u { display: none; }

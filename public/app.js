@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.40 · 17/12/2026";
+const VERSION = "V4.41 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2113,7 +2113,9 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 let RK = "xp";
 const rankSeg = () => `<div class="rk-tabs" role="tablist">${[["xp", "star", t("rk_xp")], ["col", "album", t("rk_col")], ["quiz", "quiz", t("rk_quiz")], ["tr", "trade", t("rk_tr")], ["svc", "people", t("rk_svc")]].map(([id, icn, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${ic(icn)}<span>${l}</span></button>`).join("")}</div>`;
 /* podium des 3 premiers : 2e · 1er · 3e */
-const rkPodium = (top, av, name, val, sub) => `<div class="rk-pod">${[1, 0, 2].map(i => top[i] ? `<div class="rk-pd p${i + 1}${top[i].me ? " me" : ""}"><span class="rk-pd-av">${av(top[i])}<i>${i + 1}</i></span><div class="rk-pd-bar"><b>${name(top[i])}</b><span class="rk-pd-v">${val(top[i])}</span>${sub ? `<small>${sub(top[i])}</small>` : ""}</div></div>` : `<div class="rk-pd"></div>`).join("")}</div>`;
+const rkPodium = (top, av, name, val, sub, rows) => `${rows ? rkTop3(top, av, name, val, sub) : ""}<div class="rk-pod${rows ? " has-rows" : ""}">${[1, 0, 2].map(i => top[i] ? `<div class="rk-pd p${i + 1}${top[i].me ? " me" : ""}"><span class="rk-pd-av">${av(top[i])}<i>${i + 1}</i></span><div class="rk-pd-bar"><b>${name(top[i])}</b><span class="rk-pd-v">${val(top[i])}</span>${sub ? `<small>${sub(top[i])}</small>` : ""}</div></div>` : `<div class="rk-pd"></div>`).join("")}</div>`;
+/* téléphone : les 3 premiers en grandes lignes graphiques */
+const rkTop3 = (top, av, name, val, sub) => `<div class="rk-top3">${top.map((x, i) => `<div class="rk-t3 p${i + 1}${x.me ? " me" : ""}"><span class="rk-t3-n">${i + 1}</span><span class="rk-t3-av">${av(x)}</span><span class="rk-t3-tx"><b>${name(x)}</b>${sub ? `<small>${sub(x)}</small>` : ""}</span><span class="rk-t3-v">${val(x)}</span></div>`).join("")}</div>`;
 /* avatar d'un joueur : photo de sa carte si elle est affichée, sinon les initiales de la carte (ou du pseudo) */
 const rkAv = p => { const c = p.ck && BYK[p.ck]; return c && c.ph ? `<span class="rk-ph">${photo(c)}</span>` : esc(ini(c ? c.n : p.p)); };
 const firstName = p => esc(String(p.p || "").trim().split(/\s+/)[0] || p.p);
@@ -2124,7 +2126,7 @@ function rankSvcHTML() {
   const nm = x => esc(loc(SECS[x.s].name)), cup = x => wins[x.s] ? `<em class="cup-w">${ic("rank")}${wins[x.s]}</em>` : "";
   const top = B.slice(0, 3).map(x => ({ ...x, me: x.s === mine }));
   const row = (x, i) => `<div class="rk-row svc${x.s === mine ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av cup-av">${ic("people")}</span><span class="rk-n"><b>${nm(x)}${cup(x)}</b><small>${t("cup_mem", x.n)}</small><span class="rk-bar-w" title="${esc(t("cup_sub", x.n, x.pct))}"><span class="rk-bar"><i style="width:${Math.min(100, x.pct)}%"></i></span><em>${x.pct} %</em></span></span><span class="rk-v">+${num1(x.avg)}<small>${t("cup_unit")}</small></span></div>`;
-  return `${B.length ? `${B.length >= 3 ? rkPodium(top, () => ic("people"), x => `${nm(x)}${cup(x)}`, x => `+${num1(x.avg)}`, () => t("cup_unit")) : ""}
+  return `${B.length ? `${B.length >= 3 ? rkPodium(top, () => ic("people"), x => `${nm(x)}${cup(x)}`, x => `+${num1(x.avg)}<small class="rk-u">${t("cup_unit")}</small>`, x => `${t("cup_mem", x.n)} ${x.pct} %`, 1) : ""}
     ${B.length > (B.length >= 3 ? 3 : 0) ? `<div class="rk-list">${B.map(row).slice(B.length >= 3 ? 3 : 0).join("")}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}
     ${mine ? "" : `<p class="hint">${t("cup_none")}</p>`}
     <div class="cup-foot">${lc && SECS[lc.sec] ? `<p class="cup-last2">${ic("rank")}<span>${t("cup_last", `<b>${esc(loc(SECS[lc.sec].name))}</b>`, num1(lc.avg || 0))}</span></p>` : ""}<p class="cup-i2">${t("cup_intro")}</p></div>`;
@@ -2144,7 +2146,7 @@ function renderRank() {
   const pod = list.length >= 3, top = list.slice(0, 3).map(p => ({ ...p, me: p.u === UID })), rest = list.slice(pod ? 3 : 0, 50);
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
     ${rankSeg()}
-    ${list.length ? `${pod ? rkPodium(top, rkAv, firstName, conf.main, conf.sub) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
+    ${list.length ? `${pod ? rkPodium(top, rkAv, firstName, conf.main, conf.sub, 1) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
 }
 
 /* ═════════ HAUTS FAITS ═════════ */
