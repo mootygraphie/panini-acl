@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.36 · 17/12/2026";
+const VERSION = "V4.37 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -457,7 +457,7 @@ function sigBackHTML(c) {
     <div class="sgf-paper">${to && to !== "—" ? `<p class="sgf-to">${t("sig_for", esc(to))}</p>` : ""}${x.m ? `<p class="sgf-msg">${esc(x.m)}</p>` : ""}<div class="sgf-ink">${sigInk(x)}</div><small class="sgf-d">${x.at ? fmtDate(x.at) : ""}</small></div></div>`;
 }
 const sigTog = () => { const n = ALL.filter(c => myC()[c.k] && sigOf(c)).length; return n ? `<label class="sigtog"><input type="checkbox" data-sigtog${SHOWSIG ? " checked" : ""}><span class="sw"></span>${t("sig_tog")} <b>${n}</b></label>` : ""; };
-const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Sticker Album</small></div>`;
+const coverHTML = () => `<div class="face-in"><img class="acl-logo cv" src="logo.png" alt="ACL"><small>Kollek'</small></div>`;
 
 /* ═════════ V3 : illustrations d'en-tête, coloriage au feutre, paquet booster, progression ═════════ */
 const HK = 'stroke="#000" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
@@ -494,7 +494,7 @@ function packSVG() {
   const SP = (SKINS[skin()] || {}).pk || {}, deco = SP.deco || "";
   const accOn = SP.acc ? (([n, x, y, w, r]) => `<svg x="${x}" y="${y}" width="${w}" height="${w * 52 / 64}" viewBox="0 0 64 52" overflow="visible"><g transform="rotate(${r} 32 26)">${SK_ACC[n]}</g></svg>`)(SP.acc) : "";
   const art = `<path d="${B}" fill="url(#pkY)"/><g clip-path="url(#pkC)">${deco}</g><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".4"><path d="M30 60c20 30 10 80 30 120"/><path d="M150 40c-10 50 20 90 0 160"/><path d="M90 30c6 40-8 90 4 140"/></g>${bands}
-    <image href="acl-letters.png" x="14" y="70" width="172" height="64"${SP.white ? ' style="filter:invert(1)"' : ""}/>${accOn}<text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="19"${SP.txt ? ` fill="${SP.txt}"` : ""}>STICKER ALBUM</text>
+    <image href="acl-letters.png" x="14" y="70" width="172" height="64"${SP.white ? ' style="filter:invert(1)"' : ""}/>${accOn}<text x="100" y="168" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="24" letter-spacing="1"${SP.txt ? ` fill="${SP.txt}"` : ""}>KOLLEK'</text>
     <g transform="rotate(-4 100 222)"><rect x="40" y="208" width="120" height="28" rx="14" fill="${SP.pill ? SP.pill[0] : "#000"}"/><text x="100" y="226.5" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="13" fill="${SP.pill ? SP.pill[1] : "#FCD900"}">${esc(t("pk_cards", packN())).toUpperCase()}</text></g>
     <path d="${B}" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><path d="M${W} 32l-8 4 8 4" fill="#F1F2F4" stroke="#000" stroke-width="1.2"/><text x="${W-14}" y="38.5" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".08em" font-family="Albert Sans">${esc(t("pk_open_here")).toUpperCase()}</text>
     <g clip-path="url(#pkC)"><rect class="sheen" x="-60" y="-40" width="60" height="400" fill="url(#pkS)" opacity=".55" transform="rotate(18 100 150)"/></g>`;
@@ -555,7 +555,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="home" aria-label="ACL Sticker Album"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Sticker Album</span></button>
+    <header class="top"><button class="brand" data-go="home" aria-label="ACL Kollek'"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Kollek'</span></button>
       <div class="top-r"><button class="ic-btn qr-btn" data-meet="qr" aria-label="QR">${ic("qr")}</button><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
@@ -1555,7 +1555,7 @@ function coverInner() {
   const hero = meC || ALL.filter(c => myC()[c.k]).sort((a, b) => RO[a.r] - RO[b.r])[0] || ALL[0];
   const wall = ALL.length ? Array.from({ length: 63 }, (_, i) => ALL[(i * 7) % ALL.length]) : [];
   COVER = `<div class="cv8"><div class="cv-bg cv8-wall">${wall.map(c => `<div class="cv8-k">${cardHTML(c)}</div>`).join("")}</div><div class="cv8-vig"></div>
-    ${hero ? `<div class="cv8-me">${cardHTML(hero)}</div>` : ""}<div class="cv8-t"><img class="acl-logo" src="logo.png" alt="ACL"><small>Sticker Album</small></div></div>`;
+    ${hero ? `<div class="cv8-me">${cardHTML(hero)}</div>` : ""}<div class="cv8-t"><img class="acl-logo" src="logo.png" alt="ACL"><small>Kollek'</small></div></div>`;
   return COVER;
 }
 const spreadStart = i => single() ? i : i - (i % 2);
@@ -2185,7 +2185,7 @@ function renderAccount() {
         <form id="f-pw" class="form"><label>${t("current_pw")}<input type="password" name="cur" autocomplete="current-password" required></label><label>${t("new_pw")}<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><button class="cta ghost">${t("change_pw")}</button></form>
         <p class="hint left">${t("email")} : <b>${esc(USER.email)}</b></p>
         <button class="cta ghost acc-out" data-act="logout">${ic("logout")}${t("logout")}</button>
-        <p class="ver">ACL Sticker Album · ${VERSION}</p>
+        <p class="ver">ACL Kollek' · ${VERSION}</p>
       </div>
       ${myCard ? meForm(myCard) : ""}</div>`;
   if (myCard) bindMe(myCard);
@@ -2547,7 +2547,7 @@ function renderHelp() {
       <details class="hq" open><summary>${t("help_rar_t")}</summary><p>${t("help_rar_p")}</p><div class="odds-grid">${odds}</div></details>
       <details class="hq"><summary>${t("help_install_t")}</summary>${t("help_install_p")}</details>
     </div>
-    <p class="ver help-ver">ACL Sticker Album · ${VERSION}</p>`;
+    <p class="ver help-ver">ACL Kollek' · ${VERSION}</p>`;
   const EMO = ["🎯", "🎁", "🙋", "📒", "❓", "🔄", "🔥", "🏆", "🏅", "📅", "🔔", "👤", "✨", "📱"], D = [...document.querySelectorAll("#view .hq")], DM = hdDemos();
   D.forEach((d, i) => { const sm = d.querySelector("summary"); if (DM[i] && i < 12) sm.insertAdjacentHTML("afterend", hdPhone(DM[i])); sm.innerHTML = `<span class="emo" aria-hidden="true">${EMO[i] || "💡"}</span>` + sm.innerHTML.replace(/^\s*(❓|\p{Extended_Pictographic})\uFE0F?\s*/u, ""); d.open = i === 0;
     d.addEventListener("toggle", () => { if (d.open) D.forEach(o => { if (o !== d) o.open = false; }); }); });
@@ -3223,7 +3223,7 @@ function renderLogin(msg) {
   document.documentElement.lang = LANG;
   $("#app").innerHTML = `<div class="login">
     <div class="login-fan">${["C", "L", "R"].map((r, i) => `<div class="lf lf${i}"><div class="card r-${r}"><div class="card-in"><div class="face front cover-face">${coverHTML()}</div></div></div></div>`).join("")}</div>
-    <div class="brand big"><img class="acl-logo lg" src="logo.png" alt="ACL"><span>Sticker Album</span></div>
+    <div class="brand big"><img class="acl-logo lg" src="logo.png" alt="ACL"><span>Kollek'</span></div>
     <p class="login-sub">${t("login_sub")}</p>${mascot("wave", "m-login")}
     <form id="f-login" class="form login-form"><label>${t("email")}<input name="email" type="email" autocomplete="username" required></label>
       <label>${t("password")}<input name="pw" type="password" autocomplete="current-password" required></label>
