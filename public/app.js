@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.37 · 17/12/2026";
+const VERSION = "V4.38 · 17/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -555,7 +555,7 @@ const single = () => (($("#view") || {}).clientWidth || innerWidth) < 760;
 function shell() {
   if ($("#view")) return;
   $("#app").innerHTML = `
-    <header class="top"><button class="brand" data-go="home" aria-label="ACL Kollek'"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span>/ Kollek'</span></button>
+    <header class="top"><button class="brand" data-go="home" aria-label="ACL Kollek'"><span class="lg-w"><img class="acl-logo hd hd-y" src="logo.png" alt="ACL"><img class="acl-logo hd hd-k" src="logo-k.png" alt=""><span class="xacc-w" id="xacc-w"></span></span><span class="brand-t">Kollek'</span></button>
       <div class="top-r"><button class="ic-btn qr-btn" data-meet="qr" aria-label="QR">${ic("qr")}</button><button class="ic-btn bell" id="bell-btn" aria-haspopup="menu">${ic("bell")}<em class="dot" id="bell-n" hidden></em></button>
       <button class="me-btn" id="me-btn" aria-haspopup="menu"><span class="av" id="me-av"></span></button></div>
       <div class="menu" id="me-menu" hidden role="menu"></div><div class="menu notif" id="bell-menu" hidden role="menu"></div></header>
@@ -2112,14 +2112,20 @@ function watchTradeNews() { // mes propositions acceptées depuis l'ouverture
 
 /* ═════════ CLASSEMENTS ═════════ */
 let RK = "xp";
-const rankSeg = () => `<div class="seg five" role="tablist">${[["xp", t("rk_xp")], ["col", t("rk_col")], ["quiz", t("rk_quiz")], ["tr", t("rk_tr")], ["svc", t("rk_svc")]].map(([id, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${l}</button>`).join("")}</div>`;
+const rankSeg = () => `<div class="rk-tabs" role="tablist">${[["xp", "star", t("rk_xp")], ["col", "album", t("rk_col")], ["quiz", "quiz", t("rk_quiz")], ["tr", "trade", t("rk_tr")], ["svc", "people", t("rk_svc")]].map(([id, icn, l]) => `<button role="tab" data-rk="${id}" aria-selected="${RK === id}">${ic(icn)}<span>${l}</span></button>`).join("")}</div>`;
+/* podium des 3 premiers : 2e · 1er · 3e */
+const rkPodium = (top, av, name, val, sub) => `<div class="rk-pod">${[1, 0, 2].map(i => top[i] ? `<div class="rk-pd p${i + 1}${top[i].me ? " me" : ""}"><span class="rk-pd-av">${av(top[i])}<i>${i + 1}</i></span><b>${name(top[i])}</b><span class="rk-pd-v">${val(top[i])}</span>${sub ? `<small>${sub(top[i])}</small>` : ""}<span class="rk-pd-bar"></span></div>` : `<div class="rk-pd"></div>`).join("")}</div>`;
 const THEMES = ["light", "dark"];
 function rankSvcHTML() {
   const B = cupBoard(), lc = lastCup(), mine = (PLAYERS[UID] || {}).sec, wins = {};
   Object.values(CUP || {}).forEach(x => { if (x && x.sec) wins[x.sec] = (wins[x.sec] || 0) + 1; });
-  return `<p class="hint left cup-i">${t("cup_intro")}</p>${lc && SECS[lc.sec] ? `<div class="v3-box cup-last">${ic("rank")}<span>${t("cup_last", esc(loc(SECS[lc.sec].name)), num1(lc.avg || 0))}</span></div>` : ""}
-    ${B.length ? `<div class="rk-list">${B.map((x, i) => `<div class="rk-row${x.s === mine ? " me" : ""}"><span class="rk-pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span><span class="vt-av cup-av">${ic("people")}</span><span class="rk-n"><b>${esc(loc(SECS[x.s].name))}${wins[x.s] ? ` <em class="cup-w">${t("cup_wins", wins[x.s])}</em>` : ""}</b><small>${t("cup_sub", x.n, x.pct)}</small></span><span class="rk-v">+${num1(x.avg)}<small>${t("cup_unit")}</small></span></div>`).join("")}</div>` : `<div class="empty">${t("rk_empty")}</div>`}
-    ${mine ? "" : `<p class="hint">${t("cup_none")}</p>`}`;
+  const nm = x => esc(loc(SECS[x.s].name)), cup = x => wins[x.s] ? `<em class="cup-w">${ic("rank")}${wins[x.s]}</em>` : "";
+  const top = B.slice(0, 3).map(x => ({ ...x, me: x.s === mine }));
+  const row = (x, i) => `<div class="rk-row svc${x.s === mine ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av cup-av">${ic("people")}</span><span class="rk-n"><b>${nm(x)}${cup(x)}</b><small>${t("cup_mem", x.n)}</small><span class="rk-bar-w" title="${esc(t("cup_sub", x.n, x.pct))}"><span class="rk-bar"><i style="width:${Math.min(100, x.pct)}%"></i></span><em>${x.pct} %</em></span></span><span class="rk-v">+${num1(x.avg)}<small>${t("cup_unit")}</small></span></div>`;
+  return `${B.length ? `${B.length >= 3 ? rkPodium(top, () => ic("people"), x => `${nm(x)}${cup(x)}`, x => `+${num1(x.avg)}`, () => t("cup_unit")) : ""}
+    ${B.length > (B.length >= 3 ? 3 : 0) ? `<div class="rk-list">${B.map(row).slice(B.length >= 3 ? 3 : 0).join("")}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}
+    ${mine ? "" : `<p class="hint">${t("cup_none")}</p>`}
+    <div class="cup-foot">${lc && SECS[lc.sec] ? `<p class="cup-last2">${ic("rank")}<span>${t("cup_last", `<b>${esc(loc(SECS[lc.sec].name))}</b>`, num1(lc.avg || 0))}</span></p>` : ""}<p class="cup-i2">${t("cup_intro")}</p></div>`;
 }
 function renderRank() {
   if (RK === "svc") { $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}${rankSeg()}${rankSvcHTML()}`; return; }
@@ -2132,10 +2138,11 @@ function renderRank() {
     quiz: { sort: (a, b) => (b.qp || 0) - (a.qp || 0) || ((b.qp || 0) / (b.qn || 1)) - ((a.qp || 0) / (a.qn || 1)), main: p => `${p.qp || 0} pt${(p.qp || 0) > 1 ? "s" : ""}`, sub: p => t("rk_q_sub", p.qn || 0, p.qn ? Math.round((p.qp || 0) / p.qn * 100) : 0), on: p => p.qn },
   }[RK];
   const list = L.filter(conf.on).sort(conf.sort), meI = list.findIndex(p => p.u === UID);
-  const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos ${i < 3 ? "p" + (i + 1) : ""}">${i + 1}</span><span class="vt-av">${esc(ini(p.p))}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
+  const row = (p, i) => `<div class="rk-row${p.u === UID ? " me" : ""}"><span class="rk-pos">${i + 1}</span><span class="vt-av">${esc(ini(p.p))}</span><span class="rk-n"><b>${esc(p.p)}</b><small>${conf.sub(p)}</small></span><span class="rk-v">${conf.main(p)}</span></div>`;
+  const pod = list.length >= 3, top = list.slice(0, 3).map(p => ({ ...p, me: p.u === UID })), rest = list.slice(pod ? 3 : 0, 50);
   $("#view").innerHTML = `${pageHead(t("tab_rank"), t("rk_intro"))}
     ${rankSeg()}
-    ${list.length ? `<div class="rk-list">${list.slice(0, 50).map(row).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : `<div class="empty">${t("rk_empty")}</div>`}`;
+    ${list.length ? `${pod ? rkPodium(top, p => esc(ini(p.p)), p => esc(p.p), conf.main, conf.sub) : ""}${rest.length || meI >= 50 ? `<div class="rk-list">${rest.map((p, i) => row(p, i + (pod ? 3 : 0))).join("")}${meI >= 50 ? `<div class="rk-gap">⋯</div>${row(list[meI], meI)}` : ""}</div>` : ""}` : `<div class="empty">${t("rk_empty")}</div>`}`;
 }
 
 /* ═════════ HAUTS FAITS ═════════ */
