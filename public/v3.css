@@ -2185,3 +2185,5 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .trl-all[hidden] { display: none; }
 #app .trl-allb { display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; }
 #app .trl-allb .ico { width: 18px; height: 18px; color: #FCD900; }
+#app .trl-r.gone { animation: trlGone .36s ease-in forwards; overflow: hidden; }
+@keyframes trlGone { from { max-height: 320px; } to { opacity: 0; transform: translateX(40px); max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; } }

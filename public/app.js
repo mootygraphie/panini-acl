@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.44 · 18/12/2026";
+const VERSION = "V4.45 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2822,6 +2822,9 @@ function adTr() {
   body.querySelector("[data-trhide]").onclick = () => { TRHIDE = !TRHIDE; adTr(); };
   body.querySelectorAll("[data-truses]").forEach(b => b.onclick = () => { const w = b.nextElementSibling; w.hidden = !w.hidden; b.setAttribute("aria-expanded", !w.hidden); });
   const keyOf = g => g.kind + "|" + g.fr;
+  /* un texte validé quitte la liste « à faire » (et les compteurs se mettent à jour) */
+  let goneT = null;
+  const trGone = () => { if (TRHIDE) body.querySelectorAll(".trl-r.done").forEach(r => r.classList.add("gone")); clearTimeout(goneT); goneT = setTimeout(() => { if ($("#ad-body") === body && body.querySelector(".trl")) adTr(); }, TRHIDE ? 380 : 50); };
   const syncAll = () => { const n = Object.keys(TRD).length, w = body.querySelector(".trl-all"); if (!w) return; w.hidden = n < 2; w.querySelector("span").textContent = t("trl_save_all", n); };
   const save = async (g, vals) => { // vals : { en, de } validés pour ce texte
     const upd = {};
@@ -2836,7 +2839,7 @@ function adTr() {
   };
   const rowSave = async r => { const g = T[+r.dataset.i], d = TRD[keyOf(g)]; const b = r.querySelector("[data-trok]");
     if (!d) return true; if (b) b.disabled = true;
-    try { await save(g, d); r.classList.toggle("done", !todo(g)); if (b) { b.hidden = true; b.disabled = false; } syncAll(); return true; }
+    try { await save(g, d); r.classList.toggle("done", !todo(g)); if (b) { b.hidden = true; b.disabled = false; } syncAll(); trGone(); return true; }
     catch (er) { if (b) b.disabled = false; toast(t("err_generic")); return false; } };
   body.oninput = e => { const inp = e.target.closest("input[data-l]"); if (!inp) return;
     const r = inp.closest(".trl-r"), g = T[+r.dataset.i], k = keyOf(g), v = inp.value.trim();
