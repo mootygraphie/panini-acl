@@ -36,3 +36,20 @@ try:
 except Exception as e: print("rôles : impossible", type(e).__name__)
 r = s.post("https://translation.googleapis.com/language/translate/v2", json={"q": ["Bonjour"], "target": "de", "format": "text"})
 print(f"[{r.status_code}] test de traduction :", r.json()["data"]["translations"][0]["translatedText"] if r.ok else r.text[:160])
+
+# état des traductions (totaux seulement)
+try:
+    cr2 = service_account.Credentials.from_service_account_info(sa, scopes=["https://www.googleapis.com/auth/firebase.database", "https://www.googleapis.com/auth/userinfo.email"])
+    s2 = AuthorizedSession(cr2); U = "https://panini-acl-default-rtdb.europe-west1.firebasedatabase.app"
+    cards = s2.get(U + "/cards.json").json() or {}; quiz = s2.get(U + "/quiz.json").json() or {}
+    n = full = 0
+    for c in cards.values():
+        if not isinstance(c, dict): continue
+        fs = c.get("facts") or []; fs = fs if isinstance(fs, list) else list(fs.values())
+        for f in fs:
+            if not (isinstance(f, dict) and f.get("a") and f.get("k") != "plate"): continue
+            a = f["a"] if isinstance(f["a"], dict) else {"fr": f["a"]}; n += 1
+            if a.get("en") and a.get("de") and a.get("en") != a.get("fr") and a.get("de") != a.get("fr"): full += 1
+    qt = sum(1 for q in quiz.values() if isinstance(q, dict) and isinstance(q.get("s"), dict) and q["s"].get("en") != q["s"].get("fr"))
+    print(f"réponses : {full}/{n} traduites en EN et DE · quiz traduits : {qt}/{len(quiz)}")
+except Exception as e: print("état des traductions : impossible", type(e).__name__)
