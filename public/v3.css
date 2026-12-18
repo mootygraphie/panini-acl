@@ -2196,3 +2196,11 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .bk-sw.ovf:not(.end):not(.moved) .bk-chev { opacity: 1; transform: none; animation: bkBreathe 1.8s ease-in-out infinite; }
 @keyframes bkBreathe { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(.25em); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #app .bk-chev { animation: none !important; } }
+
+/* ═══ V4.49 · admin : le jaune seulement là où il y a quelque chose à faire ═══ */
+#app .ad-tile .ad-ti, #app .ad-arow .ad-ti { background: #F1F1F4; color: #000; }
+#app .ad-tile.hot, #app .ad-arow.hot { --hot: 1; }
+:root[data-theme="dark"] #app .ad-tile:not(.hot) .ad-ti, :root[data-theme="dark"] #app .ad-arow:not(.hot) .ad-ti { background: rgba(255,255,255,.1); color: #fff; }
+#app .ad-todo.ok { background: #F1F1F4; color: #555; font-weight: 800; }
+#app .ad-todo.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1DB954; margin-right: 6px; box-shadow: 0 0 0 3px rgba(29,185,84,.18); }
+#app .ad-arow .ad-at .ad-todo { margin-top: 3px; height: 20px; font-size: 11px; }

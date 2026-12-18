@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.48 · 18/12/2026";
+const VERSION = "V4.49 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2587,15 +2587,15 @@ function adHome() {
   const emp = ALL.filter(c => c.fam === "e"), byCard = new Set(Object.values(ACCOUNTS).map(a => a.card).filter(Boolean));
   const noAcc = emp.filter(c => !byCard.has(c.k)).length, noQz = emp.filter(c => !hasQuiz(c.k)).length, noPh = emp.filter(c => !(CARDS[c.k] || {}).ph).length;
   const open = meetOpenNow();
-  const tile = (k, icn, n, todo) => `<button class="ad-tile" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><b>${{ users: t("ad_people"), cards: t("ad_cards"), cfg: t("ad_cfg"), secs: t("ad_secs") }[k]}</b>${n !== "" ? `<em>${n}</em>` : ""}<span class="ad-todo${todo[1] ? "" : " ok"}">${todo[0]}</span></button>`;
-  const row = (k, icn, title, sub) => `<button class="ad-arow" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><span class="ad-at"><b>${title}</b><small>${sub}</small></span>${ic("chev")}</button>`;
+  const tile = (k, icn, n, todo) => `<button class="ad-tile${todo[1] === 1 ? " hot" : ""}" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><b>${{ users: t("ad_people"), cards: t("ad_cards"), cfg: t("ad_cfg"), secs: t("ad_secs") }[k]}</b>${n !== "" ? `<em>${n}</em>` : ""}<span class="ad-todo${todo[1] === 1 ? "" : todo[1] === "live" ? " ok live" : " ok"}">${todo[0]}</span></button>`;
+  const row = (k, icn, title, sub, hot) => `<button class="ad-arow${hot ? " hot" : ""}" data-ad="${k}"><span class="ad-ti">${ic(icn)}</span><span class="ad-at"><b>${title}</b><small>${hot ? `<span class="ad-todo">${sub}</span>` : sub}</small></span>${ic("chev")}</button>`;
   return `<div class="ad-tiles">
       ${tile("users", "people", emp.length, noAcc ? [t("ad_t_noacc", noAcc), 1] : [t("ad_t_ok"), 0])}
       ${tile("cards", "album", Object.keys(CARDS).length, noQz ? [t("ad_t_noqz", noQz), 1] : noPh ? [t("ad_t_noph", noPh), 1] : [t("ad_t_ok"), 0])}
-      ${tile("cfg", "tools", "", [open ? t("ad_t_meet_on") : t("ad_t_meet_off"), open])}
+      ${tile("cfg", "tools", "", [open ? t("ad_t_meet_on") : t("ad_t_meet_off"), open ? "live" : 0])}
       ${tile("secs", "layers", SECLIST.length, [t("ad_t_secs"), 0])}</div>
     <h4 class="grp">${t("ad_other")}</h4>
-    <div class="ad-alist">${row("tr", "pen", t("trl_t"), t("trl_sub", trTodo()))}${row("data", "chart", t("tab_data"), t("ad_t_data"))}${row("arch", "box", t("arch_t"), t("ad_t_arch"))}</div>`;
+    <div class="ad-alist">${row("tr", "pen", t("trl_t"), t("trl_sub", trTodo()), trTodo() > 0)}${row("data", "chart", t("tab_data"), t("ad_t_data"))}${row("arch", "box", t("arch_t"), t("ad_t_arch"))}</div>`;
 }
 /* ═════════ V4 : page « Datas » (admins) : une question à la fois, réponses regroupées ═════════ */
 let DQK = "dreamcar", DMERGE = {};
