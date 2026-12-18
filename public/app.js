@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.45 · 18/12/2026";
+const VERSION = "V4.46 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2800,8 +2800,12 @@ function trItems() {
     const r = typeof c.role === "string" ? { fr: c.role } : c.role || {}; add(fam === "e" ? "role" : "desc", r, { p: `cards/${k}/role`, str: typeof c.role === "string" }, who);
     Object.entries(c.facts || {}).forEach(([i, x]) => { if (x && x.k && x.k !== "plate" && x.a) add("fact", typeof x.a === "string" ? { fr: x.a } : x.a, { p: `cards/${k}/facts/${i}/a`, str: typeof x.a === "string" }, who); });
     const s = (QUIZ[k] || {}).s; if (s && Array.isArray(s.fr)) s.fr.forEach((x, i) => add("quiz", { fr: x, en: (s.en || [])[i], de: (s.de || [])[i] }, { q: k, i }, who)); });
+  /* traduction validée identique au français (nom propre, marque…) : marquée dans config/trok */
+  G.forEach(g => { const ok = TROK[trKey(g)] || {}; ["en", "de"].forEach(l => { if (!g[l] && ok[l]) g[l] = g.fr; }); });
   return [...G.values()];
 }
+let TROK = {};
+const trKey = g => { let h = 5381; const x = g.kind + "|" + g.fr; for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return g.kind + "_" + h.toString(36); };
 const trTodo = () => trItems().filter(g => !g.en || !g.de).length;
 const TRD = {}; // brouillons non validés (survivent aux rafraîchissements)
 function adTr() {
@@ -2833,6 +2837,7 @@ function adTr() {
         if (ref.q) { const s = (QUIZ[ref.q] || {}).s || {}; if (!Array.isArray(s.fr)) return; const cur = upd[`quiz/${ref.q}/s/${l}`] || (Array.isArray(s[l]) && s[l].length === s.fr.length ? s[l].slice() : s.fr.slice()); cur[ref.i] = v || s.fr[ref.i]; upd[`quiz/${ref.q}/s/${l}`] = cur; }
         else if (ref.str) upd[ref.p] = tri(g.fr, vals.en != null ? vals.en : g.en, vals.de != null ? vals.de : g.de);
         else upd[`${ref.p}/${l}`] = v || g.fr; }); });
+    ["en", "de"].forEach(l => { if (vals[l] != null) upd[`config/trok/${trKey(g)}/${l}`] = vals[l] ? true : null; });
     if (Object.keys(upd).length) await db.ref().update(upd);
     Object.entries(upd).forEach(([p, v]) => { const m = p.match(/^quiz\/([^/]+)\/s\/(en|de)$/); if (m && QUIZ[m[1]]) QUIZ[m[1]].s[m[2]] = v; });
     ["en", "de"].forEach(l => { if (vals[l] != null) g[l] = vals[l]; }); delete TRD[keyOf(g)];
@@ -3316,6 +3321,7 @@ auth.onAuthStateChanged(async u => {
   watch("secs", "sections", v => { SECS = v || {}; });
   watch("cards", "cards", v => { CARDS = v || {}; COVER = null; });
   watch("quiz", "quiz", v => { QUIZ = v || {}; });
+  watch("trok", "config/trok", v => { TROK = v || {}; });
   watch("col", "col", v => { ALLCOL = v || {}; });
   watch("players", "players", v => { PLAYERS = v || {}; });
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
