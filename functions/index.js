@@ -314,7 +314,7 @@ exports.myCard = onCall(async req => {
     // on garde les infos ajoutées par un admin hors de la liste, et les traductions d'une réponse inchangée
     const prev = await db.ref(`cards/${card}/facts`).once("value").then(s => s.val() || []), P = (Array.isArray(prev) ? prev : Object.values(prev)).filter(f => f && f.k);
     const old = Object.fromEntries(P.map(f => [f.k, f.a || {}]));
-    upd[`cards/${card}/facts`] = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: (old[f.k] && old[f.k].fr === f.v) ? old[f.k] : { fr: f.v } }))
+    upd[`cards/${card}/facts`] = ME_KEYS.map(k => ({ k, v: clean(ans[k], 60) })).filter(f => f.v).map(f => ({ k: f.k, a: (old[f.k] && [old[f.k].fr, old[f.k].en, old[f.k].de, old[f.k].o].includes(f.v)) ? old[f.k] : { fr: f.v } }))
       .concat(P.filter(f => !ME_KEYS.includes(f.k)));
     upd[`cards/${card}/factsAt`] = Date.now();
   }
@@ -328,6 +328,7 @@ exports.myCard = onCall(async req => {
   }
   if (Object.keys(upd).length) await db.ref().update(upd);
   if (upd[`quiz/${card}`]) await grantOwnCard(uid, card);
+  if (upd[`cards/${card}/facts`] || upd[`quiz/${card}`]) await autoTranslate(card).catch(e => console.warn("autoTranslate", e.message));
   if (!cur && upd[`quiz/${card}`]) { // nouveau quiz : prévenir ceux qui possèdent déjà la carte
     const [all, name] = await Promise.all([db.ref("col").once("value").then(s => s.val() || {}), db.ref(`cards/${card}/name`).once("value").then(s => s.val() || "")]);
     await Promise.all(Object.keys(all).filter(u => u !== uid && all[u] && all[u].c && all[u].c[card] > 0).map(u => notify(u, "quiz", uid, false, name)));
@@ -787,6 +788,70 @@ exports.packsNoon = SCH("5 12 * * 1-5", () => packsPush(true));
 
 /* heure dorée : une heure surprise par semaine, un jour ouvré entre 9 h et 16 h */
 /* carte liée de chaque joueur, recopiée dans players/{uid}/ck (lisible par tous) pour le classement */
+/* ───────── traduction automatique (Cloud Translation) ─────────
+   Une réponse écrite dans une langue (FR, EN ou DE) est traduite dans les deux autres.
+   On ne remplit que les langues vides (ou restées identiques au texte d'origine) : une traduction saisie à la main n'est jamais écrasée.
+   En cas de doute (langue non reconnue, détection peu sûre, traduction identique au texte), on laisse vide. */
+const TRL = ["fr", "en", "de"];
+const trHash = (kind, fr) => { let h = 5381; const x = kind + "|" + fr; for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return kind + "_" + h.toString(36); };
+async function gapi(path, body) {
+  const tok = (await admin.credential.applicationDefault().getAccessToken()).access_token;
+  const r = await fetch("https://translation.googleapis.com/language/translate/v2" + path, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("translate " + r.status + " " + (await r.text()).slice(0, 160));
+  return (await r.json()).data;
+}
+const chunks = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+async function autoTranslate(only) {
+  const [cards, quiz, trok, done] = await Promise.all([
+    only ? db.ref(`cards/${only}`).once("value").then(x => ({ [only]: x.val() })) : db.ref("cards").once("value").then(x => x.val() || {}),
+    only ? db.ref(`quiz/${only}`).once("value").then(x => ({ [only]: x.val() })) : db.ref("quiz").once("value").then(x => x.val() || {}),
+    db.ref("config/trok").once("value").then(x => x.val() || {}), db.ref("config/trdone").once("value").then(x => x.val() || {})]);
+  const secs = await db.ref("sections").once("value").then(x => x.val() || {});
+  const items = []; // { src, kind, have: {fr,en,de}, put(lang, text), base }
+  const clean = v => typeof v === "string" ? v.trim() : "";
+  Object.entries(cards).forEach(([k, c]) => { if (!c) return; const fam = c.fam || (secs[c.sec] || {}).fam || "e";
+    const obj = (path, v, kind) => { const o = typeof v === "string" ? { fr: v } : (v || {}); const src = clean(o.o) || clean(o.fr); if (!src) return;
+      items.push({ src, kind, fr0: clean(o.fr), have: { fr: clean(o.fr), en: clean(o.en), de: clean(o.de) }, path, str: typeof v === "string" }); };
+    if (c.role) obj(`cards/${k}/role`, c.role, fam === "e" ? "role" : "desc");
+    (Array.isArray(c.facts) ? c.facts.map((f, i) => [i, f]) : Object.entries(c.facts || {})).forEach(([i, f]) => { if (f && f.k && f.k !== "plate" && f.a) obj(`cards/${k}/facts/${i}/a`, f.a, "fact"); }); });
+  Object.entries(quiz).forEach(([k, q]) => { const s = q && q.s; if (!s || !Array.isArray(s.fr)) return;
+    s.fr.forEach((x, i) => { const src = clean(x); if (src) items.push({ src, kind: "quiz", fr0: src, quiz: k, i, have: { fr: src, en: clean((s.en || [])[i]), de: clean((s.de || [])[i]), frt: clean((s.frt || [])[i]) } }); }); });
+  // langues à compléter : vides, ou encore identiques au texte d'origine (sauf validées telles quelles par un admin)
+  // (config/trdone : textes déjà passés sans rien à ajouter, pour ne pas les renvoyer à chaque fois)
+  const todo = items.filter(it => { const ok = trok[trHash(it.kind, it.fr0)] || {}; it.dk = trHash("d", it.src); if (done[it.dk]) return false;
+    if (it.quiz && it.have.frt) return false;
+    it.miss = ["en", "de"].filter(l => !ok[l] && (!it.have[l] || it.have[l] === it.src)); return it.miss.length; });
+  if (!todo.length) return 0;
+  const det = [];
+  for (const ch of chunks(todo, 100)) det.push(...(await gapi("/detect", { q: ch.map(x => x.src) })).detections.map(d => d[0] || {}));
+  const jobs = {}; // "src>tgt" -> [{ it, l }]
+  todo.forEach((it, n) => { const d = det[n]; const L = (d.language || "").slice(0, 2);
+    if (!TRL.includes(L) || (d.confidence != null && d.confidence < 0.5)) return; // doute : on laisse vide
+    it.L = L;
+    const want = new Set(it.miss.filter(l => l !== L)); if (L !== "fr") { want.add("fr"); } // texte écrit en EN/DE : on fait aussi le FR
+    if (it.quiz && L !== "fr") { want.delete("fr"); if (!it.have.frt) want.add("frt"); }
+    want.forEach(l => { const tgt = l === "frt" ? "fr" : l; if (tgt === L) return; (jobs[L + ">" + tgt] = jobs[L + ">" + tgt] || []).push({ it, l }); }); });
+  const out = new Map(); // it -> { lang: text }
+  for (const [pair, list] of Object.entries(jobs)) { const [src, tgt] = pair.split(">");
+    for (const ch of chunks(list, 100)) { const r = await gapi("", { q: ch.map(x => x.it.src), source: src, target: tgt, format: "text" });
+      r.translations.forEach((tr, i) => { const v = String(tr.translatedText || "").trim(), { it, l } = ch[i];
+        if (!v || v.toLowerCase() === it.src.toLowerCase()) return; // identique : doute, on laisse vide
+        const o = out.get(it) || {}; o[l] = v; out.set(it, o); }); } }
+  const upd = {}, qa = {};
+  todo.forEach(it => { if (!out.has(it)) upd[`config/trdone/${it.dk}`] = true; });
+  out.forEach((o, it) => {
+    if (it.quiz) { const q = quiz[it.quiz].s; ["en", "de", "frt"].forEach(l => { if (it.L === l) o[l] = it.src; if (!o[l]) return; const arr = qa[it.quiz + "|" + l] || (Array.isArray(q[l]) && q[l].length === q.fr.length ? q[l].slice() : q.fr.map(() => "")); arr[it.i] = o[l]; qa[it.quiz + "|" + l] = arr; }); return; }
+    const a = { fr: it.have.fr, en: it.have.en, de: it.have.de };
+    if (it.L !== "fr") { a.o = it.src; a[it.L] = it.src; if (o.fr) a.fr = o.fr; }
+    ["en", "de"].forEach(l => { if (o[l] && it.miss.includes(l)) a[l] = o[l]; });
+    Object.keys(a).forEach(l => { if (!a[l]) delete a[l]; });
+    upd[it.path] = a; });
+  Object.entries(qa).forEach(([kl, arr]) => { const [k, l] = kl.split("|"); upd[`quiz/${k}/s/${l}`] = arr.map((x, i) => x || quiz[k].s.fr[i]); });
+  if (Object.keys(upd).length) await db.ref().update(upd);
+  return Object.keys(upd).length;
+}
+exports.autoTranslateJob = SCH("*/15 * * * *", async () => { try { console.log("autoTranslate", await autoTranslate()); } catch (e) { console.warn("autoTranslate", e.message); } });
+
 exports.syncPlayerCards = SCH("*/30 * * * *", async () => {
   const [acc, pl] = await Promise.all([db.ref("accounts").once("value").then(s => s.val() || {}), db.ref("players").once("value").then(s => s.val() || {})]);
   const upd = {};

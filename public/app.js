@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.47 · 18/12/2026";
+const VERSION = "V4.48 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1773,7 +1773,7 @@ function closeSheet() { const s = $("#sheet"); if (s && !s.hidden) { s.hidden = 
 /* ═════════ QUIZ « 2 vérités, 1 mensonge » ═════════ */
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const qOrder = k => [0, 1, 2].sort((a, b) => hashStr(UID + k + a) - hashStr(UID + k + b)); // ordre propre à chaque joueur
-const qLines = k => { const s = QUIZ[k].s; return (s[LANG] && s[LANG].filter(Boolean).length === 3) ? s[LANG] : (s.fr || s.en || s.de || []); };
+const qLines = k => { const s = QUIZ[k].s, L = LANG === "fr" && Array.isArray(s.frt) && s.frt.filter(Boolean).length === 3 ? "frt" : LANG; return (s[L] && s[L].filter(Boolean).length === 3) ? s[L] : (s.fr || s.en || s.de || []); };
 let QF = "todo";
 function renderQuiz() {
   const pend = quizPending(), done = ALL.filter(c => QS[c.k]), soon = ALL.filter(c => myC()[c.k] && !hasQuiz(c.k) && ACC.card !== c.k);
