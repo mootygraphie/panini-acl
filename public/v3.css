@@ -2204,3 +2204,8 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .ad-todo.ok { background: #F1F1F4; color: #555; font-weight: 800; }
 #app .ad-todo.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1DB954; margin-right: 6px; box-shadow: 0 0 0 3px rgba(29,185,84,.18); }
 #app .ad-arow .ad-at .ad-todo { margin-top: 3px; height: 20px; font-size: 11px; }
+
+/* ═══ V4.50 · haut fait : « OK » en principal, « Voir les hauts faits » en petit ═══ */
+.achx .ax-acts { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.achx .ax-acts .cta { min-width: 160px; justify-content: center; }
+.ax-see { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; font-size: 13px; font-weight: 700; opacity: .75; padding: 6px 8px; cursor: pointer; }

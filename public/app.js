@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.49 · 18/12/2026";
+const VERSION = "V4.50 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -621,6 +621,7 @@ function setRoute(tab, replace) {
 }
 addEventListener("popstate", () => { if (UID && routeTab() !== TAB) go(routeTab(), true); });
 function go(tab, fromUrl) {
+  achFlush(700);
   if (tab === "admin" && ACC && !isAdmin()) tab = "home";
   if (!(tab in ROUTES)) tab = "home";
   setRoute(tab, fromUrl);
@@ -852,7 +853,7 @@ async function answerDQ(btn) {
     const r = await call("dailyQ", { a: btn.dataset.dq });
     ACC.dq = { ...(ACC.dq || {}), [DQ.day]: { a: btn.dataset.dq, ok: r.ok, ans: r.ans } };
     if (r.ok) { const [x, y] = center(btn); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 130); }
-    if (r.ach && r.ach.length) achToast(r.ach);
+    if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 1500); // laisser voir le résultat d'abord
     const box = btn.closest(".dq"); if (box) box.outerHTML = dqHTML();
     if (TAB === "home") keepScroll(renderAll);
   } catch (e) { toast(errMsg(e)); document.querySelectorAll("[data-dq]").forEach(b => { b.disabled = false; }); btn.classList.remove("picked"); }
@@ -1072,7 +1073,7 @@ async function placeDo(tok) {
       <button class="bbtn" data-mt="flip">${t("pl_see")}</button><button class="bbtn w" data-mt="close">${t("meet_close")}</button></div>`, false);
     hydratePhotos(MEET.el);
     const el = MEET.el.querySelector(".mt-card"); if (el) { const [x, y] = center(el); sparks(x, y, ["#FCD900", "#000", "#fff"], 36, 160); }
-    if (r.ach && r.ach.length) achToast(r.ach);
+    if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 2600); // laisser voir le résultat d'abord
   } catch (e) {
     if (MEET !== m) return;
     const code = String((e && e.message) || "").replace(/[^\w-]/g, ""), dt = (e && e.details) || {};
@@ -1093,7 +1094,7 @@ async function meetDo(tok) {
     const r = await call("meet", { t: tok });
     if (MEET !== m) return;
     meetDone({ u: r.u, k: r.k, first: r.first, at0: r.at0, nw: r.nw, wk: r.wk, wkf: r.wkf, me: true });
-    if (r.ach && r.ach.length) achToast(r.ach);
+    if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 2600); // laisser voir le résultat d'abord
   } catch (e) {
     if (MEET !== m) return;
     meetFrame(`<div class="mt-res"><p class="mt-err">${errMsg(e)}</p><button class="bbtn" data-mt="scan">${t("meet_retry")}</button></div>`, false);
@@ -1411,7 +1412,7 @@ async function openPack() {
     setTimeout(go2, 1950);
   }
   if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
-  if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 2400);
+  if (res.ach && res.ach.length) ACHQ = ACHQ.concat(res.ach); // montré après la dernière carte (pas de spoil)
 }
 async function quickOpen() {
   const pk = packInfo();
@@ -1426,8 +1427,11 @@ async function quickOpen() {
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   st.classList.remove("deal-out"); opening = false;
   showCarousel(cards, isNew); renderChrome(); refreshProg();
-  if (res.ach && res.ach.length) setTimeout(() => achToast(res.ach), 900);
+  if (res.ach && res.ach.length) ACHQ = ACHQ.concat(res.ach);
 }
+/* hauts faits gagnés en ouvrant un paquet : gardés jusqu'à ce que la dernière carte soit vue */
+let ACHQ = [];
+const achFlush = (ms = 0) => { if (!ACHQ.length) return; clearTimeout(achFlush._t); achFlush._t = setTimeout(() => { const q = ACHQ; ACHQ = []; if (q.length) achToast(q); }, ms); };
 /* haut fait débloqué : médaille dans une fenêtre */
 function achToast(ids) {
   const defs = ids.map(id => ACH_DEFS.find(a => a.id === id)).filter(Boolean);
@@ -1436,7 +1440,7 @@ function achToast(ids) {
   document.querySelectorAll(".achx").forEach(x => x.remove());
   const d = document.createElement("div"), close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 350); };
   d.className = "achx av3"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
-  d.innerHTML = `<div class="ax-veil"></div><div class="ax-card"><span class="ax-stk">${ic(icn)}<em>${esc(lbl)}</em></span><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b><p>${t("ax_added", b)}</p><div class="row"><button class="cta" data-ax="ach">${t("ax_see")}</button><button class="ax-later" data-ax="x">OK</button></div></div>`;
+  d.innerHTML = `<div class="ax-veil"></div><div class="ax-card"><span class="ax-stk">${ic(icn)}<em>${esc(lbl)}</em></span><small>${t("ax_unlock")}</small><b>${esc(lbl)}</b><p>${t("ax_added", b)}</p><div class="row ax-acts"><button class="cta" data-ax="x">OK</button><button class="ax-see" data-ax="ach">${t("ax_see")}</button></div></div>`;
   d.addEventListener("click", e => { const x = e.target.closest("[data-ax]"); if (!x) return; close(); if (x.dataset.ax === "ach") go("ach"); });
   ($("#app") || document.body).appendChild(d); // dans #app : mêmes styles de boutons que l'appli
 }
@@ -1496,7 +1500,7 @@ async function revealInline(slot, c, nw) { // Oldtimer en place ; Mythic : grand
   if (nw && XPR[c.r]) setTimeout(() => xpFloat(slot.querySelector(".card"), `+${XPR[c.r]} XP`), 350);
 }
 function showRecap(cards, isNew) {
-  HOLD = false;
+  HOLD = false; achFlush(900);
   const pk = packInfo(), n = (pk.stock || 0) + (pk.bonus || 0);
   $("#view").innerHTML = `${pageHead(t("recap_t"))}<section class="stage pk3" id="vg-stage"><p class="pk-sub">${t("recap_sub", cards.length)}</p>
     <div class="recap">${cards.map((c, i) => `<button class="rc" data-rk="${i}">${cardHTML(c)}<span class="badge ${isNew[i] ? "new" : "dup"}">${isNew[i] ? t("new") : t("double")}</span></button>`).join("")}</div>
@@ -1520,6 +1524,7 @@ function showCarousel(cards, isNew) {
     const nb = $("#vg-carNext"); nb.disabled = busy || !seen.has(idx);
     nb.textContent = idx === last ? ((p => (p.stock || 0) + (p.bonus || 0))(packInfo()) > 0 ? t("open_new_pack") : t("see_album")) : t("next_card2");
     dots.forEach((d, i) => { d.className = i === idx ? "on" : seen.has(i) ? "seen" : ""; });
+    if (seen.has(last)) achFlush(1600);
   };
   const goI = async i => {
     if (busy || i < 0 || i > last || i === idx) return;
@@ -1755,7 +1760,7 @@ async function modalAnswer(c, a, card, btn) { // répondre au quiz directement a
     const L = card.querySelectorAll("[data-mq]"); L.forEach(b => { const i = +b.dataset.mq; b.classList.add(i === r.lie ? "lie" : "truth"); });
     setTimeout(() => { const f = card.querySelector(".face.back"); if (f) { f.innerHTML = backHTML(c); hydratePhotos(card); } delete card.dataset.qlock; }, 900);
     if (r.ok) { const [x, y] = center(card); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 140); }
-    if (r.ach && r.ach.length) achToast(r.ach);
+    if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 1500); // laisser voir le résultat d'abord
     renderChrome();
   } catch (er) { toast(errMsg(er)); card.querySelectorAll("[data-mq]").forEach(b => { b.style.pointerEvents = ""; }); btn.classList.remove("on"); delete card.dataset.qlock; }
 }
@@ -1828,7 +1833,7 @@ async function answerQuiz(k, a, btn) {
       if (r.ok) { const z = $("#q-zone .q-res"); if (z) { const [x, y] = center(z); sparks(x, y, ["#FCD900", "#000", "#fff"], 30, 120); } }
       const sh = $("#sheet .sheet"); if (sh) sh.scrollTo({ top: sh.scrollHeight, behavior: "smooth" });
     }, 0);
-    if (r.ach && r.ach.length) achToast(r.ach);
+    if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 1500); // laisser voir le résultat d'abord
     renderChrome();
   } catch (e) { toast(errMsg(e)); document.querySelectorAll("#sheet .fc").forEach(b => { b.disabled = false; }); btn.classList.remove("picked"); }
 }
@@ -1967,7 +1972,7 @@ async function trRespond(id, action) {
     if (action === "accept" && r.got) {
       const gift = !(TRADES[id] && TRADES[id].get && TRADES[id].get.length);
       trGot(gift ? t("gift_received") : t("trade_done"), t("tr_got_sub", pseudo(r.from), r.got.length, gift), r.got, MSGS[id] && MSGS[id].t);
-      if (r.ach && r.ach.length) achToast(r.ach);
+      if (r.ach && r.ach.length) setTimeout(() => achToast(r.ach), 2600); // laisser voir le résultat d'abord
     }
   } catch (e) { toast(errMsg(e)); }
   TR.busy = false; renderTrades(); renderChrome();
