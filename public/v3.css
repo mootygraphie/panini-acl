@@ -2187,3 +2187,12 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .trl-allb .ico { width: 18px; height: 18px; color: #FCD900; }
 #app .trl-r.gone { animation: trlGone .36s ease-in forwards; overflow: hidden; }
 @keyframes trlGone { from { max-height: 320px; } to { opacity: 0; transform: translateX(40px); max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; border-width: 0; } }
+
+/* ═══ V4.47 · verso : on peut défiler ═══ */
+#app .bk-sw { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#app .bk-sw.ovf:not(.end) > .bk-facts { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.6em), transparent); mask-image: linear-gradient(#000 calc(100% - 2.6em), transparent); }
+#app .bk-chev { position: absolute; left: 50%; bottom: -.1em; width: 1.7em; height: 1.7em; margin-left: -.85em; border-radius: 50%; background: #000; color: #FCD900; display: grid; place-items: center; pointer-events: none; opacity: 0; transform: translateY(.4em) scale(.7); transition: opacity .3s, transform .3s; }
+#app .bk-chev .ico { width: 1em; height: 1em; transform: rotate(90deg); }
+#app .bk-sw.ovf:not(.end):not(.moved) .bk-chev { opacity: 1; transform: none; animation: bkBreathe 1.8s ease-in-out infinite; }
+@keyframes bkBreathe { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(.25em); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #app .bk-chev { animation: none !important; } }

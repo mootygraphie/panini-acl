@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.46 · 18/12/2026";
+const VERSION = "V4.47 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -313,7 +313,12 @@ function hydratePhotos(root = document) {
     }).catch(() => PH_LOADING.delete(id));
   });
 }
-new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhotos._r = requestAnimationFrame(() => hydratePhotos()); }).observe(document.getElementById("app"), { childList: true, subtree: true });
+/* verso : fondu + flèche quand la liste dépasse (disparaît dès qu'on défile, fondu retiré en bas) */
+const bkState = l => { const w = l.parentElement; if (!w || !w.classList.contains("bk-sw")) return; const max = l.scrollHeight - l.clientHeight; w.classList.toggle("ovf", max > 4); w.classList.toggle("end", l.scrollTop >= max - 3); if (l.scrollTop > 6) w.classList.add("moved"); };
+const bkCheck = () => document.querySelectorAll(".bk-sw > .bk-facts").forEach(bkState);
+document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("bk-facts")) bkState(e.target); }, true);
+addEventListener("resize", () => { clearTimeout(bkCheck._t); bkCheck._t = setTimeout(bkCheck, 150); });
+new MutationObserver(() => { cancelAnimationFrame(hydratePhotos._r); hydratePhotos._r = requestAnimationFrame(() => { hydratePhotos(); bkCheck(); }); }).observe(document.getElementById("app"), { childList: true, subtree: true });
 
 /* ═════════ icônes au trait (design system ACL : trait 2px arrondi, pas d'emoji) ═════════ */
 const ICONS = {
@@ -425,7 +430,7 @@ function backHTML(c, part) {
   if (noTrade(c)) rows += row(t("notrade_k"), t("notrade_row"));
   const jr = JUSTQ[c.k], banner = jr ? `<div class="pcq-r ${jr.ok ? "ok" : "ko"}">${jr.ok ? t("mq_ok") : t("mq_ko", esc(qLines(c.k)[jr.lie] || ""))}</div>` : "";
   return `<div class="face-in pcb"><div class="pcb-h"><b>${esc(pcFlat(c))}</b><span>${esc(loc(sec.name))}</span>${c.fam === "e" && c.role ? `<span class="pcb-po">${esc(c.role)}</span>` : ""}</div>${c.fam === "e" && okSince(c.since) ? `<div class="pcb-since"><span>${t("since_acl")}</span><b>${fmtLong(c.since)}</b></div>` : ""}${banner}
-    <div class="bk-facts">${rows}</div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
+    <div class="bk-sw"><div class="bk-facts">${rows}</div><span class="bk-chev" aria-hidden="true">${ic("chev")}</span></div>${giftFacts(c).length ? `<div class="bk-more">${ic("gift")}${t("bk_more_gift")}</div>` : ""}
     <div class="pcb-f"><span class="big">${String(c.no || 0).padStart(3, "0")}</span><span class="pcb-rr">${starsHTML(c.r, "sm")}<span class="pc-r">${RL(c.r)}</span></span></div></div>`;
 }
 const jubConf = k => { // confettis du verso jubilé : tirage fixe par carte, en haut et en bas pour laisser le texte lisible
