@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.43 · 18/12/2026";
+const VERSION = "V4.44 · 18/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2803,6 +2803,7 @@ function trItems() {
   return [...G.values()];
 }
 const trTodo = () => trItems().filter(g => !g.en || !g.de).length;
+const TRD = {}; // brouillons non validés (survivent aux rafraîchissements)
 function adTr() {
   const T = trItems(), uses = T.reduce((a, g) => a + g.refs.length, 0), todo = g => !g.en || !g.de;
   if (!T.some(g => g.kind === TRK)) TRK = TRKS.find(k => T.some(g => g.kind === k)) || "role";
@@ -2813,19 +2814,43 @@ function adTr() {
     <button type="button" class="tgl trl-hide" role="switch" aria-checked="${TRHIDE}" data-trhide><span><b>${t("trl_hide")}</b></span><i><b></b></i></button>
     <div class="trl-l">${rows.length ? rows.map(({ g, i }) => `<div class="trl-r${todo(g) ? "" : " done"}" data-i="${i}"><span class="trl-fr"><em>FR</em>${esc(g.fr)}</span>
       ${g.who.length > 1 ? `<button type="button" class="trl-uses" aria-expanded="false" data-truses>${t("trl_many", g.who.length)} ▾</button><span class="trl-who" hidden>${g.who.map(esc).join(" · ")}</span>` : `<span class="trl-uses">${t("trl_one", esc(g.who[0] || ""))}</span>`}
-      ${["en", "de"].map(l => `<label class="trl-in2"><em>${l.toUpperCase()}</em><input data-l="${l}" maxlength="120" value="${esc(g[l])}" placeholder="${t("trl_" + l)}" aria-label="${l.toUpperCase()} : ${esc(g.fr)}"></label>`).join("")}</div>`).join("") : `<p class="empty">${t("trl_empty")}</p>`}</div></form>`;
+      ${["en", "de"].map(l => { const k = g.kind + "|" + g.fr, d = TRD[k] && TRD[k][l] != null ? TRD[k][l] : g[l]; return `<label class="trl-in2"><em>${l.toUpperCase()}</em><input data-l="${l}" maxlength="120" value="${esc(d)}" placeholder="${t("trl_" + l)}" aria-label="${l.toUpperCase()} : ${esc(g.fr)}" enterkeyhint="done"></label>`; }).join("")}
+      <button type="button" class="cta small trl-ok" data-trok${TRD[g.kind + "|" + g.fr] ? "" : " hidden"}>${ic("check")}${t("trl_save")}</button></div>`).join("") : `<p class="empty">${t("trl_empty")}</p>`}</div>
+    <div class="trl-all"${Object.keys(TRD).length > 1 ? "" : " hidden"}><button type="button" class="cta trl-allb" data-trall>${ic("check")}<span>${t("trl_save_all", Object.keys(TRD).length)}</span></button></div></form>`;
   const body = $("#ad-body");
   body.querySelectorAll("[data-trk]").forEach(b => b.onclick = () => { TRK = b.dataset.trk; adTr(); });
   body.querySelector("[data-trhide]").onclick = () => { TRHIDE = !TRHIDE; adTr(); };
   body.querySelectorAll("[data-truses]").forEach(b => b.onclick = () => { const w = b.nextElementSibling; w.hidden = !w.hidden; b.setAttribute("aria-expanded", !w.hidden); });
-  body.addEventListener("change", async e => { const inp = e.target.closest("input[data-l]"); if (!inp) return;
-    const r = inp.closest(".trl-r"), g = T[+r.dataset.i], l = inp.dataset.l, v = inp.value.trim(); if (v === g[l]) return;
+  const keyOf = g => g.kind + "|" + g.fr;
+  const syncAll = () => { const n = Object.keys(TRD).length, w = body.querySelector(".trl-all"); if (!w) return; w.hidden = n < 2; w.querySelector("span").textContent = t("trl_save_all", n); };
+  const save = async (g, vals) => { // vals : { en, de } validés pour ce texte
     const upd = {};
-    g.refs.forEach(ref => {
-      if (ref.q) { const s = (QUIZ[ref.q] || {}).s || {}; if (!Array.isArray(s.fr)) return; const arr = Array.isArray(s[l]) && s[l].length === s.fr.length ? s[l].slice() : s.fr.slice(); arr[ref.i] = v || s.fr[ref.i]; upd[`quiz/${ref.q}/s/${l}`] = arr; if (QUIZ[ref.q]) QUIZ[ref.q].s[l] = arr; }
-      else if (ref.str) upd[ref.p] = tri(g.fr, l === "en" ? v : g.en, l === "de" ? v : g.de);
-      else upd[`${ref.p}/${l}`] = v || g.fr; });
-    try { await db.ref().update(upd); g[l] = v; r.classList.toggle("done", !todo(g)); toast(t("trl_ok", g.refs.length)); } catch (er) { toast(t("err_generic")); } });
+    ["en", "de"].forEach(l => { const v = vals[l]; if (v == null || v === g[l]) return;
+      g.refs.forEach(ref => {
+        if (ref.q) { const s = (QUIZ[ref.q] || {}).s || {}; if (!Array.isArray(s.fr)) return; const cur = upd[`quiz/${ref.q}/s/${l}`] || (Array.isArray(s[l]) && s[l].length === s.fr.length ? s[l].slice() : s.fr.slice()); cur[ref.i] = v || s.fr[ref.i]; upd[`quiz/${ref.q}/s/${l}`] = cur; }
+        else if (ref.str) upd[ref.p] = tri(g.fr, vals.en != null ? vals.en : g.en, vals.de != null ? vals.de : g.de);
+        else upd[`${ref.p}/${l}`] = v || g.fr; }); });
+    if (Object.keys(upd).length) await db.ref().update(upd);
+    Object.entries(upd).forEach(([p, v]) => { const m = p.match(/^quiz\/([^/]+)\/s\/(en|de)$/); if (m && QUIZ[m[1]]) QUIZ[m[1]].s[m[2]] = v; });
+    ["en", "de"].forEach(l => { if (vals[l] != null) g[l] = vals[l]; }); delete TRD[keyOf(g)];
+  };
+  const rowSave = async r => { const g = T[+r.dataset.i], d = TRD[keyOf(g)]; const b = r.querySelector("[data-trok]");
+    if (!d) return true; if (b) b.disabled = true;
+    try { await save(g, d); r.classList.toggle("done", !todo(g)); if (b) { b.hidden = true; b.disabled = false; } syncAll(); return true; }
+    catch (er) { if (b) b.disabled = false; toast(t("err_generic")); return false; } };
+  body.oninput = e => { const inp = e.target.closest("input[data-l]"); if (!inp) return;
+    const r = inp.closest(".trl-r"), g = T[+r.dataset.i], k = keyOf(g), v = inp.value.trim();
+    const d = TRD[k] || {}; if (v === g[inp.dataset.l]) delete d[inp.dataset.l]; else d[inp.dataset.l] = v;
+    if (Object.keys(d).length) TRD[k] = d; else delete TRD[k];
+    r.querySelector("[data-trok]").hidden = !TRD[k]; syncAll(); };
+  body.onkeydown = async e => { const inp = e.target.closest("input[data-l]"); if (!inp || e.key !== "Enter") return; e.preventDefault();
+    const r = inp.closest(".trl-r"); if (TRD[keyOf(T[+r.dataset.i])] && await rowSave(r)) toast(t("trl_ok", T[+r.dataset.i].refs.length)); };
+  body.onclick = async e => {
+    const b = e.target.closest("[data-trok]"); if (b) { const r = b.closest(".trl-r"); if (await rowSave(r)) toast(t("trl_ok", T[+r.dataset.i].refs.length)); return; }
+    const a = e.target.closest("[data-trall]"); if (!a) return; a.disabled = true; let n = 0;
+    for (const r of body.querySelectorAll(".trl-r")) if (TRD[keyOf(T[+r.dataset.i])] && await rowSave(r)) n++;
+    for (const g of T) if (TRD[keyOf(g)]) { try { await save(g, TRD[keyOf(g)]); n++; } catch (er) {} } // brouillons d'autres catégories
+    a.disabled = false; syncAll(); if (n) toast(t("trl_ok_all", n)); };
 }
 const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 /* type de carte : menu déroulant et champs propres à chaque type */

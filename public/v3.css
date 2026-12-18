@@ -2176,3 +2176,12 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .hk-c.p1 { margin-bottom: 6px; }
 #app .hk-c, #app .hk-cd, #app .hk-bd { min-width: 0; }
 #app .hk-bd b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
+
+/* ═══ V4.44 · traductions : bouton Valider ═══ */
+#app .trl-ok { align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; background: #FCD900; color: #000; margin-top: 2px; }
+#app .trl-ok[hidden] { display: none; }
+#app .trl-ok .ico { width: 16px; height: 16px; }
+#app .trl-all { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; justify-content: center; margin-top: 14px; }
+#app .trl-all[hidden] { display: none; }
+#app .trl-allb { display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; }
+#app .trl-allb .ico { width: 18px; height: 18px; color: #FCD900; }
