@@ -22,14 +22,24 @@
 <div id="app">
   <div id="boot" class="boot bt"><div class="bt-rows"><div class="bt-r" style="--d:2"><img src="acl-letters.png" alt=""></div><div class="bt-r" style="--d:1"><img src="acl-letters.png" alt=""></div><div class="bt-r m" style="--d:0"><img src="acl-letters.png" alt="ACL"></div><div class="bt-r" style="--d:1"><img src="acl-letters.png" alt=""></div><div class="bt-r" style="--d:2"><img src="acl-letters.png" alt=""></div></div><span class="bt-stk">d'Kollek'</span><div class="bt-bar"><i></i></div></div>
 </div>
-<script>/* écran de chargement : joué en entier (≈3 s) puis retiré quand l'appli est prête */
+<script>/* écran de chargement : joué en entier (≈3 s) ; la barre suit le chargement réel puis se remplit quand l'appli est prête */
 (function () {
   var b = document.getElementById("boot"), app = document.getElementById("app"); if (!b) return;
   document.body.appendChild(b);
-  var t0 = Date.now(), MIN = matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 3000, done = false;
-  function out() { if (done) return; done = true; setTimeout(function () { b.classList.add("bt-out"); setTimeout(function () { b.remove(); }, 400); }, Math.max(0, MIN - (Date.now() - t0))); }
-  if (app.children.length) out(); else new MutationObserver(function (m, o) { if (app.children.length) { o.disconnect(); out(); } }).observe(app, { childList: true });
-  setTimeout(out, 12000);
+  var bar = b.querySelector(".bt-bar i"), t0 = Date.now(), MIN = matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 3000;
+  var p = 0, ready = 0, from = 0, dur = 0, gone = false;
+  function tick() {
+    if (gone) return;
+    var t = Date.now() - t0;
+    if (!ready) p = t < 1000 ? 0 : .9 * (1 - Math.exp(-(t - 1000) / 2200)); // avance vite puis ralentit sans jamais finir
+    else { var k = Math.max(0, Math.min(1, (Date.now() - ready) / dur)); p = from + (1 - from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) { gone = true; setTimeout(function () { b.classList.add("bt-out"); setTimeout(function () { b.remove(); }, 400); }, 150); } }
+    bar.style.width = (p * 100).toFixed(2) + "%";
+    requestAnimationFrame(tick);
+  }
+  function done() { if (ready) return; ready = Math.max(Date.now(), t0 + Math.min(1000, MIN / 3)); from = p; dur = Math.max(450, MIN - (ready - t0)); }
+  if (app.children.length) done(); else new MutationObserver(function (m, o) { if (app.children.length) { o.disconnect(); done(); } }).observe(app, { childList: true });
+  setTimeout(done, 15000);
+  requestAnimationFrame(tick);
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>

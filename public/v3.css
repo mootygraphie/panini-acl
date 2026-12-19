@@ -2143,7 +2143,7 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 .bt-stk { position: absolute; left: 64%; top: 61%; background: #fff; color: #000; border: 3px solid #000; border-radius: 10px; box-shadow: 3px 4px 0 #000; padding: 5px 19px 7px 12px; font-weight: 900; font-style: italic; letter-spacing: -.02em; line-height: 1; font-size: clamp(26px, 8.5vw, 44px); white-space: nowrap; transform: translate(-50%, -50%) rotate(-7deg); animation: btSlap .45s .85s cubic-bezier(.3,1.6,.5,1) both, btWob 2.6s 1.5s ease-in-out infinite; }
 .bt-stk::after { content: ""; position: absolute; right: -3px; top: -3px; width: 14px; height: 14px; background: linear-gradient(225deg, #FCD900 50%, #e6e6e6 50%); border-left: 3px solid #000; border-bottom: 3px solid #000; border-radius: 0 7px 0 5px; }
 .bt-bar { position: absolute; left: 50%; width: min(64vw, 300px); bottom: calc(58px + env(safe-area-inset-bottom, 0px)); height: 12px; border: 2.5px solid #000; transform: translateX(-50%) skewX(-14deg); background: #fff; }
-.bt-bar i { display: block; height: 100%; background: #000; animation: btFill 1.8s 1s cubic-bezier(.5,0,.3,1) both; }
+.bt-bar i { display: block; height: 100%; width: 0; background: #000; }
 @keyframes btIn { from { transform: translateX(var(--from)); } }
 @keyframes btDrift { to { transform: translateX(var(--dx)); } }
 @keyframes btSlap { from { transform: translate(-50%, -50%) rotate(-24deg) scale(2.3); opacity: 0; } }
