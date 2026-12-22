@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.54 · 22/12/2026";
+const VERSION = "V4.55 · 22/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1102,6 +1102,7 @@ async function meetDo(tok) {
 }
 /* écran de réussite (sur les deux téléphones) */
 function meetDone(o) {
+  if (window.EGG) window.EGG.meet(); // secret « oiseau de nuit » entre 23 h et 1 h
   if (!MEET) meetOpen("qr");
   meetStopCam(); clearTimeout(MEET.timer); clearInterval(MEET.tick);
   MEET.last = o;
@@ -1411,6 +1412,7 @@ async function openPack() {
     setTimeout(() => sweep(cards.length), 1500);
     setTimeout(go2, 1950);
   }
+  if (res.gold && window.EGG) window.EGG.gold(pack); // paquet doré (secret) : le paquet se dore pendant son ouverture
   if (res.streak) setTimeout(() => toast(t("streak_bonus")), 1800);
   if (res.ach && res.ach.length) ACHQ = ACHQ.concat(res.ach); // montré après la dernière carte (pas de spoil)
 }
@@ -1427,6 +1429,7 @@ async function quickOpen() {
   res.cards.map(x => ({ c: BYK[x.id], nw: x.isNew })).filter(x => x.c).sort((a, b) => RO[b.c.r] - RO[a.c.r]).forEach(x => { cards.push(x.c); isNew.push(x.nw); });
   st.classList.remove("deal-out"); opening = false;
   showCarousel(cards, isNew); renderChrome(); refreshProg();
+  if (res.gold && window.EGG) window.EGG.gold(null);
   if (res.ach && res.ach.length) ACHQ = ACHQ.concat(res.ach);
 }
 /* hauts faits gagnés en ouvrant un paquet : gardés jusqu'à ce que la dernière carte soit vue */
@@ -1520,6 +1523,7 @@ function showCarousel(cards, isNew) {
   const track = $("#vg-track"), slots = [...st.querySelectorAll(".car-slot .slot")], dots = [...st.querySelectorAll("#vg-dots i")];
   const seen = new Set(); let idx = -1, busy = false; const last = cards.length - 1;
   const btns = () => {
+    if (!$("#vg-carL")) return; // écran quitté pendant la révélation
     $("#vg-carL").disabled = idx <= 0 || busy; $("#vg-carR").disabled = idx >= last || busy || !seen.has(idx);
     const nb = $("#vg-carNext"); nb.disabled = busy || !seen.has(idx);
     nb.textContent = idx === last ? ((p => (p.stock || 0) + (p.bonus || 0))(packInfo()) > 0 ? t("open_new_pack") : t("see_album")) : t("next_card2");
@@ -3353,4 +3357,6 @@ auth.onAuthStateChanged(async u => {
   try { if (localStorage.getItem("acl_welcome")) setTimeout(() => !OB && !needOb() && pushAsk(), 1200); } catch (e) {}
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); WELCOME = () => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`); setTimeout(() => { if (OB || needOb()) return; pushAsk(true).then(() => { if (!$("#pask") && WELCOME) { const w = WELCOME; WELCOME = null; w(); } }); }, 600); } } catch (e) {}
 });
+/* secrets (eggs.js) : passerelle vers quelques fonctions de l'appli */
+window.EGG_APP = { go: t => go(t), tab: () => TAB, toast: m => toast(m), cards: () => CARDS };
 })();

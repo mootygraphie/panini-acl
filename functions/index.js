@@ -158,6 +158,7 @@ exports.openPack = onCall(async req => {
     if (has && (Array.isArray(facts) ? facts : Object.values(facts)).filter(f => f && f.k).length < 3) size = Math.max(1, cfg.packSize - 2);
   }
   const today = dayNum();
+  const gold = Math.random() < 1 / 500; // secret : paquet doré = 2 Mythic + 3 Oldtimer
   let out = null;
   const res = await db.ref(`col/${uid}`).transaction(col => {
     out = null;
@@ -171,8 +172,10 @@ exports.openPack = onCall(async req => {
     else { out = { err: "empty" }; return; }
     const c = Object.assign({}, col.c || {}), drawn = [];
     if (cfg.plAll !== false) allB.forEach(x => { if (x.fam === "l" && !(c[x.id] > 0)) c[x.id] = 1; }); // version démo : les lieux sont offerts à tout le monde
-    for (let i = 0; i < size; i++) {
+    const goldR = gold ? ["M", "M", "L", "L", "L"] : null;
+    for (let i = 0; i < (goldR ? goldR.length : size); i++) {
       let card = null;
+      if (goldR) { const l = pool.filter(x => x.r === goldR[i]); if (l.length) card = l[Math.floor(Math.random() * l.length)]; }
       if (bonus && i === size - 1) { const miss = pool.filter(x => !c[x.id]); if (miss.length) card = pick(miss, cfg.weights); }
       if (!card) card = pick(pool, cfg.weights);
       drawn.push({ id: card.id, isNew: !c[card.id] });
@@ -186,13 +189,13 @@ exports.openPack = onCall(async req => {
       pk.sn = pk.sd === prev ? (pk.sn || 0) + 1 : 1; pk.sd = today;
       if (pk.sn % 5 === 0) { pk.bonus = (pk.bonus || 0) + 1; streak = true; }
     }
-    out = { drawn, bonus, streak };
+    out = { drawn, bonus, streak, gold: !!goldR };
     return { ...col, c, pk, ev };
   });
   if (!res.committed || !out || out.err) throw new HttpsError("failed-precondition", (out && out.err) || "retry");
   const ctx = await refreshStats(uid, all);
   const ach = await checkAch(uid, ctx);
-  return { cards: out.drawn, bonus: out.bonus, streak: out.streak, ach };
+  return { cards: out.drawn, bonus: out.bonus, streak: out.streak, gold: out.gold || undefined, ach };
 });
 
 /* ───────── QUIZ ───────── */

@@ -1,11 +1,68 @@
-/* ═══ Secrets (easter eggs) ═══ */
-.egg-toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 10070; display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; background: #fff; color: #000; border: 3px solid #000; border-radius: 14px; box-shadow: 3px 4px 0 #000; transform: translateX(-50%) rotate(-2deg); animation: eggSlap .45s cubic-bezier(.3,1.6,.5,1) both; max-width: calc(100vw - 24px); font-family: "Albert Sans", system-ui, sans-serif; }
+/* ═══ Secrets (démo) ═══ */
+.egg-pill, .egg-toast, .egg-sheet, .egg-type, .egg-ticket { font-family: "Albert Sans", system-ui, sans-serif; }
+
+/* carnet */
+.egg-pill { position: fixed; left: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 10040; display: flex; align-items: center; gap: 6px; padding: 8px 12px 8px 10px; border: 2.5px solid #000; border-radius: 999px; background: #fff; color: #000; font-size: 13px; font-weight: 700; box-shadow: 2px 3px 0 #000; cursor: pointer; }
+.egg-pill svg { width: 18px; height: 18px; }
+.egg-pill b { font-weight: 900; }
+.egg-sheet { position: fixed; inset: 0; z-index: 10060; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; animation: eggFade .25s both; }
+.egg-sheet.out { animation: eggFade .25s reverse both; }
+.egg-sh { position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto; background: #fff; color: #111; border: 3px solid #000; border-bottom: 0; border-radius: 22px 22px 0 0; padding: 22px 18px calc(24px + env(safe-area-inset-bottom, 0px)); animation: eggUp .3s cubic-bezier(.2,.9,.3,1) both; }
+.egg-sh h2 { margin: 0 40px 6px 0; font-size: 28px; font-weight: 900; font-style: italic; line-height: 1.05; }
+.egg-sh h3 { margin: 18px 0 6px; font-size: 13px; font-weight: 800; color: #555; }
+.egg-muted { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #444; }
+.egg-sh-x { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #000; background: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.egg-prog { height: 12px; border: 2.5px solid #000; background: #fff; transform: skewX(-14deg); margin: 4px 4px 4px; }
+.egg-prog i { display: block; height: 100%; background: #FCD900; transition: width .4s; }
+.egg-row { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 10px; margin: 6px 0; border-radius: 14px; background: #F1F1F4; }
+.egg-row.ok { background: #FFF6B0; }
+.egg-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #000; color: #FCD900; font-weight: 900; font-size: 13px; }
+.egg-row.ok .egg-n { background: #FCD900; color: #000; border: 2px solid #000; }
+.egg-row b { font-size: 15px; font-weight: 900; }
+.egg-row p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: #333; }
+.egg-row p.egg-fx { color: #666; font-style: italic; }
+.egg-row button, .egg-reset, .egg-days button { min-height: 40px; padding: 0 14px; border: 2.5px solid #000; border-radius: 12px; background: #FCD900; font: 800 13px "Albert Sans", sans-serif; cursor: pointer; white-space: nowrap; }
+.egg-row.ok button { background: #fff; }
+.egg-reset { margin-top: 18px; width: 100%; background: #fff; }
+.egg-days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.egg-days button.on { background: #000; color: #FCD900; }
+
+/* toast « secret trouvé » */
+.egg-toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 10070; display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; background: #fff; color: #000; border: 3px solid #000; border-radius: 14px; box-shadow: 3px 4px 0 #000; transform: translateX(-50%) rotate(-2deg); animation: eggSlap .45s cubic-bezier(.3,1.6,.5,1) both; max-width: calc(100vw - 24px); }
 .egg-toast.out { animation: eggFade .4s reverse both; }
 .egg-tk { width: 34px; height: 34px; border-radius: 10px; background: #FCD900; border: 2.5px solid #000; display: grid; place-items: center; flex: none; }
 .egg-tk svg { width: 20px; height: 20px; }
 .egg-toast small { display: block; font-size: 11px; font-weight: 700; color: #555; }
-.egg-toast b { display: block; white-space: nowrap; font-size: 16px; font-weight: 900; font-style: italic; }
+.egg-toast b { white-space: nowrap; font-size: 16px; font-weight: 900; font-style: italic; }
+.egg-toast.again .egg-tk { background: #F1F1F4; }
 
+/* 1 ─ mode 1932 */
+html.egg-1932 #app, html.egg-1932 #app * { font-family: "Special Elite", "Courier New", monospace !important; font-style: normal !important; letter-spacing: .01em !important; text-shadow: 0 0 .8px rgba(40,24,8,.7), .5px .4px 0 rgba(40,24,8,.3); }
+html.egg-1932 #app h1, html.egg-1932 #app h2, html.egg-1932 #app .brand-t, html.egg-1932 #app .brand span, html.egg-1932 #app .hello, html.egg-1932 #app .scr-h h1 { font-family: "Caveat", "Bradley Hand", cursive !important; font-weight: 700 !important; text-transform: none !important; transform: rotate(-1.5deg); }
+html.egg-1932 #app h1 { font-size: 50px !important; line-height: .95 !important; }
+html.egg-1932 #app h2 { font-size: 30px !important; }
+html.egg-1932 #app, html.egg-1932 #app p, html.egg-1932 #app span, html.egg-1932 #app small, html.egg-1932 #app b { color: #1d1208; }
+html.egg-1932 #app img, html.egg-1932 #app svg image { filter: grayscale(1) sepia(.6) contrast(1.15) brightness(.98); }
+html.egg-1932 body { background: #e9dcc0; }
+.egg-paper { position: fixed; inset: 0; z-index: 10030; pointer-events: none; -webkit-backdrop-filter: sepia(.55) saturate(.9) contrast(1.18) brightness(1); backdrop-filter: sepia(.55) saturate(.9) contrast(1.18) brightness(1); animation: eggFade .6s both; }
+.egg-paper::before { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .55;
+  background:
+    radial-gradient(circle at 82% 18%, transparent 52px, rgba(120,72,30,.16) 55px, rgba(120,72,30,.05) 60px, transparent 64px),
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(110,70,30,.38) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(#f4ead2, #eadbb9); }
+.egg-paper::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; opacity: .1; background: radial-gradient(ellipse 30% 12% at 30% 62%, #fff, transparent), radial-gradient(ellipse 22% 9% at 70% 33%, #fff, transparent); }
+.egg-stamp { position: absolute; right: 14px; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); padding: 6px 12px; border: 3px solid rgba(170,40,30,.55); border-radius: 8px; color: rgba(170,40,30,.6); transform: rotate(-12deg); text-align: center; font-family: "Special Elite", monospace; mix-blend-mode: multiply; }
+.egg-stamp b { display: block; font-size: 26px; letter-spacing: .2em; }
+.egg-stamp span { font-size: 11px; letter-spacing: .1em; }
+.egg-type { position: fixed; left: 50%; top: calc(96px + env(safe-area-inset-top, 0px)); z-index: 10065; transform: translateX(-50%) rotate(-1deg); max-width: calc(100vw - 40px); padding: 10px 16px; background: #f8f1de; color: #2b2116; border: 1px solid #b9a47c; box-shadow: 2px 3px 0 rgba(60,40,10,.3); font: 16px "Special Elite", "Courier New", monospace; min-height: 1.4em; }
+.egg-type.out { transition: opacity .5s; opacity: 0; }
+
+.egg-boot { z-index: 10045; }
+.egg-boot-hint { position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); text-align: center; font: 900 italic 20px "Albert Sans", sans-serif; color: #000; }
+.egg-boot-hint small { display: block; font: 600 13px "Albert Sans", sans-serif; opacity: .7; margin-top: 4px; }
+
+/* phares */
 .egg-ph { position: fixed; inset: 0; z-index: 10035; pointer-events: none; --x: 50vw; --y: 45vh; }
 .egg-ph::before { content: ""; position: absolute; inset: 0; background: rgba(4,6,12,.95);
   -webkit-mask: radial-gradient(ellipse 110px 140px at calc(var(--x) - 62px) var(--y), transparent 30%, #000 100%), radial-gradient(ellipse 110px 140px at calc(var(--x) + 62px) var(--y), transparent 30%, #000 100%); -webkit-mask-composite: source-in;
@@ -14,6 +71,201 @@
 .egg-ph.flash::before { animation: eggPhFlash .5s; }
 .egg-ph-off { position: absolute; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #FCD900; background: #000; color: #FCD900; font: 800 14px "Albert Sans", system-ui, sans-serif; cursor: pointer; }
 @keyframes eggPhFlash { 0%, 40%, 100% { opacity: 1; } 15%, 60% { opacity: .05; } }
+
+/* 8 ─ carte holographique */
+#app .card.egg-holo { position: relative; animation: eggHoloT 4s ease-in-out; }
+#app .card.egg-holo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 20; mix-blend-mode: color-dodge; opacity: .85; background: linear-gradient(115deg, transparent 18%, #ff7ad9 30%, #ffe36e 40%, #6effc5 50%, #6ecbff 60%, #b28bff 70%, transparent 82%); background-size: 260% 260%; animation: eggHolo 1.6s linear infinite; }
+@keyframes eggHolo { from { background-position: 100% 0; } to { background-position: -60% 0; } }
+@keyframes eggHoloT { 0%, 100% { transform: none; } 25% { transform: perspective(700px) rotateY(10deg) rotateX(4deg); } 50% { transform: perspective(700px) rotateY(-10deg) rotateX(-3deg); } 75% { transform: perspective(700px) rotateY(6deg); } }
+
+/* 9 ─ couronne */
+.egg-crown { position: absolute; left: 50%; top: -6px; width: 44px; z-index: 30; pointer-events: none; transform: translate(-50%, -70%) rotate(-10deg); animation: eggCrown .7s cubic-bezier(.3,1.5,.5,1) both; }
+.egg-crown svg { width: 100%; display: block; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.35)); }
+.egg-crown.off { transition: opacity .5s; opacity: 0; }
+.egg-jump { animation: eggJump .6s cubic-bezier(.3,1.4,.5,1); }
+@keyframes eggCrown { from { transform: translate(-50%, -260%) rotate(30deg); opacity: 0; } }
+@keyframes eggJump { 30% { transform: translateY(-18px) scale(1.04); } 60% { transform: translateY(0) scale(.98, 1.02); } }
+
+/* 11 ─ radar */
+.egg-flash { position: fixed; inset: 0; z-index: 10055; background: #fff; pointer-events: none; animation: eggFlash .55s both; }
+@keyframes eggFlash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+.egg-ticket { position: fixed; left: 50%; top: 30%; z-index: 10056; width: min(300px, calc(100vw - 40px)); background: #fff; border: 3px solid #000; border-radius: 6px; padding: 14px 16px 16px; text-align: center; transform: translateX(-50%) rotate(3deg); box-shadow: 4px 5px 0 #000; animation: eggSlap .5s .3s cubic-bezier(.3,1.6,.5,1) both; cursor: pointer; background-image: repeating-linear-gradient(#fff 0 26px, #eef3ff 26px 27px); }
+.egg-ticket.out { animation: eggFade .4s reverse both; }
+.egg-ticket small { display: inline-block; background: #e3262f; color: #fff; font-weight: 800; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+.egg-ticket b { display: block; margin: 8px 0 4px; font-size: 24px; font-weight: 900; font-style: italic; }
+.egg-ticket span { display: block; font-size: 13px; font-weight: 700; }
+.egg-ticket em { display: block; margin-top: 8px; font-size: 12px; color: #555; }
+
+/* 12 ─ générique */
+.egg-credits { position: fixed; inset: 0; z-index: 10058; background: #000; color: #fff; overflow: hidden; cursor: pointer; animation: eggFade .5s both; font-family: "Albert Sans", sans-serif; }
+.egg-credits.out { animation: eggFade .4s reverse both; }
+.egg-cr-roll { position: absolute; left: 0; right: 0; top: 100%; text-align: center; animation: eggRoll 24s linear both; padding: 0 20px; }
+.egg-cr-roll p { margin: 0 0 34px; font-size: 18px; font-weight: 700; }
+.egg-cr-roll small { display: block; font-size: 12px; font-weight: 600; color: #FCD900; margin-bottom: 4px; }
+.egg-cr-big { display: block; font-size: 40px; font-weight: 900; font-style: italic; color: #FCD900; margin-bottom: 40px; }
+.egg-cr-hint { display: block; font-family: "Special Elite", monospace; color: #e9dcc0; font-size: 16px; }
+.egg-cr-x { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; font-size: 13px; color: #888; }
+@keyframes eggRoll { to { transform: translateY(calc(-100% - 100vh)); } }
+
+.egg-cf { position: fixed; z-index: 10059; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; animation: eggCf 1s cubic-bezier(.2,.8,.4,1) both; }
+@keyframes eggCf { to { transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(540deg); opacity: 0; } }
+
+/* 14 ─ paquet doré */
+#app #vg-pack.egg-gold { position: relative; filter: drop-shadow(0 0 22px rgba(255,180,30,.85)); overflow: visible; }
+#app #vg-pack .egg-shine { position: absolute; inset: 0; pointer-events: none; border-radius: 12px; overflow: hidden; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.9) 48%, transparent 60%); background-size: 260% 100%; animation: eggShine 2.2s ease-in-out infinite; mix-blend-mode: overlay; }
+@keyframes eggShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+/* 15 ─ hibou */
+.egg-owl { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 20px; background: rgba(5,8,25,.7); animation: eggFade .3s both; }
+.egg-owl.out { animation: eggFade .3s reverse both; }
+.egg-owl-in { position: relative; overflow: hidden; width: min(360px, 100%); background: #141a3a; color: #fff; border: 3px solid #000; border-radius: 22px; box-shadow: 5px 6px 0 #000; padding: 24px 22px 22px; text-align: center; font-family: "Albert Sans", sans-serif; animation: eggUp .45s cubic-bezier(.2,.9,.3,1.1) both; }
+.egg-owl-in svg { position: relative; width: 110px; display: block; margin: 0 auto 8px; animation: eggOwl 2.4s ease-in-out infinite; }
+.egg-owl-in small { position: relative; color: #FCD900; font-weight: 800; font-size: 12px; }
+.egg-owl-in h2 { position: relative; margin: 4px 0 6px; font-size: 28px; font-weight: 900; font-style: italic; }
+.egg-owl-in p { position: relative; margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: #d6dbf5; }
+.egg-owl-in button { position: relative; background: #FCD900; color: #000; }
+.egg-stars { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 80% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 64% 30%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 70%, #fff, transparent), radial-gradient(1px 1px at 8% 85%, #fff, transparent), radial-gradient(30px 30px at 85% 18%, #fff6c8 40%, transparent 42%); }
+@keyframes eggOwl { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+/* 16 ─ jours spéciaux */
+.egg-hat { position: absolute; right: -16px; top: -26px; width: 46px; transform: rotate(18deg); pointer-events: none; }
+.egg-hat svg { width: 100%; display: block; }
+.brand { position: relative; }
+.egg-hat.hd { left: -8px; right: auto; top: -15px; width: 30px; transform: rotate(-20deg); }
+.egg-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.egg-fl { position: absolute; left: var(--x); top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); animation: eggSnow var(--t) var(--d) linear infinite; }
+@keyframes eggSnow { to { transform: translate(30px, 105vh); } }
+.egg-fw { position: absolute; inset: 0; pointer-events: none; }
+.egg-fwb { position: absolute; width: 0; height: 0; }
+.egg-fwb i { position: absolute; left: 0; top: 0; width: 4px; height: 26px; border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1.5px #000; transform-origin: 2px 0; transform: rotate(var(--a)) translateY(0) scaleY(0); animation: eggFw 1.8s var(--d) cubic-bezier(.2,.8,.4,1) infinite; }
+@keyframes eggFw { 0% { transform: rotate(var(--a)) translateY(0) scaleY(0); opacity: 1; } 50% { transform: rotate(var(--a)) translateY(30px) scaleY(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(60px) scaleY(.2); opacity: 0; } }
+.egg-lux::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; z-index: 2; background: linear-gradient(#ef3340 0 33%, #fff 33% 66%, #00a2e1 66%); border-bottom: 2.5px solid #000; }
+.egg-fish { position: absolute; left: 30%; top: 72%; width: 74px; transform: rotate(-18deg); animation: eggWob 1.2s ease-in-out infinite; }
+.egg-fish svg { width: 100%; display: block; }
+html.egg-day-avril #app .brand, html.egg-day-avril #app h1, .boot.bt:has(.egg-fish) .bt-r { animation: eggTremble .18s infinite alternate; }
+@keyframes eggTremble { from { transform: translate(-1px, 0) rotate(-.6deg); } to { transform: translate(1px, -1px) rotate(.6deg); } }
+@keyframes eggWob { 50% { transform: rotate(-8deg) translateY(-4px); } }
+.egg-v13 { background: #1b1b22 !important; }
+.egg-v13 .bt-r img { filter: invert(1); opacity: .6; }
+.egg-v13 .bt-stk { background: #111; color: #FCD900; border-color: #FCD900; box-shadow: 3px 4px 0 #FCD900; }
+html.egg-day-v13 #app .brand { filter: drop-shadow(0 0 6px rgba(140,0,255,.5)); }
+
+/* communs */
 @keyframes eggFade { from { opacity: 0; } }
+@keyframes eggUp { from { transform: translateY(40px); opacity: 0; } }
 @keyframes eggSlap { from { transform: translateX(-50%) rotate(-14deg) scale(1.8); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .egg-toast, .egg-ph.flash::before { animation: none; } }
+@keyframes eggPop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .egg-rain, .egg-fl, .egg-fwb i { display: none; } [class^="egg-"], [class*=" egg-"] { animation-duration: .01s !important; } }
+
+/* ═══ V2 des secrets ═══ */
+/* dépanneuse (visuel fourni) : roues qui tournent */
+.egg-van { position: relative; aspect-ratio: 720 / 328; }
+.egg-van > img:first-child { width: 100%; height: 100%; display: block; }
+.egg-wh { position: absolute; top: 65.512%; width: 15.501%; aspect-ratio: 1; animation: eggSpin .5s linear infinite; }
+.egg-wh.l { left: 10.334%; } .egg-wh.r { left: 75.236%; }
+.egg-van.rev .egg-wh { animation-direction: reverse; }
+.stop .egg-wh { animation-play-state: paused; }
+@keyframes eggSpin { to { transform: rotate(360deg); } }
+.egg-bub { position: absolute; left: 48%; top: -38px; z-index: 2; white-space: nowrap; background: #fff; border: 2.5px solid #000; border-radius: 12px; padding: 4px 10px; font: 900 italic 15px "Albert Sans", sans-serif; box-shadow: 2px 2px 0 #000; color: #000; }
+
+/* 26 000 : arrive, s'arrête, accroche l'écran et l'emmène */
+.egg-tow { position: fixed; left: 0; top: 50%; height: 112vh; height: 112dvh; width: auto; aspect-ratio: 720 / 328; transform-origin: 50% 50%; margin-top: -56vh; z-index: 10050; pointer-events: none; animation: eggTowIn 1.3s cubic-bezier(.25,.8,.35,1) both; }
+.egg-tow .egg-van { animation: eggBump .22s infinite alternate; }
+.egg-tow.stop .egg-van { animation: none; }
+.egg-tow.pull { animation: eggTowOut 1.4s cubic-bezier(.55,0,.8,.4) both; }
+#view.egg-towed { transition: transform 1.4s cubic-bezier(.55,0,.8,.4); transform: translateX(110vw) rotate(2deg); }
+#view.egg-back { animation: eggViewIn .6s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes eggTowIn { from { transform: translateX(-105%); } to { transform: translateX(calc(50vw - 50%)); } }
+@keyframes eggTowOut { from { transform: translateX(calc(50vw - 50%)); } to { transform: translateX(calc(100vw + 20px)); } }
+.egg-tow .egg-van { height: 100%; width: auto; }
+.egg-tow .egg-bub { font-size: 22px; top: 12%; left: 50%; transform: translateX(-50%) rotate(-3deg); padding: 8px 16px; border-width: 3px; box-shadow: 3px 4px 0 #000; }
+@keyframes eggViewIn { from { transform: translateX(-100vw); } }
+
+/* klaxon */
+.egg-car { position: fixed; left: 0; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); z-index: 10050; width: min(62vw, 300px); pointer-events: none; animation: eggCar 3s cubic-bezier(.4,.1,.6,.9) both; }
+.egg-car .egg-van { animation: eggBump .22s infinite alternate; }
+@keyframes eggCar { from { transform: translateX(-105%); } to { transform: translateX(calc(100vw + 20px)); } }
+@keyframes eggBump { to { transform: translateY(-2px) rotate(-.6deg); } }
+
+/* Konami : pluie de dépanneuses */
+.egg-rain { position: fixed; inset: 0; z-index: 10050; pointer-events: none; overflow: hidden; }
+.egg-rv { position: absolute; left: var(--x); top: -90px; width: var(--s); animation: eggFall var(--t) var(--d) cubic-bezier(.45,.05,.7,1) both; }
+.egg-rv .egg-van { filter: drop-shadow(2px 3px 0 rgba(0,0,0,.25)); }
+@keyframes eggFall { from { transform: translateY(0) rotate(var(--r0)); } to { transform: translateY(calc(100vh + 140px)) rotate(var(--r)); } }
+
+/* sticker : vrai décollage (pli à 45°, dos du papier) */
+.bt-stk { cursor: pointer; }
+.bt-stk.egg-peeling { --d: 0px; clip-path: polygon(-30px -30px, calc(100% - var(--d) - 30px) -30px, calc(100% + 30px) calc(var(--d) + 30px), calc(100% + 30px) calc(100% + 40px), -30px calc(100% + 40px)); }
+.bt-stk.egg-peeling::after { display: none; }
+.egg-flap { position: absolute; right: -3px; top: -3px; width: var(--d); height: var(--d); pointer-events: none; --sh: 2px; filter: drop-shadow(calc(var(--sh) * -.55) var(--sh) calc(var(--sh) * .9) rgba(0,0,0,.32)); }
+.egg-flap i { position: absolute; inset: 0; clip-path: polygon(0 0, 0 100%, 100% 100%); border-bottom-left-radius: 9px; background: linear-gradient(225deg, #8f8f8f 50%, #dcdcdc 54%, #fafafa 70%, #ffffff 82%, #d6d6d6 100%); }
+
+/* carte cachée derrière l'album */
+.egg-peek { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10040; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+.egg-peek i { width: calc(40px + var(--p) * 160px); height: calc(var(--p) * 90px); background: repeating-linear-gradient(90deg, #b8894f 0 6px, #a87a43 6px 12px); border: 3px solid #000; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.egg-peek span { position: absolute; bottom: calc(var(--p) * 90px + 8px); opacity: var(--p); font: 800 13px "Albert Sans", sans-serif; background: #fff; border: 2px solid #000; border-radius: 10px; padding: 3px 10px; }
+.egg-back0 { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 18px; background: rgba(0,0,0,.6); animation: eggFade .25s both; }
+.egg-back0.out { animation: eggFade .3s reverse both; }
+.egg-b0 { position: relative; width: min(380px, 100%); aspect-ratio: 3 / 4; max-height: 86vh; border: 3px solid #000; border-radius: 10px 22px 22px 10px; box-shadow: 6px 7px 0 #000; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; animation: eggFlipIn .7s cubic-bezier(.2,.9,.3,1.05) both; font-family: "Albert Sans", sans-serif;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.18), transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #c49a62; }
+.egg-b0::before { content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 10px; border-left: 2px dashed rgba(0,0,0,.25); }
+.egg-b0-print { text-align: center; color: rgba(40,25,10,.75); display: flex; flex-direction: column; gap: 2px; }
+.egg-b0-print b { font-size: 20px; font-weight: 900; font-style: italic; }
+.egg-b0-print span { font-size: 12px; font-weight: 700; }
+.egg-b0-print small { font-size: 10px; }
+.egg-bar { display: block; height: 22px; width: 120px; margin: 6px auto 2px; background: repeating-linear-gradient(90deg, rgba(40,25,10,.8) 0 2px, transparent 2px 4px, rgba(40,25,10,.8) 4px 7px, transparent 7px 9px, rgba(40,25,10,.8) 9px 10px, transparent 10px 13px); }
+.egg-c0 { position: relative; width: 46%; transform: rotate(-6deg); cursor: pointer; perspective: 900px; transition: transform .8s cubic-bezier(.3,1.3,.5,1); }
+.egg-c0-card { position: relative; aspect-ratio: 5 / 7; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,1,.4,1); }
+.egg-c0-f, .egg-c0-k { position: absolute; inset: 0; border: 3px solid #000; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.egg-c0-f { background: linear-gradient(160deg, #FCD900, #ffe95c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; overflow: hidden; }
+.egg-c0-f .egg-van { width: 100%; }
+.egg-c0-f b { font-size: 15px; font-weight: 900; font-style: italic; text-align: center; line-height: 1; }
+.egg-c0-f small { font-size: 10px; font-weight: 800; }
+.egg-c0-no { position: absolute; top: 6px; left: 8px; font-size: 11px; font-weight: 900; }
+.egg-c0-k { background: #111 url("acl-logo.svg") center / 60% no-repeat; filter: invert(0); transform: rotateY(180deg); }
+.egg-c0-card { transform: rotateY(180deg); }
+.egg-tape { position: absolute; z-index: 2; width: 54%; height: 15%; background: rgba(245,238,210,.78); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .45s, opacity .45s; }
+.egg-tape.a { top: -6%; left: -14%; transform: rotate(-32deg); } .egg-tape.b { bottom: -5%; right: -14%; transform: rotate(-32deg); }
+.egg-b0-t { margin: 0; text-align: center; font-size: 17px; font-weight: 900; font-style: italic; color: #1a1008; line-height: 1.2; }
+.egg-b0-t small { font-size: 13px; font-weight: 600; font-style: normal; }
+.egg-b0-t button { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 20px; border: 2.5px solid #000; border-radius: 12px; background: #000; color: #FCD900; font: 800 15px "Albert Sans", sans-serif; font-style: normal; cursor: pointer; }
+.egg-back0.got .egg-tape.a { transform: rotate(-32deg) translate(-40px, -60px) rotate(-30deg); opacity: 0; }
+.egg-back0.got .egg-tape.b { transform: rotate(-32deg) translate(40px, 60px) rotate(30deg); opacity: 0; transition-delay: .12s; }
+.egg-back0.got .egg-c0 { transform: rotate(0) translateY(-6%) scale(1.25); transition-delay: .3s; }
+.egg-back0.got .egg-c0-card { transform: rotateY(0); transition-delay: .45s; }
+.egg-back0.got .egg-c0-f::after { content: ""; position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: .7; background: linear-gradient(115deg, transparent 18%, #ff7ad9 30%, #ffe36e 40%, #6effc5 50%, #6ecbff 60%, #b28bff 70%, transparent 82%); background-size: 260% 260%; animation: eggHolo 1.8s linear infinite; }
+@keyframes eggFlipIn { from { transform: perspective(900px) rotateY(-80deg) translateY(30px); opacity: 0; } }
+
+/* radar : record */
+.egg-rec { margin-top: 8px; font-size: 13px; font-weight: 800; padding: 4px 8px; border-radius: 6px; background: #F1F1F4; }
+.egg-rec.new { background: #FCD900; border: 2px solid #000; }
+
+/* économiseur : dépanneuse */
+.egg-dvd { position: fixed; inset: 0; z-index: 10057; background: #000; overflow: hidden; cursor: pointer; animation: eggFade .6s both; }
+.egg-dvd-lg { position: absolute; left: 0; top: 0; width: min(52vw, 240px); will-change: transform; }
+.egg-dvd-lg.bump .egg-van { animation: eggDvdBump .3s; }
+@keyframes eggDvdBump { 40% { transform: scale(1.08, .92); } }
+.egg-dvd-c { position: absolute; right: 14px; top: calc(12px + env(safe-area-inset-top, 0px)); color: #666; font: 700 12px "Albert Sans", sans-serif; }
+.egg-dvd-x { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); color: #666; font: 600 13px "Albert Sans", sans-serif; }
+
+/* paquet doré : étiquette */
+#app #vg-pack .egg-gold-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%) rotate(-4deg); white-space: nowrap; background: #000; color: #FCD900; border: 2px solid #FCD900; border-radius: 8px; padding: 3px 10px; font: 900 italic 13px "Albert Sans", sans-serif; filter: none; }
+
+/* 1932 : cartes en carton collées et scotchées */
+html.egg-1932 #app .card { rotate: -1.6deg; }
+html.egg-1932 #app .card:nth-child(even), html.egg-1932 #app .slot:nth-child(even) .card { rotate: 1.4deg; }
+html.egg-1932 #app .card .face { border-radius: 3px !important; box-shadow: 0 0 0 1px rgba(70,45,20,.45), 2px 3px 0 rgba(70,45,20,.35), inset 0 0 0 4px #efe3c6, inset 0 0 18px rgba(110,70,30,.35) !important; }
+html.egg-1932 #app .card .face.front { filter: sepia(.45) contrast(1.08); }
+html.egg-1932 #app .card::before, html.egg-1932 #app .card:not(.egg-holo)::after { content: ""; position: absolute; z-index: 6; width: 42%; height: 9%; background: rgba(238,228,196,.82); box-shadow: 0 1px 2px rgba(60,40,15,.35); pointer-events: none; background-image: linear-gradient(90deg, rgba(255,255,255,.35), transparent 30%, transparent 70%, rgba(255,255,255,.3)); }
+html.egg-1932 #app .card::before { top: -3.5%; left: 50%; transform: translateX(-50%) rotate(-5deg); }
+html.egg-1932 #app .card:not(.egg-holo)::after { bottom: 2%; right: -9%; width: 34%; transform: rotate(-42deg); }
+#app #vg-pack .egg-foil { position: absolute; inset: 4% 3%; pointer-events: none; mix-blend-mode: multiply; border-radius: 6px; background: linear-gradient(135deg, #b8860b 0%, #f6d365 22%, #c9971c 40%, #fff1a8 52%, #b07d12 66%, #f2c94c 82%, #8f6a10 100%); }
+
+/* ═══ 1932 : papier dessous, cadres dessinés à la main ═══ */
+html.egg-1932, html.egg-1932 body { background: #efe4c8 url("paper.jpg") repeat !important; background-size: 512px !important; }
+html.egg-1932 #app { background: transparent !important; }
+html.egg-1932 #app .v3-box, html.egg-1932 #app .afill, html.egg-1932 #app .hfill, html.egg-1932 #app .amode, html.egg-1932 #app .sigtog, html.egg-1932 #app .dqt-b, html.egg-1932 #app .panel, html.egg-1932 #app .gsearch, html.egg-1932 #app .seg {
+  border-color: rgba(0,0,0,.95) !important; border-radius: 18px 24px 15px 26px / 24px 15px 26px 18px !important; background-color: rgba(251,245,230,.62) !important; box-shadow: 2px 3px 0 rgba(0,0,0,.88) !important; outline: 1.2px solid rgba(0,0,0,.28); outline-offset: 2px; }
+html.egg-1932 #app .v3-btn, html.egg-1932 #app .cta, html.egg-1932 #app .fbar { border-color: rgba(0,0,0,.95) !important; border-radius: 16px 22px 14px 24px / 22px 14px 24px 16px !important; }
+html.egg-1932 #app .fbar { background-color: rgba(251,245,230,.85) !important; }
+html.egg-1932 .egg-paper::before { opacity: .38 !important; }
