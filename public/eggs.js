@@ -66,7 +66,6 @@
   const EGGS = [
     { id: "1932", g: "Mot caché", how: "Écrire « 1932 » (année de création de l'ACL) seul dans un champ de texte, par exemple la recherche de l'album en vue Grille, ou au clavier. « 2026 » pour revenir.", fx: "Toute l'appli passe en vintage : papier, écriture à la main, machine à écrire, cadres dessinés, cartes en carton scotchées.", run: () => vintage(true) },
     { id: "ph", g: "Mot caché", how: "Écrire « phares ». Toucher deux fois l'écran pour faire un appel de phares.", fx: "L'écran s'éteint, deux faisceaux de phares suivent ton doigt. (Déjà en ligne.)", run: () => phares(true) },
-    { id: "26000", g: "Mot caché", how: "Écrire « 26000 », le numéro d'assistance de l'ACL.", fx: "La dépanneuse arrive en grand, accroche l'écran et l'emmène jusqu'à l'accueil.", run: () => tow() },
     { id: "klaxon", g: "Geste", how: "Toucher 5 fois vite le logo ACL en haut.", fx: "Tût-tût ! La dépanneuse traverse l'écran.", run: () => klaxon() },
     { id: "sticker", g: "Geste", how: "Toucher le sticker « d'Kollek' » sur l'écran de chargement.", fx: "Le sticker se décolle par un coin, puis se recolle.", run: () => bootAgain() },
     { id: "konami", g: "Geste", how: "↑ ↑ ↓ ↓ ← → ← → au clavier, ou les mêmes glissements du doigt.", fx: "Lance la course de la dépanneuse : 3 voies, éviter les voitures, attraper les logos ACL. Ça accélère, et le meilleur score est visible de tous (Hauts faits › Carnet de secrets).", run: () => road() },
@@ -106,7 +105,7 @@
   }
 
   /* ── Mots cachés : clavier, ou mot seul dans un champ de texte (rien n'est perdu en le vidant) ── */
-  const WORDS = { "1932": () => vintage(true), "2026": () => vintage(false), "26000": () => tow(), phares: () => phares(!PH), headlights: () => phares(!PH), scheinwerfer: () => phares(!PH) };
+  const WORDS = { "1932": () => vintage(true), "2026": () => vintage(false), phares: () => phares(!PH), headlights: () => phares(!PH), scheinwerfer: () => phares(!PH) };
   let BUF = "";
   addEventListener("keydown", e => {
     if (e.key === "Escape") { phares(false); return; }

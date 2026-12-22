@@ -630,7 +630,7 @@ exports.claimEvent = onCall(async req => {
 /* ═════════ Secrets (easter eggs) ═════════
    eggs/{uid}/f/{id} = date de découverte ; eggScores/{jeu}/{uid} = meilleur score (radar : km/h, road : course de dépanneuse).
    Carte secrète N° 0 : carte bonus « egg », créée au besoin, gagnée en la décollant derrière l'album. */
-const EGG_IDS = ["1932", "ph", "26000", "klaxon", "sticker", "konami", "holo", "crown", "page0", "radar", "credits", "dvd", "gold", "owl", "dates"];
+const EGG_IDS = ["1932", "ph", "klaxon", "sticker", "konami", "holo", "crown", "page0", "radar", "credits", "dvd", "gold", "owl", "dates"];
 const EGG0 = "egg0";
 async function ensureEgg0() {
   const ref = db.ref(`cards/${EGG0}`);
