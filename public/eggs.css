@@ -1,0 +1,19 @@
+/* ═══ Secrets (easter eggs) ═══ */
+.egg-toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 10070; display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; background: #fff; color: #000; border: 3px solid #000; border-radius: 14px; box-shadow: 3px 4px 0 #000; transform: translateX(-50%) rotate(-2deg); animation: eggSlap .45s cubic-bezier(.3,1.6,.5,1) both; max-width: calc(100vw - 24px); font-family: "Albert Sans", system-ui, sans-serif; }
+.egg-toast.out { animation: eggFade .4s reverse both; }
+.egg-tk { width: 34px; height: 34px; border-radius: 10px; background: #FCD900; border: 2.5px solid #000; display: grid; place-items: center; flex: none; }
+.egg-tk svg { width: 20px; height: 20px; }
+.egg-toast small { display: block; font-size: 11px; font-weight: 700; color: #555; }
+.egg-toast b { display: block; white-space: nowrap; font-size: 16px; font-weight: 900; font-style: italic; }
+
+.egg-ph { position: fixed; inset: 0; z-index: 10035; pointer-events: none; --x: 50vw; --y: 45vh; }
+.egg-ph::before { content: ""; position: absolute; inset: 0; background: rgba(4,6,12,.95);
+  -webkit-mask: radial-gradient(ellipse 110px 140px at calc(var(--x) - 62px) var(--y), transparent 30%, #000 100%), radial-gradient(ellipse 110px 140px at calc(var(--x) + 62px) var(--y), transparent 30%, #000 100%); -webkit-mask-composite: source-in;
+  mask: radial-gradient(ellipse 110px 140px at calc(var(--x) - 62px) var(--y), transparent 30%, #000 100%), radial-gradient(ellipse 110px 140px at calc(var(--x) + 62px) var(--y), transparent 30%, #000 100%); mask-composite: intersect; }
+.egg-ph::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(ellipse 100px 130px at calc(var(--x) - 62px) var(--y), rgba(255,240,170,.28), transparent 70%), radial-gradient(ellipse 100px 130px at calc(var(--x) + 62px) var(--y), rgba(255,240,170,.28), transparent 70%); }
+.egg-ph.flash::before { animation: eggPhFlash .5s; }
+.egg-ph-off { position: absolute; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); pointer-events: auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #FCD900; background: #000; color: #FCD900; font: 800 14px "Albert Sans", system-ui, sans-serif; cursor: pointer; }
+@keyframes eggPhFlash { 0%, 40%, 100% { opacity: 1; } 15%, 60% { opacity: .05; } }
+@keyframes eggFade { from { opacity: 0; } }
+@keyframes eggSlap { from { transform: translateX(-50%) rotate(-14deg) scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .egg-toast, .egg-ph.flash::before { animation: none; } }
