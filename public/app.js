@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.57 · 22/12/2026";
+const VERSION = "V4.58 · 22/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2177,6 +2177,7 @@ const ACH_DEFS = [
   { id: "svc1", k: "svc", n: 1, b: 1, ic: "puzzle" },
 ];
 const ACH_GROUPS = [["pk", "ach_g_pk"], ["pct", "ach_g_al"], ["lg", "ach_g_lg"], ["qp", "ach_g_q"], ["tr", "ach_g_tr"], ["svc", "ach_g_svc"]];
+const ACH_GIC = { pk: "pack", pct: "album", lg: "star", qp: "quiz", tr: "trade", svc: "people" }; // icône de chaque partie des hauts faits
 const achLabel = a => t("ach_" + a.k, a.n);
 function achVal(k) {
   const P = PLAYERS[UID] || {};
@@ -2191,10 +2192,11 @@ function renderAch() {
   const groupOf = k => k === "qbest" ? "qp" : k === "pa" ? "tr" : k;
   $("#view").innerHTML = `${pageHead(t("tab_ach"), t("ach_intro"))}
     <div class="q-score"><div><b>${got} / ${ACH_DEFS.length}</b><small>${t("ach_unlocked")}</small></div><div><b>${earned}</b><small>${t("ach_bonus_earned")}</small></div></div>
-    ${ACH_GROUPS.map(([g, lk]) => `<h3 class="grp">${t(lk)}</h3><div class="ach-grid">${ACH_DEFS.filter(a => groupOf(a.k) === g).map(a => {
+    <div class="achs-wrap">${ACH_GROUPS.map(([g, lk]) => { const L = ACH_DEFS.filter(a => groupOf(a.k) === g); if (!L.length) return ""; const gn = L.filter(a => ACHS[a.id]).length;
+      return `<section class="achs${gn === L.length ? " full" : ""}"><div class="achs-h"><span class="achs-ic">${ic(ACH_GIC[g] || L[0].ic)}</span><b>${t(lk)}</b><em>${gn} / ${L.length}</em></div><div class="achs-bar"><u style="width:${gn / L.length * 100}%"></u></div><div class="achs-l">${L.map(a => {
       const v = achVal(a.k), done = !!ACHS[a.id], pct = Math.min(100, v / a.n * 100);
       return `<div class="ach${done ? " done" : ""}"><span class="ach-ic">${ic(a.ic)}</span><span class="ach-t"><b>${achLabel(a)}</b><small>${done ? t("ach_done_on", fmtDate(ACHS[a.id])) : `${Math.min(v, a.n)} / ${a.n}`}</small><i><u style="width:${done ? 100 : pct}%"></u></i></span><span class="ach-b">${ic("gift")}+${a.b}</span></div>`;
-    }).join("")}</div>`).join("")}<div id="egg-ach"></div>`;
+    }).join("")}</div></section>`; }).join("")}<div id="egg-ach" class="achs-egg"></div></div>`;
   if (window.EGG && window.EGG.ach) window.EGG.ach($("#egg-ach"));
 }
 

@@ -300,10 +300,36 @@ html.egg-noscroll, html.egg-noscroll body { overflow: hidden !important; overscr
 .egg-rd-bd { white-space: pre-line; font-size: 14px !important; font-weight: 700; background: #f4f1e8; border-radius: 12px; padding: 8px 12px; width: 100%; box-sizing: border-box; }
 @keyframes eggRdPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Hauts faits › Carnet de secrets */
-.egg-ach-n { font-size: .7em; opacity: .6; margin-left: 6px; }
-.egg-ach .ach-ic svg { width: 22px; height: 22px; }
-.egg-ach .ach:not(.done) .ach-ic { opacity: .45; }
-.egg-ach .egg-sc { white-space: pre-line; display: block; font-style: normal; font-size: 12px; font-weight: 700; margin-top: 3px; opacity: .85; }
-.egg-ach .egg-sc:empty { display: none; }
-.egg-ach .egg-play { align-self: center; padding: 8px 14px; border: 2.5px solid #111; border-radius: 999px; background: #FCD900; box-shadow: 2px 2px 0 #111; font: inherit; font-weight: 900; cursor: pointer; }
+/* Hauts faits › Carnet de secrets : bloc sombre, classements puis secrets en pastilles */
+.egg-carnet { background: #161616 !important; color: #fff; }
+.egg-carnet .achs-h { background: #000; color: var(--y, #FCD900); border-bottom-color: #000; }
+.egg-carnet .achs-ic { background: var(--y, #FCD900); color: #000; }
+.egg-carnet .achs-ic svg { width: 19px; height: 19px; }
+.egg-carnet .achs-h em { background: var(--y, #FCD900); color: #000; }
+.egg-carnet .achs-bar { background: rgba(255,255,255,.12); }
+.egg-carnet .achs-bar u { background: var(--y, #FCD900); }
+.egg-ranks { padding: 14px 14px 4px; }
+.egg-ranks h4, .egg-carnet h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); font-weight: 700; }
+.egg-rk-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.egg-rk { background: var(--y, #FCD900); color: #000; border: 2.5px solid #000; border-radius: 18px; padding: 12px 14px; box-shadow: 0 4px 0 rgba(252,217,0,.35); }
+.egg-rk.off { background: #2a2a2a; color: rgba(255,255,255,.75); border-color: #3a3a3a; box-shadow: none; }
+.egg-rk-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.egg-rk-h b { font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 15px; }
+.egg-rk-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; min-height: 40px; }
+.egg-rk-me { background: rgba(255,255,255,.7); border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; }
+.egg-rk.off .egg-rk-me { background: rgba(255,255,255,.06); }
+.egg-rk-me span { font-size: 11px; font-weight: 700; opacity: .7; }
+.egg-rk-me b { font-size: 22px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.egg-rk-me b small { font-size: 12px; font-weight: 700; }
+.egg-rk-top { grid-column: 1 / -1; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.egg-rk .egg-play { padding: 6px 16px; border: 2.5px solid #000; border-radius: 999px; background: #000; color: var(--y, #FCD900); font: inherit; font-weight: 900; cursor: pointer; }
+.egg-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; padding: 12px 14px 16px; }
+.egg-chip { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: #232323; border: 1.5px dashed #3c3c3c; }
+.egg-chip.ok { background: rgba(252,217,0,.12); border: 1.5px solid var(--y, #FCD900); }
+.egg-chip-ic { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #333; color: #777; font-weight: 900; }
+.egg-chip.ok .egg-chip-ic { background: var(--y, #FCD900); color: #000; }
+.egg-chip-ic svg { width: 17px; height: 17px; }
+.egg-chip b { display: block; font-size: 13px; font-weight: 700; }
+.egg-chip:not(.ok) b { color: rgba(255,255,255,.6); }
+.egg-chip small { font-size: 11px; color: rgba(255,255,255,.5); }
+.egg-rd-bd.ok { background: #e9f8ee; }

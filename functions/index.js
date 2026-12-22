@@ -649,10 +649,20 @@ exports.eggScore = onCall(async req => {
   if (!["radar", "road"].includes(g) || !(s > 0)) throw new HttpsError("invalid-argument", "score");
   if (g === "radar" && s > 400) throw new HttpsError("invalid-argument", "score"); // au-delà, ce n'est plus un défilement
   if (g === "road" && s > 150 + ms / 1000 * 60) throw new HttpsError("invalid-argument", "score"); // score plausible pour la durée de la partie
-  let best = 0;
-  await db.ref(`eggScores/${g}/${uid}`).transaction(v => { best = Math.max(v || 0, s); return (v || 0) >= s ? undefined : s; });
+  await db.ref(`eggScores/${g}/${uid}`).transaction(v => (v || 0) >= s ? undefined : s); // on ne garde que le meilleur score
   await eggMark(uid, g === "radar" ? "radar" : "konami");
-  return { best };
+  return { saved: s, ...(await eggBoardOf(g, uid)) };
+});
+async function eggBoardOf(g, uid) { // classement : mon meilleur score, mon rang, le 1er
+  const v = (await db.ref(`eggScores/${g}`).once("value")).val() || {};
+  const L = Object.entries(v).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1]), i = L.findIndex(([u]) => u === uid);
+  const top = L[0] ? { s: L[0][1], p: (await db.ref(`players/${L[0][0]}/p`).once("value")).val() || "?", me: L[0][0] === uid } : null;
+  return { n: L.length, rank: i + 1, best: i >= 0 ? L[i][1] : 0, top };
+}
+exports.eggBoard = onCall(async req => {
+  const uid = need(req), g = String((req.data || {}).g || "");
+  if (!["radar", "road"].includes(g)) throw new HttpsError("invalid-argument", "game");
+  return eggBoardOf(g, uid);
 });
 exports.eggCard = onCall(async req => {
   const uid = need(req);

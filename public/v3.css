@@ -2212,3 +2212,26 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 
 /* ═══ V4.51 ═══ */
 .boot.bt.bt-out { opacity: 0; pointer-events: none; }
+
+/* ── Hauts faits : une carte par partie (en-tête, compteur, barre), liste à plat dedans ── */
+.achs-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; align-items: start; margin-top: 18px; }
+.achs { background: var(--surface, #fff); border: 2.5px solid #000; border-radius: 22px; box-shadow: 0 5px 0 #000; overflow: hidden; }
+.achs-h { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; background: var(--y, #FCD900); border-bottom: 2.5px solid #000; color: #000; }
+.achs-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #000; color: var(--y, #FCD900); display: grid; place-items: center; }
+.achs-ic .ico { width: 19px; height: 19px; }
+.achs-h b { flex: 1; font-size: 17px; font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; }
+.achs-h em { font-style: normal; font-weight: 900; font-size: 13px; background: #fff; border: 2px solid #000; border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.achs.full .achs-h em { background: #000; color: var(--y, #FCD900); }
+.achs-bar { height: 6px; background: rgba(0,0,0,.08); }
+.achs-bar u { display: block; height: 100%; background: #000; text-decoration: none; }
+.achs-l { padding: 4px 6px 6px; }
+.achs .ach { border: 0 !important; box-shadow: none !important; border-radius: 14px; background: transparent; padding: 10px 8px; }
+.achs .ach + .ach { border-top: 1.5px dashed rgba(0,0,0,.14) !important; border-radius: 0; }
+.achs .ach.done { background: rgba(252,217,0,.14); border-radius: 12px; }
+.achs .ach.done + .ach, .achs .ach + .ach.done { border-top-color: transparent !important; }
+.achs .ach-ic { width: 38px; height: 38px; }
+.achs-egg:empty { display: none; }
+.achs-egg { grid-column: 1 / -1; }
+:root[data-theme="dark"] .achs { background: #1b1b1b; border-color: #444; }
+:root[data-theme="dark"] .achs .ach + .ach { border-top-color: rgba(255,255,255,.12) !important; }
+:root[data-theme="dark"] .achs-bar { background: rgba(255,255,255,.1); }

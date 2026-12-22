@@ -15,7 +15,7 @@
 
   /* ── Textes (FR / EN / DE) ── */
   const TX = {
-    fr: { c0_keep: "Ajouter à mes bonus", c0_txt2: "Elle rejoint tes cartes bonus, rubrique Secrets.", carnet: "Carnet de secrets", a_ok: d => `Trouvé le ${d}`, a_no: "Pas encore trouvé", play: "Jouer",
+    fr: { g_saved: "Score enregistré ✓", g_unsaved: "Pas de connexion : ton score sera enregistré dès que possible.", g_best: "Meilleur score gardé", ranks: "Classements", radar_t: "Radar", road_t: "Course de la dépanneuse", c0_keep: "Ajouter à mes bonus", c0_txt2: "Elle rejoint tes cartes bonus, rubrique Secrets.", carnet: "Carnet de secrets", a_ok: d => `Trouvé le ${d}`, a_no: "Pas encore trouvé", play: "Jouer",
       sc_me: (v, u) => `Ton record : ${v} ${u}`, sc_rank: (r, n) => `${r}${r === 1 ? "er" : "e"} sur ${n}`, sc_top: (v, u, p) => `1er : ${p} (${v} ${u})`, sc_none: "Pas encore de score", sc_you: "C'est toi !", u_kmh: "km/h", u_pts: "pts",
       g_title: "Course de la dépanneuse", g_how: "Change de voie à gauche ou à droite. Évite les voitures, attrape les logos ACL. Ça accélère !", g_keys: "Touche la gauche ou la droite de l'écran · flèches au clavier", g_go: "Partir !", g_over: "Accident !", g_new: "Nouveau record !", g_again: "Rejouer", g_quit: "Quitter", g_resume: "Reprendre", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Classement…",
       found: n => `Secret trouvé · ${n}`, again: "Secret déjà trouvé", e1932: "Mode 1932", eph: "Appel de phares", e26000: "Assistance 26 000", eklaxon: "Klaxon", esticker: "Sticker décollé", ekonami: "Code Konami", eholo: "Carte holographique", ecrown: "Couronne du podium", epage0: "Carte cachée", eradar: "Flashé !", ecredits: "Générique", edvd: "Économiseur d'écran", egold: "Paquet doré", eowl: "Oiseau de nuit", edates: "Jours spéciaux",
@@ -23,7 +23,7 @@
       tk_h: "Avis de contravention", tk_b: k => `Flashé à ${k} km/h`, tk_where: "Lieu : ton album · Limite : 50 km/h", tk_new: b => b ? `Nouveau record ! (ancien : ${b} km/h)` : "Premier record !", tk_best: b => `Record à battre : ${b} km/h`, tk_fine: "Amende : aucune. Mais ralentis, les cartes ont le tournis.",
       cr_close: "Touche pour fermer", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["Une production", "ACL Luxembourg"], ["Réalisation", "L'équipe Marcom"], ["Avec", `${n || "Tous les"} collègues en cartes`], ["Directeur de la photographie", "Ton smartphone"], ["Cascades", "La dépanneuse jaune"], ["Traductions", "Un robot très poli"], ["Coiffure et maquillage", "Personne. On assume."], ["Musique originale", "Un klaxon (essaie le logo…)"], ["Remerciements", "À tous ceux qui ont ouvert un paquet avant le café"], ["", "Aucun pneu n'a été maltraité pendant le tournage."], ["", "<span class='egg-cr-hint'>Et si on remontait le temps ?<br>Indice : l'année où tout a commencé.</span>"], ["", "<b>FIN</b>"]],
       dvd_c: n => `Coins : ${n}`, dvd_x: "Touche pour revenir", gold_tag: "Paquet doré", gold_toast: "Paquet doré ! 2 Mythic et 3 Oldtimer pour toi.", owl_at: t => `Rencontre validée à ${t}`, owl_h: "Oiseaux de nuit", owl_p: "Se croiser à une heure pareille… On ne pose pas de questions. Hou-hou !", owl_ok: "Bonne nuit", holo_hint: "Ouvre une carte pour voir l'effet." },
-    en: { c0_keep: "Add to my bonus cards", c0_txt2: "It joins your bonus cards, under Secrets.", carnet: "Secret notebook", a_ok: d => `Found on ${d}`, a_no: "Not found yet", play: "Play",
+    en: { g_saved: "Score saved ✓", g_unsaved: "No connection: your score will be saved as soon as possible.", g_best: "Best score kept", ranks: "Leaderboards", radar_t: "Speed trap", road_t: "Tow truck race", c0_keep: "Add to my bonus cards", c0_txt2: "It joins your bonus cards, under Secrets.", carnet: "Secret notebook", a_ok: d => `Found on ${d}`, a_no: "Not found yet", play: "Play",
       sc_me: (v, u) => `Your best: ${v} ${u}`, sc_rank: (r, n) => `#${r} of ${n}`, sc_top: (v, u, p) => `1st: ${p} (${v} ${u})`, sc_none: "No score yet", sc_you: "That's you!", u_kmh: "km/h", u_pts: "pts",
       g_title: "Tow truck race", g_how: "Switch lanes left or right. Dodge the cars, grab the ACL logos. It speeds up!", g_keys: "Tap the left or right of the screen · arrow keys", g_go: "Go!", g_over: "Crash!", g_new: "New record!", g_again: "Play again", g_quit: "Quit", g_resume: "Resume", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Leaderboard…",
       found: n => `Secret found · ${n}`, again: "Secret already found", e1932: "1932 mode", eph: "Headlight flash", e26000: "Assistance 26 000", eklaxon: "Horn", esticker: "Peeled sticker", ekonami: "Konami code", eholo: "Holographic card", ecrown: "Podium crown", epage0: "Hidden card", eradar: "Speed trap!", ecredits: "End credits", edvd: "Screensaver", egold: "Golden pack", eowl: "Night owl", edates: "Special days",
@@ -31,7 +31,7 @@
       tk_h: "Speeding ticket", tk_b: k => `Caught at ${k} km/h`, tk_where: "Place: your album · Limit: 50 km/h", tk_new: b => b ? `New record! (was ${b} km/h)` : "First record!", tk_best: b => `Record to beat: ${b} km/h`, tk_fine: "Fine: none. But slow down, the cards are dizzy.",
       cr_close: "Tap to close", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["A production by", "ACL Luxembourg"], ["Directed by", "The Marcom team"], ["Starring", `${n || "All the"} colleagues on cards`], ["Director of photography", "Your smartphone"], ["Stunts", "The yellow tow truck"], ["Translations", "A very polite robot"], ["Hair and make-up", "Nobody. We own it."], ["Original score", "A horn (try the logo…)"], ["Thanks", "To everyone who opened a pack before coffee"], ["", "No tyres were harmed during filming."], ["", "<span class='egg-cr-hint'>What if we went back in time?<br>Hint: the year it all began.</span>"], ["", "<b>THE END</b>"]],
       dvd_c: n => `Corners: ${n}`, dvd_x: "Tap to come back", gold_tag: "Golden pack", gold_toast: "Golden pack! 2 Mythic and 3 Oldtimer for you.", owl_at: t => `Meeting confirmed at ${t}`, owl_h: "Night owls", owl_p: "Meeting at this hour… We won't ask. Hoo-hoo!", owl_ok: "Good night", holo_hint: "Open a card to see the effect." },
-    de: { c0_keep: "Zu meinen Bonuskarten", c0_txt2: "Sie kommt zu deinen Bonuskarten, Rubrik Geheimnisse.", carnet: "Geheimnis-Heft", a_ok: d => `Gefunden am ${d}`, a_no: "Noch nicht gefunden", play: "Spielen",
+    de: { g_saved: "Ergebnis gespeichert ✓", g_unsaved: "Keine Verbindung: dein Ergebnis wird so bald wie möglich gespeichert.", g_best: "Bestes Ergebnis zählt", ranks: "Ranglisten", radar_t: "Blitzer", road_t: "Abschleppwagen-Rennen", c0_keep: "Zu meinen Bonuskarten", c0_txt2: "Sie kommt zu deinen Bonuskarten, Rubrik Geheimnisse.", carnet: "Geheimnis-Heft", a_ok: d => `Gefunden am ${d}`, a_no: "Noch nicht gefunden", play: "Spielen",
       sc_me: (v, u) => `Dein Rekord: ${v} ${u}`, sc_rank: (r, n) => `Platz ${r} von ${n}`, sc_top: (v, u, p) => `1.: ${p} (${v} ${u})`, sc_none: "Noch kein Ergebnis", sc_you: "Das bist du!", u_kmh: "km/h", u_pts: "Pkt.",
       g_title: "Abschleppwagen-Rennen", g_how: "Wechsle die Spur nach links oder rechts. Weiche den Autos aus, sammle ACL-Logos. Es wird schneller!", g_keys: "Tippe links oder rechts auf den Bildschirm · Pfeiltasten", g_go: "Los!", g_over: "Unfall!", g_new: "Neuer Rekord!", g_again: "Nochmal", g_quit: "Beenden", g_resume: "Weiter", g_pause: "Pause", g_logos: n => `${n} Logo${n > 1 ? "s" : ""}`, g_load: "Rangliste…",
       found: n => `Geheimnis entdeckt · ${n}`, again: "Schon entdeckt", e1932: "Modus 1932", eph: "Lichthupe", e26000: "Pannenhilfe 26 000", eklaxon: "Hupe", esticker: "Abgelöster Sticker", ekonami: "Konami-Code", eholo: "Holografische Karte", ecrown: "Podiumskrone", epage0: "Versteckte Karte", eradar: "Geblitzt!", ecredits: "Abspann", edvd: "Bildschirmschoner", egold: "Goldenes Päckchen", eowl: "Nachteule", edates: "Besondere Tage",
@@ -89,7 +89,7 @@
     FD = (v && v.f) || {};
     FOUND.filter(id => !FD[id]).forEach(send);
     FOUND = [...new Set(FOUND.concat(Object.keys(FD).filter(id => EGGS.some(e => e.id === id))))]; store.set("acl_eggs", FOUND);
-    pill(); const a = $("#egg-ach"); if (a) ach(a);
+    pill(); const a = $("#egg-ach"); if (a) ach(a); flushScores();
   }
 
   /* ── Toast « secret trouvé » ── */
@@ -264,6 +264,7 @@
     g.restore();
   }
   async function board(gm) {
+    try { const r = await APP().call("eggBoard", { g: gm }); if (r && typeof r.n === "number") return r; } catch (e) {}
     try {
       const v = (await APP().db().ref("eggScores/" + gm).once("value")).val() || {}, me = uid();
       const L = Object.entries(v).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]), i = L.findIndex(([u]) => u === me);
@@ -271,8 +272,18 @@
     } catch (e) { return null; }
   }
   const boardTxt = (b, unit) => !b ? "" : [b.best ? T("sc_me")(b.best, unit) + " · " + T("sc_rank")(b.rank, b.n) : T("sc_none"), b.top ? (b.top.me ? T("sc_you") : T("sc_top")(b.top.s, unit, b.top.p)) : ""].filter(Boolean).join("\n");
+  /* scores : envoyés à chaque fin de partie ; si l'envoi échoue, gardés et renvoyés plus tard (le serveur ne garde que le meilleur) */
+  const PEND = () => store.get("acl_egg_pend", {});
+  function saveScore(g, s, ms) {
+    const P = PEND(); if (!P[g] || s > P[g].s) { P[g] = { s, ms }; store.set("acl_egg_pend", P); }
+    if (!uid()) return Promise.reject(new Error("offline"));
+    const q = PEND()[g];
+    return APP().call("eggScore", { g, s: q.s, ms: q.ms }).then(r => { const P2 = PEND(); if (P2[g] && P2[g].s <= q.s) { delete P2[g]; store.set("acl_egg_pend", P2); } return r; });
+  }
+  const flushScores = () => { if (!uid()) return; Object.keys(PEND()).forEach(g => saveScore(g, PEND()[g].s, PEND()[g].ms).catch(() => {})); };
   function road() {
     if ($(".egg-road")) return;
+    flushScores();
     found("konami");
     const R = mk("egg-road", `<canvas></canvas><div class="egg-rd-hud"><b class="egg-rd-s">0</b><span class="egg-rd-l"></span></div><button class="egg-rd-x" type="button" aria-label="${esc(T("g_quit"))}">×</button><div class="egg-rd-ov"></div>`);
     document.body.appendChild(R); html.classList.add("egg-noscroll");
@@ -348,7 +359,9 @@
         panel(`<h2>${esc(T("g_over"))}</h2><b class="egg-rd-big">${s} <small>${esc(T("u_pts"))}</small></b><span class="egg-rd-sub">${esc(T("g_logos")(st.lg))}</span>${rec && s > 0 ? `<em class="egg-rd-new">${esc(T("g_new"))}</em>` : ""}<p class="egg-rd-bd">${esc(T("g_load"))}</p><div class="egg-rd-bt"><button type="button" data-g="again">${esc(T("g_again"))}</button><button type="button" class="ghost" data-g="quit">${esc(T("g_quit"))}</button></div>`);
         ov.querySelector("[data-g=again]").onclick = countdown; ov.querySelector("[data-g=quit]").onclick = close;
         const bd = ov.querySelector(".egg-rd-bd");
-        (s > 0 && uid() ? APP().call("eggScore", { g: "road", s, ms }).catch(() => {}) : Promise.resolve()).then(() => board("road")).then(b => { if (bd.isConnected) bd.textContent = boardTxt(b, T("u_pts")) || ""; });
+        const show = (b, ok) => { if (!bd.isConnected) return; bd.textContent = [ok === true ? T("g_saved") : ok === false ? T("g_unsaved") : "", boardTxt(b, T("u_pts"))].filter(Boolean).join("\n"); bd.classList.toggle("ok", ok === true); };
+        if (s > 0) saveScore("road", s, ms).then(r => show(r && typeof r.n === "number" ? r : null, true)).then(() => board("road")).then(b => show(b, true)).catch(e => { console.warn("eggScore", e && (e.code || e.message)); board("road").then(b => show(b, false)); });
+        else board("road").then(b => show(b));
       }, 650);
     }
     reset(); start(); last = performance.now(); raf = requestAnimationFrame(frame);
@@ -359,10 +372,17 @@
     if (!el) return;
     const fmt = ts => { try { return new Date(ts).toLocaleDateString(LANG() === "en" ? "en-GB" : LANG() === "de" ? "de-DE" : "fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
     const n = EGGS.filter(e => FOUND.includes(e.id)).length;
-    el.innerHTML = `<h3 class="grp">${esc(T("carnet"))} <small class="egg-ach-n">${n} / ${N}</small></h3><div class="ach-grid egg-ach">${EGGS.map(e => { const ok = FOUND.includes(e.id), sc = e.id === "radar" ? "radar" : e.id === "konami" ? "road" : "";
-      return `<div class="ach${ok ? " done" : ""}"><span class="ach-ic">${SVG.key}</span><span class="ach-t"><b>${esc(title(e.id))}</b><small>${ok ? esc(FD[e.id] ? T("a_ok")(fmt(FD[e.id])) : T("found")("").replace(/ ·\s*$/, "")) : esc(T("a_no"))}</small>${sc ? `<em class="egg-sc" data-g="${sc}"></em>` : ""}</span>${e.id === "konami" && ok ? `<button type="button" class="egg-play">${esc(T("play"))}</button>` : ""}</div>`; }).join("")}</div>`;
+    const rk = (g, id, ttl, unit) => `<div class="egg-rk${FOUND.includes(id) ? "" : " off"}"><div class="egg-rk-h"><b>${esc(ttl)}</b>${g === "road" && FOUND.includes(id) ? `<button type="button" class="egg-play">${esc(T("play"))}</button>` : ""}</div><div class="egg-rk-b" data-g="${g}" data-u="${esc(unit)}">…</div></div>`;
+    el.innerHTML = `<section class="achs egg-carnet"><div class="achs-h"><span class="achs-ic">${SVG.key}</span><b>${esc(T("carnet"))}</b><em>${n} / ${N}</em></div><div class="achs-bar"><u style="width:${n / N * 100}%"></u></div>
+      <div class="egg-ranks"><h4>${esc(T("ranks"))}</h4><div class="egg-rk-g">${rk("road", "konami", T("road_t"), T("u_pts"))}${rk("radar", "radar", T("radar_t"), T("u_kmh"))}</div></div>
+      <div class="egg-chips">${EGGS.map(e => { const ok = FOUND.includes(e.id); return `<div class="egg-chip${ok ? " ok" : ""}"><span class="egg-chip-ic">${ok ? SVG.key : "?"}</span><span><b>${esc(title(e.id))}</b><small>${ok ? esc(FD[e.id] ? T("a_ok")(fmt(FD[e.id])) : T("a_ok")(fmt(Date.now()))) : esc(T("a_no"))}</small></span></div>`; }).join("")}</div></section>`;
     const p = el.querySelector(".egg-play"); if (p) p.onclick = road;
-    el.querySelectorAll(".egg-sc").forEach(x => board(x.dataset.g).then(b => { x.textContent = boardTxt(b, T(x.dataset.g === "radar" ? "u_kmh" : "u_pts")); }));
+    el.querySelectorAll(".egg-rk-b").forEach(x => board(x.dataset.g).then(b => {
+      if (!b) { x.textContent = ""; return; }
+      x.innerHTML = `<div class="egg-rk-me"><span>${esc(LANG() === "en" ? "Your best" : LANG() === "de" ? "Dein Rekord" : "Ton record")}</span><b>${b.best ? `${b.best} <small>${esc(x.dataset.u)}</small>` : "—"}</b></div>
+        <div class="egg-rk-me"><span>${esc(LANG() === "en" ? "Your rank" : LANG() === "de" ? "Dein Platz" : "Ton classement")}</span><b>${b.rank ? `${b.rank}<small> / ${b.n}</small>` : "—"}</b></div>
+        <div class="egg-rk-top">${b.top ? `<span>👑</span>${esc(b.top.me ? T("sc_you") : b.top.p)} · <b>${b.top.s} ${esc(x.dataset.u)}</b>` : esc(T("sc_none"))}</div>`;
+    }));
   }
 
   /* 7 ─ Carte holographique : frotter vite une carte, ou secouer le téléphone */
@@ -449,7 +469,7 @@
     const f = mk("egg-flash"); document.body.appendChild(f); noise(.09, .4); setTimeout(() => f.remove(), 600);
     const tk = mk("egg-ticket", `<small>${esc(T("tk_h"))}</small><b>${esc(T("tk_b")(kmh))}</b><span>${esc(T("tk_where"))}</span><div class="egg-rec${rec ? " new" : ""}">${esc(rec ? T("tk_new")(best) : T("tk_best")(best))}</div><em>${esc(T("tk_fine"))}</em>`);
     tk.onclick = () => tk.remove(); document.body.appendChild(tk);
-    if (uid()) APP().call("eggScore", { g: "radar", s: kmh }).then(() => board("radar")).then(b => { if (b && b.top && tk.isConnected) tk.querySelector(".egg-rec").insertAdjacentHTML("afterend", `<div class="egg-rec">${esc(b.top.me ? T("sc_you") + " · " + T("sc_rank")(1, b.n) : T("sc_top")(b.top.s, T("u_kmh"), b.top.p))}</div>`); }).catch(() => {}); setTimeout(() => tk.classList.add("out"), 4600); setTimeout(() => tk.remove(), 5100);
+    saveScore("radar", kmh, 0).then(() => board("radar")).then(b => { if (b && b.top && tk.isConnected) tk.querySelector(".egg-rec").insertAdjacentHTML("afterend", `<div class="egg-rec">${esc(b.top.me ? T("sc_you") + " · " + T("sc_rank")(1, b.n) : T("sc_top")(b.top.s, T("u_kmh"), b.top.p))}</div>`); }).catch(() => {}); setTimeout(() => tk.classList.add("out"), 4600); setTimeout(() => tk.remove(), 5100);
     found("radar");
   }
 
