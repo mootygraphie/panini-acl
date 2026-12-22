@@ -33,9 +33,13 @@
     if (gone) return;
     var t = Date.now() - t0;
     if (!ready) p = t < 1000 ? 0 : .9 * (1 - Math.exp(-(t - 1000) / 2200)); // avance vite puis ralentit sans jamais finir
-    else { var k = Math.max(0, Math.min(1, (Date.now() - ready) / dur)); p = from + (1 - from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) { gone = true; setTimeout(function () { b.classList.add("bt-out"); setTimeout(function () { b.remove(); }, 400); }, 150); } }
+    else { var k = Math.max(0, Math.min(1, (Date.now() - ready) / dur)); p = from + (1 - from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) { gone = true; setTimeout(out, 150); } }
     bar.style.width = (p * 100).toFixed(2) + "%";
     requestAnimationFrame(tick);
+  }
+  function out() { // si quelqu'un est en train de décoller le sticker, on le laisse finir
+    var k = b.querySelector(".bt-stk"); if (k && (k.dataset.peel || Date.now() - (+k.dataset.peeled || 0) < 1200)) return setTimeout(out, 150);
+    b.classList.add("bt-out"); setTimeout(function () { b.remove(); }, 400);
   }
   function done() { if (ready) return; ready = Math.max(Date.now(), t0 + Math.min(1000, MIN / 3)); from = p; dur = Math.max(450, MIN - (ready - t0)); }
   if (app.children.length) done(); else new MutationObserver(function (m, o) { if (app.children.length) { o.disconnect(); done(); } }).observe(app, { childList: true });

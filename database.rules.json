@@ -64,6 +64,12 @@
         }
       }
     },
+    "eggs": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "eggScores": {
+      ".read": "auth != null"
+    },
     "players": {
       ".read": "auth != null",
       "$uid": {

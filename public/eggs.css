@@ -269,3 +269,41 @@ html.egg-1932 #app .v3-box, html.egg-1932 #app .afill, html.egg-1932 #app .hfill
 html.egg-1932 #app .v3-btn, html.egg-1932 #app .cta, html.egg-1932 #app .fbar { border-color: rgba(0,0,0,.95) !important; border-radius: 16px 22px 14px 24px / 22px 14px 24px 16px !important; }
 html.egg-1932 #app .fbar { background-color: rgba(251,245,230,.85) !important; }
 html.egg-1932 .egg-paper::before { opacity: .38 !important; }
+
+/* ═══ Course de la dépanneuse (Konami) ═══ */
+html.egg-noscroll, html.egg-noscroll body { overflow: hidden !important; overscroll-behavior: none; }
+.egg-road { position: fixed; inset: 0; z-index: 10070; background: #4f7d3a; touch-action: none; user-select: none; -webkit-user-select: none; animation: eggFade .25s ease; }
+.egg-road.out { opacity: 0; transition: opacity .3s; }
+.egg-road > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.egg-rd-hud { position: absolute; left: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; background: #FCD900; border: 3px solid #111; border-radius: 14px; box-shadow: 3px 3px 0 #111; font-family: inherit; pointer-events: none; }
+.egg-rd-hud b { font-size: 26px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.egg-rd-hud span { font-size: 12px; font-weight: 700; }
+.egg-rd-x { position: absolute; right: 12px; top: calc(10px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 3px solid #111; background: #fff; box-shadow: 3px 3px 0 #111; font-size: 26px; font-weight: 900; line-height: 1; cursor: pointer; }
+.egg-rd-ov { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.35); }
+.egg-rd-ov[hidden] { display: none; }
+.egg-rd-p { width: min(100%, 360px); background: #fff; border: 3px solid #111; border-radius: 22px; box-shadow: 5px 6px 0 #111; padding: 22px 20px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: eggRdPop .35s cubic-bezier(.2,1.5,.4,1); }
+.egg-rd-p h2 { margin: 0; font-size: 24px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.egg-rd-p p { margin: 0; font-size: 15px; line-height: 1.4; }
+.egg-rd-p small { font-size: 12px; opacity: .7; }
+.egg-rd-p button { min-width: 160px; padding: 12px 22px; border: 3px solid #111; border-radius: 999px; background: #FCD900; box-shadow: 3px 3px 0 #111; font: inherit; font-weight: 900; font-size: 17px; cursor: pointer; }
+.egg-rd-p button.ghost { background: #fff; }
+.egg-rd-p button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111; }
+.egg-rd-bt { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.egg-rd-bt button { min-width: 0; flex: 1; }
+.egg-rd-ic { width: 60px; height: 100px; }
+.egg-rd-cd { font-size: 120px; font-weight: 900; color: #FCD900; -webkit-text-stroke: 4px #111; text-shadow: 6px 6px 0 #111; animation: eggRdPop .4s cubic-bezier(.2,1.5,.4,1); }
+.egg-rd-ov:has(.egg-rd-cd) { background: transparent; }
+.egg-rd-big { font-size: 54px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.egg-rd-big small { font-size: 18px; }
+.egg-rd-sub { font-size: 14px; font-weight: 700; opacity: .75; }
+.egg-rd-new { font-style: normal; font-weight: 900; background: #FCD900; border: 2px solid #111; border-radius: 999px; padding: 3px 12px; transform: rotate(-3deg); }
+.egg-rd-bd { white-space: pre-line; font-size: 14px !important; font-weight: 700; background: #f4f1e8; border-radius: 12px; padding: 8px 12px; width: 100%; box-sizing: border-box; }
+@keyframes eggRdPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Hauts faits › Carnet de secrets */
+.egg-ach-n { font-size: .7em; opacity: .6; margin-left: 6px; }
+.egg-ach .ach-ic svg { width: 22px; height: 22px; }
+.egg-ach .ach:not(.done) .ach-ic { opacity: .45; }
+.egg-ach .egg-sc { white-space: pre-line; display: block; font-style: normal; font-size: 12px; font-weight: 700; margin-top: 3px; opacity: .85; }
+.egg-ach .egg-sc:empty { display: none; }
+.egg-ach .egg-play { align-self: center; padding: 8px 14px; border: 2.5px solid #111; border-radius: 999px; background: #FCD900; box-shadow: 2px 2px 0 #111; font: inherit; font-weight: 900; cursor: pointer; }

@@ -15,17 +15,26 @@
 
   /* ── Textes (FR / EN / DE) ── */
   const TX = {
-    fr: { found: n => `Secret trouvé · ${n}`, again: "Secret déjà trouvé", e1932: "Mode 1932", eph: "Appel de phares", e26000: "Assistance 26 000", eklaxon: "Klaxon", esticker: "Sticker décollé", ekonami: "Code Konami", eholo: "Carte holographique", ecrown: "Couronne du podium", epage0: "Carte cachée", eradar: "Flashé !", ecredits: "Générique", edvd: "Économiseur d'écran", egold: "Paquet doré", eowl: "Oiseau de nuit", edates: "Jours spéciaux",
+    fr: { c0_keep: "Ajouter à mes bonus", c0_txt2: "Elle rejoint tes cartes bonus, rubrique Secrets.", carnet: "Carnet de secrets", a_ok: d => `Trouvé le ${d}`, a_no: "Pas encore trouvé", play: "Jouer",
+      sc_me: (v, u) => `Ton record : ${v} ${u}`, sc_rank: (r, n) => `${r}${r === 1 ? "er" : "e"} sur ${n}`, sc_top: (v, u, p) => `1er : ${p} (${v} ${u})`, sc_none: "Pas encore de score", sc_you: "C'est toi !", u_kmh: "km/h", u_pts: "pts",
+      g_title: "Course de la dépanneuse", g_how: "Change de voie à gauche ou à droite. Évite les voitures, attrape les logos ACL. Ça accélère !", g_keys: "Touche la gauche ou la droite de l'écran · flèches au clavier", g_go: "Partir !", g_over: "Accident !", g_new: "Nouveau record !", g_again: "Rejouer", g_quit: "Quitter", g_resume: "Reprendre", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Classement…",
+      found: n => `Secret trouvé · ${n}`, again: "Secret déjà trouvé", e1932: "Mode 1932", eph: "Appel de phares", e26000: "Assistance 26 000", eklaxon: "Klaxon", esticker: "Sticker décollé", ekonami: "Code Konami", eholo: "Carte holographique", ecrown: "Couronne du podium", epage0: "Carte cachée", eradar: "Flashé !", ecredits: "Générique", edvd: "Économiseur d'écran", egold: "Paquet doré", eowl: "Oiseau de nuit", edates: "Jours spéciaux",
       v_on: "Bienvenue en 1932. Tapez « 2026 » pour revenir.", v_off: "Retour en 2026.", stamp: "Fondé en 1932", ph_off: "Éteindre les phares", tow: "Assistance ACL, on arrive !", honk: "Tût-tût !", back: "Une carte oubliée derrière l'album…", back_tap: "Touche-la pour la décoller", back_print: "Album officiel · Édition 2026", back_bin: "Ne pas jeter sur la voie publique", c0_name: "La dépanneuse", c0_sub: "Carte secrète · 26 000", c0_got: "Carte secrète trouvée !", c0_txt: "Elle n'existe nulle part ailleurs : seuls ceux qui ont regardé derrière l'album l'ont.", c0_keep: "Garder précieusement", peek: "Il y a quelque chose derrière…",
       tk_h: "Avis de contravention", tk_b: k => `Flashé à ${k} km/h`, tk_where: "Lieu : ton album · Limite : 50 km/h", tk_new: b => b ? `Nouveau record ! (ancien : ${b} km/h)` : "Premier record !", tk_best: b => `Record à battre : ${b} km/h`, tk_fine: "Amende : aucune. Mais ralentis, les cartes ont le tournis.",
       cr_close: "Touche pour fermer", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["Une production", "ACL Luxembourg"], ["Réalisation", "L'équipe Marcom"], ["Avec", `${n || "Tous les"} collègues en cartes`], ["Directeur de la photographie", "Ton smartphone"], ["Cascades", "La dépanneuse jaune"], ["Traductions", "Un robot très poli"], ["Coiffure et maquillage", "Personne. On assume."], ["Musique originale", "Un klaxon (essaie le logo…)"], ["Remerciements", "À tous ceux qui ont ouvert un paquet avant le café"], ["", "Aucun pneu n'a été maltraité pendant le tournage."], ["", "<span class='egg-cr-hint'>Et si on remontait le temps ?<br>Indice : l'année où tout a commencé.</span>"], ["", "<b>FIN</b>"]],
       dvd_c: n => `Coins : ${n}`, dvd_x: "Touche pour revenir", gold_tag: "Paquet doré", gold_toast: "Paquet doré ! 2 Mythic et 3 Oldtimer pour toi.", owl_at: t => `Rencontre validée à ${t}`, owl_h: "Oiseaux de nuit", owl_p: "Se croiser à une heure pareille… On ne pose pas de questions. Hou-hou !", owl_ok: "Bonne nuit", holo_hint: "Ouvre une carte pour voir l'effet." },
-    en: { found: n => `Secret found · ${n}`, again: "Secret already found", e1932: "1932 mode", eph: "Headlight flash", e26000: "Assistance 26 000", eklaxon: "Horn", esticker: "Peeled sticker", ekonami: "Konami code", eholo: "Holographic card", ecrown: "Podium crown", epage0: "Hidden card", eradar: "Speed trap!", ecredits: "End credits", edvd: "Screensaver", egold: "Golden pack", eowl: "Night owl", edates: "Special days",
+    en: { c0_keep: "Add to my bonus cards", c0_txt2: "It joins your bonus cards, under Secrets.", carnet: "Secret notebook", a_ok: d => `Found on ${d}`, a_no: "Not found yet", play: "Play",
+      sc_me: (v, u) => `Your best: ${v} ${u}`, sc_rank: (r, n) => `#${r} of ${n}`, sc_top: (v, u, p) => `1st: ${p} (${v} ${u})`, sc_none: "No score yet", sc_you: "That's you!", u_kmh: "km/h", u_pts: "pts",
+      g_title: "Tow truck race", g_how: "Switch lanes left or right. Dodge the cars, grab the ACL logos. It speeds up!", g_keys: "Tap the left or right of the screen · arrow keys", g_go: "Go!", g_over: "Crash!", g_new: "New record!", g_again: "Play again", g_quit: "Quit", g_resume: "Resume", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Leaderboard…",
+      found: n => `Secret found · ${n}`, again: "Secret already found", e1932: "1932 mode", eph: "Headlight flash", e26000: "Assistance 26 000", eklaxon: "Horn", esticker: "Peeled sticker", ekonami: "Konami code", eholo: "Holographic card", ecrown: "Podium crown", epage0: "Hidden card", eradar: "Speed trap!", ecredits: "End credits", edvd: "Screensaver", egold: "Golden pack", eowl: "Night owl", edates: "Special days",
       v_on: "Welcome to 1932. Type “2026” to come back.", v_off: "Back to 2026.", stamp: "Founded 1932", ph_off: "Lights off", tow: "ACL assistance, on our way!", honk: "Honk honk!", back: "A card forgotten behind the album…", back_tap: "Tap it to peel it off", back_print: "Official album · 2026 edition", back_bin: "Do not litter", c0_name: "The tow truck", c0_sub: "Secret card · 26 000", c0_got: "Secret card found!", c0_txt: "It exists nowhere else: only those who looked behind the album have it.", c0_keep: "Keep it safe", peek: "There's something behind…",
       tk_h: "Speeding ticket", tk_b: k => `Caught at ${k} km/h`, tk_where: "Place: your album · Limit: 50 km/h", tk_new: b => b ? `New record! (was ${b} km/h)` : "First record!", tk_best: b => `Record to beat: ${b} km/h`, tk_fine: "Fine: none. But slow down, the cards are dizzy.",
       cr_close: "Tap to close", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["A production by", "ACL Luxembourg"], ["Directed by", "The Marcom team"], ["Starring", `${n || "All the"} colleagues on cards`], ["Director of photography", "Your smartphone"], ["Stunts", "The yellow tow truck"], ["Translations", "A very polite robot"], ["Hair and make-up", "Nobody. We own it."], ["Original score", "A horn (try the logo…)"], ["Thanks", "To everyone who opened a pack before coffee"], ["", "No tyres were harmed during filming."], ["", "<span class='egg-cr-hint'>What if we went back in time?<br>Hint: the year it all began.</span>"], ["", "<b>THE END</b>"]],
       dvd_c: n => `Corners: ${n}`, dvd_x: "Tap to come back", gold_tag: "Golden pack", gold_toast: "Golden pack! 2 Mythic and 3 Oldtimer for you.", owl_at: t => `Meeting confirmed at ${t}`, owl_h: "Night owls", owl_p: "Meeting at this hour… We won't ask. Hoo-hoo!", owl_ok: "Good night", holo_hint: "Open a card to see the effect." },
-    de: { found: n => `Geheimnis entdeckt · ${n}`, again: "Schon entdeckt", e1932: "Modus 1932", eph: "Lichthupe", e26000: "Pannenhilfe 26 000", eklaxon: "Hupe", esticker: "Abgelöster Sticker", ekonami: "Konami-Code", eholo: "Holografische Karte", ecrown: "Podiumskrone", epage0: "Versteckte Karte", eradar: "Geblitzt!", ecredits: "Abspann", edvd: "Bildschirmschoner", egold: "Goldenes Päckchen", eowl: "Nachteule", edates: "Besondere Tage",
+    de: { c0_keep: "Zu meinen Bonuskarten", c0_txt2: "Sie kommt zu deinen Bonuskarten, Rubrik Geheimnisse.", carnet: "Geheimnis-Heft", a_ok: d => `Gefunden am ${d}`, a_no: "Noch nicht gefunden", play: "Spielen",
+      sc_me: (v, u) => `Dein Rekord: ${v} ${u}`, sc_rank: (r, n) => `Platz ${r} von ${n}`, sc_top: (v, u, p) => `1.: ${p} (${v} ${u})`, sc_none: "Noch kein Ergebnis", sc_you: "Das bist du!", u_kmh: "km/h", u_pts: "Pkt.",
+      g_title: "Abschleppwagen-Rennen", g_how: "Wechsle die Spur nach links oder rechts. Weiche den Autos aus, sammle ACL-Logos. Es wird schneller!", g_keys: "Tippe links oder rechts auf den Bildschirm · Pfeiltasten", g_go: "Los!", g_over: "Unfall!", g_new: "Neuer Rekord!", g_again: "Nochmal", g_quit: "Beenden", g_resume: "Weiter", g_pause: "Pause", g_logos: n => `${n} Logo${n > 1 ? "s" : ""}`, g_load: "Rangliste…",
+      found: n => `Geheimnis entdeckt · ${n}`, again: "Schon entdeckt", e1932: "Modus 1932", eph: "Lichthupe", e26000: "Pannenhilfe 26 000", eklaxon: "Hupe", esticker: "Abgelöster Sticker", ekonami: "Konami-Code", eholo: "Holografische Karte", ecrown: "Podiumskrone", epage0: "Versteckte Karte", eradar: "Geblitzt!", ecredits: "Abspann", edvd: "Bildschirmschoner", egold: "Goldenes Päckchen", eowl: "Nachteule", edates: "Besondere Tage",
       v_on: "Willkommen im Jahr 1932. Tippe „2026“, um zurückzukehren.", v_off: "Zurück im Jahr 2026.", stamp: "Gegründet 1932", ph_off: "Licht aus", tow: "ACL-Pannenhilfe, wir kommen!", honk: "Tut-tut!", back: "Eine Karte, hinter dem Album vergessen…", back_tap: "Tippe, um sie abzulösen", back_print: "Offizielles Album · Ausgabe 2026", back_bin: "Nicht in die Landschaft werfen", c0_name: "Der Abschleppwagen", c0_sub: "Geheime Karte · 26 000", c0_got: "Geheime Karte gefunden!", c0_txt: "Es gibt sie nirgendwo sonst: Nur wer hinter das Album geschaut hat, hat sie.", c0_keep: "Gut aufbewahren", peek: "Da ist etwas dahinter…",
       tk_h: "Bußgeldbescheid", tk_b: k => `Geblitzt mit ${k} km/h`, tk_where: "Ort: dein Album · Limit: 50 km/h", tk_new: b => b ? `Neuer Rekord! (vorher ${b} km/h)` : "Erster Rekord!", tk_best: b => `Rekord: ${b} km/h`, tk_fine: "Bußgeld: keins. Aber langsamer, den Karten wird schwindelig.",
       cr_close: "Tippen zum Schließen", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["Eine Produktion von", "ACL Luxemburg"], ["Regie", "Das Marcom-Team"], ["Mit", `${n || "Allen"} Kolleginnen und Kollegen auf Karten`], ["Kamera", "Dein Smartphone"], ["Stunts", "Der gelbe Abschleppwagen"], ["Übersetzungen", "Ein sehr höflicher Roboter"], ["Maske", "Niemand. Wir stehen dazu."], ["Musik", "Eine Hupe (probier das Logo…)"], ["Dank", "An alle, die vor dem Kaffee ein Päckchen geöffnet haben"], ["", "Bei den Dreharbeiten wurden keine Reifen verletzt."], ["", "<span class='egg-cr-hint'>Und wenn wir in der Zeit zurückreisen?<br>Tipp: das Jahr, in dem alles begann.</span>"], ["", "<b>ENDE</b>"]],
@@ -60,11 +69,11 @@
     { id: "26000", g: "Mot caché", how: "Écrire « 26000 », le numéro d'assistance de l'ACL.", fx: "La dépanneuse arrive en grand, accroche l'écran et l'emmène jusqu'à l'accueil.", run: () => tow() },
     { id: "klaxon", g: "Geste", how: "Toucher 5 fois vite le logo ACL en haut.", fx: "Tût-tût ! La dépanneuse traverse l'écran.", run: () => klaxon() },
     { id: "sticker", g: "Geste", how: "Toucher le sticker « d'Kollek' » sur l'écran de chargement.", fx: "Le sticker se décolle par un coin, puis se recolle.", run: () => bootAgain() },
-    { id: "konami", g: "Geste", how: "↑ ↑ ↓ ↓ ← → ← → au clavier, ou les mêmes glissements du doigt.", fx: "Une pluie de dépanneuses.", run: () => rain() },
+    { id: "konami", g: "Geste", how: "↑ ↑ ↓ ↓ ← → ← → au clavier, ou les mêmes glissements du doigt.", fx: "Lance la course de la dépanneuse : 3 voies, éviter les voitures, attraper les logos ACL. Ça accélère, et le meilleur score est visible de tous (Hauts faits › Carnet de secrets).", run: () => road() },
     { id: "holo", g: "Geste", how: "Sur une carte, frotter vite de gauche à droite, ou secouer le téléphone (Android).", fx: "La carte devient holographique quelques secondes.", run: () => holoTry() },
     { id: "crown", g: "Geste", how: "Toucher 3 fois le 1er d'un podium (accueil ou Podiums).", fx: "Le 1er saute et reçoit une couronne.", run: () => crownTry() },
-    { id: "page0", g: "Geste", how: "Dans l'album, tout en bas, continuer à tirer vers le haut. Une seule fois : ensuite c'est désactivé.", fx: "Le dos de l'album apparaît, avec une carte secrète scotchée dessus.", run: () => page0(true) },
-    { id: "radar", g: "Geste", how: "Faire défiler l'album très vite.", fx: "Flash du radar, contravention et record de vitesse à battre.", run: () => radar(147) },
+    { id: "page0", g: "Geste", how: "Dans l'album, tout en bas, continuer à tirer vers le haut. Une seule fois : ensuite c'est désactivé.", fx: "Le dos de l'album apparaît, avec une carte secrète scotchée dessus. Décollée, elle rejoint les bonus de l'album (rubrique Secrets).", run: () => page0(true) },
+    { id: "radar", g: "Geste", how: "Faire défiler l'album très vite.", fx: "Flash du radar, contravention et record de vitesse, avec un classement de tous les joueurs.", run: () => radar(147) },
     { id: "credits", g: "Geste", how: "Appui long sur le numéro de version, tout en bas de Mon compte › Réglages ou de l'Aide.", fx: "Le générique de fin défile comme au cinéma (avec un indice pour un autre secret).", run: () => credits() },
     { id: "dvd", g: "Attente", how: "Ne rien toucher pendant 40 secondes.", fx: "La dépanneuse rebondit sur les bords. Si elle touche un coin pile : confettis.", run: () => dvd() },
     { id: "gold", g: "Chance", how: "1 chance sur 500 à chaque paquet. Dans la démo : « Essayer » prépare le prochain paquet.", fx: "Le paquet devient doré et contient 2 Mythic et 3 Oldtimer.", run: () => goldNext() },
@@ -73,14 +82,22 @@
   ];
   const N = EGGS.length;
   const title = id => T("e" + id);
-  let FOUND = store.get("acl_eggs", []).filter(id => EGGS.some(e => e.id === id));
-  { const old = store.get("acl_eggs", []); if (old.includes("phares") && !FOUND.includes("ph")) { FOUND.push("ph"); store.set("acl_eggs", FOUND); } }
+  if (store.get("acl_eggs_v", 0) !== 2) { ["acl_eggs", "acl_egg_card0", "acl_egg_radar", "acl_egg_road", "egg_day"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); store.set("acl_eggs_v", 2); } // V4.56 : secrets remis à zéro pour tout le monde
+  let FOUND = store.get("acl_eggs", []).filter(id => EGGS.some(e => e.id === id)), FD = {};
+  const uid = () => { try { return APP().uid(); } catch (e) { return null; } };
+  const send = id => { if (uid()) APP().call("eggFound", { id }).catch(() => {}); };
+  function sync(v) { // secrets enregistrés sur le serveur (eggs/{uid}/f) : ils suivent le compte d'un appareil à l'autre
+    FD = (v && v.f) || {};
+    FOUND.filter(id => !FD[id]).forEach(send);
+    FOUND = [...new Set(FOUND.concat(Object.keys(FD).filter(id => EGGS.some(e => e.id === id))))]; store.set("acl_eggs", FOUND);
+    pill(); const a = $("#egg-ach"); if (a) ach(a);
+  }
 
   /* ── Toast « secret trouvé » ── */
   function found(id) {
     if (!EGGS.some(x => x.id === id)) return;
     const first = !FOUND.includes(id);
-    if (first) { FOUND.push(id); store.set("acl_eggs", FOUND); }
+    if (first) { FOUND.push(id); store.set("acl_eggs", FOUND); send(id); }
     pill();
     if (!first && !DEMO) return;
     const box = mk("egg-toast" + (first ? "" : " again"), `<span class="egg-tk">${SVG.key}</span><span><small>${first ? T("found")(`${FOUND.length}/${N}`) : T("again")}</small><b>${esc(title(id))}</b></span>`);
@@ -100,8 +117,16 @@
   document.addEventListener("input", e => {
     const el = e.target; if (!el.matches || !el.matches("input[type=search],input:not([type]),input[type=text]")) return;
     const v = el.value.trim().toLowerCase().replace(/\s/g, ""); if (!WORDS[v]) return;
-    setTimeout(() => { const f = (el.id && document.getElementById(el.id)) || el; if (f.value.trim().toLowerCase().replace(/\s/g, "") !== v) return; f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); WORDS[v](); }, 300);
+    setTimeout(() => { const f = (el.id && document.getElementById(el.id)) || el; if (f.value.trim().toLowerCase().replace(/\s/g, "") !== v) return; f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); f.blur(); afterKb(WORDS[v]); }, 300);
   }, true);
+
+  function afterKb(fn) { // le clavier du téléphone cache la moitié de l'écran : on attend qu'il soit rangé
+    const vv = window.visualViewport; if (!vv || !matchMedia("(pointer: coarse)").matches) return fn();
+    const h0 = vv.height; let done = false;
+    const end = () => { if (done) return; done = true; vv.removeEventListener("resize", chk); setTimeout(fn, 350); };
+    const chk = () => { if (vv.height > h0 + 80) end(); };
+    vv.addEventListener("resize", chk); setTimeout(end, 1100);
+  }
 
   /* 1 ─ Mode 1932 */
   function vintage(on) {
@@ -178,7 +203,7 @@
       fl.style.setProperty("--sh", (2 + d / D * 9).toFixed(1) + "px");
       if (i === 5) s.style.transform = `translate(-50%, -50%) rotate(-7deg) scale(${1 - Math.sin(k * Math.PI) * .025})`;
       if (k >= 1) { i++; t0 = n; if (i === 4) noise(.3, .05, 1500); if (i === 5) noise(.07, .3, 900);
-        if (i === steps.length) { fl.remove(); s.classList.remove("egg-peeling"); s.style.transform = ""; s.style.removeProperty("--d"); s.style.animation = "btWob 2.6s ease-in-out infinite"; delete s.dataset.peel; return; } }
+        if (i === steps.length) { fl.remove(); s.classList.remove("egg-peeling"); s.style.transform = ""; s.style.removeProperty("--d"); s.style.animation = "btWob 2.6s ease-in-out infinite"; delete s.dataset.peel; s.dataset.peeled = Date.now(); return; } }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -192,7 +217,7 @@
 
   /* 6 ─ Konami : pluie de dépanneuses */
   const KON = ["u", "u", "d", "d", "l", "r", "l", "r"]; let KS = [];
-  const kpush = d => { KS = KS.concat(d).slice(-8); if (KS.join() === KON.join()) { KS = []; rain(); } };
+  const kpush = d => { KS = KS.concat(d).slice(-8); if (KS.join() === KON.join()) { KS = []; road(); } };
   addEventListener("keydown", e => { const d = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" }[e.key]; if (d) kpush(d); });
   let TS = null;
   addEventListener("touchstart", e => { const t = e.touches[0]; TS = { x: t.clientX, y: t.clientY, t: Date.now() }; }, { passive: true });
@@ -202,7 +227,143 @@
     const box = mk("egg-rain"); document.body.appendChild(box);
     for (let i = 0; i < 18; i++) { const c = mk("egg-rv", van()); c.style.cssText = `--x:${(Math.random() * 110 - 25).toFixed(1)}vw;--d:${(Math.random() * 1.8).toFixed(2)}s;--r0:${(Math.random() * 40 - 20) | 0}deg;--r:${(Math.random() * 300 - 150) | 0}deg;--s:${(120 + Math.random() * 110) | 0}px;--t:${(2.1 + Math.random() * 1.3).toFixed(2)}s`; box.appendChild(c); }
     honk(); setTimeout(() => box.remove(), 5600);
+  }
+
+  /* 6b ─ Course de la dépanneuse (Konami) : 3 voies, voitures à éviter, logos ACL à attraper, ça accélère */
+  const LOGO = new Image(); LOGO.src = "acl-logo.svg";
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  function drawTruck(g, x, y, w, h, t) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = "rgba(0,0,0,.28)"; rr(g, -w / 2 + 4, 6, w, h, 10); g.fill();
+    g.fillStyle = "#111"; [[.1], [.66], [.8]].forEach(([k]) => { rr(g, -w / 2 - 4, h * k, 8, h * .13, 3); g.fill(); rr(g, w / 2 - 4, h * k, 8, h * .13, 3); g.fill(); });
+    g.lineWidth = 3; g.strokeStyle = "#111";
+    g.fillStyle = "#3b3b3d"; rr(g, -w / 2 + 2, h * .4, w - 4, h * .6, 6); g.fill(); g.stroke();
+    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#111" : "#FCD900"; g.fillRect(-w / 2 + 4 + i * (w - 8) / 4, h - 9, (w - 8) / 4, 6); }
+    g.strokeStyle = "#8c8c8c"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, h * .46); g.lineTo(0, h * .9); g.stroke();
+    g.beginPath(); g.arc(0, h * .93, 4, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = "#111"; g.fillStyle = "#FCD900"; rr(g, -w / 2, 0, w, h * .44, w * .28); g.fill(); g.stroke();
+    g.fillStyle = "#26303a"; rr(g, -w / 2 + 6, h * .06, w - 12, h * .1, 5); g.fill();
+    const on = Math.floor(t * 6) % 2; g.fillStyle = on ? "#ff9a1f" : "#ffd36b"; rr(g, -w * .32, h * .19, w * .3, h * .045, 3); g.fill(); g.fillStyle = on ? "#ffd36b" : "#ff9a1f"; rr(g, w * .02, h * .19, w * .3, h * .045, 3); g.fill();
+    if (LOGO.complete && LOGO.naturalWidth) { const lw = w * .7, lh = lw * 251 / 677; g.drawImage(LOGO, -lw / 2, h * .28, lw, lh); }
+    g.restore();
+  }
+  function drawCar(g, x, y, w, h, c) {
+    g.save(); g.translate(x, y);
+    g.fillStyle = "rgba(0,0,0,.25)"; rr(g, -w / 2 + 4, 6, w, h, w * .3); g.fill();
+    g.fillStyle = "#111"; [.14, .7].forEach(k => { rr(g, -w / 2 - 3, h * k, 6, h * .16, 3); g.fill(); rr(g, w / 2 - 3, h * k, 6, h * .16, 3); g.fill(); });
+    g.lineWidth = 3; g.strokeStyle = "#111"; g.fillStyle = c; rr(g, -w / 2, 0, w, h, w * .32); g.fill(); g.stroke();
+    g.fillStyle = "#26303a"; rr(g, -w / 2 + 5, h * .2, w - 10, h * .16, 5); g.fill(); rr(g, -w / 2 + 6, h * .7, w - 12, h * .11, 4); g.fill();
+    g.fillStyle = "rgba(255,255,255,.22)"; rr(g, -w / 2 + 6, h * .4, w - 12, h * .26, 5); g.fill();
+    g.fillStyle = "#fff6b0"; g.fillRect(-w / 2 + 5, 2, 7, 4); g.fillRect(w / 2 - 12, 2, 7, 4);
+    g.restore();
+  }
+  function drawLogo(g, x, y, r, t) {
+    const k = 1 + Math.sin(t * 7) * .06; g.save(); g.translate(x, y); g.scale(k, k);
+    g.fillStyle = "rgba(252,217,0,.35)"; g.beginPath(); g.arc(0, 0, r * 1.35, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#FCD900"; g.strokeStyle = "#111"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
+    if (LOGO.complete && LOGO.naturalWidth) { const lw = r * 1.45, lh = lw * 251 / 677; g.drawImage(LOGO, -lw / 2, -lh / 2, lw, lh); }
+    g.restore();
+  }
+  async function board(gm) {
+    try {
+      const v = (await APP().db().ref("eggScores/" + gm).once("value")).val() || {}, me = uid();
+      const L = Object.entries(v).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]), i = L.findIndex(([u]) => u === me);
+      return { n: L.length, rank: i + 1, best: i >= 0 ? L[i][1] : 0, top: L[0] ? { s: L[0][1], p: APP().pseudo(L[0][0]), me: L[0][0] === me } : null };
+    } catch (e) { return null; }
+  }
+  const boardTxt = (b, unit) => !b ? "" : [b.best ? T("sc_me")(b.best, unit) + " · " + T("sc_rank")(b.rank, b.n) : T("sc_none"), b.top ? (b.top.me ? T("sc_you") : T("sc_top")(b.top.s, unit, b.top.p)) : ""].filter(Boolean).join("\n");
+  function road() {
+    if ($(".egg-road")) return;
     found("konami");
+    const R = mk("egg-road", `<canvas></canvas><div class="egg-rd-hud"><b class="egg-rd-s">0</b><span class="egg-rd-l"></span></div><button class="egg-rd-x" type="button" aria-label="${esc(T("g_quit"))}">×</button><div class="egg-rd-ov"></div>`);
+    document.body.appendChild(R); html.classList.add("egg-noscroll");
+    const cv = R.querySelector("canvas"), g = cv.getContext("2d"), ov = R.querySelector(".egg-rd-ov"), hs = R.querySelector(".egg-rd-s"), hl = R.querySelector(".egg-rd-l");
+    let W, H, RW, RX, LW, st, raf = 0, last = 0;
+    const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); RW = Math.min(W - 20, 440); RX = (W - RW) / 2; LW = RW / 3; };
+    size(); addEventListener("resize", size);
+    const TW = () => Math.min(LW * .6, 78), TH = () => TW() * 1.85, PY = () => H - TH() - Math.max(36, H * .07);
+    const COLS = ["#e3262f", "#2f7fe3", "#f4f4f4", "#2fb36b", "#8e5be0", "#ff8a3d", "#6b7680", "#ff6b9a"];
+    const reset = () => { st = { lane: 1, x: 1, t: 0, dist: 0, sc: 0, lg: 0, sp: 300, objs: [], next: 260, run: false, over: false, scroll: 0, shake: 0, fx: [] }; };
+    const move = d => { if (!st.run) return; st.lane = Math.max(0, Math.min(2, st.lane + d)); tone(660 + d * 80, .05, "square", 0, .03); };
+    const key = e => { if (e.key === "Escape") return close(); const d = { ArrowLeft: -1, a: -1, q: -1, ArrowRight: 1, d: 1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); move(d); } else if ((e.key === " " || e.key === "Enter") && !st.run && !st.over && ov.querySelector("[data-g=go]")) ov.querySelector("[data-g=go]").click(); };
+    const tap = e => { if (e.target !== cv) return; e.preventDefault(); move(e.clientX < W / 2 ? -1 : 1); };
+    const vis = () => { if (document.hidden && st.run) pause(); };
+    addEventListener("keydown", key, true); cv.addEventListener("pointerdown", tap); document.addEventListener("visibilitychange", vis);
+    function close() { cancelAnimationFrame(raf); removeEventListener("keydown", key, true); removeEventListener("resize", size); document.removeEventListener("visibilitychange", vis); html.classList.remove("egg-noscroll"); R.classList.add("out"); setTimeout(() => R.remove(), 300); poke(); }
+    R.querySelector(".egg-rd-x").onclick = close;
+    function spawn() {
+      const two = st.t > 10 && Math.random() < Math.min(.6, (st.t - 10) / 50), lanes = [0, 1, 2].sort(() => Math.random() - .5), cars = lanes.slice(0, two ? 2 : 1), free = lanes.filter(l => !cars.includes(l));
+      const w = TW() * .92, h = w * 1.75;
+      cars.forEach(l => st.objs.push({ k: "car", l, y: -h - Math.random() * 30, w, h, c: COLS[Math.random() * COLS.length | 0], v: 20 + Math.random() * 70 }));
+      if (Math.random() < .5) st.objs.push({ k: "logo", l: free[Math.random() * free.length | 0], y: -h * .6 - 40 - Math.random() * 60, r: w * .42 });
+    }
+    function draw() {
+      const sx = st.shake ? (Math.random() - .5) * st.shake : 0; g.save(); g.translate(sx, 0);
+      g.fillStyle = "#4f7d3a"; g.fillRect(-20, 0, W + 40, H);
+      g.fillStyle = "#47722f"; for (let y = -80 + (st.scroll * 2 % 80); y < H; y += 80) g.fillRect(-20, y, W + 40, 40);
+      g.fillStyle = "#3a3a3d"; g.fillRect(RX, 0, RW, H);
+      for (let y = -40 + (st.scroll * 2 % 40); y < H; y += 40) { g.fillStyle = (Math.floor((y - st.scroll * 2) / 40) % 2) ? "#e3262f" : "#fff"; g.fillRect(RX - 8, y, 8, 20); g.fillRect(RX + RW, y, 8, 20); g.fillStyle = (Math.floor((y - st.scroll * 2) / 40) % 2) ? "#fff" : "#e3262f"; g.fillRect(RX - 8, y + 20, 8, 20); g.fillRect(RX + RW, y + 20, 8, 20); }
+      g.fillStyle = "#FCD900"; g.fillRect(RX + 4, 0, 4, H); g.fillRect(RX + RW - 8, 0, 4, H);
+      g.fillStyle = "rgba(255,255,255,.85)"; for (let l = 1; l < 3; l++) for (let y = -60 + (st.scroll * 2 % 60); y < H; y += 60) g.fillRect(RX + LW * l - 2, y, 4, 30);
+      st.objs.forEach(o => { const x = RX + LW * o.l + LW / 2; if (o.k === "car") drawCar(g, x, o.y, o.w, o.h, o.c); else drawLogo(g, x, o.y, o.r, st.t); });
+      drawTruck(g, RX + LW * st.x + LW / 2, PY(), TW(), TH(), st.t);
+      st.fx.forEach(f => { g.globalAlpha = Math.max(0, 1 - f.a / .8); g.fillStyle = "#111"; g.font = "900 22px system-ui, sans-serif"; g.textAlign = "center"; g.strokeStyle = "#FCD900"; g.lineWidth = 5; g.strokeText(f.txt, f.x, f.y - f.a * 60); g.fillText(f.txt, f.x, f.y - f.a * 60); g.globalAlpha = 1; });
+      g.restore();
+      hs.textContent = st.sc; hl.textContent = T("g_logos")(st.lg);
+    }
+    function frame(n) {
+      const dt = Math.min(.05, (n - last) / 1000); last = n;
+      if (st.run) {
+        st.t += dt; st.sp = Math.min(920, 300 + 7.5 * st.t); const dy = st.sp * dt; st.dist += dy; st.scroll = (st.scroll + dy / 2) % 240;
+        st.x += (st.lane - st.x) * Math.min(1, dt * 16);
+        if (st.dist >= st.next) { spawn(); st.next = st.dist + Math.max(TH() * 2.5, 470 - st.t * 3.2) * (.85 + Math.random() * .35); }
+        const px = RX + LW * st.x + LW / 2, py = PY(), pw = TW() * .78, ph = TH() * .9;
+        for (const o of st.objs) {
+          o.y += (o.k === "car" ? st.sp - o.v : st.sp) * dt;
+          const ox = RX + LW * o.l + LW / 2;
+          if (o.k === "car" && Math.abs(ox - px) < (o.w * .8 + pw) / 2 && o.y < py + ph && o.y + o.h * .92 > py + TH() * .06) { crash(); break; }
+          if (o.k === "logo" && !o.got && Math.abs(ox - px) < o.r + pw / 2 && Math.abs(o.y - (py + TH() / 2)) < o.r + TH() / 2) { o.got = true; st.lg++; st.fx.push({ x: ox, y: o.y, a: 0, txt: "+25" }); tone(1319, .12, "triangle", 0, .07); tone(1760, .16, "triangle", .07, .06); }
+        }
+        st.objs = st.objs.filter(o => !o.got && o.y < H + 80);
+        st.sc = Math.floor(st.dist / 40) + st.lg * 25;
+      }
+      st.fx.forEach(f => f.a += dt); st.fx = st.fx.filter(f => f.a < .8);
+      if (st.shake) st.shake = Math.max(0, st.shake - dt * 40);
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    function panel(inner) { ov.innerHTML = `<div class="egg-rd-p">${inner}</div>`; ov.hidden = false; }
+    function start() {
+      panel(`<h2>${esc(T("g_title"))}</h2><canvas class="egg-rd-ic" width="120" height="200"></canvas><p>${esc(T("g_how"))}</p><small>${esc(T("g_keys"))}</small><button type="button" data-g="go">${esc(T("g_go"))}</button>`);
+      const ic = ov.querySelector(".egg-rd-ic").getContext("2d"); const di = () => drawTruck(ic, 60, 20, 80, 150, 0); di(); LOGO.onload = di;
+      ov.querySelector("[data-g=go]").onclick = countdown;
+    }
+    function countdown() {
+      reset(); let n = 3; panel(`<b class="egg-rd-cd">3</b>`); tone(523, .15, "square", 0, .05);
+      const it = setInterval(() => { n--; if (n > 0) { ov.querySelector(".egg-rd-cd").textContent = n; tone(523, .15, "square", 0, .05); } else { clearInterval(it); ov.hidden = true; ov.innerHTML = ""; tone(1047, .25, "square", 0, .06); st.run = true; } }, 650);
+    }
+    function pause() { st.run = false; panel(`<h2>${esc(T("g_pause"))}</h2><button type="button" data-g="go">${esc(T("g_resume"))}</button>`); ov.querySelector("[data-g=go]").onclick = () => { ov.hidden = true; st.run = true; }; }
+    function crash() {
+      st.run = false; st.over = true; st.shake = 18; noise(.35, .35, 900); tone(110, .4, "sawtooth", 0, .08);
+      const s = st.sc, ms = Math.round(st.t * 1000), prev = store.get("acl_egg_road", 0), rec = s > prev; if (rec) store.set("acl_egg_road", s);
+      setTimeout(() => {
+        panel(`<h2>${esc(T("g_over"))}</h2><b class="egg-rd-big">${s} <small>${esc(T("u_pts"))}</small></b><span class="egg-rd-sub">${esc(T("g_logos")(st.lg))}</span>${rec && s > 0 ? `<em class="egg-rd-new">${esc(T("g_new"))}</em>` : ""}<p class="egg-rd-bd">${esc(T("g_load"))}</p><div class="egg-rd-bt"><button type="button" data-g="again">${esc(T("g_again"))}</button><button type="button" class="ghost" data-g="quit">${esc(T("g_quit"))}</button></div>`);
+        ov.querySelector("[data-g=again]").onclick = countdown; ov.querySelector("[data-g=quit]").onclick = close;
+        const bd = ov.querySelector(".egg-rd-bd");
+        (s > 0 && uid() ? APP().call("eggScore", { g: "road", s, ms }).catch(() => {}) : Promise.resolve()).then(() => board("road")).then(b => { if (bd.isConnected) bd.textContent = boardTxt(b, T("u_pts")) || ""; });
+      }, 650);
+    }
+    reset(); start(); last = performance.now(); raf = requestAnimationFrame(frame);
+  }
+
+  /* Hauts faits › Carnet de secrets : nom du secret, trouvé ou pas, et classements du radar et de la course */
+  function ach(el) {
+    if (!el) return;
+    const fmt = ts => { try { return new Date(ts).toLocaleDateString(LANG() === "en" ? "en-GB" : LANG() === "de" ? "de-DE" : "fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; } };
+    const n = EGGS.filter(e => FOUND.includes(e.id)).length;
+    el.innerHTML = `<h3 class="grp">${esc(T("carnet"))} <small class="egg-ach-n">${n} / ${N}</small></h3><div class="ach-grid egg-ach">${EGGS.map(e => { const ok = FOUND.includes(e.id), sc = e.id === "radar" ? "radar" : e.id === "konami" ? "road" : "";
+      return `<div class="ach${ok ? " done" : ""}"><span class="ach-ic">${SVG.key}</span><span class="ach-t"><b>${esc(title(e.id))}</b><small>${ok ? esc(FD[e.id] ? T("a_ok")(fmt(FD[e.id])) : T("found")("").replace(/ ·\s*$/, "")) : esc(T("a_no"))}</small>${sc ? `<em class="egg-sc" data-g="${sc}"></em>` : ""}</span>${e.id === "konami" && ok ? `<button type="button" class="egg-play">${esc(T("play"))}</button>` : ""}</div>`; }).join("")}</div>`;
+    const p = el.querySelector(".egg-play"); if (p) p.onclick = road;
+    el.querySelectorAll(".egg-sc").forEach(x => board(x.dataset.g).then(b => { x.textContent = boardTxt(b, T(x.dataset.g === "radar" ? "u_kmh" : "u_pts")); }));
   }
 
   /* 7 ─ Carte holographique : frotter vite une carte, ou secouer le téléphone */
@@ -250,7 +411,7 @@
   let PULL = 0, PT = 0, PIND = null, LY = scrollY, LT = performance.now(), RADAR = 0;
   const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 3;
   const pullBy = d => {
-    if (tab() !== "album" || !atBottom() || $(".egg-back0") || store.get("acl_egg_card0", false)) return;
+    if (tab() !== "album" || !atBottom() || $(".egg-back0") || FOUND.includes("page0")) return;
     PULL = Math.min(320, PULL + d); clearTimeout(PT); PT = setTimeout(() => { PULL = 0; if (PIND) { PIND.remove(); PIND = null; } }, 700);
     if (!PIND) { PIND = mk("egg-peek", `<i></i><span></span>`); PIND.querySelector("span").textContent = T("peek"); document.body.appendChild(PIND); }
     PIND.style.setProperty("--p", (PULL / 320).toFixed(3));
@@ -266,7 +427,7 @@
     if (tab() === "album" && v > 7 && n - RADAR > 15000) { RADAR = n; radar(Math.round(90 + v * 8)); }
   }, { passive: true });
   function page0(demo) {
-    if (store.get("acl_egg_card0", false) && !demo) return;
+    if (FOUND.includes("page0") && !demo) return;
     const s = mk("egg-back0", `<div class="egg-b0">
         <div class="egg-b0-print"><b>ACL d'Kollek'</b><span>${esc(T("back_print"))}</span><span class="egg-bar"></span><small>${esc(T("back_bin"))}</small></div>
         <div class="egg-c0"><span class="egg-tape a"></span><span class="egg-tape b"></span>
@@ -278,16 +439,18 @@
     s.querySelector(".egg-c0").addEventListener("click", () => {
       if (s.classList.contains("got")) return;
       s.classList.add("got"); noise(.18, .2, 2500); setTimeout(() => noise(.18, .2, 2500), 160);
-      setTimeout(() => { chime(); s.querySelector(".egg-b0-t").innerHTML = `<b>${esc(T("c0_got"))}</b><br><small>${esc(T("c0_txt"))}</small><button type="button">${esc(T("c0_keep"))}</button>`; }, 900);
+      setTimeout(() => { chime(); s.querySelector(".egg-b0-t").innerHTML = `<b>${esc(T("c0_got"))}</b><br><small>${esc(T("c0_txt2"))}</small><button type="button">${esc(T("c0_keep"))}</button>`; }, 900);
     });
-    s.addEventListener("click", e => { if (e.target.closest("button")) { store.set("acl_egg_card0", true); s.classList.add("out"); setTimeout(() => s.remove(), 350); } else if (e.target === s && !s.classList.contains("got")) { s.classList.add("out"); setTimeout(() => s.remove(), 350); } });
-    found("page0");
+    s.addEventListener("click", e => { if (e.target.closest("button")) { const b = e.target.closest("button"); if (b.disabled) return; b.disabled = true;
+        APP().call("eggCard").then(r => { s.classList.add("out"); setTimeout(() => s.remove(), 350); if (!FOUND.includes("page0")) found("page0"); if (r && r.got) { APP().reveal(r.k).then(() => APP().ach(r.ach)); } else note(T("again")); })
+          .catch(() => { b.disabled = false; note("Oups, réessaie dans un instant."); }); } else if (e.target === s && !s.classList.contains("got")) { s.classList.add("out"); setTimeout(() => s.remove(), 350); } });
   }
   function radar(kmh) {
     const best = store.get("acl_egg_radar", 0), rec = kmh > best; if (rec) store.set("acl_egg_radar", kmh);
     const f = mk("egg-flash"); document.body.appendChild(f); noise(.09, .4); setTimeout(() => f.remove(), 600);
     const tk = mk("egg-ticket", `<small>${esc(T("tk_h"))}</small><b>${esc(T("tk_b")(kmh))}</b><span>${esc(T("tk_where"))}</span><div class="egg-rec${rec ? " new" : ""}">${esc(rec ? T("tk_new")(best) : T("tk_best")(best))}</div><em>${esc(T("tk_fine"))}</em>`);
-    tk.onclick = () => tk.remove(); document.body.appendChild(tk); setTimeout(() => tk.classList.add("out"), 4600); setTimeout(() => tk.remove(), 5100);
+    tk.onclick = () => tk.remove(); document.body.appendChild(tk);
+    if (uid()) APP().call("eggScore", { g: "radar", s: kmh }).then(() => board("radar")).then(b => { if (b && b.top && tk.isConnected) tk.querySelector(".egg-rec").insertAdjacentHTML("afterend", `<div class="egg-rec">${esc(b.top.me ? T("sc_you") + " · " + T("sc_rank")(1, b.n) : T("sc_top")(b.top.s, T("u_kmh"), b.top.p))}</div>`); }).catch(() => {}); setTimeout(() => tk.classList.add("out"), 4600); setTimeout(() => tk.remove(), 5100);
     found("radar");
   }
 
@@ -306,7 +469,7 @@
 
   /* 12 ─ Économiseur d'écran : la dépanneuse rebondit (40 s sans rien toucher, appli visible) */
   let IDLE = 0;
-  const poke = () => { clearTimeout(IDLE); IDLE = setTimeout(() => { if (!document.hidden && $("#view") && !$(".egg-dvd, .egg-credits, .egg-sheet, .egg-back0, .ob, .achx, .meet, #sheet:not([hidden]), .boot")) dvd(); }, 40000); };
+  const poke = () => { clearTimeout(IDLE); IDLE = setTimeout(() => { if (!document.hidden && $("#view") && !$(".egg-dvd, .egg-road, .egg-credits, .egg-sheet, .egg-back0, .ob, .achx, .meet, #sheet:not([hidden]), .boot")) dvd(); }, 40000); };
   ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => addEventListener(ev, poke, { passive: true })); poke();
   function dvd() {
     if ($(".egg-dvd")) return;
@@ -389,7 +552,7 @@
   function note(t) { try { APP().toast(t); } catch (e) { typeNote(t); } }
 
   /* ── API pour app.js ── */
-  window.EGG = { gold, meet, found };
+  window.EGG = { gold, meet, found, sync, ach, road };
 
   /* ── Carnet des secrets (démo seulement) ── */
   let PILL = null;
@@ -416,7 +579,7 @@
       s.addEventListener("click", e => {
         const b = e.target.closest("[data-try]");
         if (b) { const eg = EGGS.find(x => x.id === b.dataset.try); s.close(); setTimeout(() => eg.run(), 320); }
-        if (e.target.closest(".egg-reset")) { FOUND = []; store.set("acl_eggs", []); store.set("egg_day", ""); store.set("acl_egg_card0", false); store.set("acl_egg_radar", 0); vintage(false); phares(false); pill(); }
+        if (e.target.closest(".egg-reset")) { FOUND = []; store.set("acl_eggs", []); store.set("egg_day", ""); store.set("acl_egg_radar", 0); try { const d = APP().db(); d.ref("eggs/" + uid()).set(null); d.ref("col/" + uid() + "/c/egg0").set(null); } catch (er) {} vintage(false); phares(false); pill(); }
       });
     }, "carnet");
   }

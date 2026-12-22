@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.55 · 22/12/2026";
+const VERSION = "V4.56 · 22/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -210,7 +210,7 @@ const RL = r => t("rar_" + r);
 let ALL = [], BYK = {}, SECLIST = [], ARCH = [], BONUS = [], NCS = []; // NCS : cartes des sections « hors complétion »
 /* cartes bonus : jubilés (jub = années chez ACL) et cartes événement — en plus de l'album, hors complétion.
    Lieux et bonus : jamais échangeables (ils se gagnent soi-même, sur place ou à la date). */
-const isBonus = c => !!c && (!!c.jub || !!c.ev || c.fam === "l"); // jubilés, événements et lieux : étagère bonus, hors paquets et hors complétion
+const isBonus = c => !!c && (!!c.jub || !!c.ev || !!c.egg || c.fam === "l"); // jubilés, événements et lieux : étagère bonus, hors paquets et hors complétion
 const noTrade = c => !c || c.fam === "l" || isBonus(c);
 const myYears = () => { const c = ACC && ACC.card && CARDS[ACC.card], s = c && c.since; if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const d = new Date(), td = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; return Math.max(0, +td.slice(0, 4) - +s.slice(0, 4) - (td.slice(5) < s.slice(5) ? 1 : 0)); }; // années révolues chez ACL
 function rarOf(yr) {
@@ -710,15 +710,16 @@ function progHTML() {
     <div class="vg-prog-r">${RARS.map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => myC()[c.k]).length}/${all.length}</b>${RL(r)}</span>`; }).join("")}</div></div>`;
 }
 /* étagère bonus en 3 sous-sections : jubilés (à la date anniversaire), lieux (sur place), événements (pendant l'événement) */
-const bonusKind = c => { const d = CARDS[c.k] || c; return d.jub ? "jub" : d.ev ? "ev" : "pl"; };
+const bonusKind = c => { const d = CARDS[c.k] || c; return d.jub ? "jub" : d.ev ? "ev" : d.egg ? "egg" : "pl"; };
 function bonusShelf() {
   if (!BONUS.length) return "";
   const C = myC(), mine = BONUS.filter(c => C[c.k]), EV = Object.fromEntries(evAll().map(e => [e.id, e]));
   const lock = c => { const d = CARDS[c.k] || {}, k = bonusKind(c), e = EV[d.ev];
     if (k === "ev" && !(e && evOn(e))) return ""; // événement passé ou à venir : carte cachée tant qu'on ne l'a pas
+    if (k === "egg") return `<div class="gempty bk"><span>${ic("lock")}</span><b>?</b><em>${t("bg_lock")}</em></div>`; // carte secrète : ni nom ni indice
     const h = k === "jub" ? t("bj_lock", +d.jub) : k === "ev" ? (d.evq ? t("be_lock_q") : t("be_lock")) : t("bp_lock");
     return `<div class="gempty bk"><span>${ic(k === "jub" ? "cake" : k === "ev" ? "gift" : "pin")}</span><b>${k === "jub" ? t(+d.jub > 1 ? "bj_n" : "bj_1", +d.jub) : esc(name2(c))}</b><em>${h}</em></div>`; };
-  const G = [["jub", "cake", t("bk_jub")], ["pl", "pin", t("bk_pl")], ["ev", "gift", t("bk_ev")]].map(([k, icn, title]) => {
+  const G = [["jub", "cake", t("bk_jub")], ["pl", "pin", t("bk_pl")], ["ev", "gift", t("bk_ev")], ["egg", "star", t("bk_egg")]].map(([k, icn, title]) => {
     const all = BONUS.filter(c => bonusKind(c) === k).sort((a, b) => k === "jub" ? (+(CARDS[a.k] || {}).jub || 0) - (+(CARDS[b.k] || {}).jub || 0) : 0);
     if (!all.length) return "";
     const got = all.filter(c => C[c.k]), keys = got.map(c => c.k).join(","), cells = all.map((c, i) => C[c.k] ? `<button class="gst" data-gk1="${esc(c.k)}" data-gkl="${esc(keys)}" style="--i:${i}">${ownCard(c)}</button>` : lock(c)).filter(Boolean);
@@ -2193,7 +2194,8 @@ function renderAch() {
     ${ACH_GROUPS.map(([g, lk]) => `<h3 class="grp">${t(lk)}</h3><div class="ach-grid">${ACH_DEFS.filter(a => groupOf(a.k) === g).map(a => {
       const v = achVal(a.k), done = !!ACHS[a.id], pct = Math.min(100, v / a.n * 100);
       return `<div class="ach${done ? " done" : ""}"><span class="ach-ic">${ic(a.ic)}</span><span class="ach-t"><b>${achLabel(a)}</b><small>${done ? t("ach_done_on", fmtDate(ACHS[a.id])) : `${Math.min(v, a.n)} / ${a.n}`}</small><i><u style="width:${done ? 100 : pct}%"></u></i></span><span class="ach-b">${ic("gift")}+${a.b}</span></div>`;
-    }).join("")}</div>`).join("")}`;
+    }).join("")}</div>`).join("")}<div id="egg-ach"></div>`;
+  if (window.EGG && window.EGG.ach) window.EGG.ach($("#egg-ach"));
 }
 
 /* ═════════ MON COMPTE ═════════ */
@@ -3346,6 +3348,7 @@ auth.onAuthStateChanged(async u => {
   watch("mevt", `meetEvt/${UID}`, v => setTimeout(() => onMeetEvt(v), 0));
   watch("mday", `meetDay/${UID}`, v => { MDAY = v || null; if (!MEET || !(MEET.tab === "qr" || MEET.tab === "scan") || MEET.busy) return; if (meetLeft() === 0) return meetTab(MEET.tab); MEET.el.querySelectorAll(".mg").forEach(x => { x.outerHTML = meetGauge(x.classList.contains("in-sh") ? "in-sh" : ""); }); });
   watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
+  watch("eggs", `eggs/${UID}`, v => { if (window.EGG && window.EGG.sync) window.EGG.sync(v || {}); });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
   watch("events", "config/events", v => { EVENTS = v || {}; });
@@ -3358,5 +3361,7 @@ auth.onAuthStateChanged(async u => {
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); WELCOME = () => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`); setTimeout(() => { if (OB || needOb()) return; pushAsk(true).then(() => { if (!$("#pask") && WELCOME) { const w = WELCOME; WELCOME = null; w(); } }); }, 600); } } catch (e) {}
 });
 /* secrets (eggs.js) : passerelle vers quelques fonctions de l'appli */
-window.EGG_APP = { go: t => go(t), tab: () => TAB, toast: m => toast(m), cards: () => CARDS };
+window.EGG_APP = { go: t => go(t), tab: () => TAB, toast: m => toast(m), cards: () => CARDS, uid: () => UID, call: (n, d) => fns.httpsCallable(n)(d || {}).then(r => r.data), db: () => db, pseudo: u => pseudo(u),
+  reveal: async k => { for (let i = 0; i < 20 && !BYK[k]; i++) await new Promise(r => setTimeout(r, 250)); if (BYK[k]) await legendary(BYK[k], t("bg_kick"), t("bg_title")); },
+  ach: a => { if (a && a.length) { ACHQ = ACHQ.concat(a); achFlush(400); } } };
 })();

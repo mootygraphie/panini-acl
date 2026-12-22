@@ -48,7 +48,7 @@ async function getCfg() {
   const v = (await db.ref("config/game").once("value")).val() || {};
   return { ...DEF, ...v, weights: { ...DEF.weights, ...(v.weights || {}) } };
 }
-const isBonus = c => !!c && (!!c.jub || !!c.ev || c.fam === "l"); // jubilés, cartes événement et lieux : en plus de l'album, ne comptent pas dans la complétion
+const isBonus = c => !!c && (!!c.jub || !!c.ev || !!c.egg || c.fam === "l"); // jubilés, cartes événement et lieux : en plus de l'album, ne comptent pas dans la complétion
 const noTrade = c => !c || c.fam === "l" || isBonus(c); // lieux et bonus : se gagnent soi-même, jamais par échange
 const scanOnly = c => (c.fam === "l" && !!c.geo && c.geo.lat != null) || (!!c.ev && !!c.evq); // à débloquer sur place (QR)
 async function getCardsAll() {
@@ -514,7 +514,7 @@ exports.adminDeleteUser = onCall(async req => {
   if (me.r !== "super") throw new HttpsError("permission-denied", "super");
   if (uid === me.uid) throw new HttpsError("failed-precondition", "self");
   try { await admin.auth().deleteUser(uid); } catch (e) { if (e.code !== "auth/user-not-found") throw new HttpsError("internal", e.code || "delete"); }
-  await db.ref().update({ [`accounts/${uid}`]: null, [`players/${uid}`]: null, [`col/${uid}`]: null, [`qs/${uid}`]: null, [`ach/${uid}`]: null, [`tradePartners/${uid}`]: null });
+  await db.ref().update({ [`accounts/${uid}`]: null, [`players/${uid}`]: null, [`col/${uid}`]: null, [`qs/${uid}`]: null, [`ach/${uid}`]: null, [`tradePartners/${uid}`]: null, [`eggs/${uid}`]: null, [`eggScores/radar/${uid}`]: null, [`eggScores/road/${uid}`]: null });
   return { ok: true };
 });
 /* Recalcule les stats publiques de tout le monde (après une modification des cartes) */
@@ -625,6 +625,44 @@ exports.claimEvent = onCall(async req => {
   if (!got.length) return { got };
   const ctx = await refreshStats(uid);
   return { got, ach: await checkAch(uid, ctx) };
+});
+
+/* ═════════ Secrets (easter eggs) ═════════
+   eggs/{uid}/f/{id} = date de découverte ; eggScores/{jeu}/{uid} = meilleur score (radar : km/h, road : course de dépanneuse).
+   Carte secrète N° 0 : carte bonus « egg », créée au besoin, gagnée en la décollant derrière l'album. */
+const EGG_IDS = ["1932", "ph", "26000", "klaxon", "sticker", "konami", "holo", "crown", "page0", "radar", "credits", "dvd", "gold", "owl", "dates"];
+const EGG0 = "egg0";
+async function ensureEgg0() {
+  const ref = db.ref(`cards/${EGG0}`);
+  if ((await ref.child("r").once("value")).exists()) return;
+  await db.ref().update({ [`cards/${EGG0}`]: { name: "ACL Dépanneuse", fam: "v", r: "M", rf: true, egg: 1, ph: true, active: true, facts: [{ k: "brand", a: "ACL" }] }, [`cardPhotos/${EGG0}`]: require("./egg0") });
+}
+const eggMark = (uid, id) => db.ref(`eggs/${uid}/f/${id}`).transaction(v => v || Date.now());
+exports.eggFound = onCall(async req => {
+  const uid = need(req), id = String((req.data || {}).id || "");
+  if (!EGG_IDS.includes(id)) throw new HttpsError("invalid-argument", "egg");
+  await Promise.all([eggMark(uid, id), ensureEgg0()]);
+  return { ok: true };
+});
+exports.eggScore = onCall(async req => {
+  const uid = need(req), d = req.data || {}, g = String(d.g || ""), s = Math.floor(+d.s || 0), ms = +d.ms || 0;
+  if (!["radar", "road"].includes(g) || !(s > 0)) throw new HttpsError("invalid-argument", "score");
+  if (g === "radar" && s > 400) throw new HttpsError("invalid-argument", "score"); // au-delà, ce n'est plus un défilement
+  if (g === "road" && s > 150 + ms / 1000 * 60) throw new HttpsError("invalid-argument", "score"); // score plausible pour la durée de la partie
+  let best = 0;
+  await db.ref(`eggScores/${g}/${uid}`).transaction(v => { best = Math.max(v || 0, s); return (v || 0) >= s ? undefined : s; });
+  await eggMark(uid, g === "radar" ? "radar" : "konami");
+  return { best };
+});
+exports.eggCard = onCall(async req => {
+  const uid = need(req);
+  await ensureEgg0();
+  let got = false;
+  await db.ref(`col/${uid}/c/${EGG0}`).transaction(v => { got = !(v > 0); return v > 0 ? undefined : 1; });
+  await eggMark(uid, "page0");
+  if (!got) return { got: false };
+  const ctx = await refreshStats(uid);
+  return { got: true, k: EGG0, ach: await checkAch(uid, ctx) };
 });
 
 /* défi de la semaine : chaque semaine, chaque joueur reçoit un binôme d'un autre service (de préférence jamais rencontré) */
