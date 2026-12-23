@@ -86,7 +86,7 @@
     { id: "page0", g: "Geste", how: "Dans l'album, tout en bas, continuer à tirer vers le haut. Une seule fois : ensuite c'est désactivé.", fx: "Le dos de l'album apparaît, avec une carte secrète scotchée dessus. Décollée, elle rejoint les bonus de l'album (rubrique Secrets).", run: () => page0(true) },
     { id: "radar", g: "Geste", how: "Faire défiler l'album très vite.", fx: "Flash du radar, contravention et record de vitesse, avec un classement de tous les joueurs.", run: () => radar(147) },
     { id: "credits", g: "Geste", how: "Appui long sur le numéro de version, tout en bas de Mon compte › Réglages ou de l'Aide.", fx: "Le générique de fin défile comme au cinéma (avec un indice pour un autre secret).", run: () => credits() },
-    { id: "dvd", g: "Attente", how: "Ne rien toucher pendant 40 secondes.", fx: "La dépanneuse rebondit sur les bords. Si elle touche un coin pile : confettis.", run: () => dvd() },
+    { id: "dvd", g: "Attente", how: "Ne rien toucher pendant 1 min 30.", fx: "La dépanneuse rebondit sur les bords. Si elle touche un coin pile : confettis.", run: () => dvd() },
     { id: "gold", g: "Chance", how: "1 chance sur 500 à chaque paquet. Dans la démo : « Essayer » prépare le prochain paquet.", fx: "Le paquet devient doré et contient 2 Mythic et 3 Oldtimer.", run: () => goldNext() },
     { id: "owl", g: "Horaire", how: "Valider une rencontre entre 23 h et 1 h du matin.", fx: "Un hibou vient féliciter les deux collègues.", run: () => owl() },
     { id: "dates", g: "Calendrier", how: "Tout seul selon la date : le 1er avril (jeu des « données perdues » et des 10 poissons cachés), le vendredi 13. (Noël, Fête nationale, etc. : ce sont les thèmes des événements de l'appli.)", fx: "L'écran de chargement et l'en-tête se déguisent.", run: () => datesPick() }
@@ -500,8 +500,8 @@
 
   /* 12 ─ Économiseur d'écran : la dépanneuse rebondit (40 s sans rien toucher, appli visible) */
   let IDLE = 0;
-  const poke = () => { clearTimeout(IDLE); IDLE = setTimeout(() => { if (!document.hidden && $("#view") && !$(".egg-dvd, .egg-road, .egg-credits, .egg-sheet, .egg-back0, .ob, .achx, .meet, #sheet:not([hidden]), .boot")) dvd(); }, 40000); };
-  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach(ev => addEventListener(ev, poke, { passive: true })); poke();
+  const poke = () => { clearTimeout(IDLE); IDLE = setTimeout(() => { if (!document.hidden && $("#view") && !$(".egg-dvd, .egg-road, .egg-credits, .egg-sheet, .egg-back0, .ob, .achx, .meet, #sheet:not([hidden]), .boot")) dvd(); }, 90000); }; // 1 min 30 sans rien toucher
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "touchmove", "scroll", "focus"].forEach(ev => addEventListener(ev, poke, { passive: true })); document.addEventListener("visibilitychange", poke); poke();
   function dvd() {
     if ($(".egg-dvd")) return;
     const d = mk("egg-dvd", `<div class="egg-dvd-lg">${van()}</div><span class="egg-dvd-c"></span><span class="egg-dvd-x"></span>`);
