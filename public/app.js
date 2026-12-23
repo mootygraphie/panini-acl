@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.60 · 23/12/2026";
+const VERSION = "V4.61 · 23/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -1618,15 +1618,18 @@ let AMODE = (() => { try { return localStorage.getItem("acl_amode") || "book"; }
 const modeSwitch = () => `<div class="amode" role="tablist"><button role="tab" data-amode="book" aria-selected="${AMODE === "book"}">${ic("album")}${t("mode_book")}</button><button role="tab" data-amode="grid" aria-selected="${AMODE === "grid"}">${ic("layers")}${t("mode_grid")}</button></div>`;
 function gridItems() {
   const q = trNorm(AQ.trim()), C = myC();
-  return ALL.concat(NCS).filter(c => (!q || trNorm(c.n + " " + c.role).includes(q)) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
+  const num = /^\d+$/.test(q) ? String(+q) : null; // chiffres seuls : recherche par numéro de carte (N° 12, puis 120…)
+  return ALL.concat(NCS).filter(c => (!q || (num ? String(c.no).startsWith(num) : trNorm(c.n + " " + c.role).includes(q))) && (AF === "all" || (AF === "miss" ? !C[c.k] : AF === "dup" ? C[c.k] > 1 : AF === "quiz" ? !!C[c.k] && hasQuiz(c.k) && !QS[c.k] && !(ACC && ACC.card === c.k) : !!C[c.k])));
 }
-function renderGrid() {
+function renderGrid(onlyRes) { // onlyRes : pendant la frappe, on ne touche pas au champ de recherche (sinon le clavier du téléphone se remet à zéro)
   const C = myC(), items = gridItems(), secs = visSecs().map(s => ({ s, its: items.filter(c => secsOf(c).includes(s.id)).sort((a, b) => s.items.indexOf(a) - s.items.indexOf(b)) })).filter(x => x.its.length);
   const f = [["own", t("f_own")], ["miss", t("f_miss")], ["dup", t("f_dup")], ["quiz", t("qd_todo")]];
-  $("#agrid").innerHTML = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
-    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>
-    ${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}">${secBand(loc(s.name), got, s.items.length)}
+  const tools = `<div class="gtools"><label class="gsearch">${ic("search")}<input id="aq" value="${esc(AQ)}" placeholder="${t("album_search")}" autocomplete="off"></label>
+    <div class="gfil">${f.map(([k, l]) => `<button data-af="${k}" aria-pressed="${AF === k}"${k === "quiz" ? ` aria-label="${l}" title="${l}"` : ""}>${k === "quiz" ? `<i class="qdot todo" aria-hidden="true"></i>${t("tab_quiz")}` : l}</button>`).join("")}<button class="gfx" data-af="all" aria-label="${t("f_all")}"${AF === "all" ? " hidden" : ""}>${ic("x")}</button></div></div>`;
+  const res = `${secs.length ? secs.map(({ s, its }) => { const got = s.items.filter(c => C[c.k]).length; const full = got === s.items.length; return `<section class="gsec${full ? " sec-full" + secPop("g" + (s.id || s.page)) : ""}" style="--sc:${esc(s.col)}">${secBand(loc(s.name), got, s.items.length)}
       <div class="ggrid">${its.map(c => C[c.k] ? `<button class="gst" data-gk="${esc(c.k)}" style="--i:${its.indexOf(c)}">${ownCard(c)}${qBadge(c)}${cntBadge(c.k, C)}</button>` : `<div class="gempty"><span>N° ${String(c.no).padStart(3, "0")}</span><b>${name2(c)}</b><em>${RL(c.r)}</em></div>`).join("")}</div>${full ? secStars() : ""}</section>`; }).join("") : `<div class="empty">${t("album_none")}</div>`}`;
+  if (onlyRes && $("#agres")) { $("#agres").innerHTML = res; hydratePhotos($("#agres")); return; }
+  $("#agrid").innerHTML = tools + `<div id="agres">${res}</div>`;
 }
 function renderAlbumView() {
   PASTED = new Set(Object.keys(COL().pasted || {}));
@@ -3271,7 +3274,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if (e.target.id === "vg-secsel") goPage(+e.target.value);
   if (e.target.matches("[data-sigtog]")) { SHOWSIG = e.target.checked; try { localStorage.setItem("acl_sig", SHOWSIG ? "1" : "0"); } catch (er) {} renderAlbumView(); } });
 document.addEventListener("input", e => {
-  if (e.target.id === "aq") { AQ = e.target.value; const c = e.target.selectionStart; renderGrid(); const el = $("#aq"); if (el) { el.focus(); try { el.setSelectionRange(c, c); } catch (er) {} } return; }
+  if (e.target.id === "aq") { AQ = e.target.value; renderGrid(true); return; } // seuls les résultats changent : le champ (et le clavier) restent tels quels
   if (e.target.id === "vt-msg") { TR.msg = e.target.value.slice(0, 120); const n = $("#vt-msg-n"); if (n) n.textContent = `${TR.msg.length} / 120`; }
 });
 let sx = null, swiped = false;
