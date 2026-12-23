@@ -77,7 +77,7 @@
     { id: "dvd", g: "Attente", how: "Ne rien toucher pendant 40 secondes.", fx: "La dépanneuse rebondit sur les bords. Si elle touche un coin pile : confettis.", run: () => dvd() },
     { id: "gold", g: "Chance", how: "1 chance sur 500 à chaque paquet. Dans la démo : « Essayer » prépare le prochain paquet.", fx: "Le paquet devient doré et contient 2 Mythic et 3 Oldtimer.", run: () => goldNext() },
     { id: "owl", g: "Horaire", how: "Valider une rencontre entre 23 h et 1 h du matin.", fx: "Un hibou vient féliciter les deux collègues.", run: () => owl() },
-    { id: "dates", g: "Calendrier", how: "Tout seul selon la date : Noël (en ce moment !), 23 juin, 1er avril, vendredi 13.", fx: "L'écran de chargement et l'en-tête se déguisent.", run: () => datesPick() }
+    { id: "dates", g: "Calendrier", how: "Tout seul selon la date : 1er avril, vendredi 13. (Noël, Fête nationale, etc. : ce sont les thèmes des événements de l'appli.)", fx: "L'écran de chargement et l'en-tête se déguisent.", run: () => datesPick() }
   ];
   const N = EGGS.length;
   const title = id => T("e" + id);
@@ -542,13 +542,11 @@
 
   /* 15 ─ Jours spéciaux */
   const md = new Date(), today = `${String(md.getMonth() + 1).padStart(2, "0")}-${String(md.getDate()).padStart(2, "0")}`;
-  let DAY = (DEMO && store.get("egg_day", null)) || (today >= "12-15" && today <= "12-26" ? "noel" : today === "06-23" ? "fetenat" : today === "04-01" ? "avril" : md.getDay() === 5 && md.getDate() === 13 ? "v13" : null);
-  const DAYS = { noel: "Noël", fetenat: "Fête nationale (23 juin)", avril: "1er avril", v13: "Vendredi 13" };
+  let DAY = (DEMO && store.get("egg_day", null)) || (today === "04-01" ? "avril" : md.getDay() === 5 && md.getDate() === 13 ? "v13" : null);
+  const DAYS = { avril: "1er avril", v13: "Vendredi 13" }; // Noël, Fête nationale… : déjà gérés par les thèmes des événements
   function dateDecor(root) {
     if (!DAY) return;
     const stk = root.querySelector(".bt-stk");
-    if (DAY === "noel") { if (stk && !stk.querySelector(".egg-hat")) stk.insertAdjacentHTML("beforeend", `<span class="egg-hat">${SVG.hat}</span>`); snow(root); }
-    if (DAY === "fetenat") { root.classList.add("egg-lux"); fireworks(root); }
     if (DAY === "avril" && stk && !root.querySelector(".egg-fish")) stk.insertAdjacentHTML("afterend", `<span class="egg-fish">${SVG.fish}</span>`);
     if (DAY === "v13") root.classList.add("egg-v13");
   }
@@ -556,8 +554,7 @@
   function fireworks(root) { const s = mk("egg-fw"); [["20%", "28%", "#ef3340"], ["72%", "22%", "#fff"], ["50%", "14%", "#00a2e1"], ["30%", "70%", "#00a2e1"], ["78%", "74%", "#ef3340"]].forEach(([x, y, c], i) => { const b = mk("egg-fwb"); b.style.cssText = `left:${x};top:${y};--c:${c};--d:${i * .45}s`; for (let j = 0; j < 12; j++) b.appendChild(mk("", "", "i")).style.setProperty("--a", j * 30 + "deg"); s.appendChild(b); }); root.appendChild(s); }
   const headDecor = () => {
     html.classList.toggle("egg-day-avril", DAY === "avril"); html.classList.toggle("egg-day-v13", DAY === "v13");
-    const b = $(".brand"); if (b && DAY === "noel" && !b.querySelector(".egg-hat")) b.insertAdjacentHTML("beforeend", `<span class="egg-hat hd">${SVG.hat}</span>`);
-    if (b && DAY !== "noel") b.querySelectorAll(".egg-hat").forEach(x => x.remove());
+    document.querySelectorAll(".egg-hat").forEach(x => x.remove());
   };
   new MutationObserver(headDecor).observe(document.getElementById("app"), { childList: true, subtree: true });
   const boot0 = document.getElementById("boot"); if (boot0) dateDecor(boot0);
