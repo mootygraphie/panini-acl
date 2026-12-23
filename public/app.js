@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.65 · 23/12/2026";
+const VERSION = "V4.66 · 23/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -166,7 +166,7 @@ const skBurst = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c
 const skEgg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-14c7 0 11 10 11 17S6 12 0 12-11 10-11 3-7-14 0-14z" fill="${c}" stroke="#000" stroke-width="2"/><path d="M-10 0l5-4 5 4 5-4 5 4" fill="none" stroke="#000" stroke-width="2"/></g>`;
 /* pk : paquet (dégradé, décor, accessoire [nom, x, y, largeur, rotation], lettres blanches…) ; hd : accessoire de l'en-tête [nom, largeur, x, y, rotation] ; fx : effet de fond */
 const SKINS = {
-  noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 36, 39, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
+  noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 35, 42, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
   nyear: { get pk() { const y = skYear(); return { g: ["#FCD900", "#FFF3A6", "#FCD900"], deco: `<text x="100" y="292" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="96" fill="none" stroke="#000" stroke-width="2" opacity=".35">${y}</text>`, acc: ["glasses", 58, 84, 80, 0] }; }, hd: ["sparkler", 34, 26, -22, 8], fx: "fireworks", dark: true },
   paques: { pk: { g: ["#E4EBFE", "#fff", "#E4EBFE"], deco: [[30, 40], [170, 36], [24, 200], [176, 200], [60, 270], [140, 272]].map(([x, y], i) => skEgg(x, y, 1.1, ["#FCD900", "#fff"][i % 2])).join(""), acc: ["ears", 12, 8, 56, -8] }, hd: ["ears", 34, 0, -19, -8], fx: "eggs" },
   ete: { pk: { g: ["#FFB400", "#FCD900", "#FFE14D"], deco: `<g opacity=".35">${Array.from({ length: 18 }, (_, i) => `<path d="M100 150L${(100 + 400 * Math.cos(i * Math.PI / 9)).toFixed(0)} ${(150 + 400 * Math.sin(i * Math.PI / 9)).toFixed(0)}" stroke="#fff" stroke-width="12"/>`).join("")}</g>`, acc: ["sun", 136, 30, 58, 0] }, hd: ["sun", 34, 42, -16, 0], fx: "heat" },
