@@ -15,7 +15,11 @@
 
   /* ── Textes (FR / EN / DE) ── */
   const TX = {
-    fr: { g_saved: "Score enregistré ✓", g_unsaved: "Pas de connexion : ton score sera enregistré dès que possible.", g_best: "Meilleur score gardé", ranks: "Classements", radar_t: "Radar", road_t: "Course de la dépanneuse", c0_keep: "Ajouter à mes bonus", c0_txt2: "Elle rejoint tes cartes bonus, rubrique Secrets.", carnet: "Carnet de secrets", a_ok: d => `Trouvé le ${d}`, a_no: "Pas encore trouvé", play: "Jouer",
+    fr: { av_h1: "Oh non… x_x", av_p1: "Il semble qu'il y ait eu un problème serveur : toutes tes données ont été perdues. Cartes, paquets, hauts faits… tout est à zéro.", av_b1: "Clique ici pour les retrouver",
+      av_h2: "Bonne nouvelle !", av_p2: "Tes données sont tombées à l'eau… et 10 poissons les ont avalées. Retrouve les 10 🐟 cachés un peu partout dans l'appli pour tout récupérer.", av_b2: "C'est parti !", av_skip: "Rendre mes données tout de suite",
+      av_hint: "Les poissons se cachent sur ces pages :", av_h3: "Poisson d'avril ! 🐟", av_p3: n => n >= 10 ? "Bravo, tu as retrouvé les 10 poissons ! Rassure-toi : tes données n'ont jamais quitté le serveur." : "Rassure-toi : tes données n'ont jamais quitté le serveur. Tout est revenu.", av_b3: "Ouf !", av_got: (n, t) => `Poisson ${n}/${t} !`,
+      tabs: { home: "Accueil", album: "Album", packs: "Paquets", quiz: "Quiz", rank: "Podiums", ach: "Hauts faits", account: "Mon compte", help: "Aide" },
+      g_saved: "Score enregistré ✓", g_unsaved: "Pas de connexion : ton score sera enregistré dès que possible.", g_best: "Meilleur score gardé", ranks: "Classements", radar_t: "Radar", road_t: "Course de la dépanneuse", c0_keep: "Ajouter à mes bonus", c0_txt2: "Elle rejoint tes cartes bonus, rubrique Secrets.", carnet: "Carnet de secrets", a_ok: d => `Trouvé le ${d}`, a_no: "Pas encore trouvé", play: "Jouer",
       sc_me: (v, u) => `Ton record : ${v} ${u}`, sc_rank: (r, n) => `${r}${r === 1 ? "er" : "e"} sur ${n}`, sc_top: (v, u, p) => `1er : ${p} (${v} ${u})`, sc_none: "Pas encore de score", sc_you: "C'est toi !", u_kmh: "km/h", u_pts: "pts",
       g_title: "Course de la dépanneuse", g_how: "Change de voie à gauche ou à droite. Évite les voitures, attrape les logos ACL. Ça accélère !", g_keys: "Touche la gauche ou la droite de l'écran · flèches au clavier", g_go: "Partir !", g_over: "Accident !", g_new: "Nouveau record !", g_again: "Rejouer", g_quit: "Quitter", g_resume: "Reprendre", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Classement…",
       found: n => `Secret trouvé · ${n}`, again: "Secret déjà trouvé", e1932: "Mode 1932", eph: "Appel de phares", e26000: "Assistance 26 000", eklaxon: "Klaxon", esticker: "Sticker décollé", ekonami: "Code Konami", eholo: "Carte holographique", ecrown: "Couronne du podium", epage0: "Carte cachée", eradar: "Flashé !", ecredits: "Générique", edvd: "Économiseur d'écran", egold: "Paquet doré", eowl: "Oiseau de nuit", edates: "Jours spéciaux",
@@ -23,7 +27,11 @@
       tk_h: "Avis de contravention", tk_b: k => `Flashé à ${k} km/h`, tk_where: "Lieu : ton album · Limite : 50 km/h", tk_new: b => b ? `Nouveau record ! (ancien : ${b} km/h)` : "Premier record !", tk_best: b => `Record à battre : ${b} km/h`, tk_fine: "Amende : aucune. Mais ralentis, les cartes ont le tournis.",
       cr_close: "Touche pour fermer", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["Une production", "ACL Luxembourg"], ["Réalisation", "L'équipe Marcom"], ["Avec", `${n || "Tous les"} collègues en cartes`], ["Directeur de la photographie", "Ton smartphone"], ["Cascades", "La dépanneuse jaune"], ["Traductions", "Un robot très poli"], ["Coiffure et maquillage", "Personne. On assume."], ["Musique originale", "Un klaxon (essaie le logo…)"], ["Remerciements", "À tous ceux qui ont ouvert un paquet avant le café"], ["", "Aucun pneu n'a été maltraité pendant le tournage."], ["", "<span class='egg-cr-hint'>Et si on remontait le temps ?<br>Indice : l'année où tout a commencé.</span>"], ["", "<b>FIN</b>"]],
       dvd_c: n => `Coins : ${n}`, dvd_x: "Touche pour revenir", gold_tag: "Paquet doré", gold_toast: "Paquet doré ! 2 Mythic et 3 Oldtimer pour toi.", owl_at: t => `Rencontre validée à ${t}`, owl_h: "Oiseaux de nuit", owl_p: "Se croiser à une heure pareille… On ne pose pas de questions. Hou-hou !", owl_ok: "Bonne nuit", holo_hint: "Ouvre une carte pour voir l'effet." },
-    en: { g_saved: "Score saved ✓", g_unsaved: "No connection: your score will be saved as soon as possible.", g_best: "Best score kept", ranks: "Leaderboards", radar_t: "Speed trap", road_t: "Tow truck race", c0_keep: "Add to my bonus cards", c0_txt2: "It joins your bonus cards, under Secrets.", carnet: "Secret notebook", a_ok: d => `Found on ${d}`, a_no: "Not found yet", play: "Play",
+    en: { av_h1: "Oh no… x_x", av_p1: "Looks like there was a server problem: all your data has been lost. Cards, packs, achievements… everything is back to zero.", av_b1: "Click here to get it back",
+      av_h2: "Good news!", av_p2: "Your data fell into the water… and 10 fish swallowed it. Find the 10 🐟 hidden all over the app to get everything back.", av_b2: "Let's go!", av_skip: "Give me my data back now",
+      av_hint: "The fish are hiding on these pages:", av_h3: "April fool! 🐟", av_p3: n => n >= 10 ? "Well done, you found all 10 fish! Don't worry: your data never left the server." : "Don't worry: your data never left the server. Everything is back.", av_b3: "Phew!", av_got: (n, t) => `Fish ${n}/${t}!`,
+      tabs: { home: "Home", album: "Album", packs: "Packs", quiz: "Quiz", rank: "Podiums", ach: "Achievements", account: "My account", help: "Help" },
+      g_saved: "Score saved ✓", g_unsaved: "No connection: your score will be saved as soon as possible.", g_best: "Best score kept", ranks: "Leaderboards", radar_t: "Speed trap", road_t: "Tow truck race", c0_keep: "Add to my bonus cards", c0_txt2: "It joins your bonus cards, under Secrets.", carnet: "Secret notebook", a_ok: d => `Found on ${d}`, a_no: "Not found yet", play: "Play",
       sc_me: (v, u) => `Your best: ${v} ${u}`, sc_rank: (r, n) => `#${r} of ${n}`, sc_top: (v, u, p) => `1st: ${p} (${v} ${u})`, sc_none: "No score yet", sc_you: "That's you!", u_kmh: "km/h", u_pts: "pts",
       g_title: "Tow truck race", g_how: "Switch lanes left or right. Dodge the cars, grab the ACL logos. It speeds up!", g_keys: "Tap the left or right of the screen · arrow keys", g_go: "Go!", g_over: "Crash!", g_new: "New record!", g_again: "Play again", g_quit: "Quit", g_resume: "Resume", g_pause: "Pause", g_logos: n => `${n} logo${n > 1 ? "s" : ""}`, g_load: "Leaderboard…",
       found: n => `Secret found · ${n}`, again: "Secret already found", e1932: "1932 mode", eph: "Headlight flash", e26000: "Assistance 26 000", eklaxon: "Horn", esticker: "Peeled sticker", ekonami: "Konami code", eholo: "Holographic card", ecrown: "Podium crown", epage0: "Hidden card", eradar: "Speed trap!", ecredits: "End credits", edvd: "Screensaver", egold: "Golden pack", eowl: "Night owl", edates: "Special days",
@@ -31,7 +39,11 @@
       tk_h: "Speeding ticket", tk_b: k => `Caught at ${k} km/h`, tk_where: "Place: your album · Limit: 50 km/h", tk_new: b => b ? `New record! (was ${b} km/h)` : "First record!", tk_best: b => `Record to beat: ${b} km/h`, tk_fine: "Fine: none. But slow down, the cards are dizzy.",
       cr_close: "Tap to close", cr: n => [["", "<b class='egg-cr-big'>ACL d'Kollek'</b>"], ["A production by", "ACL Luxembourg"], ["Directed by", "The Marcom team"], ["Starring", `${n || "All the"} colleagues on cards`], ["Director of photography", "Your smartphone"], ["Stunts", "The yellow tow truck"], ["Translations", "A very polite robot"], ["Hair and make-up", "Nobody. We own it."], ["Original score", "A horn (try the logo…)"], ["Thanks", "To everyone who opened a pack before coffee"], ["", "No tyres were harmed during filming."], ["", "<span class='egg-cr-hint'>What if we went back in time?<br>Hint: the year it all began.</span>"], ["", "<b>THE END</b>"]],
       dvd_c: n => `Corners: ${n}`, dvd_x: "Tap to come back", gold_tag: "Golden pack", gold_toast: "Golden pack! 2 Mythic and 3 Oldtimer for you.", owl_at: t => `Meeting confirmed at ${t}`, owl_h: "Night owls", owl_p: "Meeting at this hour… We won't ask. Hoo-hoo!", owl_ok: "Good night", holo_hint: "Open a card to see the effect." },
-    de: { g_saved: "Ergebnis gespeichert ✓", g_unsaved: "Keine Verbindung: dein Ergebnis wird so bald wie möglich gespeichert.", g_best: "Bestes Ergebnis zählt", ranks: "Ranglisten", radar_t: "Blitzer", road_t: "Abschleppwagen-Rennen", c0_keep: "Zu meinen Bonuskarten", c0_txt2: "Sie kommt zu deinen Bonuskarten, Rubrik Geheimnisse.", carnet: "Geheimnis-Heft", a_ok: d => `Gefunden am ${d}`, a_no: "Noch nicht gefunden", play: "Spielen",
+    de: { av_h1: "Oh nein… x_x", av_p1: "Anscheinend gab es ein Serverproblem: Alle deine Daten sind verloren. Karten, Päckchen, Erfolge… alles steht auf null.", av_b1: "Hier klicken, um sie zurückzuholen",
+      av_h2: "Gute Nachricht!", av_p2: "Deine Daten sind ins Wasser gefallen… und 10 Fische haben sie verschluckt. Finde die 10 🐟, die überall in der App versteckt sind, um alles zurückzubekommen.", av_b2: "Los geht's!", av_skip: "Meine Daten sofort zurück",
+      av_hint: "Die Fische verstecken sich auf diesen Seiten:", av_h3: "April, April! 🐟", av_p3: n => n >= 10 ? "Bravo, du hast alle 10 Fische gefunden! Keine Sorge: Deine Daten haben den Server nie verlassen." : "Keine Sorge: Deine Daten haben den Server nie verlassen. Alles ist wieder da.", av_b3: "Puh!", av_got: (n, t) => `Fisch ${n}/${t}!`,
+      tabs: { home: "Start", album: "Album", packs: "Päckchen", quiz: "Quiz", rank: "Podien", ach: "Erfolge", account: "Mein Konto", help: "Hilfe" },
+      g_saved: "Ergebnis gespeichert ✓", g_unsaved: "Keine Verbindung: dein Ergebnis wird so bald wie möglich gespeichert.", g_best: "Bestes Ergebnis zählt", ranks: "Ranglisten", radar_t: "Blitzer", road_t: "Abschleppwagen-Rennen", c0_keep: "Zu meinen Bonuskarten", c0_txt2: "Sie kommt zu deinen Bonuskarten, Rubrik Geheimnisse.", carnet: "Geheimnis-Heft", a_ok: d => `Gefunden am ${d}`, a_no: "Noch nicht gefunden", play: "Spielen",
       sc_me: (v, u) => `Dein Rekord: ${v} ${u}`, sc_rank: (r, n) => `Platz ${r} von ${n}`, sc_top: (v, u, p) => `1.: ${p} (${v} ${u})`, sc_none: "Noch kein Ergebnis", sc_you: "Das bist du!", u_kmh: "km/h", u_pts: "Pkt.",
       g_title: "Abschleppwagen-Rennen", g_how: "Wechsle die Spur nach links oder rechts. Weiche den Autos aus, sammle ACL-Logos. Es wird schneller!", g_keys: "Tippe links oder rechts auf den Bildschirm · Pfeiltasten", g_go: "Los!", g_over: "Unfall!", g_new: "Neuer Rekord!", g_again: "Nochmal", g_quit: "Beenden", g_resume: "Weiter", g_pause: "Pause", g_logos: n => `${n} Logo${n > 1 ? "s" : ""}`, g_load: "Rangliste…",
       found: n => `Geheimnis entdeckt · ${n}`, again: "Schon entdeckt", e1932: "Modus 1932", eph: "Lichthupe", e26000: "Pannenhilfe 26 000", eklaxon: "Hupe", esticker: "Abgelöster Sticker", ekonami: "Konami-Code", eholo: "Holografische Karte", ecrown: "Podiumskrone", epage0: "Versteckte Karte", eradar: "Geblitzt!", ecredits: "Abspann", edvd: "Bildschirmschoner", egold: "Goldenes Päckchen", eowl: "Nachteule", edates: "Besondere Tage",
@@ -77,7 +89,7 @@
     { id: "dvd", g: "Attente", how: "Ne rien toucher pendant 40 secondes.", fx: "La dépanneuse rebondit sur les bords. Si elle touche un coin pile : confettis.", run: () => dvd() },
     { id: "gold", g: "Chance", how: "1 chance sur 500 à chaque paquet. Dans la démo : « Essayer » prépare le prochain paquet.", fx: "Le paquet devient doré et contient 2 Mythic et 3 Oldtimer.", run: () => goldNext() },
     { id: "owl", g: "Horaire", how: "Valider une rencontre entre 23 h et 1 h du matin.", fx: "Un hibou vient féliciter les deux collègues.", run: () => owl() },
-    { id: "dates", g: "Calendrier", how: "Tout seul selon la date : 1er avril, vendredi 13. (Noël, Fête nationale, etc. : ce sont les thèmes des événements de l'appli.)", fx: "L'écran de chargement et l'en-tête se déguisent.", run: () => datesPick() }
+    { id: "dates", g: "Calendrier", how: "Tout seul selon la date : le 1er avril (jeu des « données perdues » et des 10 poissons cachés), le vendredi 13. (Noël, Fête nationale, etc. : ce sont les thèmes des événements de l'appli.)", fx: "L'écran de chargement et l'en-tête se déguisent.", run: () => datesPick() }
   ];
   const N = EGGS.length;
   const title = id => T("e" + id);
@@ -553,7 +565,7 @@
   function snow(root) { const s = mk("egg-snow"); for (let i = 0; i < 40; i++) { const f = mk("egg-fl"); f.style.cssText = `--x:${Math.random() * 100}%;--d:${(Math.random() * 4).toFixed(2)}s;--t:${(4 + Math.random() * 4).toFixed(2)}s;--s:${(3 + Math.random() * 5) | 0}px`; s.appendChild(f); } root.appendChild(s); }
   function fireworks(root) { const s = mk("egg-fw"); [["20%", "28%", "#ef3340"], ["72%", "22%", "#fff"], ["50%", "14%", "#00a2e1"], ["30%", "70%", "#00a2e1"], ["78%", "74%", "#ef3340"]].forEach(([x, y, c], i) => { const b = mk("egg-fwb"); b.style.cssText = `left:${x};top:${y};--c:${c};--d:${i * .45}s`; for (let j = 0; j < 12; j++) b.appendChild(mk("", "", "i")).style.setProperty("--a", j * 30 + "deg"); s.appendChild(b); }); root.appendChild(s); }
   const headDecor = () => {
-    html.classList.toggle("egg-day-avril", DAY === "avril"); html.classList.toggle("egg-day-v13", DAY === "v13");
+    html.classList.toggle("egg-day-v13", DAY === "v13");
     document.querySelectorAll(".egg-hat").forEach(x => x.remove());
   };
   new MutationObserver(headDecor).observe(document.getElementById("app"), { childList: true, subtree: true });
@@ -561,8 +573,92 @@
   if (DAY) setTimeout(() => { if (UIOK()) found("dates"); }, 3600);
   function UIOK() { return !!$("#view"); }
   function datesPick() {
-    sheet(`<h2>Jours spéciaux</h2><p class="egg-muted">L'appli choisit toute seule selon la date du jour. Pour la démo, choisis un jour : l'écran de chargement se rejoue avec son déguisement.</p><div class="egg-days">${Object.entries(DAYS).map(([k, v]) => `<button type="button" data-day="${k}" class="${DAY === k ? "on" : ""}">${v}</button>`).join("")}<button type="button" data-day="">Aucun</button></div>`, s => s.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; DAY = b.dataset.day || null; store.set("egg_day", DAY || ""); s.close(); headDecor(); if (DAY) { bootAgain(); found("dates"); } }));
+    sheet(`<h2>Jours spéciaux</h2><p class="egg-muted">L'appli choisit toute seule selon la date du jour. Pour la démo, choisis un jour : l'écran de chargement se rejoue avec son déguisement.</p><div class="egg-days">${Object.entries(DAYS).map(([k, v]) => `<button type="button" data-day="${k}" class="${DAY === k ? "on" : ""}">${v}</button>`).join("")}<button type="button" data-day="">Aucun</button></div>`, s => s.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; DAY = b.dataset.day || null; store.set("egg_day", DAY || ""); s.close(); headDecor(); if (DAY === "avril") { store.set(avKey(), null); $$(".egg-fh").forEach(x => x.remove()); avGo(); } else if (DAY) { bootAgain(); found("dates"); } }));
   }
+
+  /* 15b ─ Poisson d'avril : « données perdues » (masquées à l'affichage seulement), 10 poissons cachés, placés différemment pour chacun */
+  const AV_N = 10, AV_TABS = ["home", "album", "packs", "quiz", "rank", "ach", "account", "help"];
+  const avKey = () => "acl_april_" + md.getFullYear();
+  const hsh = str => { let h = 2166136261; for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let AV = null, AVPLAN = [], AVC = null;
+  const avSave = () => store.set(avKey(), AV);
+  function avPlan(u) { // même joueur = mêmes cachettes (sur tous ses appareils), joueur différent = cachettes différentes
+    const r = rng(hsh(u + ":" + md.getFullYear())), tabs = AV_TABS.slice();
+    for (let i = tabs.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [tabs[i], tabs[j]] = [tabs[j], tabs[i]]; }
+    return Array.from({ length: AV_N }, (_, i) => ({ id: i, tab: tabs[i % tabs.length], pick: r(), x: 6 + r() * 82, y: 8 + r() * 78, rot: (r() * 70 - 35) | 0, s: .85 + r() * .4 }));
+  }
+  function avModal(h, p, btn, skip, cb) {
+    $$(".egg-av").forEach(x => x.remove());
+    const m = mk("egg-av", `<div class="egg-av-in"><h2></h2><p></p><button type="button" class="egg-av-b"></button>${skip ? `<button type="button" class="egg-av-skip"></button>` : ""}</div>`);
+    m.querySelector("h2").textContent = h; m.querySelector("p").textContent = p; m.querySelector(".egg-av-b").textContent = btn;
+    if (skip) { m.querySelector(".egg-av-skip").textContent = T("av_skip"); m.querySelector(".egg-av-skip").onclick = () => { m.remove(); avEnd(); }; }
+    m.querySelector(".egg-av-b").onclick = () => { m.classList.add("out"); setTimeout(() => m.remove(), 250); cb && cb(); };
+    document.body.appendChild(m); return m;
+  }
+  function avCounter() {
+    if (!AVC) { AVC = mk("egg-av-c", "", "button"); AVC.type = "button"; AVC.onclick = avHint; document.body.appendChild(AVC); }
+    AVC.textContent = `🐟 ${AV.f.length}/${AV_N}`;
+  }
+  function avHint() {
+    const left = {}; AVPLAN.filter(f => !AV.f.includes(f.id)).forEach(f => { left[f.tab] = (left[f.tab] || 0) + 1; });
+    const L = TX[LANG()] || TX.fr;
+    sheet(`<h2>🐟 ${AV.f.length}/${AV_N}</h2><p class="egg-muted">${esc(T("av_hint"))}</p><div class="egg-days">${Object.entries(left).map(([k, n]) => `<button type="button" data-tab="${k}">${esc((L.tabs || TX.fr.tabs)[k])}${n > 1 ? ` ×${n}` : ""}</button>`).join("")}</div><button type="button" class="egg-reset egg-av-skip2">${esc(T("av_skip"))}</button>`,
+      sh => sh.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { sh.close(); go(b.dataset.tab); } if (e.target.closest(".egg-av-skip2")) { sh.close(); avEnd(); } }));
+  }
+  function avPlace() {
+    if (!AV || AV.phase !== "hunt") return;
+    const cur = tab();
+    AVPLAN.forEach(f => {
+      if (AV.f.includes(f.id) || f.tab !== cur || document.querySelector(`.egg-fh[data-f="${f.id}"]`)) return;
+      const okH = x => x.offsetWidth > 50 && x.offsetHeight > 30 && x.getClientRects().length && !x.closest(".card, .stk, .egg-fh, button, a, details:not([open]), summary, form, label") && x.tagName !== "DETAILS";
+      let C = [...document.querySelectorAll("#view .v3-box, #view .hcard, #view .panel, #view .achs, #view .rk-list, #view .q-item, #view .gsec, #view .ach, #view .q-score > div, #view .vg-prog, #view .bonus-sh, #view .seg")].filter(okH);
+      if (!C.length) C = [...document.querySelectorAll("#view div, #view section")].filter(x => okH(x) && x.offsetWidth > 140 && x.offsetHeight > 60 && getComputedStyle(x).display !== "inline"); // page sans bloc habituel : n'importe quel grand bloc
+      if (!C.length) return;
+      const host = C[(Math.floor(f.pick * C.length) + (f.bump || 0)) % C.length];
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      const b = mk("egg-fh", "🐟", "button"); b.type = "button"; b.dataset.f = f.id; b.setAttribute("aria-label", "🐟");
+      b.style.cssText = `left:${f.x}%;top:${f.y}%;--r:${f.rot}deg;--s:${f.s}`;
+      host.appendChild(b); AVIO.observe(b);
+    });
+  }
+  // un poisson recouvert par un autre élément ne pourrait pas être attrapé : quand il apparaît à l'écran, on vérifie et on le déplace
+  const AVIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.intersectionRatio < .9) return;
+    const b = e.target, r = b.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!top || top === b || !b.isConnected) return;
+    for (let x = top; x && x !== document.body; x = x.parentElement) { const ps = getComputedStyle(x).position; if (ps === "fixed" || ps === "sticky") return; } // barre du haut ou du bas : le poisson réapparaîtra en défilant
+    const f = AVPLAN.find(x => x.id === +b.dataset.f); if (!f || (f.bump || 0) >= 6) return; // au pire on le laisse où il est
+    AVIO.unobserve(b); b.remove(); f.bump = (f.bump || 0) + 1; avPlace();
+  }), { threshold: [.9] });
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".egg-fh"); if (!b || !AV) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = +b.dataset.f; if (AV.f.includes(id)) return;
+    AV.f.push(id); avSave(); b.classList.add("got"); setTimeout(() => b.remove(), 500);
+    tone(880 + AV.f.length * 60, .12, "triangle", 0, .08); tone(1320 + AV.f.length * 60, .14, "triangle", .08, .06);
+    const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+    avCounter(); note(T("av_got")(AV.f.length, AV_N));
+    if (AV.f.length >= AV_N) setTimeout(avEnd, 700);
+  }, true);
+  function avEnd() {
+    if (!AV) return;
+    AV.phase = "done"; avSave(); APP().lost(false);
+    $$(".egg-fh").forEach(x => x.remove()); if (AVC) { AVC.remove(); AVC = null; }
+    chime(); avModal(T("av_h3"), T("av_p3")(AV.f.length), T("av_b3"));
+    found("dates");
+  }
+  function avGo() { // appelé quand l'appli est prête
+    const u = uid(); if (!u || !$("#view") || $("#boot, .boot, .ob")) return setTimeout(avGo, 700);
+    AV = store.get(avKey(), null) || { phase: "new", f: [] };
+    if (AV.phase === "done") return;
+    AVPLAN = avPlan(u); APP().lost(true);
+    new MutationObserver(() => { clearTimeout(avPlace._t); avPlace._t = setTimeout(avPlace, 250); }).observe(document.getElementById("app"), { childList: true, subtree: true });
+    const hunt = () => { AV.phase = "hunt"; avSave(); avCounter(); avPlace(); };
+    if (AV.phase === "hunt") return hunt();
+    setTimeout(() => avModal(T("av_h1"), T("av_p1"), T("av_b1"), false, () => avModal(T("av_h2"), T("av_p2"), T("av_b2"), true, hunt)), 900);
+  }
+  if (DAY === "avril") setTimeout(avGo, 1500);
 
   /* ── Petite note ── */
   function note(t) { try { APP().toast(t); } catch (e) { typeNote(t); } }

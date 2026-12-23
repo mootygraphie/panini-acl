@@ -333,3 +333,17 @@ html.egg-noscroll, html.egg-noscroll body { overflow: hidden !important; overscr
 .egg-chip:not(.ok) b { color: rgba(255,255,255,.6); }
 .egg-chip small { font-size: 11px; color: rgba(255,255,255,.5); }
 .egg-rd-bd.ok { background: #e9f8ee; }
+
+/* ═══ Poisson d'avril ═══ */
+.egg-av { position: fixed; inset: 0; z-index: 10080; display: grid; place-items: center; padding: 22px; background: rgba(0,0,0,.55); animation: eggFade .25s ease; }
+.egg-av.out { opacity: 0; transition: opacity .25s; }
+.egg-av-in { width: min(100%, 360px); background: #fff; color: #111; border: 3px solid #111; border-radius: 22px; box-shadow: 5px 6px 0 #111; padding: 24px 20px 18px; text-align: center; display: flex; flex-direction: column; gap: 12px; animation: eggRdPop .35s cubic-bezier(.2,1.5,.4,1); }
+.egg-av-in h2 { margin: 0; font-size: 26px; font-weight: 900; font-style: italic; text-transform: uppercase; }
+.egg-av-in p { margin: 0; font-size: 15px; line-height: 1.45; }
+.egg-av-b { padding: 13px 18px; border: 3px solid #111; border-radius: 999px; background: #FCD900; box-shadow: 3px 3px 0 #111; font: inherit; font-weight: 900; font-size: 16px; cursor: pointer; }
+.egg-av-skip { background: none; border: 0; font: inherit; font-size: 12px; text-decoration: underline; opacity: .6; cursor: pointer; }
+.egg-av-c { position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 10060; padding: 6px 14px; border: 2.5px solid #111; border-radius: 999px; background: #5cc8ff; color: #111; box-shadow: 0 3px 0 #111; font: inherit; font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; animation: eggFade .3s; }
+.egg-fh { position: absolute; z-index: 30; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; background: none; font-size: calc(19px * var(--s, 1)); line-height: 30px; text-align: center; cursor: pointer; transform: rotate(var(--r, 0deg)); opacity: .92; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); animation: eggFishSwim 2.8s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.egg-fh.got { animation: eggFishGot .5s ease forwards; pointer-events: none; }
+@keyframes eggFishSwim { 0%, 100% { transform: rotate(var(--r, 0deg)) translateX(0); } 50% { transform: rotate(var(--r, 0deg)) translateX(3px); } }
+@keyframes eggFishGot { to { transform: scale(2.4) rotate(20deg); opacity: 0; } }

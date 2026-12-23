@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.59 · 23/12/2026";
+const VERSION = "V4.60 · 23/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -119,6 +119,13 @@ const REFS = [];
 const isAdmin = () => ACC && (ACC.role === "admin" || ACC.role === "super");
 const isSuper = () => ACC && ACC.role === "super";
 const COL = () => (ALLCOL[UID] || {});
+/* poisson d'avril (eggs.js) : mes données sont masquées À L'AFFICHAGE seulement (rien n'est écrit ni effacé sur le serveur) */
+let LOST = false; const RAWD = {};
+function applyLost() {
+  if (RAWD.col) { ALLCOL = RAWD.col; const m = ALLCOL[UID]; if (LOST && m) ALLCOL = { ...ALLCOL, [UID]: { ...m, c: {}, pasted: {}, pk: { ...(m.pk || {}), opened: 0, sn: 0 } } }; }
+  if (RAWD.pl) { PLAYERS = RAWD.pl; const m = PLAYERS[UID]; if (LOST && m) PLAYERS = { ...PLAYERS, [UID]: { p: m.p, sec: m.sec } }; }
+  if (RAWD.ach) { ALLACH = LOST ? { ...RAWD.ach, [UID]: {} } : RAWD.ach; ACHS = ALLACH[UID] || {}; }
+}
 const myC = () => COL().c || {};
 /* V3.31 : brillantes, liste de recherche, événements, heure dorée, question du jour, coupe des services */
 let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
@@ -873,7 +880,7 @@ function cupMine() { const P = PLAYERS[UID] || {}, B = cupBoard(), i = B.findInd
 /* section complétée : petite fête la première fois */
 let SECQ = [];
 function checkSecDone() {
-  if (!UID || !ALL.length || !LOADED.has("col") || !LOADED.has("cards")) return;
+  if (LOST || !UID || !ALL.length || !LOADED.has("col") || !LOADED.has("cards")) return; // poisson d'avril : pas de fausses alertes
   const key = "acl_secdone_" + UID, done = visSecs().filter(s => s.items.every(c => myC()[c.k])).map(s => s.id);
   let seen = null; try { seen = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
   try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
@@ -3340,8 +3347,8 @@ auth.onAuthStateChanged(async u => {
   watch("cards", "cards", v => { CARDS = v || {}; COVER = null; });
   watch("quiz", "quiz", v => { QUIZ = v || {}; });
   watch("trok", "config/trok", v => { TROK = v || {}; });
-  watch("col", "col", v => { ALLCOL = v || {}; });
-  watch("players", "players", v => { PLAYERS = v || {}; });
+  watch("col", "col", v => { RAWD.col = v || {}; applyLost(); });
+  watch("players", "players", v => { RAWD.pl = v || {}; applyLost(); });
   watch("trades", "trades", v => { TRADES = v || {}; watchTradeNews(); });
   watch("msgs", `tradeMsg/${UID}`, v => { MSGS = v || {}; });
   watch("qs", `qs/${UID}`, v => { QS = v || {}; });
@@ -3349,7 +3356,7 @@ auth.onAuthStateChanged(async u => {
   watch("week", `week/${wkNow()}/${UID}`, v => { WEEK = v && v.u ? v : null; });
   watch("mevt", `meetEvt/${UID}`, v => setTimeout(() => onMeetEvt(v), 0));
   watch("mday", `meetDay/${UID}`, v => { MDAY = v || null; if (!MEET || !(MEET.tab === "qr" || MEET.tab === "scan") || MEET.busy) return; if (meetLeft() === 0) return meetTab(MEET.tab); MEET.el.querySelectorAll(".mg").forEach(x => { x.outerHTML = meetGauge(x.classList.contains("in-sh") ? "in-sh" : ""); }); });
-  watch("ach", "ach", v => { ALLACH = v || {}; ACHS = ALLACH[UID] || {}; });
+  watch("ach", "ach", v => { RAWD.ach = v || {}; applyLost(); });
   watch("eggs", `eggs/${UID}`, v => { if (window.EGG && window.EGG.sync) window.EGG.sync(v || {}); });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
@@ -3363,7 +3370,7 @@ auth.onAuthStateChanged(async u => {
   try { if (!localStorage.getItem("acl_welcome")) { localStorage.setItem("acl_welcome", "1"); WELCOME = () => !OB && !needOb() && openSheet(`<div class="welcome">${mascot("wave", "m-welcome")}${t("welcome_html")}<div class="reveal-actions"><button class="cta" data-sheet-close>${t("lets_go")}</button><button class="cta ghost" data-go="help">${t("tab_help")}</button></div></div>`); setTimeout(() => { if (OB || needOb()) return; pushAsk(true).then(() => { if (!$("#pask") && WELCOME) { const w = WELCOME; WELCOME = null; w(); } }); }, 600); } } catch (e) {}
 });
 /* secrets (eggs.js) : passerelle vers quelques fonctions de l'appli */
-window.EGG_APP = { go: t => go(t), tab: () => TAB, toast: m => toast(m), cards: () => CARDS, uid: () => UID, call: (n, d) => fns.httpsCallable(n)(d || {}).then(r => r.data), db: () => db, pseudo: u => pseudo(u),
+window.EGG_APP = { lost: on => { LOST = !!on; applyLost(); refresh(); }, go: t => go(t), tab: () => TAB, toast: m => toast(m), cards: () => CARDS, uid: () => UID, call: (n, d) => fns.httpsCallable(n)(d || {}).then(r => r.data), db: () => db, pseudo: u => pseudo(u),
   reveal: async k => { for (let i = 0; i < 20 && !BYK[k]; i++) await new Promise(r => setTimeout(r, 250)); if (BYK[k]) await legendary(BYK[k], t("bg_kick"), t("bg_title")); },
   ach: a => { if (a && a.length) { ACHQ = ACHQ.concat(a); achFlush(400); } } };
 })();
