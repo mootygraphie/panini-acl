@@ -2244,19 +2244,41 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 :root[data-theme="dark"] #app .qq-go.all { background: #2a2a2a; color: #888; border-color: #444; }
 :root[data-theme="dark"] #app .qq-go.all .qq-ring b { background: #2a2a2a; }
 
-/* Admin › Fêtes de chaque année */
-#app .fete-row .fete-hd { align-items: center; justify-content: space-between; }
-
-/* Admin : fêtes et événements repliés, on clique pour voir les réglages */
-#app details.ev-row { padding: 0; }
-#app .ev-sum { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
-#app .ev-sum::-webkit-details-marker { display: none; }
-#app .ev-sum > svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
-#app details[open] > .ev-sum > svg { transform: rotate(90deg); }
-#app .ev-sn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-#app .ev-sn small { opacity: .65; font-size: 12.5px; }
-#app .ev-st { width: 10px; height: 10px; border-radius: 50%; background: #1DB954; flex: none; box-shadow: 0 0 0 2px #000; }
-#app .ev-st.off { background: #bbb; }
-#app .ev-body { padding: 0 14px 12px; }
-#app .fete-row.off > .ev-sum { opacity: .6; }
-#app .fete-row.off > .ev-body > :not(.fete-hd) { opacity: .4; }
+/* Admin › fêtes et événements : cartes repliées */
+#app #fete-rows, #app #ev-rows { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+#app .evc { padding: 0; margin: 0; background: #fff; border: 2px solid #000; border-radius: 16px; box-shadow: 0 3px 0 #000; overflow: hidden; transition: opacity .2s; }
+#app .evc-h { display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; list-style: none; user-select: none; }
+#app .evc-h::-webkit-details-marker { display: none; }
+#app .evc-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: none; border: 2px solid #000; }
+#app .evc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#app .evc-t b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .evc-t small { font-size: 12.5px; color: #6B7079; line-height: 1.35; }
+#app .evc-chev { display: grid; place-items: center; flex: none; }
+#app .evc-chev svg { width: 18px; height: 18px; transition: transform .2s; }
+#app .evc[open] .evc-chev svg { transform: rotate(90deg); }
+#app .evc-sw { position: relative; flex: none; width: 42px; height: 24px; }
+#app .evc-sw input { position: absolute; opacity: 0; pointer-events: none; }
+#app .evc-sw i { position: absolute; inset: 0; border-radius: 999px; background: #D5D7DC; border: 2px solid #000; transition: background .2s; }
+#app .evc-sw i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1.5px solid #000; box-sizing: border-box; transition: transform .2s; }
+#app .evc-sw input:checked + i { background: #000; }
+#app .evc-sw input:checked + i::after { transform: translateX(18px); background: #FCD900; }
+#app .evc.off .evc-ic { filter: grayscale(1); opacity: .5; }
+#app .evc.off .evc-t b { color: #9A9EA6; }
+#app .evc.past { opacity: .6; }
+#app .evc-b { border-top: 2px dashed #E3E5E9; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #FAFAFB; }
+#app .evc-b label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #6B7079; margin: 0; min-width: 0; }
+#app .evc-b input, #app .evc-b select { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 15px; border-radius: 10px; margin: 0; }
+#app .evc-g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+#app .evc-g.two { grid-template-columns: 1fr 1fr; }
+#app .evc.off .evc-g { opacity: .45; }
+#app .evc-note { margin: 0; font-size: 12.5px; color: #6B7079; }
+#app .evc-del { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 0; color: #D32F2F; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+#app .evc-del svg { width: 16px; height: 16px; }
+#app .evc-add { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; margin-bottom: 12px; background: none; border: 2px dashed #B9BDC5; border-radius: 16px; font: inherit; font-weight: 800; color: #000; cursor: pointer; }
+#app .evc-add svg { width: 18px; height: 18px; }
+#app .evc-add:hover { border-color: #000; background: #FFFBE0; }
+#app .evc-empty { text-align: center; color: #6B7079; font-size: 13.5px; margin: 10px 0; }
+#app .evc-save { width: 100%; }
+:root[data-theme="dark"] #app .evc { background: #1E1F22; border-color: #000; }
+:root[data-theme="dark"] #app .evc-b { background: #17181A; border-top-color: #2C2E33; }
+:root[data-theme="dark"] #app .evc-add { color: #fff; border-color: #444; }
