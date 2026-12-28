@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.70 · 28/12/2026";
+const VERSION = "V4.71 · 28/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -158,7 +158,7 @@ function feteEvents(today, F) {
 const evAll = () => Object.entries(Object.assign(feteEvents(dayNum(), FETES), EVENTS || {})).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e })); // fêtes automatiques + événements de l'admin
 const evActive = () => evAll().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
 const evPendingN = col => evAll().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
-const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
+const evTheme = () => { const e = evActive().find(x => x.theme && x.auto); return e ? e.theme : ""; }; // habillage de l'appli : seulement pendant les fêtes de chaque année
 /* habillages saisonniers : activés tout seuls selon la date (J-2 → J+2), ou par un événement admin ; ?skin=xxx pour prévisualiser */
 const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
 const skYear = () => { const d = new Date(); return d.getFullYear() + (d.getMonth() === 11 ? 1 : 0); }; // l'année qui commence
@@ -176,7 +176,7 @@ const skEgg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><
 /* pk : paquet (dégradé, décor, accessoire [nom, x, y, largeur, rotation], lettres blanches…) ; hd : accessoire de l'en-tête [nom, largeur, x, y, rotation] ; fx : effet de fond */
 /* NOUVEAU THÈME : ajoute une entrée ici, par ex.
      halloween: { label: { fr: "Halloween", en: "Halloween", de: "Halloween" }, pk: { g: ["#FF7A00", "#FFB347", "#FF7A00"], deco: "", txt: "#fff", acc: ["hat", 35, 42, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
-   il apparaît tout seul dans le menu « Habillage » des Paquets événement (Admin › Réglages).
+   puis ajoute la fête dans FETE_DEF (plus haut, avec ses dates) et son icône dans FETE_IC : elle apparaît dans Admin › Réglages › Fêtes.
    pk.g = dégradé du paquet, pk.deco = SVG en plus (viewBox 200×300), pk.acc / hd = accessoire de SK_ACC (ou nouveau dessin dans SK_ACC, viewBox 64×52), fx = effet de fond ("snow", "bunting"… ou rien) */
 const SKINS = {
   noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 35, 42, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
@@ -3146,12 +3146,12 @@ const feteRow = ([k, f0, t0, p0]) => { const o = FETES[k] || {}, pq = k === "paq
       <label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(pk)}"></label></div>
       ${nx ? `<p class="evc-note">${t("ad_fete_next", evSpan(nx.from, nx.to, true))}</p>` : ""}` }); };
 const evRow = (e, open) => { const nm = (e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "", pk = e.packs == null ? 1 : e.packs, past = e.to && dateDay(e.to) < dayNum();
-  return evCard({ cls: "ev-row" + (past ? " past" : ""), data: `data-id="${esc(e.id)}"`, open, icon: e.theme && FETE_IC[e.theme] ? FETE_IC[e.theme][0] : "📅", bg: e.theme && FETE_IC[e.theme] ? FETE_IC[e.theme][1] : "#F1F2F4", name: loc(e.name) || t("ad_ev_new"),
+  return evCard({ cls: "ev-row" + (past ? " past" : ""), data: `data-id="${esc(e.id)}"`, open, icon: "📅", bg: "#F1F2F4", name: loc(e.name) || t("ad_ev_new"),
     sub: `${e.from ? evSpan(e.from, e.to, true) : t("ad_ev_nodate")} · ${t("ad_ev_np", pk)}${past ? " · " + t("ad_ev_past") : ""}`,
     body: `<label class="evc-w">${t("ad_ev_name")}<input name="name" maxlength="40" value="${esc(nm)}" placeholder="Halloween, Townhall…"></label>
       <div class="evc-g two"><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}" placeholder="${t("ad_tr_ph", "EN")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}" placeholder="${t("ad_tr_ph", "DE")}"></label></div>
       <div class="evc-g two"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label></div>
-      <div class="evc-g two"><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(pk)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${thShort(x)}</option>`).join("")}</select></label></div>
+      <div class="evc-g two"><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(pk)}"></label></div>
       <button type="button" class="evc-del" data-evdel>${ic("trash")}${t("ad_ev_del")}</button>` }); };
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) }, G = { ...DEF.garage, ...(c.garage || {}) };
@@ -3197,7 +3197,7 @@ function adCfg() {
   $("#f-ev").addEventListener("submit", async e => {
     e.preventDefault(); const v = {};
     document.querySelectorAll("#ev-rows .ev-row").forEach(r => { const q = n => r.querySelector(`[name="${n}"]`).value.trim(); if (!q("name") || !q("from")) return;
-      v[r.dataset.id] = { name: { fr: q("name"), en: q("name_en") || q("name"), de: q("name_de") || q("name") }, from: q("from"), to: q("to") || q("from"), packs: Math.max(0, Math.min(10, +q("packs") || 0)), theme: q("theme") || null }; });
+      v[r.dataset.id] = { name: { fr: q("name"), en: q("name_en") || q("name"), de: q("name_de") || q("name") }, from: q("from"), to: q("to") || q("from"), packs: Math.max(0, Math.min(10, +q("packs") || 0)) }; }); // plus d'habillage pour les événements : seules les fêtes de chaque année ont leur look
     try { await db.ref("config/events").set(Object.keys(v).length ? v : null); toast(t("saved")); } catch (er) { toast(t("err_generic")); }
   });
   meetCfgUI(); cfgUI($("#f-cfg"));
