@@ -86,21 +86,31 @@ function credit(pk, cfg, today, ms) {
   return p;
 }
 
-/* fêtes automatiques : habillage + paquets offerts, du J-2 au J+2 (une fois par fête et par an) */
+/* fêtes de chaque année : habillage + paquets offerts. Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
 function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
-function feteEvents(today) {
-  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), D = (y, m, d) => Date.UTC(y, m - 1, d);
+const FETE_DEF = [
+  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" })],
+  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` })],
+  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" })],
+  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" })],
+  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" })]
+];
+const okMD = s => typeof s === "string" && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
+function feteEvents(today, F) {
+  F = F || {};
+  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), MD = (y, s) => Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3));
   for (const y of [y0 - 1, y0, y0 + 1]) {
-    const e = easterUTC(y);
-    [["noel", D(y, 12, 23), D(y, 12, 27), 3, { fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }],
-     ["nyear", D(y - 1, 12, 30), D(y, 1, 3), 3, { fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }],
-     ["paques", e - 2 * 864e5, e + 2 * 864e5, 2, { fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }],
-     ["ete", D(y, 6, 19), D(y, 6, 22), 3, { fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }],
-     ["fetenat", D(y, 6, 23), D(y, 6, 23), 3, { fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }]
-    ].forEach(([k, f, t, p, n]) => { out[`fete-${k}-${y}`] = { name: n, from: iso(f), to: iso(t), packs: p, theme: k, auto: true }; });
+    FETE_DEF.forEach(([k, f0, t0, p0, nm]) => {
+      const o = F[k] || {}; if (o.off) return;
+      let f, t;
+      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; }
+      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); }
+      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true };
+    });
   }
   return out;
 }
+const allEvents = async today => { const [F, E] = await Promise.all(["config/fetes", "config/events"].map(r => db.ref(r).once("value").then(x => x.val() || {}))); return Object.assign(feteEvents(today, F), E); }; // fêtes de l'année + événements de l'admin
 /* Paquets événement : config/events/{id} = { name, from, to, packs } ; chacun reçoit les paquets offerts une seule fois pendant l'événement */
 const evOn = (e, today) => !!e && (!e.from || today >= dateDay(e.from)) && (!e.to || today <= dateDay(e.to));
 const evPending = (col, events, today) => Object.entries(events || {}).filter(([id, e]) => evOn(e, today) && (e.packs | 0) > 0 && !((col && col.ev) || {})[id]);
@@ -146,7 +156,7 @@ async function checkAch(uid, ctx) {
 exports.openPack = onCall(async req => {
   const uid = need(req);
   if (req.data && req.data.warm) return { warm: true };
-  const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(dayNum()), s.val() || {}))]);
+  const [cfg, allB, mine, events] = await Promise.all([getCfg(), getCardsAll(), db.ref(`accounts/${uid}/card`).once("value").then(s => s.val()), allEvents(dayNum())]);
   const all = allB.filter(c => !isBonus(c) && !c.nc), today0 = dayNum(), pool = allB.filter(c => !isBonus(c)); // jubilés, lieux et cartes événement : jamais dans les paquets (ils se débloquent chacun à leur façon) // lieux GPS et cartes « sur place » : seulement sur place ; jubilés : jamais // cartes « édition limitée » : seulement pendant leur événement
   if (!pool.length) throw new HttpsError("failed-precondition", "no-cards");
   // première connexion : le quiz « 2 vérités, 1 mensonge » est obligatoire pour jouer ;
@@ -594,7 +604,7 @@ exports.claimPlace = onCall(async req => {
   if (!m || mac(await meetKey(), "place." + m[1]) !== m[2]) throw new HttpsError("invalid-argument", "bad-qr");
   const k = m[1], c = (await db.ref(`cards/${k}`).once("value")).val();
   if (!c || !(c.fam === "l" || (c.ev && c.evq)) || c.active === false || !c.r) throw new HttpsError("failed-precondition", "place-off");
-  if (c.ev) { const ev = Object.assign(feteEvents(dayNum()), (await db.ref("config/events").once("value")).val() || {})[c.ev]; if (!evOn(ev, dayNum())) throw new HttpsError("failed-precondition", "place-evoff"); }
+  if (c.ev) { const ev = (await allEvents(dayNum()))[c.ev]; if (!evOn(ev, dayNum())) throw new HttpsError("failed-precondition", "place-evoff"); }
   else if (!geoOk(c.geo)) throw new HttpsError("failed-precondition", "place-nogeo");
   if (((await db.ref(`placeOk/${uid}/${k}`).once("value")).val())) throw new HttpsError("already-exists", "place-got", { k });
   let dist = 0;
@@ -617,7 +627,7 @@ exports.claimPlace = onCall(async req => {
 /* cartes événement sans QR : offertes à chaque joueur qui ouvre l'appli pendant l'événement */
 exports.claimEvent = onCall(async req => {
   const uid = need(req), today = dayNum();
-  const [allB, events] = await Promise.all([getCardsAll(), db.ref("config/events").once("value").then(s => Object.assign(feteEvents(today), s.val() || {}))]);
+  const [allB, events] = await Promise.all([getCardsAll(), allEvents(today)]);
   const E = allB.filter(c => c.ev && !c.evq && c.active !== false && c.r && evOn(events[c.ev], today));
   if (!E.length) return { got: [] };
   let got = [];

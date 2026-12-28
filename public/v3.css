@@ -2243,3 +2243,7 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 #app .qq-go.all .qq-ring b { background: #e6e6e6; color: #777; }
 :root[data-theme="dark"] #app .qq-go.all { background: #2a2a2a; color: #888; border-color: #444; }
 :root[data-theme="dark"] #app .qq-go.all .qq-ring b { background: #2a2a2a; }
+
+/* Admin › Fêtes de chaque année */
+#app .fete-row .fete-hd { align-items: center; justify-content: space-between; }
+#app .fete-row.off > :not(.fete-hd) { opacity: .4; }

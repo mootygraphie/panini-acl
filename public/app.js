@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.67 · 28/12/2026";
+const VERSION = "V4.68 · 28/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -128,25 +128,34 @@ function applyLost() {
 }
 const myC = () => COL().c || {};
 /* V3.31 : brillantes, liste de recherche, événements, heure dorée, question du jour, coupe des services */
-let GOLD = null, CUP = {}, EVENTS = {}, DQ = null, DQ_BUSY = 0;
+let GOLD = null, CUP = {}, EVENTS = {}, FETES = {}, DQ = null, DQ_BUSY = 0;
 const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
 const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
-/* fêtes automatiques : habillage + paquets offerts, du J-2 au J+2 (une fois par fête et par an) */
+/* fêtes de chaque année : habillage + paquets offerts. Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
 function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
-function feteEvents(today) {
-  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), D = (y, m, d) => Date.UTC(y, m - 1, d);
+const FETE_DEF = [
+  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" })],
+  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` })],
+  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" })],
+  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" })],
+  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" })]
+];
+const okMD = s => typeof s === "string" && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
+function feteEvents(today, F) {
+  F = F || {};
+  const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), MD = (y, s) => Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3));
   for (const y of [y0 - 1, y0, y0 + 1]) {
-    const e = easterUTC(y);
-    [["noel", D(y, 12, 23), D(y, 12, 27), 3, { fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }],
-     ["nyear", D(y - 1, 12, 30), D(y, 1, 3), 3, { fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }],
-     ["paques", e - 2 * 864e5, e + 2 * 864e5, 2, { fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }],
-     ["ete", D(y, 6, 19), D(y, 6, 22), 3, { fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }],
-     ["fetenat", D(y, 6, 23), D(y, 6, 23), 3, { fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }]
-    ].forEach(([k, f, t, p, n]) => { out[`fete-${k}-${y}`] = { name: n, from: iso(f), to: iso(t), packs: p, theme: k, auto: true }; });
+    FETE_DEF.forEach(([k, f0, t0, p0, nm]) => {
+      const o = F[k] || {}; if (o.off) return;
+      let f, t;
+      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; }
+      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); }
+      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true };
+    });
   }
   return out;
 }
-const evAll = () => Object.entries(Object.assign(feteEvents(dayNum()), EVENTS || {})).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e })); // fêtes automatiques + événements de l'admin
+const evAll = () => Object.entries(Object.assign(feteEvents(dayNum(), FETES), EVENTS || {})).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e })); // fêtes automatiques + événements de l'admin
 const evActive = () => evAll().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
 const evPendingN = col => evAll().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
 const evTheme = () => { const e = evActive().find(x => x.theme); return e ? e.theme : ""; }; // habillage de l'appli pendant un événement (« noel »)
@@ -165,6 +174,10 @@ const skFlake = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c
 const skBurst = (x, y, r, c) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2.4" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${(Math.cos(a) * r * .35).toFixed(1)} ${(Math.sin(a) * r * .35).toFixed(1)}L${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}"/>`; }).join("")}</g>`;
 const skEgg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-14c7 0 11 10 11 17S6 12 0 12-11 10-11 3-7-14 0-14z" fill="${c}" stroke="#000" stroke-width="2"/><path d="M-10 0l5-4 5 4 5-4 5 4" fill="none" stroke="#000" stroke-width="2"/></g>`;
 /* pk : paquet (dégradé, décor, accessoire [nom, x, y, largeur, rotation], lettres blanches…) ; hd : accessoire de l'en-tête [nom, largeur, x, y, rotation] ; fx : effet de fond */
+/* NOUVEAU THÈME : ajoute une entrée ici, par ex.
+     halloween: { label: { fr: "Halloween", en: "Halloween", de: "Halloween" }, pk: { g: ["#FF7A00", "#FFB347", "#FF7A00"], deco: "", txt: "#fff", acc: ["hat", 35, 42, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
+   il apparaît tout seul dans le menu « Habillage » des Paquets événement (Admin › Réglages).
+   pk.g = dégradé du paquet, pk.deco = SVG en plus (viewBox 200×300), pk.acc / hd = accessoire de SK_ACC (ou nouveau dessin dans SK_ACC, viewBox 64×52), fx = effet de fond ("snow", "bunting"… ou rien) */
 const SKINS = {
   noel: { pk: { g: ["#E5252A", "#FF5A5E", "#E5252A", "#F2464A", "#C91C21"], deco: [[26, 52, 7], [170, 60, 6], [40, 196, 6], [168, 190, 8], [100, 262, 7], [22, 250, 5], [180, 252, 5], [140, 44, 5]].map(a => skFlake(...a, "#fff")).join(""), txt: "#fff", acc: ["hat", 35, 42, 52, 0] }, hd: ["hat", 30, -4, -18, -16], fx: "snow" },
   nyear: { get pk() { const y = skYear(); return { g: ["#FCD900", "#FFF3A6", "#FCD900"], deco: `<text x="100" y="292" text-anchor="middle" font-family="Albert Sans" font-weight="900" font-style="italic" font-size="96" fill="none" stroke="#000" stroke-width="2" opacity=".35">${y}</text>`, acc: ["glasses", 58, 84, 80, 0] }; }, hd: ["sparkler", 34, 26, -22, 8], fx: "fireworks", dark: true },
@@ -186,7 +199,7 @@ function skinOfDate(now) {
   return "";
 }
 const SKIN_PREV = (() => { try { const q = new URLSearchParams(location.search).get("skin"); if (q !== null) sessionStorage.setItem("acl_skin", q); return sessionStorage.getItem("acl_skin") || ""; } catch (e) { return ""; } })();
-const skin = () => { const s = SKIN_PREV === "off" ? "" : SKIN_PREV || evTheme() || skinOfDate(new Date()); return SKINS[s] ? s : ""; };
+const skin = () => { const s = SKIN_PREV === "off" ? "" : SKIN_PREV || evTheme(); return SKINS[s] ? s : ""; };
 const skinAcc = () => { const s = SKINS[skin()]; if (!s) return ""; const [n, w, x, y, r] = s.hd; return `<svg class="xacc" viewBox="0 0 64 52" style="width:${w}px;left:${x}px;top:${y}px;transform:rotate(${r}deg)" aria-hidden="true">${SK_ACC[n]}</svg>`; };
 function skinFx(s) {
   const n = 30, sp = (i, inner) => `<i class="sk-fall" style="left:${(i * 37 % 100) + (i % 3) * .7}%;--d:${7 + (i * 13 % 9)}s;--w:${-(i * 1.7 % 12)}s;--s:${.6 + (i * 7 % 10) / 20};--x:${(i % 2 ? 1 : -1) * (14 + i * 5 % 30)}px">${inner}</i>`;
@@ -738,7 +751,7 @@ function bonusShelf() {
 let EVCL = false;
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && UID) db.ref(`accounts/${UID}/lastSeen`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); }); // retour dans l'appli = nouvelle connexion
 function maybeEvCards() {
-  if (EVCL || OB || needOb() || !UID || !LOADED.has("cards") || !LOADED.has("events") || !LOADED.has("col")) return;
+  if (EVCL || OB || needOb() || !UID || !LOADED.has("cards") || !LOADED.has("events") || !LOADED.has("fetes") || !LOADED.has("col")) return;
   const C = myC(), EV = Object.fromEntries(evAll().map(e => [e.id, e]));
   const due = Object.entries(CARDS).filter(([k, c]) => c && c.ev && !c.evq && c.active !== false && c.r && !C[k] && evOn(EV[c.ev]));
   if (!due.length) return; EVCL = true;
@@ -3114,8 +3127,16 @@ function adSecSheet(id) {
     try { await db.ref(`sections/${id}`).remove(); closeSheet(); renderAdmin(); } catch (er) { toast(t("err_generic")); }
   });
 }
+const thName = x => (x && SKINS[x] && SKINS[x].label && loc(SKINS[x].label)) || t("ad_ev_th_" + (x || "none")); // nom d'un habillage (label dans SKINS pour un nouveau thème)
+const mdShow = s => okMD(s) ? s.slice(3) + "/" + s.slice(0, 2) : "", mdRead = v => { const m = String(v || "").trim().match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/); if (!m) return null; const s = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); return okMD(s) ? s : null; };
+const feteRow = ([k, f0, t0, p0]) => { const o = FETES[k] || {}, pq = k === "paques", nx = Object.values(feteEvents(dayNum(), { [k]: { ...o, off: false } })).filter(e => e.theme === k && dateDay(e.to) >= dayNum()).sort((a, b) => a.from.localeCompare(b.from))[0], fd = s => s.slice(8) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);
+  return `<div class="ev-row fete-row${o.off ? " off" : ""}" data-k="${k}"><div class="row wrap fete-hd"><b>${esc(thName(k))}</b><label class="chk"><input type="checkbox" name="on"${o.off ? "" : " checked"}> ${t("ad_fete_on")}</label></div>
+  <div class="row wrap">${pq ? `<label>${t("ad_fete_bef")}<input name="from" type="number" min="0" max="14" value="${esc(o.from == null || o.from === "" ? -f0 : o.from)}"></label><label>${t("ad_fete_aft")}<input name="to" type="number" min="0" max="14" value="${esc(o.to == null || o.to === "" ? t0 : o.to)}"></label>`
+    : `<label>${t("ad_fete_from")}<input name="from" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(mdShow(okMD(o.from) ? o.from : f0))}"></label><label>${t("ad_fete_to")}<input name="to" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(mdShow(okMD(o.to) ? o.to : t0))}"></label>`}
+    <label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(o.packs == null ? p0 : o.packs)}"></label></div>
+  ${nx ? `<small class="hint left">${t("ad_fete_next", nx.from === nx.to ? fd(nx.from) : fd(nx.from) + " → " + fd(nx.to))}</small>` : ""}</div>`; };
 const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
-  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${t("ad_ev_th_" + (x || "none"))}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
+  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${thName(x)}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) }, G = { ...DEF.garage, ...(c.garage || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
@@ -3138,9 +3159,23 @@ function adCfg() {
     <h4 class="grp">${t("cfg_gar")}</h4><p class="hint left">${t("cfg_gar_hint")}</p>
     <div class="row wrap">${["R", "E", "L"].map(r => `<label>${RL(r)} ≤ <input name="g_${r}" type="number" min="0" max="999" value="${G[r]}"></label>`).join("")}</div>
     <button class="cta">${t("save")}</button></form>
+    <form id="f-fete" class="panel form"><h3>${t("ad_fete")}</h3><p class="hint left">${t("ad_fete_h")}</p>
+      <div id="fete-rows">${FETE_DEF.map(feteRow).join("")}</div>
+      <div class="row"><button class="cta">${t("save")}</button></div></form>
     <form id="f-ev" class="panel form"><h3>${t("ad_ev")}</h3><p class="hint left">${t("ad_ev_h")}</p>
       <div id="ev-rows">${evList().sort((a, b) => String(a.from || "").localeCompare(String(b.from || ""))).map(evRow).join("")}</div>
       <div class="row"><button type="button" class="cta ghost small" id="ev-add">${ic("plus")}${t("ad_ev_add")}</button><button class="cta">${t("save")}</button></div></form>`;
+  $("#fete-rows").addEventListener("change", e => { if (e.target.name === "on") e.target.closest(".fete-row").classList.toggle("off", !e.target.checked); });
+  $("#f-fete").addEventListener("submit", async e => {
+    e.preventDefault(); const v = {}; let bad = false;
+    document.querySelectorAll("#fete-rows .fete-row").forEach(r => { const k = r.dataset.k, q = n => r.querySelector(`[name="${n}"]`), o = { packs: Math.max(0, Math.min(10, +q("packs").value || 0)) };
+      if (!q("on").checked) o.off = true;
+      if (k === "paques") { o.from = Math.max(0, Math.min(14, +q("from").value || 0)); o.to = Math.max(0, Math.min(14, +q("to").value || 0)); }
+      else { const f = mdRead(q("from").value), to = mdRead(q("to").value); if (!f || !to) { bad = true; r.querySelector(f ? '[name="to"]' : '[name="from"]').focus(); return; } o.from = f; o.to = to; }
+      v[k] = o; });
+    if (bad) { toast(t("ad_fete_bad")); return; }
+    try { await db.ref("config/fetes").set(v); toast(t("saved")); adCfg(); } catch (er) { toast(t("err_generic")); }
+  });
   $("#ev-add").addEventListener("click", () => $("#ev-rows").insertAdjacentHTML("beforeend", evRow({ id: "ev" + Date.now().toString(36), packs: 1 })));
   $("#ev-rows").addEventListener("click", e => { const x = e.target.closest("[data-evdel]"); if (x) x.closest(".ev-row").remove(); });
   $("#f-ev").addEventListener("submit", async e => {
@@ -3369,7 +3404,7 @@ auth.onAuthStateChanged(async u => {
   watch("eggs", `eggs/${UID}`, v => { if (window.EGG && window.EGG.sync) window.EGG.sync(v || {}); });
   watch("gold", "golden/live", v => { GOLD = v && v.from ? v : null; });
   watch("cup", "cup", v => { CUP = v || {}; });
-  watch("events", "config/events", v => { EVENTS = v || {}; });
+  watch("events", "config/events", v => { EVENTS = v || {}; }); watch("fetes", "config/fetes", v => { FETES = v || {}; });
   watch("meetc", "config/meet", v => { MEETC = v || null; });
   shell(); renderAll(); refreshPush();
   { const p = new URLSearchParams(location.search).get("p"); if (p) { history.replaceState(null, "", location.pathname); const tok = placeToken(p); if (tok) setTimeout(() => placeDo(tok), 600); } }
