@@ -2246,4 +2246,17 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 
 /* Admin › Fêtes de chaque année */
 #app .fete-row .fete-hd { align-items: center; justify-content: space-between; }
-#app .fete-row.off > :not(.fete-hd) { opacity: .4; }
+
+/* Admin : fêtes et événements repliés, on clique pour voir les réglages */
+#app details.ev-row { padding: 0; }
+#app .ev-sum { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+#app .ev-sum::-webkit-details-marker { display: none; }
+#app .ev-sum > svg { width: 18px; height: 18px; flex: none; transition: transform .2s; }
+#app details[open] > .ev-sum > svg { transform: rotate(90deg); }
+#app .ev-sn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#app .ev-sn small { opacity: .65; font-size: 12.5px; }
+#app .ev-st { width: 10px; height: 10px; border-radius: 50%; background: #1DB954; flex: none; box-shadow: 0 0 0 2px #000; }
+#app .ev-st.off { background: #bbb; }
+#app .ev-body { padding: 0 14px 12px; }
+#app .fete-row.off > .ev-sum { opacity: .6; }
+#app .fete-row.off > .ev-body > :not(.fete-hd) { opacity: .4; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.68 · 28/12/2026";
+const VERSION = "V4.69 · 28/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -3127,16 +3127,18 @@ function adSecSheet(id) {
     try { await db.ref(`sections/${id}`).remove(); closeSheet(); renderAdmin(); } catch (er) { toast(t("err_generic")); }
   });
 }
+const evFd = s => s ? s.slice(8) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
+const evSum = (name, from, to, packs, th, on) => `<summary class="ev-sum"><span class="ev-st${on ? "" : " off"}"></span><span class="ev-sn"><b>${esc(name)}</b><small>${from ? (from === to || !to ? evFd(from) : evFd(from) + " → " + evFd(to)) : "—"} · ${t("ad_ev_np", packs | 0)}${th ? " · " + esc(th) : ""}${on ? "" : " · " + t("ad_fete_offs")}</small></span>${ic("chev")}</summary>`;
 const thName = x => (x && SKINS[x] && SKINS[x].label && loc(SKINS[x].label)) || t("ad_ev_th_" + (x || "none")); // nom d'un habillage (label dans SKINS pour un nouveau thème)
 const mdShow = s => okMD(s) ? s.slice(3) + "/" + s.slice(0, 2) : "", mdRead = v => { const m = String(v || "").trim().match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/); if (!m) return null; const s = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); return okMD(s) ? s : null; };
 const feteRow = ([k, f0, t0, p0]) => { const o = FETES[k] || {}, pq = k === "paques", nx = Object.values(feteEvents(dayNum(), { [k]: { ...o, off: false } })).filter(e => e.theme === k && dateDay(e.to) >= dayNum()).sort((a, b) => a.from.localeCompare(b.from))[0], fd = s => s.slice(8) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);
-  return `<div class="ev-row fete-row${o.off ? " off" : ""}" data-k="${k}"><div class="row wrap fete-hd"><b>${esc(thName(k))}</b><label class="chk"><input type="checkbox" name="on"${o.off ? "" : " checked"}> ${t("ad_fete_on")}</label></div>
+  return `<details class="ev-row fete-row${o.off ? " off" : ""}" data-k="${k}">${evSum(thName(k).replace(/\s*\(.*\)$/, ""), nx && nx.from, nx && nx.to, o.packs == null ? p0 : o.packs, "", !o.off)}<div class="ev-body"><div class="row wrap fete-hd"><label class="chk"><input type="checkbox" name="on"${o.off ? "" : " checked"}> ${t("ad_fete_on")}</label></div>
   <div class="row wrap">${pq ? `<label>${t("ad_fete_bef")}<input name="from" type="number" min="0" max="14" value="${esc(o.from == null || o.from === "" ? -f0 : o.from)}"></label><label>${t("ad_fete_aft")}<input name="to" type="number" min="0" max="14" value="${esc(o.to == null || o.to === "" ? t0 : o.to)}"></label>`
     : `<label>${t("ad_fete_from")}<input name="from" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(mdShow(okMD(o.from) ? o.from : f0))}"></label><label>${t("ad_fete_to")}<input name="to" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(mdShow(okMD(o.to) ? o.to : t0))}"></label>`}
     <label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(o.packs == null ? p0 : o.packs)}"></label></div>
-  ${nx ? `<small class="hint left">${t("ad_fete_next", nx.from === nx.to ? fd(nx.from) : fd(nx.from) + " → " + fd(nx.to))}</small>` : ""}</div>`; };
-const evRow = e => `<div class="ev-row" data-id="${esc(e.id)}"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
-  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${thName(x)}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div>`;
+  ${nx ? `<small class="hint left">${t("ad_fete_next", nx.from === nx.to ? fd(nx.from) : fd(nx.from) + " → " + fd(nx.to))}</small>` : ""}</div></details>`; };
+const evRow = (e, open) => `<details class="ev-row" data-id="${esc(e.id)}"${open ? " open" : ""}>${evSum(loc(e.name) || t("ad_ev_new"), e.from, e.to, e.packs == null ? 1 : e.packs, e.theme ? thName(e.theme) : "", true)}<div class="ev-body"><div class="row wrap"><label>${t("ad_ev_name")} (FR)<input name="name" maxlength="40" value="${esc((e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "")}"></label><label>EN<input name="name_en" maxlength="40" value="${esc((e.name && e.name.en) || "")}"></label><label>DE<input name="name_de" maxlength="40" value="${esc((e.name && e.name.de) || "")}"></label></div>
+  <div class="row wrap"><label>${t("ad_ev_from")}<input name="from" type="date" value="${esc(e.from || "")}"></label><label>${t("ad_ev_to")}<input name="to" type="date" value="${esc(e.to || "")}"></label><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(e.packs == null ? 1 : e.packs)}"></label><label>${t("ad_ev_theme")}<select name="theme">${["", ...Object.keys(SKINS)].map(x => `<option value="${x}"${(e.theme || "") === x ? " selected" : ""}>${thName(x)}</option>`).join("")}</select></label><button type="button" class="mini-btn" data-evdel aria-label="${t("delete")}">${ic("trash")}</button></div></div></details>`;
 function adCfg() {
   const c = { ...DEF, ...CFG }, W = { ...DEF.weights, ...(c.weights || {}) }, S = { ...DEF.seniority, ...(c.seniority || {}) }, G = { ...DEF.garage, ...(c.garage || {}) };
   const fl = (key, input) => `<label>${t(key)}<small class="cfg-h">${t(key + "_h")}</small>${input}</label>`;
@@ -3171,12 +3173,12 @@ function adCfg() {
     document.querySelectorAll("#fete-rows .fete-row").forEach(r => { const k = r.dataset.k, q = n => r.querySelector(`[name="${n}"]`), o = { packs: Math.max(0, Math.min(10, +q("packs").value || 0)) };
       if (!q("on").checked) o.off = true;
       if (k === "paques") { o.from = Math.max(0, Math.min(14, +q("from").value || 0)); o.to = Math.max(0, Math.min(14, +q("to").value || 0)); }
-      else { const f = mdRead(q("from").value), to = mdRead(q("to").value); if (!f || !to) { bad = true; r.querySelector(f ? '[name="to"]' : '[name="from"]').focus(); return; } o.from = f; o.to = to; }
+      else { const f = mdRead(q("from").value), to = mdRead(q("to").value); if (!f || !to) { bad = true; r.open = true; r.querySelector(f ? '[name="to"]' : '[name="from"]').focus(); return; } o.from = f; o.to = to; }
       v[k] = o; });
     if (bad) { toast(t("ad_fete_bad")); return; }
     try { await db.ref("config/fetes").set(v); toast(t("saved")); adCfg(); } catch (er) { toast(t("err_generic")); }
   });
-  $("#ev-add").addEventListener("click", () => $("#ev-rows").insertAdjacentHTML("beforeend", evRow({ id: "ev" + Date.now().toString(36), packs: 1 })));
+  $("#ev-add").addEventListener("click", () => $("#ev-rows").insertAdjacentHTML("beforeend", evRow({ id: "ev" + Date.now().toString(36), packs: 1 }, true)));
   $("#ev-rows").addEventListener("click", e => { const x = e.target.closest("[data-evdel]"); if (x) x.closest(".ev-row").remove(); });
   $("#f-ev").addEventListener("submit", async e => {
     e.preventDefault(); const v = {};
