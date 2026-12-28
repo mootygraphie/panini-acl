@@ -2235,3 +2235,11 @@ header.top .brand .brand-t { font-weight: 600; font-size: 18px; letter-spacing: 
 :root[data-theme="dark"] .achs { background: #1b1b1b; border-color: #444; }
 :root[data-theme="dark"] .achs .ach + .ach { border-top-color: rgba(255,255,255,.12) !important; }
 :root[data-theme="dark"] .achs-bar { background: rgba(255,255,255,.1); }
+
+/* « Réponds en 1 minute » : compteur x/total dans l'anneau, bouton grisé une fois tout répondu */
+#app .qq-ring b { font-size: 11px; letter-spacing: -.02em; }
+#app .qq-go.all, #app .qq-go:disabled { background: #e6e6e6; color: #777; border-color: #bbb; box-shadow: none; cursor: default; transform: none; }
+#app .qq-go.all .qq-ring { background: #bbb; border-color: #bbb; }
+#app .qq-go.all .qq-ring b { background: #e6e6e6; color: #777; }
+:root[data-theme="dark"] #app .qq-go.all { background: #2a2a2a; color: #888; border-color: #444; }
+:root[data-theme="dark"] #app .qq-go.all .qq-ring b { background: #2a2a2a; }

@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.66 · 23/12/2026";
+const VERSION = "V4.67 · 28/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -2293,7 +2293,7 @@ function meForm(c) {
   const Q = (QUIZ[c.k] && QUIZ[c.k].s && (QUIZ[c.k].s[LANG] || QUIZ[c.k].s.fr)) || ["", "", ""];
   return `<form id="f-me" class="panel me-panel form${myFacts() < 3 || !hasQuiz(c.k) ? " todo" : ""}">
     <h3>${t("me_title")}</h3><p class="hint left">${t("me_intro")}</p>
-    <button type="button" class="qq-go" data-qqgo><span class="qq-ring" style="--p:${Math.min(100, Math.round(myFacts() / 3 * 100))}"><b>${Math.min(myFacts(), 99)}</b></span><span class="qq-t"><b>${t("qq_go")}</b><small>${myFacts() >= 3 ? t("qq_go_more") : t("qq_go_h", 3 - myFacts())}</small></span>${ic("chev")}</button>
+    ${qqBtn(c.k)}
     <h4 class="grp qq-or">${t("qq_or")}</h4>
     ${isAdmin() ? `${accOpen("post", ic("tools"), t("me_post_t"), false)}
       <div class="lgw" data-lg="fr"><label class="lgh">${t("ad_post")}${lgPills()}</label>${LANGS.map(l => `<input data-l="${l}" name="role_${l}" maxlength="60" value="${esc(trv(CARDS[c.k].role, l))}"${l === "fr" ? "" : ` placeholder="${t("ad_tr_ph", l.toUpperCase())}"`}>`).join("")}</div>
@@ -2364,6 +2364,12 @@ function bindMe(c) {
 }
 
 /* « Réponds en 1 minute » : une question à la fois, idées tirées des réponses des collègues, enregistrement à chaque réponse */
+/* « Réponds en 1 minute » : nombre de questions répondues sur le total ; bouton grisé quand tout est rempli */
+const qqCount = k => { const F = new Set(((CARDS[k] || {}).facts || []).filter(f => f && f.k && loc(f.a)).map(f => f.k)), all = [...new Set(ME_KNOW.concat(ME_GIFT))]; return [all.filter(x => F.has(x)).length, all.length]; };
+function qqBtn(k) {
+  const [d, n] = qqCount(k), full = d >= n;
+  return `<button type="button" class="qq-go${full ? " all" : ""}" data-qqgo${full ? " disabled" : ""}><span class="qq-ring" style="--p:${Math.round(d / (n || 1) * 100)}"><b>${d}/${n}</b></span><span class="qq-t"><b>${t("qq_go")}</b><small>${full ? t("qq_all") : myFacts() >= 3 ? t("qq_go_more") : t("qq_go_h", 3 - myFacts())}</small></span>${full ? "" : ic("chev")}</button>`;
+}
 function qqOpen(k) {
   const cur = () => Object.fromEntries((CARDS[k].facts || []).filter(f => f && f.k && loc(f.a)).map(f => [f.k, loc(f.a)]));
   const have = cur(), keys = ["dreamcar", "dish", "talent", "movie", "holiday", "song", "sport", "hobby", "firstcar", "color", "pet", "season", "nickname"].filter(x => ME_KNOW.includes(x) && !have[x]).concat(ME_KNOW.filter(x => !have[x]), ME_GIFT.filter(x => !have[x])).filter((x, i, a) => a.indexOf(x) === i);
