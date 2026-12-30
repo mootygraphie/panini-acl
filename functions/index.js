@@ -105,7 +105,8 @@ function feteEvents(today, F) {
       let f, t, g;
       if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; g = e; }
       else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); const gs = okMD(o.gift) ? o.gift : g0; g = MD(y, gs); if (g > t) g = MD(y - 1, gs); }
-      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true, gift: iso(g) }; // gift : jour où les paquets sont offerts (le look dure de from à to)
+      out[`fete-${k}-${y}${y >= 2027 ? "-j" : ""}`] = { // « -j » : paquets le jour J (ceux déjà reçus le 30/12/2026 pour le Nouvel An sont redonnés le 01/01)
+       name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true, gift: iso(g) }; // gift : jour où les paquets sont offerts (le look dure de from à to)
     });
   }
   return out;
