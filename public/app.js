@@ -3,7 +3,7 @@
    Tout ce qui compte (tirage, quiz, échanges, comptes) est validé par les fonctions serveur. */
 (() => {
 "use strict";
-const VERSION = "V4.71 · 28/12/2026";
+const VERSION = "V4.72 · 30/12/2026";
 firebase.initializeApp({
   apiKey: "AIzaSyAXsNxsRb8BWbEJ52exEPXke3vD_gqWvV4",
   authDomain: "panini-acl.firebaseapp.com",
@@ -131,33 +131,34 @@ const myC = () => COL().c || {};
 let GOLD = null, CUP = {}, EVENTS = {}, FETES = {}, DQ = null, DQ_BUSY = 0;
 const evList = () => Object.entries(EVENTS || {}).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e }));
 const evOn = (e, d) => { d = d == null ? dayNum() : d; return !!e && (!e.from || d >= dateDay(e.from)) && (!e.to || d <= dateDay(e.to)); };
-/* fêtes de chaque année : habillage + paquets offerts. Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
+/* fêtes de chaque année : habillage de from à to, paquets offerts le jour J (gift). Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
 function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
 const FETE_DEF = [
-  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" })],
-  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` })],
-  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" })],
-  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" })],
-  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" })]
+  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }), "12-25"],
+  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }), "01-01"],
+  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }), 0],
+  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }), "06-21"],
+  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }), "06-23"]
 ];
 const okMD = s => typeof s === "string" && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
 function feteEvents(today, F) {
   F = F || {};
   const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), MD = (y, s) => Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3));
   for (const y of [y0 - 1, y0, y0 + 1]) {
-    FETE_DEF.forEach(([k, f0, t0, p0, nm]) => {
+    FETE_DEF.forEach(([k, f0, t0, p0, nm, g0]) => {
       const o = F[k] || {}; if (o.off) return;
-      let f, t;
-      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; }
-      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); }
-      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true };
+      let f, t, g;
+      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; g = e; }
+      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); const gs = okMD(o.gift) ? o.gift : g0; g = MD(y, gs); if (g > t) g = MD(y - 1, gs); }
+      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true, gift: iso(g) }; // gift : jour où les paquets sont offerts (le look dure de from à to)
     });
   }
   return out;
 }
 const evAll = () => Object.entries(Object.assign(feteEvents(dayNum(), FETES), EVENTS || {})).filter(([, e]) => e && typeof e === "object").map(([id, e]) => ({ id, ...e })); // fêtes automatiques + événements de l'admin
 const evActive = () => evAll().filter(e => evOn(e)).sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")));
-const evPendingN = col => evAll().filter(e => evOn(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
+const evGift = (e, d) => { d = d == null ? dayNum() : d; return !!e && (e.gift ? d === dateDay(e.gift) : evOn(e, d)); }; // fêtes : paquets le jour J seulement
+const evPendingN = col => evAll().filter(e => evGift(e) && (e.packs | 0) > 0 && !((col && col.ev) || {})[e.id]).reduce((s, e) => s + (e.packs | 0), 0);
 const evTheme = () => { const e = evActive().find(x => x.theme && x.auto); return e ? e.theme : ""; }; // habillage de l'appli : seulement pendant les fêtes de chaque année
 /* habillages saisonniers : activés tout seuls selon la date (J-2 → J+2), ou par un événement admin ; ?skin=xxx pour prévisualiser */
 const SK_K = 'stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', SK_LU = ["#EF3340", "#fff", "#00A3E0"];
@@ -829,8 +830,8 @@ function bindArch() { const q = $("#arch-q"); if (!q) return; const nq = x => x.
   q.addEventListener("input", () => { const v = nq(q.value); let k = 0; document.querySelectorAll("#arch-l .tr-u").forEach(r => { const ok = !v || r.dataset.q.includes(v); r.hidden = !ok; k += ok; }); $("#arch-0").hidden = k > 0; }); }
 
 function eventsHTML() {
-  return evActive().map(e => { const pend = (e.packs | 0) > 0 && !((COL().ev || {})[e.id]);
-    return `<div class="v3-box evb${e.theme ? " th-" + esc(e.theme) : ""}">${ic("gift")}<span class="ann-t"><b>${esc(loc(e.name) || t("ev_ltd"))}</b><small>${pend ? t("ev_packs", e.packs | 0) : e.to ? t("ev_until", fmtLong(e.to)) : ""}</small></span></div>`; }).join("");
+  return evActive().map(e => { const got = (COL().ev || {})[e.id], pend = (e.packs | 0) > 0 && !got && evGift(e), soon = (e.packs | 0) > 0 && !got && e.gift && dayNum() < dateDay(e.gift);
+    return `<div class="v3-box evb${e.theme ? " th-" + esc(e.theme) : ""}">${ic("gift")}<span class="ann-t"><b>${esc(loc(e.name) || t("ev_ltd"))}</b><small>${pend ? t("ev_packs", e.packs | 0) : soon ? t("ev_soon", e.packs | 0, fmtLong(e.gift)) : e.to ? t("ev_until", fmtLong(e.to)) : ""}</small></span></div>`; }).join("");
 }
 function goldHTML() {
   if (!goldLive() || goldGot()) return "";
@@ -3137,14 +3138,14 @@ const evCard = ({ cls, data, open, icon, bg, name, sub, tog, body }) => `<detail
 const thName = x => (x && SKINS[x] && SKINS[x].label && loc(SKINS[x].label)) || t("ad_ev_th_" + (x || "none")); // nom d'un habillage (label dans SKINS pour un nouveau thème)
 const thShort = x => thName(x).replace(/\s*\(.*\)$/, "");
 const mdShow = s => okMD(s) ? s.slice(3) + "/" + s.slice(0, 2) : "", mdRead = v => { const m = String(v || "").trim().match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/); if (!m) return null; const s = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); return okMD(s) ? s : null; };
-const feteRow = ([k, f0, t0, p0]) => { const o = FETES[k] || {}, pq = k === "paques", pk = o.packs == null ? p0 : o.packs, nx = Object.values(feteEvents(dayNum(), { [k]: { ...o, off: false } })).filter(e => e.theme === k && dateDay(e.to) >= dayNum()).sort((a, b) => a.from.localeCompare(b.from))[0];
+const feteRow = ([k, f0, t0, p0, , g0]) => { const o = FETES[k] || {}, pq = k === "paques", pk = o.packs == null ? p0 : o.packs, nx = Object.values(feteEvents(dayNum(), { [k]: { ...o, off: false } })).filter(e => e.theme === k && dateDay(e.to) >= dayNum()).sort((a, b) => a.from.localeCompare(b.from))[0];
   const fv = pq ? (o.from == null || o.from === "" ? -f0 : o.from) : mdShow(okMD(o.from) ? o.from : f0), tv = pq ? (o.to == null || o.to === "" ? t0 : o.to) : mdShow(okMD(o.to) ? o.to : t0);
-  const sub = o.off ? t("ad_fete_offd") : `${nx ? evSpan(nx.from, nx.to) : ""} · ${t("ad_ev_np", pk)}`;
+  const sub = o.off ? t("ad_fete_offd") : `${nx ? evSpan(nx.from, nx.to) : ""} · ${pk ? t("ad_fete_gift_s", pk, nx ? evDm(nx.gift) : "") : t("ad_ev_np", 0)}`, gv = pq ? "" : mdShow(okMD(o.gift) ? o.gift : g0);
   return evCard({ cls: "fete-row", data: `data-k="${k}"`, icon: FETE_IC[k][0], bg: FETE_IC[k][1], name: thShort(k), sub, tog: !o.off,
     body: `<div class="evc-g">${pq ? `<label>${t("ad_fete_bef")}<input name="from" type="number" min="0" max="14" value="${esc(fv)}"></label><label>${t("ad_fete_aft")}<input name="to" type="number" min="0" max="14" value="${esc(tv)}"></label>`
       : `<label>${t("ad_fete_from")}<input name="from" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(fv)}"></label><label>${t("ad_fete_to")}<input name="to" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(tv)}"></label>`}
-      <label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(pk)}"></label></div>
-      ${nx ? `<p class="evc-note">${t("ad_fete_next", evSpan(nx.from, nx.to, true))}</p>` : ""}` }); };
+      </div><div class="evc-g two"><label>${t("ad_ev_packs")}<input name="packs" type="number" min="0" max="10" value="${esc(pk)}"></label>${pq ? `<label>${t("ad_fete_gift")}<input value="${esc(t("ad_fete_easter"))}" disabled></label>` : `<label>${t("ad_fete_gift")}<input name="gift" inputmode="numeric" maxlength="5" placeholder="JJ/MM" value="${esc(gv)}"></label>`}</div>
+      ${nx ? `<p class="evc-note">${t("ad_fete_next", evSpan(nx.from, nx.to, true))}${pk ? " · " + t("ad_fete_gift_n", evDm(nx.gift, true)) : ""}</p>` : ""}` }); };
 const evRow = (e, open) => { const nm = (e.name && (e.name.fr || (typeof e.name === "string" ? e.name : ""))) || "", pk = e.packs == null ? 1 : e.packs, past = e.to && dateDay(e.to) < dayNum();
   return evCard({ cls: "ev-row" + (past ? " past" : ""), data: `data-id="${esc(e.id)}"`, open, icon: "📅", bg: "#F1F2F4", name: loc(e.name) || t("ad_ev_new"),
     sub: `${e.from ? evSpan(e.from, e.to, true) : t("ad_ev_nodate")} · ${t("ad_ev_np", pk)}${past ? " · " + t("ad_ev_past") : ""}`,
@@ -3187,7 +3188,7 @@ function adCfg() {
     document.querySelectorAll("#fete-rows .fete-row").forEach(r => { const k = r.dataset.k, q = n => r.querySelector(`[name="${n}"]`), o = { packs: Math.max(0, Math.min(10, +q("packs").value || 0)) };
       if (!q("on").checked) o.off = true;
       if (k === "paques") { o.from = Math.max(0, Math.min(14, +q("from").value || 0)); o.to = Math.max(0, Math.min(14, +q("to").value || 0)); }
-      else { const f = mdRead(q("from").value), to = mdRead(q("to").value); if (!f || !to) { bad = true; r.open = true; r.querySelector(f ? '[name="to"]' : '[name="from"]').focus(); return; } o.from = f; o.to = to; }
+      else { const f = mdRead(q("from").value), to = mdRead(q("to").value); if (!f || !to) { bad = true; r.open = true; r.querySelector(f ? '[name="to"]' : '[name="from"]').focus(); return; } const g = mdRead(q("gift").value); if (!g) { bad = true; r.open = true; q("gift").focus(); return; } o.from = f; o.to = to; o.gift = g; }
       v[k] = o; });
     if (bad) { toast(t("ad_fete_bad")); return; }
     try { await db.ref("config/fetes").set(v); toast(t("saved")); adCfg(); } catch (er) { toast(t("err_generic")); }

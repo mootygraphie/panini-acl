@@ -86,26 +86,26 @@ function credit(pk, cfg, today, ms) {
   return p;
 }
 
-/* fêtes de chaque année : habillage + paquets offerts. Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
+/* fêtes de chaque année : habillage de from à to, paquets offerts le jour J (gift). Réglables dans Admin › Réglages (config/fetes/{k} = { off, from "MM-JJ", to "MM-JJ", packs } ; Pâques : from/to = jours avant/après) */
 function easterUTC(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1); }
 const FETE_DEF = [
-  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" })],
-  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` })],
-  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" })],
-  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" })],
-  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" })]
+  ["noel", "12-23", "12-27", 3, () => ({ fr: "Joyeux Noël à l'ACL !", en: "Merry Christmas at ACL!", de: "Frohe Weihnachten beim ACL!" }), "12-25"],
+  ["nyear", "12-30", "01-03", 3, y => ({ fr: `Bonne année ${y} !`, en: `Happy New Year ${y}!`, de: `Frohes neues Jahr ${y}!` }), "01-01"],
+  ["paques", -2, 2, 2, () => ({ fr: "Joyeuses Pâques !", en: "Happy Easter!", de: "Frohe Ostern!" }), 0],
+  ["ete", "06-19", "06-22", 3, () => ({ fr: "C'est l'été !", en: "Summer is here!", de: "Es ist Sommer!" }), "06-21"],
+  ["fetenat", "06-23", "06-23", 3, () => ({ fr: "Bonne Fête nationale !", en: "Happy National Day!", de: "Schönen Nationalfeiertag!" }), "06-23"]
 ];
 const okMD = s => typeof s === "string" && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
 function feteEvents(today, F) {
   F = F || {};
   const y0 = new Date(today * 864e5).getUTCFullYear(), out = {}, iso = ms => new Date(ms).toISOString().slice(0, 10), MD = (y, s) => Date.UTC(y, +s.slice(0, 2) - 1, +s.slice(3));
   for (const y of [y0 - 1, y0, y0 + 1]) {
-    FETE_DEF.forEach(([k, f0, t0, p0, nm]) => {
+    FETE_DEF.forEach(([k, f0, t0, p0, nm, g0]) => {
       const o = F[k] || {}; if (o.off) return;
-      let f, t;
-      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; }
-      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); }
-      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true };
+      let f, t, g;
+      if (k === "paques") { const e = easterUTC(y), b = Number.isFinite(+o.from) && o.from !== "" && o.from != null ? Math.max(0, Math.min(14, +o.from)) : -f0, a = Number.isFinite(+o.to) && o.to !== "" && o.to != null ? Math.max(0, Math.min(14, +o.to)) : t0; f = e - b * 864e5; t = e + a * 864e5; g = e; }
+      else { const fs = okMD(o.from) ? o.from : f0, ts = okMD(o.to) ? o.to : t0; t = MD(y, ts); f = MD(fs > ts ? y - 1 : y, fs); const gs = okMD(o.gift) ? o.gift : g0; g = MD(y, gs); if (g > t) g = MD(y - 1, gs); }
+      out[`fete-${k}-${y}`] = { name: nm(y), from: iso(f), to: iso(t), packs: o.packs == null ? p0 : Math.max(0, Math.min(10, o.packs | 0)), theme: k, auto: true, gift: iso(g) }; // gift : jour où les paquets sont offerts (le look dure de from à to)
     });
   }
   return out;
@@ -113,7 +113,8 @@ function feteEvents(today, F) {
 const allEvents = async today => { const [F, E] = await Promise.all(["config/fetes", "config/events"].map(r => db.ref(r).once("value").then(x => x.val() || {}))); return Object.assign(feteEvents(today, F), E); }; // fêtes de l'année + événements de l'admin
 /* Paquets événement : config/events/{id} = { name, from, to, packs } ; chacun reçoit les paquets offerts une seule fois pendant l'événement */
 const evOn = (e, today) => !!e && (!e.from || today >= dateDay(e.from)) && (!e.to || today <= dateDay(e.to));
-const evPending = (col, events, today) => Object.entries(events || {}).filter(([id, e]) => evOn(e, today) && (e.packs | 0) > 0 && !((col && col.ev) || {})[id]);
+const evGift = (e, today) => !!e && (e.gift ? today === dateDay(e.gift) : evOn(e, today)); // fêtes : paquets le jour J seulement
+const evPending = (col, events, today) => Object.entries(events || {}).filter(([id, e]) => evGift(e, today) && (e.packs | 0) > 0 && !((col && col.ev) || {})[id]);
 
 /* ───────── statistiques publiques et hauts faits ───────── */
 async function refreshStats(uid, cards) {
